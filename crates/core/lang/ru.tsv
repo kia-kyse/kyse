@@ -1,0 +1,1914 @@
+Esenciales	Основное
+Funciones	Функции
+Escritorio	Рабочий стол
+Mantenimiento	Обслуживание
+Sistema	Система
+Apariencia	Внешний вид
+Atajos de teclado	Сочетания клавиш
+Ventanas	Окна
+Ratón y teclado	Мышь и клавиатура
+Portapapeles y archivos	Буфер обмена и файлы
+Sonido	Звук
+Herramientas	Инструменты
+Píldora de avisos	Плашка уведомлений
+Esquinas activas	Активные углы
+Barra de tareas	Панель задач
+Avanzado	Дополнительно
+Acerca de	О программе
+Limpieza	Очистка
+Espacio en disco	Место на диске
+Rendimiento	Производительность
+Actualizaciones	Обновления
+Duplicados	Дубликаты
+Salud del PC	Состояние ПК
+Desinstalar	Удаление
+Automatizaciones	Автоматизация
+Funciones propias	Свои функции
+Perfiles	Профили
+Colores del panel y de esta ventana, animaciones y el botón de la barra de tareas.	Цвета панели и этого окна, анимации и кнопка на панели задач.
+Instala solo lo que uses. Lo que quitas desaparece del panel, de Ajustes y de la bandeja, y deja de cargarse.	Устанавливайте только то, чем пользуетесь. Убранное исчезает из панели, Настроек и трея и больше не загружается.
+Atajos que funcionan en cualquier app. Elige tus propias combinaciones.	Сочетания, которые работают в любом приложении. Выбирайте свои комбинации.
+Ventanas siempre encima, recortes flotantes y cerrar apps con un atajo.	Окна поверх всех, плавающие фрагменты и закрытие приложений сочетанием клавиш.
+Expansión de texto y cómo responden el ratón y el teclado.	Автозамена текста и поведение мыши и клавиатуры.
+Historial de lo copiado, pegar sin formato, enlaces limpios y el estante de archivos.	История скопированного, вставка без форматирования, чистые ссылки и полка для файлов.
+Micrófono y salidas de audio.	Микрофон и устройства вывода звука.
+La píldora con lo que suena, los avisos y el estante de archivos.	Плашка с текущей музыкой, уведомлениями и полкой для файлов.
+Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos.	Когда остров выключен, включённые уведомления появляются в маленькой плашке и исчезают сами.
+Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve.	Ваши приложения на панели, которая увеличивается под мышью, как на Mac. Тратит ресурсы только в движении.
+Deja el ratón en una esquina de la pantalla para hacer algo.	Задержите мышь в углу экрана, чтобы что-то сделать.
+El fondo de la barra de Windows: transparente, de un color o de cristal.	Фон панели задач Windows: прозрачный, цветной или стеклянный.
+Los archivos de Kyse y la copia de seguridad de los ajustes.	Файлы Kyse и резервная копия настроек.
+Qué versión de Kyse tienes.	Какая у вас версия Kyse.
+Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar.	Временные файлы, кэш и корзина. Сначала подсчёт; ничего не удаляется, пока вы не нажмёте «Очистить».
+Qué carpetas y archivos ocupan más, en un mapa. Pulsa un bloque para entrar.	Какие папки и файлы занимают больше всего, на карте. Нажмите на блок, чтобы войти.
+Apps que se abren al iniciar y ajustes que aligeran Windows. Todo se puede deshacer.	Приложения в автозагрузке и настройки, которые облегчают Windows. Всё можно отменить.
+Las apps instaladas que tienen versión nueva, con winget. Se actualizan sin ventanas ni asistentes.	Установленные приложения с новой версией, через winget. Обновляются без окон и мастеров.
+Archivos con el mismo contenido aunque tengan otro nombre. Tú eliges qué copia sobra.	Файлы с одинаковым содержимым, даже если названы по-разному. Вы решаете, какая копия лишняя.
+Estado de los discos, desgaste de la batería y temperaturas.	Состояние дисков, износ батареи и температуры.
+Las apps instaladas y, al quitar una, lo que deja olvidado.	Установленные приложения и то, что остаётся после их удаления.
+Las que creas tú o importas de otros: con un atajo, desde el buscador o en una regla.	Те, что вы создаёте или импортируете: сочетанием, из поиска или в правиле.
+Varios cambios a la vez para cada momento. Al quitarlo, todo vuelve a como estaba.	Несколько изменений сразу для каждого случая. При выключении всё возвращается как было.
+Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos, apps y horas.	Правила «когда случится это, сделай то»: наушники, батарея, игры, приложения и время.
+Iniciar con Windows	Запускать с Windows
+Kyse se abre solo al encender el PC	Kyse открывается сам при включении ПК
+Reanudar Kyse	Возобновить Kyse
+Kyse está en pausa: todo vuelve a funcionar como estaba	Kyse на паузе: всё снова заработает как раньше
+Pausar Kyse	Приостановить Kyse
+Apaga atajos, isla y funciones sin cerrar la app; tus ajustes no cambian	Отключает сочетания, остров и функции, не закрывая приложение; настройки не меняются
+Mantener despierto	Не давать уснуть
+Evita que el PC se suspenda	Не даёт ПК перейти в спящий режим
+La isla muestra la cuenta atrás	Остров показывает обратный отсчёт
+Pantalla siempre encendida	Экран всегда включён
+Además, que la pantalla no se apague	Экран тоже не гаснет
+Temporizador	Таймер
+Cuenta atrás en la isla, con aviso al terminar	Обратный отсчёт в острове, с сигналом в конце
+Pomodoro: trabajo y descanso en bucle hasta que lo pares	Помодоро: работа и перерыв по кругу, пока не остановите
+Modo concentración	Режим фокуса
+Con el pomodoro, Windows queda en No molestar mientras trabajas	С помодоро Windows остаётся в режиме «Не беспокоить», пока вы работаете
+Ventanas de Kyse	Окна Kyse
+Del panel rápido y de esta ventana; la isla siempre es oscura	Быстрая панель и это окно; остров всегда тёмный
+Interruptores, selección y foco	Переключатели, выделение и фокус
+Animaciones	Анимации
+Si las apagas, todo cambia al instante (también si Windows las tiene apagadas)	Если выключить, всё меняется мгновенно (также если они выключены в Windows)
+Botón de la barra de tareas	Кнопка на панели задач
+Abre el panel rápido; sin él, se abre con un clic en el icono de la bandeja	Открывает быструю панель; без неё нажмите значок в трее
+Fondo del botón	Фон кнопки
+El círculo oscuro; sin él queda solo el icono	Тёмный круг; без него остаётся только значок
+Solo cuando la isla está en la barra de tareas	Только когда остров на панели задач
+Listas preparadas	Готовые наборы
+Haz clic en una combinación y pulsa la nueva. Si otra app ya la usa, Kyse te avisa aquí.	Нажмите на сочетание и введите новое. Если его уже использует другое приложение, Kyse сообщит здесь.
+Portapapeles	Буфер обмена
+Sonido y ratón	Звук и мышь
+Fijar ventana encima	Закрепить окно поверх всех
+{}siempre visible; el mismo atajo la suelta	{}всегда видно; то же сочетание открепляет
+Recortar y fijar	Вырезать и закрепить
+{}marca una parte de la ventana activa y queda flotando	{}выделите часть активного окна, и она останется плавать
+Cerrar la app activa	Закрыть активное приложение
+{}como ⌘Q en Mac	{}как ⌘Q на Mac
+Mantener para cerrar	Удерживать для закрытия
+Hay que dejarlo pulsado un momento: no se cierra nada sin querer	Нужно немного подержать: ничего не закроется случайно
+Zonas para ventanas	Зоны для окон
+Arrastra una ventana con Mayús pulsada y suéltala en una zona	Перетащите окно, удерживая Shift, и отпустите в зоне
+Cómo se reparte cada pantalla	Как делится каждый экран
+Moverse entre ventanas	Переход между окнами
+Alt + arrastrar	Alt + перетаскивание
+Mueve una ventana desde cualquier punto con Alt pulsado; con el botón derecho, la cambia de tamaño	Двигайте окно за любое место, удерживая Alt; правой кнопкой меняйте размер
+Ventanas de la misma app	Окна того же приложения
+Alt + º (la tecla debajo de Esc) pasa a la siguiente ventana de la app que estás usando	Alt + ` (клавиша под Esc) переходит к следующему окну текущего приложения
+Pantallas	Экраны
+Ventanas en su sitio	Окна на своих местах
+Al volver a conectar una pantalla o salir de la suspensión, cada ventana vuelve a donde estaba	При подключении экрана или выходе из сна каждое окно возвращается туда, где было
+Recolocar ahora	Расставить сейчас
+Como estaban con estas pantallas antes del último cambio	Как было с этими экранами до последнего изменения
+Distribuciones con nombre	Именованные расстановки
+Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras	Сохраните текущую («Работа», «Дом») и возвращайтесь к ней когда угодно
+Ventanas fijadas	Закреплённые окна
+Expansión de texto	Автозамена текста
+Escribe un atajo y se cambia por el texto completo	Введите сокращение, и оно заменится полным текстом
+Ratón	Мышь
+Sin aceleración	Без ускорения
+El puntero recorre lo mismo a cualquier velocidad	Указатель проходит одно и то же расстояние при любой скорости
+Encontrar el ratón	Найти мышь
+Pulsa Ctrl dos veces y la pantalla señala el puntero	Нажмите Ctrl дважды, и экран покажет указатель
+Chuleta de atajos	Подсказка сочетаний
+Mantén Ctrl un segundo, sin tocar nada más: salen los atajos de la app que tienes delante	Удерживайте Ctrl секунду, ничего больше не трогая: появятся сочетания текущего приложения
+Resaltar clics	Подсветка нажатий
+{}lo enciende o lo apaga: un círculo marca cada clic	{}включает или выключает: круг отмечает каждое нажатие
+El foco sigue al ratón	Фокус следует за мышью
+La ventana bajo el puntero se activa sola	Окно под указателем активируется само
+Más espera: menos ventanas activadas al pasar	Дольше ожидание: меньше окон активируется мимоходом
+Filtro de clics	Фильтр нажатий
+Ignora los dobles clics fantasma de un botón gastado	Игнорирует ложные двойные нажатия изношенной кнопки
+Teclado	Клавиатура
+Acentos rápidos	Быстрые акценты
+Mantén una letra y pulsa Espacio o ← → para elegir á, ñ, ü…	Удерживайте букву и нажмите Пробел или ← →, чтобы выбрать á, ñ, ü…
+Filtro de pulsaciones	Фильтр клавиш
+Ignora una tecla que se repite sin querer	Игнорирует случайный повтор клавиши
+Historial del portapapeles	История буфера обмена
+{}busca en lo último que copiaste y pégalo	{}найдите недавно скопированное и вставьте
+Se olvidan al cerrar Kyse; lo que fijas se queda en este PC	Забывается при закрытии Kyse; закреплённое остаётся на этом ПК
+Imágenes también	И изображения
+Las 10 últimas, con su miniatura	Последние 10, с миниатюрой
+Pegar	Вставка
+Pegar como texto plano	Вставить как обычный текст
+{}sin negritas, colores ni enlaces	{}без жирного шрифта, цветов и ссылок
+Pegar transformado	Вставить с преобразованием
+Mayúsculas, minúsculas o en una sola línea (Ajustes › Atajos)	Заглавные, строчные или в одну строку (Настройки › Сочетания)
+Limpiar enlaces copiados	Очищать скопированные ссылки
+Quita el rastreo (utm, fbclid, si…) al copiar un enlace	Убирает метки слежения (utm, fbclid, si…) при копировании ссылки
+Texto seleccionado	Выделенный текст
+Acciones con el texto	Действия с текстом
+{}selecciona texto en cualquier app: buscar, traducir, calcular, abrir el enlace o cambiar mayúsculas	{}выделите текст в любом приложении: найти, перевести, посчитать, открыть ссылку или сменить регистр
+Archivos	Файлы
+Estante de archivos	Полка для файлов
+Arrastra archivos a la isla y sácalos después	Перетащите файлы на остров и заберите позже
+Pasar al móvil	Отправить на телефон
+{}con archivos seleccionados en el Explorador: sale un QR para bajarlos desde el móvil por la wifi de casa	{}с выделенными в Проводнике файлами: появится QR-код для загрузки на телефон по домашнему Wi-Fi
+Cambiar el nombre a muchos	Переименовать много файлов
+{}con varios archivos seleccionados en el Explorador: numerar, reemplazar o añadir texto, con vista previa	{}с несколькими файлами, выделенными в Проводнике: нумерация, замена или добавление текста, с предпросмотром
+Quién usa este archivo	Кто использует этот файл
+{}con un archivo seleccionado en el Explorador, qué programa no te deja borrarlo o moverlo	{}с файлом, выделенным в Проводнике: какая программа не даёт его удалить или переместить
+Vista previa en el Explorador	Предпросмотр в Проводнике
+Selecciona un archivo y pulsa la tecla para verlo sin abrirlo	Выделите файл и нажмите клавишу, чтобы увидеть его, не открывая
+Con Espacio solo, escribir para buscar un archivo sigue funcionando	Только с Пробелом: набор текста для поиска файла по-прежнему работает
+Silenciar el micrófono	Выключить микрофон
+{}silencia o reactiva, con aviso en la isla	{}выключает или включает, с уведомлением в острове
+Cambiar la salida de audio	Сменить устройство вывода
+{}pasa a los siguientes altavoces o auriculares	{}переходит к следующим колонкам или наушникам
+Seguir al dispositivo nuevo	Следовать за новым устройством
+Al conectar unos auriculares o altavoces, el sonido pasa a ellos	При подключении наушников или колонок звук переходит на них
+Buscar y anotar	Поиск и заметки
+Buscador rápido	Быстрый поиск
+{}escribe y haz cualquier cosa de Kyse	{}введите текст и делайте в Kyse что угодно
+Procesos	Процессы
+{}busca un programa y ciérralo	{}найдите программу и закройте её
+Nota rápida	Быстрая заметка
+{}una nota flotante que se guarda sola	{}плавающая заметка, которая сохраняется сама
+Selector de color	Пипетка
+{}clic en cualquier punto y su color va al portapapeles	{}нажмите в любой точке, и её цвет попадёт в буфер обмена
+Pantalla	Экран
+Regla de pantalla	Экранная линейка
+{}mide huecos y zonas en píxeles	{}измеряет отступы и области в пикселях
+Copiar texto de la pantalla	Копировать текст с экрана
+{}marca una zona y su texto se copia	{}выделите область, и её текст скопируется
+Captura rápida	Быстрый снимок
+{}marca una zona: se guarda en Imágenes y queda en el estante de la isla	{}выделите область: снимок сохранится в Изображениях и останется на полке острова
+Monitor del sistema	Монитор системы
+En el panel rápido	В быстрой панели
+CPU, memoria, red y batería, al momento	Процессор, память, сеть и батарея в реальном времени
+Acciones rápidas	Быстрые действия
+Tema, papelera, iconos del escritorio, copiar texto y limpieza	Тема, корзина, значки рабочего стола, копирование текста и чистка
+Cambiar el tema	Сменить тему
+Pasa de modo claro a oscuro, o al revés	Переключает светлый и тёмный режим
+Iconos del escritorio	Значки рабочего стола
+Los oculta o los vuelve a mostrar	Скрывает или снова показывает их
+Vaciar la papelera	Очистить корзину
+Windows pide confirmación antes	Windows сначала попросит подтверждение
+Modo limpieza	Режим чистки
+Teclado y ratón dejan de responder ese rato	Клавиатура и мышь на это время перестают отвечать
+Empezar ahora	Начать сейчас
+Para salir antes, mantén pulsados los dos Ctrl	Чтобы выйти раньше, удерживайте обе клавиши Ctrl
+Mostrar la isla	Показывать остров
+Lo que suena, avisos y el estante	Что играет, уведомления и полка
+Posición	Положение
+Forma	Форма
+Comportamiento	Поведение
+Con un clic se abre entera, con sus pestañas	По нажатию открывается целиком, со вкладками
+Cuando no suena nada ni hay avisos	Когда ничего не играет и нет уведомлений
+Con la isla arriba; en la barra va siempre en la principal	Когда остров сверху; на панели задач он всегда на основном экране
+Rueda sobre la isla	Колесо над островом
+Volumen; con Ctrl, el brillo. Clic central: silencio	Громкость; с Ctrl — яркость. Среднее нажатие: без звука
+Barras al ritmo de la música	Полоски в такт музыке
+Se mueven con el sonido que sale, no con una animación	Двигаются от реального звука, а не от анимации
+Ocultar cuando no hay nada	Скрывать, когда ничего нет
+Reaparece con música, avisos o al arrastrar	Появляется с музыкой, уведомлениями или при перетаскивании
+Aparecer al pasar el ratón	Показывать при наведении
+Aunque esté oculta, se abre al llevar el ratón a su sitio	Даже скрытый, открывается, когда мышь на его месте
+Ocultar en pantalla completa	Скрывать в полном экране
+Juegos, vídeos y presentaciones	Игры, видео и презентации
+Salir en capturas y grabaciones	Виден на снимках и записях
+Apagado, la isla no aparece en capturas, grabaciones ni al compartir pantalla	Если выключено, остров не виден на снимках, записях и при показе экрана
+Avisos	Уведомления
+Cuánto se ve cada aviso	Сколько видно каждое уведомление
+Lo que suena	Что играет
+Con la carátula del álbum y controles	С обложкой альбома и управлением
+Volumen	Громкость
+Al cambiarlo con el teclado o una app	Когда вы меняете её с клавиатуры или из приложения
+Bloq Mayús y Bloq Num	Caps Lock и Num Lock
+Al activarlos o desactivarlos	При включении или выключении
+Micrófono y cámara en uso	Микрофон и камера заняты
+Qué app los usa, mientras los usa	Какое приложение их использует в этот момент
+Auriculares Bluetooth	Bluetooth-наушники
+Al conectarlos, con su batería	При подключении, с уровнем заряда
+Descargas	Загрузки
+Cuando un archivo termina de llegar a Descargas	Когда файл полностью появился в Загрузках
+Batería del portátil	Батарея ноутбука
+Al enchufarlo o desenchufarlo, y cuando queda poca	При подключении и отключении питания и когда заряд заканчивается
+Batería baja de accesorios	Низкий заряд аксессуаров
+Letra sincronizada	Синхронный текст песни
+Al abrir la isla, la línea que suena	При открытии острова — строка, которую поют
+Buscar la letra en internet	Искать текст в интернете
+Envía a lrclib.net el título, el artista, el álbum y la duración. Lo descargado se queda en este PC	Отправляет на lrclib.net название, исполнителя, альбом и длительность. Загруженное остаётся на этом ПК
+Calendario en la isla	Календарь в острове
+La próxima reunión y cuánto falta al pasar el ratón, y un aviso antes	Следующая встреча и сколько до неё при наведении, и уведомление заранее
+Cuenta atrás en la isla cerrada	Отсчёт в закрытом острове
+La hora antes de cada reunión. El título puede salir en capturas	За час до каждой встречи. Название может попасть на снимки
+Lo que queda de la reunión	Сколько осталось до конца встречи
+En la isla cerrada, durante la última hora de la reunión en curso	В закрытом острове, в последний час текущей встречи
+Pegar enlace del calendario	Вставить ссылку на календарь
+Copia la dirección iCal privada de tu calendario y pulsa aquí	Скопируйте закрытый iCal-адрес календаря и нажмите здесь
+Qué música sale en la isla	Какая музыка видна в острове
+La app de escritorio	Приложение для ПК
+La app o una pestaña con música (con álbum)	Приложение или вкладка с музыкой (с альбомом)
+Vídeos en el navegador o la app de YouTube	Видео в браузере или приложении YouTube
+Otras webs	Другие сайты
+Cualquier otra pestaña que reproduzca algo	Любая другая вкладка, где что-то играет
+Otras apps	Другие приложения
+Reproductor de Windows, VLC, Apple Music…	Проигрыватель Windows, VLC, Apple Music…
+Una pestaña no dice en qué web está: con álbum cuenta como YouTube Music y con imagen de vídeo, como YouTube.	Вкладка не сообщает, на каком она сайте: с альбомом считается YouTube Music, с кадром видео — YouTube.
+Mostrar la píldora de avisos	Показывать плашку уведомлений
+Solo sale con la isla apagada	Появляется только при выключенном острове
+Abajo queda justo encima de la barra de tareas	Снизу она прямо над панелью задач
+Avisa de lo mismo que la isla: elige qué en Dynamic Island › Avisos.	Сообщает о том же, что и остров: выберите в Dynamic Island › Уведомления.
+Mostrar el Dock	Показывать Dock
+Tus apps fijadas y las abiertas, con ampliación al pasar el ratón	Закреплённые и открытые приложения, увеличиваются при наведении
+Aspecto	Вид
+Vuelve al llevar el ratón al borde de la pantalla	Возвращается, когда мышь у края экрана
+Mostrar las apps abiertas	Показывать открытые приложения
+Las que no están fijadas salen detrás de una raya	Незакреплённые идут после черты
+Punto bajo las apps abiertas	Точка под открытыми
+Para ver de un vistazo qué está abierto	Чтобы сразу видеть, что открыто
+Nombre al pasar el ratón	Имя при наведении
+Encima del icono, o a su lado si el Dock va en un lado	Над значком или сбоку, если Dock сбоку
+Rebotar al abrir una app	Подпрыгивать при запуске
+Hasta que sale su ventana	Пока не появится окно
+Rebotar cuando una app te llama	Подпрыгивать, когда приложение зовёт
+Cuando en la barra de tareas parpadearía	Когда оно мигало бы на панели задач
+Apps	Приложения
+Arrastra un icono para moverlo y sácalo del Dock para quitarlo. Suelta una app, una carpeta o un archivo para fijarlo; un documento soltado sobre una app se abre con ella. Clic derecho: más opciones.	Перетащите значок, чтобы сдвинуть, или за пределы Dock, чтобы убрать. Бросьте приложение, папку или файл, чтобы закрепить; документ, брошенный на приложение, откроется в нём. Правая кнопка: ещё параметры.
+Volver a copiar las de la barra de tareas	Скопировать с панели задач заново
+Cambia las apps fijadas del Dock por las ancladas a la barra	Заменяет закреплённые приложения Dock теми, что на панели задач
+Deja el ratón en una esquina de la pantalla	Задержите мышь в углу экрана
+Cuánto dejar el ratón antes de que actúe	Сколько держать мышь до действия
+Modo oscuro automático	Автоматический тёмный режим
+Claro de día y oscuro de noche	Днём светлый, ночью тёмный
+Al amanecer y al anochecer, o a horas fijas	На рассвете и закате или в заданное время
+Barra de tareas transparente	Прозрачная панель задач
+Al apagarla o cerrar Kyse vuelve la de Windows	При выключении или закрытии Kyse вернётся обычная
+A cuál se aplica lo de debajo	К какому экрану относится всё ниже
+Igual que las demás	Как остальные
+Esta pantalla deja de tener su propio aspecto	У этого экрана больше нет своего вида
+Sin la línea de arriba	Без верхней линии
+La que separa la barra del escritorio	Той, что отделяет панель от рабочего стола
+Normal con una ventana maximizada	Обычная при развёрнутом окне
+Mientras haya alguna en esa pantalla, su barra se ve como la de siempre	Пока на экране есть такое окно, его панель выглядит как всегда
+Si usas TranslucentTB, cierra uno de los dos: ambos cambian lo mismo y se pisan.	Если у вас есть TranslucentTB, закройте одно из двух: оба меняют одно и то же и мешают друг другу.
+Editar la configuración	Изменить конфигурацию
+config.toml, en el Bloc de notas	config.toml, в Блокноте
+Abrir el registro	Открыть журнал
+kyse.log: qué hizo Kyse y qué falló	kyse.log: что сделал Kyse и что не удалось
+Abrir la carpeta de datos	Открыть папку данных
+Donde Kyse guarda sus archivos	Где Kyse хранит свои файлы
+Copia de seguridad	Резервная копия
+Exportar los ajustes	Экспорт настроек
+Guarda un archivo para otro PC o para más tarde	Сохраняет файл для другого ПК или на потом
+Importar ajustes	Импорт настроек
+Carga un archivo exportado; lo que no traiga queda de fábrica	Загружает экспортированный файл; недостающее останется стандартным
+Restablecer todo	Сбросить всё
+Vuelve a los ajustes de fábrica (pregunta antes)	Возвращает стандартные настройки (сначала спросит)
+Ver la bienvenida	Показать приветствие снова
+Elegir otra vez el idioma, las funciones y el aspecto	Заново выбрать язык, функции и вид
+Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).	Календаря нет. В Google Календаре: Настройки › ваш календарь › Закрытый адрес в формате iCal. В Outlook: Календарь › Общие календари › Опубликовать календарь (ICS).
+Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.	Подключено к {host}. Читается каждые 15 минут с этого ПК; чтобы убрать, выключите календарь.
+Sin atajos todavía	Сокращений пока нет
+ y {more} más	 и ещё {more}
+. Se editan en la configuración (Avanzado).	. Меняются в конфигурации (Дополнительно).
+Qué borrar	Что удалить
+Midiendo lo que se puede borrar…	Подсчёт того, что можно удалить…
+El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.	Щит означает, что Windows запросит права администратора. Кэш создаётся заново сам; содержимое корзины потом не вернуть.
+Elegir una carpeta…	Выбрать папку…
+Analiza solo esa carpeta, más rápido que una unidad entera	Анализ только этой папки, быстрее целого диска
+Unidades	Диски
+Analizando… {} archivos, {}	Анализ… файлов: {}, {}
+{} en total	Всего {}
+Lo que más ocupa	Что занимает больше всего
+Buscando las apps que se abren al iniciar…	Поиск приложений в автозагрузке…
+Apagada, la app no se abre sola al iniciar sesión (como en el Administrador de tareas). Puedes abrirla igual cuando quieras.	Если выключить, приложение не откроется само при входе (как в Диспетчере задач). Вы всё равно можете открыть его когда угодно.
+Al iniciar Windows	При запуске Windows
+Ajustes de Windows	Настройки Windows
+Volver atrás	Вернуться назад
+Crear un punto de restauración	Создать точку восстановления
+Una copia del estado de Windows por si algo va mal. Kyse hace una antes del primer ajuste con escudo	Копия состояния Windows на случай сбоя. Kyse делает её перед первой настройкой со щитом
+Apagar un ajuste lo deja como estaba antes de encenderlo: Kyse guarda el valor original de cada cosa que cambia. No se incluyen trucos sin efecto o arriesgados (limpiar la RAM, apagar SysMain, tocar el archivo de paginación).	При выключении всё становится как прежде: Kyse хранит исходное значение всего, что меняет. Бесполезных и рискованных трюков (чистка ОЗУ, отключение SysMain, файл подкачки) здесь нет.
+Con versión nueva	Есть новая версия
+Repetidos	Повторы
+Estado	Состояние
+Restos	Остатки
+Instaladas	Установлено
+Te damos la bienvenida a Kyse	Добро пожаловать в Kyse
+Elige el idioma y los colores. Todo se puede cambiar después en Ajustes.	Выберите язык и цвета. Всё можно изменить потом в Настройках.
+¿Qué quieres usar?	Чем хотите пользоваться?
+Empieza con poco si quieres: las funciones se añaden y se quitan cuando haga falta.	Можно начать с малого: функции добавляются и убираются в любой момент.
+Dale tu aspecto	Настройте под себя
+Los cambios se ven en el escritorio según los haces.	Изменения сразу видны на рабочем столе.
+Todo listo	Всё готово
+El idioma de tu Windows	Язык вашей Windows
+Tus apps en una barra que se amplía bajo el ratón	Ваши приложения на панели, которая увеличивается под мышью
+No entiendo esta regla	Не понимаю это правило
+Regla nueva	Новое правило
+Elige cuándo y qué hacer; se enciende al guardarla	Выберите, когда и что делать; включится при сохранении
+Editar como texto	Изменить как текст
+En la configuración, sección [automations]	В конфигурации, раздел [automations]
+Las reglas encendidas actúan solas; lo que dura se deshace al acabar	Включённые правила действуют сами; всё временное в конце отменяется
+Reglas	Правила
+Aún no hace nada: edítalo para elegir	Пока ничего не делает: измените, чтобы выбрать
+Perfil nuevo	Новый профиль
+Ponle nombre y elige qué cambia mientras esté puesto	Дайте имя и выберите, что меняется, пока он включён
+Volver a poner los de fábrica	Вернуть стандартные
+Trabajo, Juego y Clase	Работа, Игра и Учёба
+Tus perfiles	Ваши профили
+Que se ponga solo	Включать автоматически
+Crea una regla: con un juego abierto, en la wifi del trabajo, por la noche…	Создайте правило: при запущенной игре, в рабочей сети Wi-Fi, ночью…
+Aún no tienes ninguna. Crea una, importa la de alguien o empieza por los ejemplos.	Пока нет ни одной. Создайте свою, импортируйте чужую или начните с примеров.
+Añadir ejemplos	Добавить примеры
+Buscar en la Wikipedia, escribir la fecha y ordenar líneas; apagadas hasta que quieras	Поиск в Википедии, вставка даты и сортировка строк; выключены, пока не понадобятся
+Apagado, no funciona ninguna ni sus atajos	Если выключить, не работает ни одна, как и их сочетания
+Crear una función	Создать функцию
+Abre un archivo con las instrucciones dentro; al guardarlo ya funciona	Открывает файл с инструкцией внутри; работает сразу после сохранения
+Importar	Импорт
+Un archivo .kyse. Si lleva código, lo ves antes de aceptar	Файл .kyse. Если в нём есть код, вы увидите его до согласия
+Abrir la carpeta	Открыть папку
+Un archivo por función	По файлу на функцию
+Tus funciones	Ваши функции
+Ninguna ventana fijada. Pulsa {} en una ventana para dejarla siempre encima.	Закреплённых окон нет. Нажмите {} в окне, чтобы держать его поверх всех.
+Soltar todas	Открепить все
+Vuelven a comportarse como cualquier ventana	Снова ведут себя как обычные окна
+Posición de la isla	Положение острова
+izquierda centro derecha barra de tareas	слева центр справа панель задач
+Versión {APP_VERSION}	Версия {APP_VERSION}
+{title} fijada encima	{title}: закреплено поверх всех
+atajo {}	сочетание {}
+{} función instalar quitar	{} функция установить убрать
+redondeo bordes esquinas forma radio	скругление края углы форма радиус
+barra de tareas opacidad transparencia tinte	панель задач непрозрачность прозрачность оттенок
+dock iconos tamaño ampliación lupa opacidad transparencia	dock значки размер увеличение лупа непрозрачность прозрачность
+{} función propia	{} своя функция
+{sub} perfil modo	{sub} профиль режим
+{} lista funciones	{} набор функции
+{sub} automatización regla	{sub} автоматизация правило
+Quitar la regla	Удалить правило
+Cambiar lo que hace	Изменить действие
+Borrar el perfil	Удалить профиль
+Quitar la función	Удалить функцию
+Compartir la función	Поделиться функцией
+Editar la función	Изменить функцию
+Probar la función	Проверить функцию
+Minimizar	Свернуть
+Restaurar	Восстановить
+Maximizar	Развернуть
+Cerrar	Закрыть
+Ya es el atajo de «{}»	Уже занято: «{}»
+Borrar la búsqueda (Esc)	Очистить поиск (Esc)
+Buscar un ajuste	Найти настройку
+Borrar la búsqueda	Очистить поиск
+Nada coincide con «{}»	Ничего не найдено: «{}»
+Atrás	Назад
+Siguiente	Далее
+Empezar	Начать
+Soltar {app}	Открепить {app}
+Quitar	Убрать
+Instalar	Установить
+Usa las flechas izquierda y derecha	Используйте стрелки влево и вправо
+Pulsa Intro y luego la combinación nueva	Нажмите Enter, а затем новое сочетание
+{APP_NAME}, versión {APP_VERSION}	{APP_NAME}, версия {APP_VERSION}
+Esa tecla no sirve: prueba con una letra, un número o F1–F12	Эта клавиша не подходит: попробуйте букву, цифру или F1–F12
+Otra app ya usa esa combinación: elige otra	Это сочетание уже занято другим приложением: выберите другое
+{} de {}	{} из {}
+Ajustes de {APP_NAME}	Настройки {APP_NAME}
+{} funciones	Функций: {}
+Soltar	Открепить
+Pulsa la combinación nueva. Esc cancela y Retroceso pone la de fábrica	Нажмите новое сочетание. Esc отменяет, Backspace возвращает стандартное
+Otra app ya la usa, así que no funciona: haz clic para cambiarla	Занято другим приложением, поэтому не работает: нажмите, чтобы сменить
+La función está apagada	Функция выключена
+De fábrica: {}	Стандартное: {}
+Esperando teclas…	Жду нажатия…
+Redondeo de las esquinas	Скругление углов
+Tamaño de los iconos	Размер значков
+Ampliación	Увеличение
+Opacidad del fondo	Непрозрачность фона
+Intensidad del color	Насыщенность цвета
+De píldora a casi cuadrada. La isla cambia mientras arrastras	От плашки до почти квадрата. Остров меняется, пока вы двигаете
+En reposo. Si no caben, se encogen solos	В покое. Если не помещаются, уменьшаются сами
+Cuánto crecen bajo el ratón. Al 0 %, nada	Насколько растут под мышью. При 0 % не растут
+Del todo transparente a sólido	От полностью прозрачного до сплошного
+Al 0 % casi no se nota; al 100 %, color sólido	При 0 % едва заметно; при 100 % сплошной цвет
+Duración de los avisos	Длительность уведомлений
+Paso de volumen de la rueda	Шаг громкости колеса
+Avisar por debajo de	Уведомлять ниже
+Espera en la esquina	Ожидание в углу
+Cuánto mantener	Сколько удерживать
+Espera antes de activar	Ожидание перед активацией
+Ignorar clics más seguidos que	Игнорировать нажатия чаще чем
+Ignorar repeticiones más seguidas que	Игнорировать повторы чаще чем
+Cuántos guarda	Сколько хранить
+Separación entre zonas	Промежуток между зонами
+Avisar	Напомнить
+{v} s	{v} с
+Ninguna	Нет
+{} s	{} с
+{v} ms	{v} мс
+{v} elementos	Записей: {v}
+Al empezar	В начале
+{v} min antes	За {v} мин
+Duración	Длительность
+Cuándo cambia	Когда меняется
+Cuenta atrás de	Время таймера
+Duración de la limpieza	Длительность чистки
+Icono	Значок
+Con la isla en la barra	Когда остров на панели задач
+Posición de la píldora	Положение плашки
+En reposo muestra	В покое показывает
+Cómo se abre	Как открывается
+Posición en la pantalla	Положение на экране
+Ocultar solo	Скрывать автоматически
+Modo	Режим
+Color de énfasis	Цвет акцента
+Color del icono	Цвет значка
+Formato del color	Формат цвета
+Zonas	Зоны
+Tecla	Клавиша
+Color	Цвет
+Idioma	Язык
+Perfil	Профиль
+Con el sol	По солнцу
+A las {} y {}	В {} и {}
+Pantalla {}	Экран {}
+Todas	Все
+Ninguno	Нет
+Avisos en la isla	Уведомления в острове
+Utilidades	Утилиты
+La cuenta atrás se ve en la isla	Обратный отсчёт виден в острове
+Lo que suena, avisos y el reloj	Что играет, уведомления и часы
+Rueda: volumen y brillo	Колесо: громкость и яркость
+Sin la isla: píldora de avisos	Без острова: плашка уведомлений
+Mayúsculas, minúsculas, una línea	Заглавные, строчные, одна строка
+Pasar a los auriculares al conectarlos	Сразу включать наушники
+Escribe {} y se cambia	Введите {}, и текст заменится
+Ratón sin aceleración	Мышь без ускорения
+Filtro de clics fantasma	Фильтр ложных нажатий
+Mantener para cerrar apps	Удерживать для закрытия
+Deja el ratón en una esquina	Задержите мышь в углу
+Recortar y fijar ventana	Вырезать и закрепить окно
+Mantén una letra y pulsa Espacio	Удерживайте букву и нажмите Пробел
+Pulsa Ctrl dos veces	Нажмите Ctrl дважды
+Tema	Тема
+Papelera	Корзина
+Iconos	Значки
+Limpiar	Очистить
+Cambiar entre modo claro y oscuro	Переключить светлый и тёмный режим
+Mostrar u ocultar los iconos del escritorio	Показать или скрыть значки рабочего стола
+Modo limpieza: bloquea teclado y ratón	Режим чистки: блокирует клавиатуру и мышь
+Memoria	Память
+Bajada	Загрузка
+Subida	Отдача
+Cargando	Заряжается
+Batería	Батарея
+Ajustes	Настройки
+Reanudar	Возобновить
+Pausar	Пауза
+Salir	Выход
+1 ventana fijada	1 закреплённое окно
+{count} ventanas fijadas	Закреплённых окон: {count}
+Energía y pantalla	Питание и экран
+Fijar ventanas encima	Закрепление окон поверх всех
+Ajustes del ratón y el teclado	Настройки мыши и клавиатуры
+Limpiar enlaces	Очистка ссылок
+Vista previa con Espacio	Предпросмотр Пробелом
+Avisos de descargas	Уведомления о загрузках
+Letra de lo que suena	Текст текущей песни
+Una ventana siempre visible, con un atajo	Окно, которое всегда видно, по сочетанию
+Una parte de una ventana, flotando encima	Часть окна, плавающая сверху
+Arrastra una ventana con Mayús y suéltala en una zona	Перетащите окно с Shift и отпустите в зоне
+Al volver a conectar una pantalla, cada ventana vuelve a donde estaba	При подключении экрана каждое окно возвращается на место
+Un atajo escrito se cambia por un texto	Введённое сокращение заменяется текстом
+Sin aceleración, foco que sigue al ratón y filtros	Без ускорения, фокус за мышью и фильтры
+Mantén una letra para elegir su acento	Удерживайте букву, чтобы выбрать акцент
+Ctrl dos veces señala el puntero	Двойной Ctrl показывает указатель
+Un círculo marca cada clic	Круг отмечает каждое нажатие
+Pega sin formato	Вставляет без форматирования
+Mayúsculas, minúsculas o una línea	Заглавные, строчные или одна строка
+Quita el rastreo de los enlaces copiados	Убирает слежение из скопированных ссылок
+Lo último que copiaste, con búsqueda	Недавно скопированное, с поиском
+Deja archivos en la isla para después	Оставляйте файлы в острове на потом
+Mira un archivo del Explorador sin abrirlo	Смотрите файл в Проводнике, не открывая
+Silencia o reactiva desde cualquier app	Выключает и включает из любого приложения
+Altavoces, auriculares… con un atajo	Колонки, наушники… по сочетанию
+Al conectar unos auriculares, el sonido pasa a ellos	При подключении наушников звук переходит на них
+Que el PC no se suspenda	Чтобы ПК не засыпал
+Claro de día, oscuro de noche	Днём светлая, ночью тёмная
+Un campo que encuentra y hace cualquier cosa de Kyse	Одно поле, которое находит и делает всё в Kyse
+Busca un proceso y ciérralo	Найдите процесс и закройте его
+Una nota flotante que se guarda sola	Плавающая заметка, которая сохраняется сама
+Qué programa no te deja borrar o mover un archivo	Какая программа не даёт удалить или переместить файл
+Una zona de la pantalla, directa al estante de la isla	Область экрана — сразу на полку острова
+Selecciona texto y búscalo, tradúcelo, calcúlalo o cámbialo	Выделите текст: найти, перевести, посчитать или изменить
+Pasa a la siguiente ventana de la app que estás usando, como en Mac	Переходит к следующему окну текущего приложения, как на Mac
+Mantén Ctrl un momento y salen los atajos de la app que tienes delante	Удерживайте Ctrl, и появятся сочетания текущего приложения
+Archivos del PC al móvil con un QR, por la red de casa y sin nube	Файлы с ПК на телефон по QR-коду, через домашнюю сеть и без облака
+Varios archivos a la vez, con vista previa: numerar, reemplazar o añadir texto	Много файлов сразу, с предпросмотром: нумерация, замена или добавление текста
+Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos y apps	Правила «когда случится это, сделай то»: наушники, батарея, игры и приложения
+Copia el color de cualquier punto	Копирует цвет любой точки
+Mide en píxeles	Измеряет в пикселях
+El texto de una imagen, al portapapeles	Текст с изображения — в буфер обмена
+Tema, papelera e iconos en un clic	Тема, корзина и значки в одно нажатие
+Bloquea teclado y ratón para limpiarlos	Блокирует клавиатуру и мышь, чтобы их протереть
+CPU, memoria, red y batería	Процессор, память, сеть и батарея
+Cuenta atrás y pomodoro en la isla	Обратный отсчёт и помодоро в острове
+Música, avisos y estante arriba de la pantalla	Музыка, уведомления и полка вверху экрана
+La isla avisa cuando termina una descarga	Остров сообщает, когда загрузка завершена
+La próxima reunión y cuánto falta	Следующая встреча и сколько до неё
+La letra sincronizada con la canción	Текст песни в такт музыке
+Acciones al llevar el ratón a una esquina	Действия, когда мышь в углу
+Transparente, de un color o de cristal	Прозрачная, цветная или стеклянная
+Tus apps en una barra con ampliación, como en Mac	Ваши приложения на панели с увеличением, как на Mac
+Trabajo, Juego, Clase: varios cambios a la vez, con un clic o con una regla	Работа, Игра, Учёба: несколько изменений сразу, нажатием или правилом
+Crea las tuyas o importa las de otros: enlaces, plantillas y guiones	Создавайте свои или импортируйте чужие: ссылки, шаблоны и скрипты
+Productividad	Продуктивность
+Completo	Всё
+La isla, el buscador, el portapapeles, las capturas y poco más	Остров, поиск, буфер обмена, снимки и немного ещё
+Lo esencial y además ventanas, notas, calendario, texto y archivos	Основное плюс окна, заметки, календарь, текст и файлы
+Todas las funciones de Kyse	Все функции Kyse
+Trabajo	Работа
+Juego	Игра
+Clase	Учёба
+Abajo	Снизу
+A la izquierda	Слева
+A la derecha	Справа
+Nunca	Никогда
+Cuando una ventana lo tapa	Когда его закрывает окно
+Siempre, al apartar el ratón	Всегда, когда мышь отходит
+Dos columnas	Две колонки
+Tres columnas	Три колонки
+Columna central ancha	Широкая средняя колонка
+Una grande y dos apiladas	Одно большое и два малых
+Cuatro cuartos	Четыре четверти
+Dos filas	Два ряда
+Espacio	Пробел
+Ctrl+Espacio	Ctrl+Пробел
+Como Windows	Как в Windows
+Claro	Светлый
+Oscuro	Тёмный
+Azul	Синий
+Turquesa	Бирюзовый
+Verde	Зелёный
+Naranja	Оранжевый
+Rojo	Красный
+Rosa	Розовый
+Morado	Фиолетовый
+Pomodoro ({} + {})	Помодоро ({} + {})
+¡Muchas gracias!	Большое спасибо!
+{} min	{} мин
+{seconds} s	{seconds} с
+Nada	Ничего
+Vista de tareas	Представление задач
+Mostrar el escritorio	Показать рабочий стол
+Menú Inicio	Меню «Пуск»
+Notificaciones	Уведомления
+Bloquear el PC	Заблокировать ПК
+Apagar la pantalla	Выключить экран
+Arriba a la izquierda	Сверху слева
+Arriba a la derecha	Сверху справа
+Abajo a la izquierda	Снизу слева
+Abajo a la derecha	Снизу справа
+Hasta desactivarlo	Пока не выключу
+{} h	{} ч
+{m} min	{m} мин
+Izquierda	Слева
+Centro	Центр
+Derecha	Справа
+Barra	Панель
+Arriba al centro	Сверху по центру
+En la barra de tareas (izquierda)	На панели задач (слева)
+Transparente	Прозрачная
+De un color	Цветная
+Cristal esmerilado	Матовое стекло
+Abajo al centro	Снизу по центру
+A la izquierda de la isla	Слева от острова
+A la derecha de la isla	Справа от острова
+Logo de Kyse	Логотип Kyse
+Rueda	Шестерёнка
+Cuadrícula	Сетка
+Rayo	Молния
+Estrella	Звезда
+Corazón	Сердце
+Casa	Дом
+Tres puntos	Три точки
+Robot	Робот
+Blanco	Белый
+Color de énfasis de Windows	Цвет акцента Windows
+Amarillo	Жёлтый
+Negro	Чёрный
+La hora	Время
+La batería	Батарея
+Vista previa al pasar el ratón	Просмотр при наведении
+Solo con un clic	Только по нажатию
+La principal	Основной
+La que tiene el ratón	Тот, где мышь
+Música	Музыка
+Calendario	Календарь
+Estante	Полка
+Agentes de IA	ИИ-агенты
+Vigilar	Наблюдать
+el archivo está vacío	файл пуст
+Dejar de compartir	Прекратить доступ
+Atajos de {}	Сочетания: {}
+Suelta Ctrl para cerrar	Отпустите Ctrl, чтобы закрыть
+Explorador de archivos	Проводник
+Nueva ventana	Новое окно
+Abrir	Открыть
+Quitar del Dock	Убрать из Dock
+Fijar en el Dock	Закрепить в Dock
+Mostrar en el Explorador	Показать в Проводнике
+Cerrar la ventana	Закрыть окно
+Cerrar las {} ventanas	Закрыть все окна: {}
+Ajustes del Dock…	Настройки Dock…
+el micrófono	микрофон
+la cámara	камеру
+{} usa {what}	{} использует {what}
+{name} conectados	{name}: подключено
+{name} desconectados	{name}: отключено
+{} h {:02}	{} ч {:02}
+{minutes} min	{minutes} мин
+{} archivos	Файлов: {}
+Suéltalo	Отпустите
+Suelta aquí para guardarlo	Отпустите здесь, чтобы сохранить
+Lo sacas luego arrastrándolo	Потом просто перетащите обратно
+1 archivo	1 файл
+Arrastra para sacarlos	Перетащите, чтобы забрать
+y {} más	и ещё {}
+Silencio	Без звука
+No suena nada ahora	Сейчас ничего не играет
+Salida de audio	Устройство вывода
+Sin reuniones en los próximos dos días	В ближайшие два дня встреч нет
+Conecta tu calendario en Ajustes › Dynamic Island	Подключите календарь в Настройки › Dynamic Island
+Midiendo…	Измерение…
+Batería (cargando)	Батарея (заряжается)
+Cuenta atrás	Обратный отсчёт
+Parar	Остановить
+La cuenta atrás se ve en la isla cerrada y avisa con un sonido	Отсчёт виден в закрытом острове и заканчивается звуком
+Arrastra archivos a la isla para dejarlos aquí	Перетащите файлы на остров, чтобы оставить их здесь
+Arrástralos fuera para usarlos	Перетащите наружу, чтобы использовать
+Al móvil	На телефон
+Vaciar	Очистить
+Lo que copies aparecerá aquí	Здесь появится то, что вы скопируете
+No hay sesiones de Claude Code ni Codex de hoy en este PC	Сегодня на этом ПК не было сеансов Claude Code или Codex
+{} tokens	Токенов: {}
+Hoy	Сегодня
+≈ {} $ a precio de API	≈ {} $ по цене API
+trabajando · {}	работает · {}
+(sin texto en la zona)	(в области нет текста)
+Sin cambios desde que empezaste a vigilar	Без изменений с начала наблюдения
+Marca una parte de la pantalla (una barra de progreso, un marcador…)	Выделите часть экрана (полосу загрузки, счёт…)
+y la isla te avisa cuando cambie lo que pone	и остров сообщит, когда текст изменится
+Otra zona	Другая область
+Elegir zona	Выбрать область
+Dejar de vigilar	Прекратить наблюдение
+Kyse en pausa\nAbre el panel para reanudarlo	Kyse на паузе\nОткройте панель, чтобы возобновить
+Ajustes de Kyse	Настройки Kyse
+Ajustes de Kyse\nMantener despierto: activado	Настройки Kyse\nНе давать уснуть: включено
+Ajustes de Kyse\nMantener despierto: quedan {left}	Настройки Kyse\nНе давать уснуть: осталось {left}
+Puesto ahora: elige para quitarlo	Сейчас включён: выберите, чтобы выключить
+Poner este perfil	Включить этот профиль
+Perfil {}	Профиль {}
+Acción rápida	Быстрое действие
+Activado: elige para apagarlo	Включено: выберите, чтобы выключить
+Apagado: elige para activarlo	Выключено: выберите, чтобы включить
+Abrir Ajustes	Открыть Настройки
+Todas las opciones	Все параметры
+Todo vuelve a funcionar como estaba	Всё снова заработает как раньше
+Apaga todo sin cerrar la app	Отключает всё, не закрывая приложение
+Analizar	Анализ
+Otra carpeta…	Другая папка…
+Subir	Вверх
+Actualizar todas	Обновить все
+Buscar	Найти
+Actualizar	Обновить
+Mis carpetas	Мои папки
+Mandar esta copia a la Papelera	Отправить эту копию в корзину
+Más detalles	Подробнее
+Dejar	Оставить
+A la Papelera	В корзину
+Mandar a la Papelera	Отправить в корзину
+marcado	отмечено
+sin marcar	не отмечено
+Marcado: {} en {count} categorías	Отмечено: {}, категорий: {count}
+Analizar {}	Анализировать {}
+Mapa del disco	Карта диска
+Cada bloque mide lo que ocupa	Размер блока — сколько он занимает
+carpeta	папка
+archivo	файл
+se abre al iniciar	в автозагрузке
+no se abre	не открывается
+activado	включено
+desactivado	выключено
+{count} apps con versión nueva	Приложений с новой версией: {count}
+{}: {} a {}	{}: с {} на {}
+{groups} grupos de archivos repetidos, {} de sobra	Групп одинаковых файлов: {groups}, лишнего {}
+{count} copias de {}	Копий {count}: {}
+{count} apps instaladas	Установлено приложений: {count}
+{app} dejó {count} restos, {}	{app}: остатков {count}, {}
+{} rendimiento optimizar	{} производительность оптимизация
+{} limpiar borrar caché	{} очистка удалить кэш
+{} desinstalar quitar	{} удаление убрать
+{} {} salud	{} {} состояние
+Puedes seguir usando el PC mientras tanto	ПК можно пользоваться в это время
+Marca lo que quieras borrar	Отметьте, что хотите удалить
+Nada se borra hasta que pulses Limpiar	Ничего не удаляется, пока вы не нажмёте «Очистить»
+tamaño por saber	размер неизвестен
+Marcado: {total}	Отмечено: {total}
+1 categoría. Lo que esté en uso se salta	1 категория. Занятое пропускается
+{count} categorías. Lo que esté en uso se salta	Категорий: {count}. Занятое пропускается
+Archivo	Файл
+Puedes seguir usando el PC; algunas apps pedirán permiso	ПК можно пользоваться; некоторые приложения запросят разрешение
+Buscando versiones nuevas…	Поиск новых версий…
+Con winget, el gestor de apps de Windows	Через winget, менеджер приложений Windows
+Todo al día	Всё обновлено
+Ninguna app de winget tiene versión nueva	У приложений winget нет новых версий
+1 app tiene versión nueva	Новая версия у 1 приложения
+{count} apps tienen versión nueva	Приложений с новой версией: {count}
+Se actualizan sin ventanas; algunas pedirán permiso	Обновляются без окон; некоторые запросят разрешение
+Busca archivos repetidos	Найти одинаковые файлы
+Ningún archivo repetido	Одинаковых файлов нет
+{} de sobra en {groups} grupos	Лишнего {}, групп: {groups}
+Tarda unos segundos	Займёт несколько секунд
+Discos, batería y temperaturas	Диски, батарея и температуры
+«Más detalles» pide permiso para leer el desgaste y la temperatura de los discos	«Подробнее» запрашивает разрешение прочитать износ и температуру дисков
+Sigue los pasos del desinstalador de la app	Следуйте шагам программы удаления
+Al acabar, Kyse busca las carpetas que dejan y te las enseña	Когда закончите, Kyse найдёт оставшиеся папки и покажет их
+{app} no dejó nada	{app}: остатков нет
+Ni carpetas ni claves del registro	Ни папок, ни ключей реестра
+{app} dejó {count} restos ({})	{app}: остатков {count} ({})
+Las carpetas van a la Papelera; las claves del registro se guardan antes en un .reg	Папки идут в корзину; ключи реестра сначала сохраняются в файл .reg
+Por saber	Неизвестно
+Vacío	Пусто
+{} libres de {}	Свободно {} из {}
+Reproductor multimedia	Проигрыватель мультимедиа
+Busca en lo que copiaste…	Поиск в скопированном…
+Busca un programa…	Найдите программу…
+Programas que lo están usando…	Программы, которые его используют…
+Qué hacer con el texto…	Что сделать с текстом…
+Busca una distribución o escribe un nombre nuevo…	Найдите расстановку или введите новое имя…
+Nombre nuevo: foto #, viaje *, IMG>Playa…	Новое имя: фото #, поездка *, IMG>Пляж…
+¿Cuándo? Elige o escribe un programa…	Когда? Выберите или введите программу…
+Escribe el texto…	Введите текст…
+¿Qué hace este perfil? Elige o escribe qué abrir o avisar…	Что делает профиль? Выберите или введите, что открыть…
+Nombre del perfil…	Имя профиля…
+¿Qué hago? Elige o escribe qué abrir o avisar…	Что сделать? Выберите или введите, что открыть или сообщить…
+Intro: hacerlo   Esc: cerrar	Enter: выполнить   Esc: закрыть
+Intro: pegar   Ctrl+P: fijar   Supr: borrar	Enter: вставить   Ctrl+P: закрепить   Del: удалить
+Intro: cerrar el programa a la fuerza   Esc: salir	Enter: закрыть принудительно   Esc: выйти
+Intro: cerrarlo a la fuerza para soltar el archivo   Esc: salir	Enter: закрыть принудительно, чтобы освободить файл   Esc: выйти
+Intro: colocar las ventanas   Supr: borrar   Esc: cerrar	Enter: расставить окна   Del: удалить   Esc: закрыть
+# número   * nombre de ahora   viejo>nuevo cambia un trozo   Intro: aplicar	# номер   * текущее имя   старое>новое меняет часть   Enter: применить
+Regla nueva, 1 de 2: cuándo   Intro: elegir   Esc: cancelar	Новое правило, 1 из 2: когда   Enter: выбрать   Esc: отмена
+Intro: hacerlo   Esc: cancelar	Enter: выполнить   Esc: отмена
+Intro: añadir o quitar   Esc: listo	Enter: добавить или убрать   Esc: готово
+Intro: guardar   Esc: cancelar	Enter: сохранить   Esc: отмена
+Qué hacer entonces   Intro: guardar la regla   Esc: cancelar	Что тогда сделать   Enter: сохранить правило   Esc: отмена
+Nada coincide	Ничего не найдено
+Aún no has copiado texto (o nada coincide)	Вы ещё не копировали текст (или ничего не найдено)
+Ningún programa coincide	Программа не найдена
+Aún no hay ninguna: escribe un nombre para guardar cómo están ahora	Пока нет ни одной: введите имя, чтобы сохранить текущую
+No hay archivos	Файлов нет
+Escribe algo y pulsa Intro	Введите что-нибудь и нажмите Enter
+…y la pantalla encendida	…и экран включён
+Transformar texto	Преобразовать текст
+Mostrar lo que suena	Показывать, что играет
+Mostrar el volumen al cambiarlo	Показывать громкость при изменении
+Rueda sobre la isla: volumen (Ctrl: brillo)	Колесо над островом: громкость (Ctrl: яркость)
+Avisar de Bloq Mayús y Bloq Num	Сообщать о Caps Lock и Num Lock
+Ajustes…	Настройки…
+Pausar {APP_NAME}	Приостановить {APP_NAME}
+Soltar ventanas fijadas	Открепить закреплённые окна
+Editar configuración…	Изменить конфигурацию…
+Recargar configuración	Перезагрузить конфигурацию
+{APP_NAME} está listo	{APP_NAME} готов
+Descargado: {name}	Загружено: {name}
+Enlace copiado sin rastreo	Ссылка скопирована без слежения
+No pude abrir el registro	Не удалось открыть журнал
+Ajustes exportados	Настройки экспортированы
+No pude exportar los ajustes	Не удалось экспортировать настройки
+No pude guardar los ajustes: se perderán al cerrar Kyse	Не удалось сохранить настройки: они пропадут при закрытии Kyse
+winget no pudo buscar versiones nuevas. ¿Hay conexión?	winget не смог проверить новые версии. Есть подключение?
+Ajustes importados	Настройки импортированы
+Ese archivo no es una configuración de Kyse	Этот файл не является конфигурацией Kyse
+Ajustes de fábrica	Стандартные настройки
+No pude abrir la carpeta	Не удалось открыть папку
+Aún no hay nada que recolocar con estas pantallas	С этими экранами пока нечего расставлять
+Las ventanas ya estaban en su sitio	Окна уже были на своих местах
+1 ventana recolocada	Расставлено 1 окно
+{n} ventanas recolocadas	Расставлено окон: {n}
+«{}» borrada	«{}»: удалено
+Ya no se comparte con el móvil	Доступ с телефона закрыт
+Mayúsculas activadas	Caps Lock включён
+Mayúsculas desactivadas	Caps Lock выключен
+Bloq Num activado	Num Lock включён
+Bloq Num desactivado	Num Lock выключен
+1 ventana vuelve a su sitio	1 окно вернулось на место
+{n} ventanas vuelven a su sitio	Вернулось на место окон: {n}
+Se dejó de compartir: nadie descargó nada en un rato	Доступ закрыт: давно никто ничего не загружал
+Cargando: {p} %	Заряжается: {p} %
+Con batería: {p} %, quedan {}	От батареи: {p} %, осталось {}
+Con batería: {p} %	От батареи: {p} %
+Batería baja: {p} %. Enchufa el portátil	Низкий заряд: {p} %. Подключите ноутбук к сети
+Mantener despierto: terminó el tiempo	Не давать уснуть: время вышло
+Despierto mientras {name} esté abierto	Не спит, пока открыто: {name}
+Sonido por {name}	Звук через {name}
+Modo claro	Светлый режим
+Modo oscuro	Тёмный режим
+Perfil {name}	Профиль {name}
+Perfil {name} quitado	Профиль {name} выключен
+No hay ninguna distribución «{name}»	Нет расстановки «{name}»
+Se borra el perfil «{}».	Профиль «{}» будет удалён.
+Cambiar el nombre a	Переименовать в
+Crear el perfil	Создать профиль
+Cambiar el nombre	Переименовать
+Cambiar el icono	Сменить значок
+Pasa al siguiente	Переходит к следующему
+Quitar «{}»	Убрать «{}»
+Lo hace ahora	Выполняет сейчас
+Se quitan {n} funciones: {list}.\n\nSus ajustes se guardan y puedes volver a instalarlas cuando quieras. ¿Seguir?	Будет убрано функций: {n} ({list}).\n\nИх настройки сохранятся, и вы сможете установить их снова когда угодно. Продолжить?
+Lista «{}»	Набор «{}»
+Lista «{}» en uso	Набор «{}» используется
+«{}»: las ventanas ya estaban así	«{}»: окна уже так стоят
+«{}»: 1 ventana colocada	«{}»: расставлено 1 окно
+«{}»: {n} ventanas colocadas	«{}»: расставлено окон: {n}
+ ({missing} sin abrir)	 (не открыто: {missing})
+Configuración recargada	Конфигурация перезагружена
+Vista previa	Предпросмотр
+Elige qué carpeta analizar	Выберите папку для анализа
+El archivo tiene un error: sigue la configuración de antes	В файле ошибка: остаётся прежняя конфигурация
+No pude cambiar el inicio con Windows	Не удалось изменить автозапуск с Windows
+Mantener despierto: activado	Не давать уснуть: включено
+Despierto durante {}	Не спит: {}
+Mantener despierto: desactivado	Не давать уснуть: выключено
+Temporizador parado	Таймер остановлен
+TranslucentTB está abierto: cierra uno de los dos	Открыт TranslucentTB: закройте одно из двух
+Cerrando {name}	Закрывается: {name}
+{name} corre como administrador	{name} работает от имени администратора
+{name}: siempre encima	{name}: всегда поверх всех
+{name}: ya no está fijada	{name}: больше не закреплено
+1 ventana soltada	Откреплено 1 окно
+{n} ventanas soltadas	Откреплено окон: {n}
+Soltar ventanas fijadas ({n})	Открепить закреплённые окна ({n})
+{} ya lo usa otra app: cámbialo en Ajustes › Atajos	{} уже занято другим приложением: смените в Настройки › Сочетания
+{} atajos ya los usa otra app: cámbialos en Ajustes › Atajos	Занято другими приложениями сочетаний: {}. Смените их в Настройки › Сочетания
+No pude cambiar la barra de tareas	Не удалось изменить панель задач
+Reanudar {APP_NAME}	Возобновить {APP_NAME}
+{APP_NAME} (en pausa)	{APP_NAME} (на паузе)
+{APP_NAME} vuelve a funcionar	{APP_NAME} снова работает
+El historial no está disponible	История недоступна
+Selecciona archivos en el Explorador	Выделите файлы в Проводнике
+Copiada a las {}, {size}	Скопировано в {}, {size}
+{chars} caracteres en {lines} líneas	Символов: {chars}, строк: {lines}
+{chars} caracteres	Символов: {chars}
+No pude leer los procesos	Не удалось прочитать процессы
+{} (PID {}){memory}	{} (PID {}){memory}
+{title}, hasta las {}	{title}, до {}
+{title}, en {minutes} min	{title}, через {minutes} мин
+{title}, a las {}	{title}, в {}
+{} {minutes} min	{} {minutes} мин
+{}: faltan {} min	{}: осталось {} мин
+(sin texto)	(без текста)
+Cambió la zona vigilada: {shown}	Наблюдаемая область изменилась: {shown}
+Copia primero la dirección iCal del calendario	Сначала скопируйте iCal-адрес календаря
+Calendario conectado	Календарь подключён
+Selecciona texto primero	Сначала выделите текст
+Selecciona un archivo en el Explorador	Выделите файл в Проводнике
+{} elementos	Элементов: {}
+No pude ver quién usa {what}	Не удалось узнать, кто использует {what}
+Ningún programa está usando {what}	Ни одна программа не использует {what}
+Servicio de Windows	Служба Windows
+Programa	Программа
+{kind} (PID {}) usando {what}	{kind} (PID {}) использует {what}
+{name} cerrado	Закрыто: {name}
+No pude cerrar {name}	Не удалось закрыть {name}
+{} no se puede usar: lo tiene otra app o no es válido	{} использовать нельзя: занято другим приложением или недопустимо
+Está mal escrita: {err}	В ней ошибка: {err}
+{} ({} de {total})	{} ({} из {total})
+No pude crear la función	Не удалось создать функцию
+«{name}» importada	«{name}» импортирована
+No la puedo importar: {err}	Импорт невозможен: {err}
+No pude añadir los ejemplos	Не удалось добавить примеры
+No pude abrir el archivo	Не удалось открыть файл
+Copia guardada: mándala a quien quieras	Копия сохранена: отправьте её кому угодно
+No pude guardar la copia	Не удалось сохранить копию
+No pude abrir la configuración	Не удалось открыть конфигурацию
+Poner el perfil {}	Включить профиль {}
+Mientras dure	Пока это длится
+Ventanas como en «{}»	Окна как в «{}»
+Función propia	Своя функция
+Con este programa abierto:	Когда открыта эта программа:
+También vale time:22:00-07:00, battery<30, screens:2, network:<nombre> o usb:<nombre>	Можно и так: time:22:00-07:00, battery<30, screens:2, network:<имя> или usb:<имя>
+Abrir o avisar:	Открыть или сообщить:
+Un enlace, un programa o una ruta se abre; cualquier otro texto sale como aviso	Ссылка, программа или путь откроются; любой другой текст появится как уведомление
+Regla quitada: no le quedaba nada que hacer	Правило удалено: ему больше нечего делать
+Regla guardada	Правило сохранено
+Guardar cómo están ahora como	Сохранить текущую расстановку как
+Si ya hay una con ese nombre, se cambia	Если такая уже есть, она заменится
+{} ventanas: {}	Окон {}: {}
+«{}» guardada con {} ventanas	«{}» сохранена, окон: {}
+1 nombre cambiado	Изменено 1 имя
+{n} nombres cambiados	Изменено имён: {n}
+Activa «Pasar al móvil» en Ajustes	Включите «Отправить на телефон» в Настройках
+No pude abrir la nota	Не удалось открыть заметку
+Pomodoro: {} min de trabajo	Помодоро: {} мин работы
+Temporizador: {}	Таймер: {}
+Temporizador: se acabó el tiempo	Таймер: время вышло
+Descanso de {} min	Перерыв {} мин
+A trabajar: pomodoro {} de {} min	За работу: помодоро {}, {} мин
+Descanso	Перерыв
+la app	приложение
+Mantén {} para cerrar {name}	Удерживайте {}, чтобы закрыть {name}
+Micrófono silenciado	Микрофон выключен
+Micrófono activado	Микрофон включён
+No encuentro un micrófono	Микрофон не найден
+Solo hay una salida de audio	Только одно устройство вывода
+No pude cambiar la salida de audio	Не удалось сменить устройство вывода
+No pude cambiar el tema	Не удалось сменить тему
+Iconos del escritorio visibles	Значки рабочего стола показаны
+Iconos del escritorio ocultos	Значки рабочего стола скрыты
+No encuentro el escritorio	Рабочий стол не найден
+Activa primero la ventana que quieres recortar	Сначала активируйте окно, которое хотите вырезать
+Resaltar clics activado	Подсветка нажатий включена
+Resaltar clics desactivado	Подсветка нажатий выключена
+No pude copiar al portapapeles	Не удалось скопировать в буфер обмена
+No encontré texto en esa zona	В этой области нет текста
+Texto copiado ({n} caracteres)	Текст скопирован (символов: {n})
+{text} copiado	{text}: скопировано
+Vigilando la zona: te aviso cuando cambie	Наблюдаю за областью: сообщу об изменениях
+Captura en el estante: arrástrala donde quieras	Снимок на полке: перетащите его куда угодно
+Captura guardada en Imágenes › Capturas de Kyse	Снимок сохранён в Изображения › Снимки Kyse
+No pude guardar la captura	Не удалось сохранить снимок
+{text} px copiado	{text} px скопировано
+Recorte fijado. Doble clic trae la ventana original	Фрагмент закреплён. Двойное нажатие вернёт исходное окно
+Modo limpieza terminado	Режим чистки завершён
+{name}: queda {level} % de batería	{name}: осталось {level} % заряда
+Imagen de {} × {}	Изображение {} × {}
+Accesorio	Аксессуар
+sin proyecto	без проекта
+Dispositivo de audio	Аудиоустройство
+Con auriculares puestos	С подключёнными наушниками
+Con cable o Bluetooth, al ser la salida de audio	Проводные или Bluetooth, если звук идёт в них
+Con un juego o vídeo a pantalla completa	С игрой или видео на весь экран
+Mientras tape toda la pantalla	Пока занимает весь экран
+Por la noche	Ночью
+De {from} a {to}	С {from} до {to}
+En horario de trabajo	В рабочее время
+Con dos pantallas	С двумя экранами
+Al conectar la segunda	При подключении второго
+Con una memoria USB conectada	С подключённой флешкой
+También un disco externo	И внешний диск тоже
+Al volver tras 10 minutos fuera	Когда вы вернулись через 10 минут
+En cuanto tocas el ratón o el teclado	Как только тронете мышь или клавиатуру
+Tras 10 minutos sin tocar el PC	После 10 минут без действий
+Hasta que vuelvas	Пока вы не вернётесь
+Con la batería por debajo del 20 %	Когда заряд ниже 20 %
+Sin el cargador	Без зарядки
+Con el cargador enchufado	С подключённой зарядкой
+En la red «{name}»	В сети «{name}»
+Conectada ahora	Подключена сейчас
+Con {name} abierto	Когда открыто: {name}
+Está abierto ahora	Сейчас открыто
+Con «{name}» conectado	Когда подключено «{name}»
+Conectado ahora	Подключено сейчас
+No molestar mientras dure	Не беспокоить, пока это длится
+Silenciar el sonido	Выключить звук
+Vuelve como estaba al acabar	В конце всё вернётся как было
+Mantener despierto el PC	Не давать ПК уснуть
+Sin transparencias ni animaciones	Без прозрачности и анимаций
+Para que el PC vaya más suelto mientras dure	Чтобы ПК на это время работал плавнее
+Esconder la isla	Скрыть остров
+Esconder el Dock	Скрыть Dock
+Barra de tareas normal	Обычная панель задач
+Sin transparencia mientras dure	Без прозрачности на это время
+Volumen al 30 %	Громкость 30 %
+Una vez, al empezar	Один раз, в начале
+Volumen al 60 %	Громкость 60 %
+Abrir {name}	Открыть {name}
+Cambia el patrón para seguir	Измените шаблон, чтобы продолжить
+Intro: cambiar el nombre	Enter: переименовать
+Intro: cambiar el nombre a los {n}	Enter: переименовать все ({n})
+La extensión no cambia; para volver atrás, aplica otro patrón	Расширение не меняется; чтобы вернуть, примените другой шаблон
+Antes: {old}	Было: {old}
+Sin cambios	Без изменений
+No pude cambiar el nombre: {e}	Не удалось переименовать: {e}
+ya existe {}	{} уже существует
+{} en {} min	{} через {} мин
+Empieza: {}	Начинается: {}
+Ahora, hasta las {}	Сейчас, до {}
+Hoy {range}	Сегодня {range}
+Mañana {range}	Завтра {range}
+Lun	Пн
+Mar	Вт
+Mié	Ср
+Jue	Чт
+Vie	Пт
+Sáb	Сб
+Dom	Вс
+Reunión	Встреча
+Capturas de Kyse	Снимки Kyse
+crear {}	создать {}
+captura vacía	пустой снимок
+Captura {:04}-{:02}-{:02} {:02}.{:02}.{:02}	Снимок {:04}-{:02}-{:02} {:02}.{:02}.{:02}
+guardar {}	сохранить {}
+Modo limpieza: teclado y ratón bloqueados.\nQuedan {left} s. Para salir antes, mantén pulsados los dos Ctrl.	Режим чистки: клавиатура и мышь заблокированы.\nОсталось {left} с. Чтобы выйти раньше, удерживайте обе клавиши Ctrl.
+Configuración de Kyse	Конфигурация Kyse
+Todos los archivos	Все файлы
+escribir {path}	записать {path}
+leer {path}	прочитать {path}
+Restablecer {APP_NAME}	Сбросить {APP_NAME}
+Recorte	Фрагмент
+Recorte de {text}	Фрагмент: {text}
+La ventana ya no está abierta	Окно уже закрыто
+La zona no está sobre la ventana activa	Область не над активным окном
+el archivo es demasiado grande	файл слишком большой
+no encuentro la función «{name}»	функция «{name}» не найдена
+«{name}» se llama a sí misma	«{name}» вызывает саму себя
+no pude leer el archivo	не удалось прочитать файл
+escribir {id}	записать {id}
+Mi función	Моя функция
+Importar una función	Импорт функции
+Funciones de Kyse	Функции Kyse
+\nAtajo: {}.	\nСочетание: {}.
+\nUsa otras funciones, que también tendrás que tener: {}.	\nИспользует другие функции, они тоже понадобятся: {}.
+\n\nPodrá hacer en tu PC lo mismo que tú: impórtala solo si te fías de quien la hizo. Este es su código:\n\n	\n\nОна сможет делать на вашем ПК всё, что можете вы: импортируйте, только если доверяете автору. Вот её код:\n\n
+\n\n(No cabe entero: son {} líneas. Mira el archivo antes de aceptar.)	\n\n(Не помещается целиком: строк {}. Посмотрите файл, прежде чем соглашаться.)
+\n\n¿Importarla?	\n\nИмпортировать?
+{}: hecho, sin resultado	{}: готово, без результата
+{}: copiado	{}: скопировано
+no pude abrirlo	не удалось открыть
+No hay texto en el portapapeles	В буфере обмена нет текста
+no pude preparar el guion ({e})	не удалось подготовить скрипт ({e})
+no encuentro {}: ¿está instalado?	{} не найден: он установлен?
+tardaba más de {} s y lo paré	выполнялось дольше {} с и было остановлено
+el guion falló	скрипт завершился с ошибкой
+{h} h	{h} ч
+{h} h {m} min	{h} ч {m} мин
+la copia de administrador no dejó resultado	копия с правами администратора не вернула результат
+Archivos temporales	Временные файлы
+Papelera de reciclaje	Корзина
+Caché de Google Chrome	Кэш Google Chrome
+Caché de Microsoft Edge	Кэш Microsoft Edge
+Caché de Brave	Кэш Brave
+Caché de Firefox	Кэш Firefox
+Caché de sombreadores	Кэш шейдеров
+Caché de miniaturas	Кэш миниатюр
+Informes de errores	Отчёты об ошибках
+Temporales de Windows	Временные файлы Windows
+Descargas de Windows Update	Загрузки Центра обновления Windows
+Optimización de distribución	Оптимизация доставки
+Volcados de memoria del sistema	Дампы памяти системы
+Componentes de Windows antiguos	Старые компоненты Windows
+Los de tu usuario que llevan más de un día	Файлы вашего пользователя старше суток
+Lo que ya borraste. Después no se puede recuperar	То, что вы уже удалили. Потом не вернуть
+Imágenes y código de webs guardados. No toca historial, cookies ni contraseñas	Сохранённые картинки и код сайтов. История, cookie и пароли не затрагиваются
+Imágenes y código de webs guardados. No toca historial ni contraseñas	Сохранённые картинки и код сайтов. История и пароли не затрагиваются
+De DirectX y la tarjeta gráfica; los juegos los rehacen la primera vez	DirectX и видеокарты; игры создадут их при первом запуске
+Las vistas previas del Explorador; las que esté usando se saltan	Миниатюры Проводника; занятые пропускаются
+Volcados e informes de apps que se cerraron solas	Дампы и отчёты аварийно закрытых приложений
+Temporales de Windows y de instaladores, de más de un día	Временные файлы Windows и установщиков старше суток
+Actualizaciones ya instaladas; Windows baja otra vez lo que le falte	Уже установленные обновления; недостающее Windows загрузит снова
+Trozos de actualizaciones para compartir con otros PC	Части обновлений для передачи другим ПК
+Informes de pantallazos azules y errores de Windows	Отчёты о синих экранах и ошибках Windows
+Versiones viejas de actualizaciones (DISM). Tarda unos minutos	Старые версии обновлений (DISM). Займёт несколько минут
+Unidad extraíble	Съёмный диск
+Disco local	Локальный диск
+Windows no contestó. Prueba otra vez en un momento.	Windows не ответила. Попробуйте чуть позже.
+Bien	Хорошо
+Con avisos	С предупреждениями
+Mal: copia tus archivos	Плохо: скопируйте свои файлы
+Disco duro	Жёсткий диск
+Disco	Диск
+{kind} {} de {}	{kind} {}, {}
+, gastado un {w} %	, износ {w} %
+, a {t} °C	, {t} °C
+, {h} horas encendido	, часов работы: {h}
+, sin errores de lectura	, без ошибок чтения
+, {e} errores de lectura	, ошибок чтения: {e}
+Le caben {} Wh de los {} Wh que traía	Вмещает {} Вт·ч из исходных {} Вт·ч
+; {c} ciclos de carga	; циклов заряда: {c}
+{pct} % de capacidad	{pct} % ёмкости
+Temperatura	Температура
+Temperatura, zona {}	Температура, зона {}
+Muy alta: revisa que no tenga el aire tapado	Очень высокая: проверьте, не закрыта ли вентиляция
+Lo que mide la placa base	Данные материнской платы
+{c:.0} °C	{c:.0} °C
+No se pudo abrir PowerShell: {e}	Не удалось открыть PowerShell: {e}
+En Documentos, Descargas, Imágenes, Vídeos, Música y Escritorio	В папках Документы, Загрузки, Изображения, Видео, Музыка и Рабочий стол
+Búsqueda parada.	Поиск остановлен.
+Kyse no manda a la Papelera archivos de Windows ni de programas.	Kyse не отправляет в корзину файлы Windows и программ.
+Leyendo el desgaste y la temperatura de los discos…	Чтение износа и температуры дисков…
+No se leyó: hace falta dar permiso.	Не прочитано: нужно разрешение.
+No se pudo: {e}	Не удалось: {e}
+Quitando los restos…	Удаление остатков…
+Análisis parado.	Анализ остановлен.
+Creando el punto de restauración…	Создание точки восстановления…
+Punto de restauración creado.	Точка восстановления создана.
+Windows no hizo el punto de restauración (solo deja uno al día).	Windows не создала точку восстановления (можно одну в день).
+No se hizo: hace falta dar permiso.	Не выполнено: нужно разрешение.
+Liberados {}.	Освобождено: {}.
+Hecho.	Готово.
+ {} archivos en uso se dejaron.	 Осталось занятых файлов: {}.
+«{}» no se mandó a la Papelera.	«{}»: не удалось отправить в корзину.
+«{}» está en la Papelera ({}).	«{}»: в корзине ({}).
+1 app puesta al día.	Обновлено 1 приложение.
+{d} apps puestas al día.	Обновлено приложений: {d}.
+No se pudieron actualizar: {f}. Puede que estén abiertas: ciérralas y vuelve a probar.	Не удалось обновить: {f}. Возможно, они открыты: закройте и попробуйте снова.
+{d} actualizadas; {f} no se pudieron (quizá estaban abiertas).	Обновлено: {d}; не удалось: {f} (возможно, были открыты).
+En {}	В {}
+«{name}» no se mandó a la Papelera.	«{name}»: не удалось отправить в корзину.
+«{name}» está en la Papelera.	«{name}»: в корзине.
+Este PC no da el desgaste ni la temperatura de sus discos.	Этот ПК не сообщает износ и температуру дисков.
+Restos quitados ({removed}). Las carpetas están en la Papelera.	Остатки удалены ({removed}). Папки в корзине.
+Se quitaron {removed}; {f} no se pudieron (quizá estaban en uso o dijiste que no).	Удалено: {removed}; не удалось: {f} (возможно, заняты или вы отказались).
+{} carpetas sin permiso no se cuentan (son de Windows u otros usuarios).	Папки без доступа не учтены: {} (принадлежат Windows или другим пользователям).
+Nada analizado	Анализа ещё не было
+Buscando repetidos… {} archivos vistos	Поиск повторов… просмотрено файлов: {}
+{}, versión {}	{}, версия {}
+Versión {}	Версия {}
+Preguntando a Windows…	Запрос к Windows…
+Leyendo las apps instaladas…	Чтение установленных приложений…
+Desinstalando…	Удаление…
+Desinstalando {}…	Удаление {}…
+{} sigue instalada. Si cancelaste el desinstalador, no pasa nada.	{} всё ещё установлено. Если вы отменили удаление, всё в порядке.
+Actualizando…	Обновление…
+Actualizando {}…	Обновление {}…
+Actualizando {} de {total}: {}…	Обновление {} из {total}: {}…
+Actualizada a {}	Обновлено до {}
+No se pudo actualizar	Не удалось обновить
+Limpiando…	Очистка…
+{} está abierto: ciérralo para limpiarlo.	{}: открыто, закройте для очистки.
+Lo de Windows no se limpió: hace falta dar permiso.	Часть Windows не очищена: нужно разрешение.
+Lo de Windows no se limpió: {e}	Часть Windows не очищена: {e}
+Kyse no manda a la Papelera carpetas de Windows ni de programas.	Kyse не отправляет в корзину папки Windows и программ.
+Encendiendo {}…	Включение: {}…
+Apagando {}…	Выключение: {}…
+No se cambió: hace falta dar permiso.	Не изменено: нужно разрешение.
+No se pudo cambiar {}.	Не удалось изменить: {}.
+Aplicando «{}»…	Применение «{}»…
+Deshaciendo «{}»…	Отмена «{}»…
+«{}» no se pudo cambiar del todo.	«{}»: удалось изменить не полностью.
+«{}» aplicado. Apágalo para dejarlo como antes.	«{}»: применено. Выключите, чтобы вернуть как было.
+«{}» quedó como estaba.	«{}»: снова как было.
+La app	Приложение
+«Finalizar tarea» en la barra de tareas	«Снять задачу» на панели задач
+Clic derecho en una app de la barra para cerrarla aunque no responda	Правая кнопка на приложении закрывает его, даже если оно не отвечает
+Sin apps en segundo plano	Без фоновых приложений
+Las apps de la Tienda no siguen funcionando cuando las cierras	Приложения из Store не работают после закрытия
+Efectos visuales al mínimo	Минимум визуальных эффектов
+Sin sombras, fundidos ni animaciones de menús y ventanas. Las de Kyse siguen	Без теней, затухания и анимаций меню и окон. Анимации Kyse остаются
+Plan de alto rendimiento	Высокая производительность
+El procesador baja menos de velocidad. En un portátil gasta más batería	Процессор меньше замедляется. На ноутбуке тратит больше заряда
+Sin anuncios ni sugerencias	Без рекламы и предложений
+Quita apps sugeridas, consejos de Inicio y el identificador de publicidad	Убирает предложенные приложения, советы в «Пуске» и рекламный идентификатор
+Menos telemetría	Меньше телеметрии
+Windows manda a Microsoft lo mínimo y no guarda tu historial de actividad	Windows отправляет Microsoft минимум и не хранит журнал действий
+Sin compartir actualizaciones	Не раздавать обновления
+Windows Update no sube trozos de actualizaciones a otros PC por internet	Центр обновления не отправляет части обновлений другим ПК через интернет
+Quitar la hibernación	Убрать гибернацию
+Libera hiberfil.sys (varios GB del disco). Se pierde el inicio rápido	Освобождает hiberfil.sys (несколько ГБ). Быстрый запуск пропадёт
+No se desinstaló: hace falta dar permiso.	Не удалено: нужно разрешение.
+No se pudo abrir el desinstalador: {}	Не удалось открыть программу удаления: {}
+winget no está instalado (viene con el Instalador de aplicación de la Tienda)	winget не установлен (входит в «Установщик приложений» из Store)
+{details}      {} de {}	{details}      {} из {}
+1 elemento	1 элемент
+{n} elementos	Элементов: {n}
+modificado el {date}	изменён {date}
+{bytes} bytes	{bytes} байт
+← → cambiar   Intro abrir   Esc cerrar	← → сменить   Enter открыть   Esc закрыть
+Intro abrir   Esc cerrar	Enter открыть   Esc закрыть
+El archivo está vacío	Файл пуст
+No hay vista previa para este archivo	Для этого файла нет предпросмотра
+La ventana	Окно
+Ventana	Окно
+la ventana	окно
+Bloc de notas	Блокнот
+No pude capturar la pantalla	Не удалось сделать снимок экрана
+No pude abrir la pantalla congelada	Не удалось открыть застывший экран
+Arrastra para elegir la zona. Esc cancela.	Перетащите, чтобы выбрать область. Esc отменяет.
+Haz clic para copiar el color. Esc cancela.	Нажмите, чтобы скопировать цвет. Esc отменяет.
+Señala un hueco o arrastra una zona; el clic copia la medida. Esc cancela.	Наведите на промежуток или выделите область; нажатие копирует размер. Esc отменяет.
+Marca la parte de la ventana que quieres fijar. Esc cancela.	Выделите часть окна, которую закрепить. Esc отменяет.
+Arrastra para elegir la zona de la captura. Esc cancela.	Перетащите, чтобы выбрать область снимка. Esc отменяет.
+Marca la zona que quieres vigilar. Esc cancela.	Выделите область для наблюдения. Esc отменяет.
+No pude capturar la zona	Не удалось снять область
+Elige archivos (las carpetas no se pueden pasar)	Выберите файлы (папки отправить нельзя)
+{count} archivos	Файлов: {count}
+Escanéalo con la cámara del móvil (misma wifi)	Отсканируйте камерой телефона (та же сеть Wi-Fi)
+No encontrado	Не найдено
+Archivos desde el PC	Файлы с ПК
+Toca uno para descargarlo.	Нажмите на файл, чтобы загрузить.
+Abrir el enlace	Открыть ссылку
+Escribir un correo	Написать письмо
+Copiar el resultado	Копировать результат
+Buscar en la web	Искать в интернете
+Traducir	Перевести
+Al {}, con Google Traductor	Язык: {}, через Google Переводчик
+Preguntar a Claude	Спросить Claude
+Se abre claude.ai con el texto escrito	Открывает claude.ai с готовым текстом
+MAYÚSCULAS	ЗАГЛАВНЫЕ
+Cambia el texto seleccionado	Меняет выделенный текст
+minúsculas	строчные
+Tipo Título	Как В Заголовке
+En una sola línea	В одну строку
+Copiar sin formato	Копировать без форматирования
+Queda en el portapapeles	Останется в буфере обмена
+1 palabra, {chars} caracteres	1 слово, символов: {chars}
+{words} palabras, {chars} caracteres	Слов: {words}, символов: {chars}
+Del texto seleccionado	Выделенного текста
+español	испанский
+inglés	английский
+portugués	португальский
+francés	французский
+alemán	немецкий
+italiano	итальянский
+catalán	каталанский
+ruso	русский
+chino	китайский
+japonés	японский
+idioma de Windows	язык Windows
+{r} copiado	{r}: скопировано
+Copiado sin formato	Скопировано без форматирования
+Cambió hace un momento	Изменилось только что
+Cambió hace 1 min	Изменилось 1 мин назад
+Cambió hace {m} min	Изменилось {m} мин назад
+Con la salida de audio «{name}»	С устройством вывода «{name}»
+Con la batería por debajo del {n} %	Когда заряд ниже {n} %
+Con una sola pantalla	С одним экраном
+Con {n} pantallas	Когда экранов: {n}
+Tras un minuto sin tocar el PC	После минуты без действий
+Tras {n} minutos sin tocar el PC	Без действий, мин: {n}
+Al volver tras un minuto fuera	Когда вы вернулись через минуту
+Al volver tras {n} minutos fuera	Когда вы вернулись, спустя мин: {n}
+modo concentración	режим фокуса
+sin el Dock	без Dock
+sin la isla	без острова
+barra de tareas normal	обычная панель задач
+sin transparencias ni animaciones	без прозрачности и анимаций
+sin sonido	без звука
+PC despierto	ПК не спит
+modo claro	светлый режим
+modo oscuro	тёмный режим
+perfil «{name}»	профиль «{name}»
+abrir {what}	открыть {what}
+avisar «{text}»	сообщить «{text}»
+volumen al {v} %	громкость {v} %
+tu función «{id}»	ваша функция «{id}»
+ventanas como en «{name}»	окна как в «{name}»
+, 	, 
+Escribe cómo quieres que se llamen	Введите, как их назвать
+Algún archivo se quedaría sin nombre	Какой-то файл останется без имени
+Un nombre no puede llevar \\ / : * ? " < > |	Имя не может содержать \\ / : * ? " < > |
+Dos archivos se llamarían «{}»	Два файла получили бы имя «{}»
+Ya hay algo que se llama «{name}»	Имя «{name}» уже занято
+«script» está vacío	«script» пуст
+no dice qué hacer: pon «open», «text», «script» o «function»	не указано, что делать: используйте «open», «text», «script» или «function»
+solo puede llevar uno: «open», «text», «script» o «function»; para hacer varios, usa [[steps]]	можно только одно: «open», «text», «script» или «function»; для нескольких используйте [[steps]]
+«language» solo vale con «script»	«language» работает только со «script»
+le falta el nombre («name»)	не хватает имени («name»)
+lo que hace va dentro de los [[steps]] o fuera, no en los dos sitios	действие указывается внутри [[steps]] или снаружи, но не там и там
+tiene demasiados pasos: caben {max}	слишком много шагов: не больше {max}
+paso {n}: {err}	шаг {n}: {err}
+el icono «{code}» no es un código de Segoe Fluent Icons, como E721	значок «{code}» — не код Segoe Fluent Icons, такой как E721
+Abre {name}	Открывает {name}
+Escribe un texto	Вводит текст
+Ejecuta código de {language}	Выполняет код {language}
+Hace «{name}»	Выполняет «{name}»
+pide demasiados datos: caben {max}	запрашивает слишком много значений: не больше {max}
+«{name}» no vale como nombre en «ask»: usa letras sin tilde, números y _	«{name}» не подходит как имя в «ask»: латинские буквы, цифры и _
+«{name}» ya está cogido: usa otro nombre en «ask»	«{name}» уже занято: возьмите другое имя в «ask»
+«open» está vacío	«open» пуст
+los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»	поля вида {text} работают только в ссылках, как https://…; чтобы передать их программе, используйте «script»
+{text} tiene que ir detrás de la dirección: https://web.com/{text}	{text} должно идти после адреса: https://web.com/{text}
+no conozco «{quoted}»	неизвестно: «{quoted}»
+le falta «{quoted}»	не хватает «{quoted}»
+«{quoted}» está dos veces	«{quoted}» встречается дважды
+«{quoted}» no es una opción válida	«{quoted}» — недопустимый вариант
+no se entiende (¿faltan comillas?)	непонятно (не хватает кавычек?)
+línea {line}: {what}	строка {line}: {what}
+Pestañas	Вкладки
+Pestaña nueva	Новая вкладка
+Cerrar pestaña	Закрыть вкладку
+Volver a abrir la cerrada	Вернуть закрытую
+Pestaña siguiente	Следующая вкладка
+Ir a esa pestaña	Перейти к этой вкладке
+Última pestaña	Последняя вкладка
+Página	Страница
+Ir a la barra de direcciones	К адресной строке
+Buscar en la página	Найти на странице
+Recargar	Обновить страницу
+Guardar en favoritos	В избранное
+Tamaño normal	Обычный размер
+Ventana nueva	Новое окно
+Ventana privada	Приватное окно
+Historial	История
+Herramientas de desarrollo	Инструменты разработчика
+Moverse	Перемещение
+Carpeta de arriba	Папка выше
+Escribir una ruta	Ввести путь
+Carpeta nueva	Новая папка
+Propiedades	Свойства
+Copiar como ruta	Копировать как путь
+Borrar sin papelera	Удалить мимо корзины
+Deshacer	Отменить
+Vista	Вид
+Panel de vista previa	Область просмотра
+Detalles	Таблица
+Pantalla completa	Полный экран
+Abrir archivo	Открыть файл
+Paleta de comandos	Палитра команд
+Barra lateral	Боковая панель
+Editar	Правка
+Siguiente coincidencia	Следующее совпадение
+Mover la línea	Переместить строку
+Duplicar la línea	Дублировать строку
+Borrar la línea	Удалить строку
+Comentar	Закомментировать
+Dar formato	Форматировать
+Código	Код
+Ir a la definición	К определению
+Referencias	Ссылки
+Arreglos rápidos	Быстрые исправления
+Buscar en todo	Искать везде
+Texto	Текст
+Negrita	Полужирный
+Cursiva	Курсив
+Subrayado	Подчёркнутый
+Pegar solo el texto	Вставить только текст
+Mayúsculas y minúsculas	Сменить регистр
+Documento	Документ
+Guardar	Сохранить
+Guardar como	Сохранить как
+Reemplazar	Заменить
+Imprimir	Печать
+Deshacer / rehacer	Отменить / вернуть
+Celdas	Ячейки
+Editar la celda	Изменить ячейку
+Salto de línea en la celda	Перенос строки в ячейке
+Fecha de hoy	Сегодняшняя дата
+Formato de celdas	Формат ячеек
+Autosuma	Автосумма
+Fijar la referencia ($)	Закрепить ссылку ($)
+Hasta el final de los datos	До конца данных
+Celda A1	Ячейка A1
+Hoja siguiente	Следующий лист
+Columna entera	Весь столбец
+Fila entera	Вся строка
+Datos	Данные
+Filtros	Фильтры
+Convertir en tabla	Преобразовать в таблицу
+Relleno rápido	Мгновенное заполнение
+Dividir el panel	Разделить панель
+Copiar	Копировать
+Tamaño del texto	Размер текста
+Ir a la línea	Перейти к строке
+Fecha y hora	Дата и время
+Buscar o saltar a un chat	Найти чат или перейти к нему
+Chat anterior o siguiente	Предыдущий или следующий чат
+Salto de línea	Новая строка
+Marcar como leído	Отметить как прочитанное
+Reproducir o pausar	Воспроизведение или пауза
+Anterior	Предыдущий
+Aleatorio	Вперемешку
+Repetir	Повтор
+Captura de una zona	Снимок области
+Emojis y símbolos	Эмодзи и символы
+Ver el escritorio	Показать рабочий стол
+Colocar la ventana	Прикрепить окно
+Ventana a la otra pantalla	Окно на другой экран
+Escritorio virtual	Виртуальный рабочий стол
+el Explorador	Проводник
+el Bloc de notas	Блокнот
+flechas	стрелки
+rueda	колесо
+Pegar en mayúsculas	Вставить заглавными
+Pegar en minúsculas	Вставить строчными
+Pegar en una línea	Вставить в одну строку
+Fijar la ventana encima	Закрепить окно поверх всех
+Recortar y fijar una ventana	Вырезать и закрепить окно
+Resaltar los clics	Подсветка нажатий
+Distribuciones de ventanas	Расстановки окон
+Falta la tecla	Не хватает клавиши
+Usa también Ctrl, Alt o Win	Добавьте Ctrl, Alt или Win
+Windows usa casi todas las de Win + una tecla: añade Alt, Ctrl o Shift	Windows занимает почти все Win + клавиша: добавьте Alt, Ctrl или Shift
+Las apps la usan para sus funciones (copiar, guardar…)	Приложения используют его сами (копировать, сохранить…)
+Windows la reserva	Зарезервировано Windows
+;fecha	;дата
+;hora	;время
+;gracias	;спасибо
+Ahora suena	Сейчас играет
+Artista	Исполнитель
+Alt+Q cierra la app, como en Mac	Alt+Q закрывает приложение, как на Mac
+Panel rápido	Быстрая панель
+General	Общие
+Compara el contenido. Nada se borra sin preguntar	Сравнивает содержимое. Ничего не удаляется без вопроса
+Al llegar al 80 % y al 95 % del límite de Claude Code o de Codex	При 80 % и 95 % лимита Claude Code или Codex
+Alt + número	Alt + цифра
+App	Приложение
+Arrastra para elegir la zona que se queda flotando. Esc cancela.	Выделите область, которая останется поверх окон. Esc отменяет.
+Avisar cuando queda poco	Предупреждать, когда остаётся мало
+Añade una línea de estado a tu Claude Code que le cuenta a Kyse cuánto queda	Добавляет в Claude Code строку состояния, которая сообщает Kyse остаток
+Bajar el brillo	Уменьшить яркость
+Botones laterales	Боковые кнопки
+Botones laterales del ratón	Боковые кнопки мыши
+Botón de adelante	Кнопка «Вперёд»
+Botón de atrás	Кнопка «Назад»
+Brillo al {v} %	Яркость {v} %
+Brillo del monitor al 100 %	Яркость монитора 100 %
+Brillo del monitor al 30 %	Яркость монитора 30 %
+Brillo del monitor al 60 %	Яркость монитора 60 %
+Brillo, contraste o entrada…	Яркость, контраст или вход…
+Brillo, contraste y entrada	Яркость, контраст и вход
+Brillo, contraste y entrada de los monitores externos, desde el teclado	Яркость, контраст и вход внешних мониторов с клавиатуры
+Busca unos auriculares…	Найдите наушники…
+Buscar apps	Искать приложения
+Buscar archivos	Искать файлы
+Canción anterior	Предыдущий трек
+Canción siguiente	Следующий трек
+Captura fijada	Закреплённый снимок
+Cerrar la pestaña	Закрыть вкладку
+Claude Code quedó como estaba	Claude Code снова как прежде
+Con Everything si está abierto; si no, con el índice de Windows	Через Everything, если он открыт, иначе через индекс Windows
+Con un número, va a ese escritorio; con Mayús además, lleva la ventana	С цифрой: переход на этот рабочий стол; с Shift: вместе с окном
+Conectados: elige para soltarlos	Подключены: выберите, чтобы отключить
+Conectando {name}…	Подключение: {name}…
+Conectar auriculares Bluetooth	Подключить Bluetooth-наушники
+Contraste al {v} %	Контраст {v} %
+Control del monitor	Управление монитором
+Conéctalos o desconéctalos con un atajo, sin abrir Configuración	Подключайте и отключайте их сочетанием клавиш, не открывая Параметры
+Copiar códigos con un clic	Копировать коды одним щелчком
+Código copiado	Код скопирован
+Del móvil	С телефона
+Desconectar Claude Code	Отключить Claude Code
+El de más cerca de la muñeca	Ближняя к запястью
+El de más lejos	Дальняя
+El monitor no deja cambiar eso (DDC/CI)	Монитор не позволяет это изменить (DDC/CI)
+Elegir fotos o archivos	Выбрать фото или файлы
+Elige en una lista lo que quieres cambiar de cada monitor	Выберите в списке, что изменить на каждом мониторе
+Elige para conectarlos	Выберите, чтобы подключить
+Entrada {code}	Вход {code}
+Enviado	Отправлено
+Enviar al PC	Отправить на ПК
+Esa ventana está en todos los escritorios	Это окно уже на всех рабочих столах
+Escanéalo con la cámara del móvil (misma wifi) y elige qué enviar	Отсканируйте камерой телефона (та же сеть Wi-Fi) и выберите, что отправить
+Escritorios virtuales	Виртуальные рабочие столы
+Esta versión de Windows no deja cambiar de escritorio	Эта версия Windows не позволяет переключать рабочие столы
+Esta versión de Windows no deja mover ventanas de escritorio	Эта версия Windows не позволяет переносить окна между столами
+Fijar una captura	Закрепить снимок
+Guardar en Capturas de Kyse	Сохранить в «Снимки Kyse»
+Intro: conectar o desconectar   Esc: cerrar	Enter: подключить или отключить   Esc: закрыть
+Kyse deja la línea de estado de Claude Code como estaba	Kyse вернёт строку состояния Claude Code как было
+La configuración de Claude Code tiene algo que no entiendo: no la toqué	В настройках Claude Code есть что-то непонятное: они не изменены
+Las de Windows, con los códigos listos para copiar	Уведомления Windows с кодами, готовыми к копированию
+Las del menú Inicio, también en el buscador	Из меню «Пуск», прямо в поиске
+Listo: los límites llegan con tu próximo mensaje en Claude Code	Готово: лимиты появятся со следующим сообщением в Claude Code
+Llegan a la carpeta Descargas del PC.	Они попадут в папку «Загрузки» на ПК.
+Llegó del móvil: {name}	Получено с телефона: {name}
+Llevar la ventana al escritorio anterior	Окно на предыдущий стол
+Llevar la ventana al escritorio siguiente	Окно на следующий стол
+Lo de siempre	Как обычно
+Mando de PlayStation	Геймпад PlayStation
+Mando de Xbox	Геймпад Xbox
+Mando de Xbox {}	Геймпад Xbox {}
+Monitor	Монитор
+Monitor a {name}	Монитор на {name}
+Monitor a {}	Монитор на {}
+Monitor {}	Монитор {}
+Ningún monitor deja cambiar el brillo ni la entrada (DDC/CI)	Ни один монитор не позволяет менять яркость или вход (DDC/CI)
+No encuentro Claude Code en este PC	Claude Code на этом ПК не найден
+No hay auriculares emparejados con este PC	С этим ПК не сопряжены наушники
+No hay ninguna ventana delante	На переднем плане нет окна
+No hay otro escritorio a la derecha. Win+Ctrl+D crea uno	Справа нет другого рабочего стола. Win+Ctrl+D создаст его
+No hay otro escritorio a la izquierda	Слева нет другого рабочего стола
+No llegó	Не дошло
+No pude abrirlo	Не удалось открыть
+No pude conectar {name}: ¿están encendidos y cerca?	Не удалось подключить {name}: устройство включено и рядом?
+No pude fijar la captura	Не удалось закрепить снимок
+No pude guardar la configuración de Claude Code	Не удалось сохранить настройки Claude Code
+No pude leer la configuración de Claude Code	Не удалось прочитать настройки Claude Code
+No pude soltar {name}	Не удалось отключить {name}
+Notificaciones de Windows	Уведомления Windows
+Notificaciones en la isla	Уведомления на острове
+Otra app usa teclas de los escritorios: elige otras en Ajustes › Windows	Клавиши рабочих столов занимает другое приложение: выберите другие в «Настройки › Windows»
+Pasar a {}	Перейти на {}
+Preguntando a los monitores…	Опрос мониторов…
+Que atrás y adelante hagan otra cosa: copiar, pausar, capturar…	Пусть «Назад» и «Вперёд» делают другое: копируют, ставят на паузу, делают снимок…
+Recibir del móvil	Получить с телефона
+Sale un QR: el móvil elige fotos o archivos y llegan a Descargas	Появится QR-код: выберите на телефоне фото или файлы, и они попадут в «Загрузки»
+Si el aviso trae un código de verificación, tócalo en la isla	Если в уведомлении есть код подтверждения, щёлкните его на острове
+Solo hay un escritorio. Win+Ctrl+D crea otro	Рабочий стол только один. Win+Ctrl+D создаст ещё один
+Solo hay {count} escritorios. Win+Ctrl+D crea otro	Рабочих столов всего {count}. Win+Ctrl+D создаст ещё один
+Soltando {name}…	Отключение: {name}…
+Subir el brillo	Увеличить яркость
+Tamaño original	Исходный размер
+También en la isla: de quién son y qué dicen. No salen de este PC	И на острове: от кого и что в них. Они не покидают этот ПК
+Teclas	Клавиши
+Todos los monitores	Все мониторы
+Un aviso cuando un ratón, unos auriculares o un mando baja del límite	Уведомление, когда заряд мыши, наушников или геймпада ниже порога
+Una app, un archivo, una cuenta o qué hacer…	Приложение, файл, пример или действие…
+Una zona de la pantalla se queda flotando encima de todo	Область экрана остаётся поверх всех окон
+Ve a cualquier escritorio o llévate la ventana, con el teclado	Переходите на любой рабочий стол или берите окно с собой, с клавиатуры
+Ver los límites de Claude Code	Показывать лимиты Claude Code
+Win + Ctrl + Alt + número	Win + Ctrl + Alt + цифра
+Windows no deja ver las notificaciones: Configuración › Privacidad › Notificaciones	Windows не даёт читать уведомления: Параметры › Конфиденциальность › Уведомления
+brillo al {v} %	яркость {v} %
+contraste al {v} %	контраст {v} %
+hasta {}	до {}
+monitor a {}	монитор на {}
+monitor «{name}» a {input}	монитор «{name}» на {input}
+semana	неделя
+{name}, ahora al {now} %	{name}, сейчас {now} %
+{name}: conectados	{name}: подключено
+{name}: desconectados	{name}: отключено
+{} d	{} д
+{}: llevas el {} %, {}	{}: использовано {} %, {}
+{}conecta o desconecta los que ya emparejaste	{}подключайте или отключайте уже сопряжённые
+{}lleva la ventana al siguiente; con un número, vas a cualquiera	{}переносит окно на следующий; с цифрой переход на любой
+{}marca una zona y se queda flotando: la rueda la agranda y un doble clic la cierra	{}выделите область, и она останется поверх окон: колесо увеличивает, двойной щелчок закрывает
+{}sube el brillo de todos. Hace falta que el monitor admita DDC/CI	{}увеличивает яркость всех. Монитор должен поддерживать DDC/CI
+Supr	Del
+Re Pág	PgUp
+Av Pág	PgDn
+La fecha	Дата
+Cuánto trabaja el procesador	Насколько загружен процессор
+Cuánto trabaja la tarjeta gráfica	Насколько загружена видеокарта
+Cuánta está ocupada	Сколько занято
+Bajada de red	Загрузка из сети
+Subida de red	Отправка в сеть
+Solo en portátiles	Только на ноутбуках
+Batería de accesorios	Заряд аксессуаров
+La más baja de tus auriculares, ratón o mando	Самый низкий среди наушников, мыши и геймпада
+Límite de IA	Лимит ИИ
+El que tengas más gastado, de Claude Code o Codex	Самый израсходованный: Claude Code или Codex
+Tokens de hoy	Токены за сегодня
+Los de Claude Code y Codex, sumados	Claude Code и Codex вместе
+Altavoces	Динамики
+Auriculares	Наушники
+Fotos	Фото
+Título de la canción	Название песни
+La línea que suena	Строка, которая звучит
+Lo último que copiaste	Последнее скопированное
+Botones de reproducción	Кнопки воспроизведения
+Límites	Лимиты
+Sesiones	Сеансы
+Pestaña {}	Вкладка «{}»
+Página {} de {}	Страница {} из {}
+Atajos siguientes	Следующие сочетания
+Atajos anteriores	Предыдущие сочетания
+Isla abierta	Открытый остров
+Escondido	Скрыто
+Nada. Arrastra aquí lo que no quieras ver.	Ничего. Перетащите сюда то, что не хотите видеть.
+Nada que mostrar en esta pestaña	На этой вкладке нечего показать
+Elegir qué sale en el panel rápido	Выбрать, что показывает быстрая панель
+Elegir qué sale en la isla abierta	Выбрать, что показывает открытый остров
+personalizar editar menú rápido expandida ordenar mover esconder ocultar mostrar pestañas botones	настроить изменить быстрое меню развёрнутый порядок переместить скрыть показать вкладки кнопки
+Qué sale en el panel rápido y en qué orden. Se cambia sobre el propio panel.	Что показывает быстрая панель и в каком порядке. Меняется прямо на самой панели.
+Qué pestañas y elementos salen al abrir la isla con un clic, y en qué orden.	Какие вкладки и элементы видны, когда остров открыт нажатием, и в каком порядке.
+Restablecer el panel rápido	Сбросить быструю панель
+Restablecer la isla abierta	Сбросить открытый остров
+Todo a la vista y en el orden de fábrica	Всё видно и в исходном порядке
+Arrastra para cambiar el orden. La × esconde y un clic en lo escondido lo trae de vuelta. Con el teclado: Espacio esconde o enseña, y Ctrl con las flechas mueve.	Перетаскивайте, чтобы изменить порядок. × скрывает, а нажатие на скрытое возвращает его. С клавиатуры: пробел скрывает или показывает, Ctrl со стрелками перемещает.
+Espacio lo esconde o lo enseña; Ctrl con las flechas lo mueve	Пробел скрывает или показывает; Ctrl со стрелками перемещает
+La función de esta pestaña está apagada o sin configurar, así que sale vacía.	Функция этой вкладки выключена или не настроена, поэтому вкладка пустая.
+La función de esta pestaña no está instalada, así que aquí no hace nada. Se instala en Ajustes › Funciones.	Функция этой вкладки не установлена, поэтому здесь она ничего не делает. Установить: Настройки › Функции.
+La isla está apagada: los cambios se verán cuando la enciendas.	Остров выключен: изменения появятся, когда вы его включите.
+Sin pestañas, el panel se queda en estos botones.	Без вкладок в панели остаются только эти кнопки.
+Sin pestañas, un clic en la isla no la abre.	Без вкладок нажатие на остров его не открывает.
+Usar la Dynamic Island	Использовать Dynamic Island
+Lo que suena y los avisos, arriba en la pantalla. Es opcional	Музыка и уведомления вверху экрана. По желанию
+Avisos en una píldora pequeña	Уведомления в маленькой плашке
+El volumen o la batería, un momento y se van	Громкость или заряд: на миг, и исчезают
+Elegir función por función	Выбрать функции по одной
+{n} de {total} elegidas. Lo que no elijas no se carga ni gasta	Выбрано {n} из {total}. Остальное не загружается и ничего не тратит
+Haz clic en un atajo para cambiarlo. Los Ajustes están en el icono de Kyse, junto al reloj: ábrelos con doble clic.	Нажмите на сочетание, чтобы изменить его. Настройки открываются двойным нажатием на значок Kyse рядом с часами.
+Apps que se abren al iniciar y ajustes que aligeran Windows	Приложения в автозагрузке и настройки, облегчающие Windows
+Automatización	Режимы и правила
+Borra temporales, cachés y lo que hay en la papelera	Удаляет временные файлы, кэш и содержимое корзины
+Buscador, procesos, notas, temporizador, utilidades de pantalla, monitor y acciones rápidas.	Поиск, процессы, заметки, таймер, инструменты экрана, монитор и быстрые действия.
+El idioma, cuándo arranca Kyse y cómo ponerlo en pausa.	Язык, запуск Kyse и пауза.
+Encuentra archivos repetidos, aunque tengan otro nombre	Находит одинаковые файлы, даже с разными именами
+Isla	Остров
+Pone al día las apps instaladas, con winget	Обновляет установленные приложения через winget
+Que el PC no se suspenda, modo claro de día y oscuro de noche, y el brillo de los monitores.	ПК не засыпает, днём светлый режим, ночью тёмный, и яркость мониторов.
+Quita apps y lo que dejan olvidado	Удаляет приложения и то, что от них осталось
+Todos los ajustes vuelven a los de fábrica, atajos incluidos, y quedan solo las funciones de la lista «Esenciales». Antes puedes exportarlos para guardar una copia.\n\n¿Restablecer?	Все настройки, включая сочетания, станут стандартными, и останутся только функции из списка «Основное». Сначала их можно экспортировать, чтобы сохранить копию.\n\nСбросить?
+Un mapa de lo que más ocupa	Карта того, что занимает больше всего места
+, ayer	, вчера
+, mañana	, завтра
+1 imagen: sale una copia al lado	1 изображение: копия рядом
+{count} imágenes: salen copias al lado	Изображений: {count}, копии рядом
+Reducir a {} píxeles	Уменьшить до {} пикселей
+Ahora en {place}{}	Сейчас: {place}{}
+Aquí, cuando en {place} son las {there}{}	Здесь, когда {place}: {there}{}
+Archivos de vuelta en Descargas: {done}	Файлов возвращено в «Загрузки»: {done}
+Archivos ordenados: {done}. Con el mismo atajo se deshace	Файлов разложено: {done}. Отмена тем же сочетанием
+Aún no hay nada: vuelve en un rato	Пока ничего нет: загляните позже
+Borrar lo apuntado	Удалить записи
+Cierra las ventanas del Explorador que muestren {name}	Закройте окна Проводника, где открыт {name}
+Comprimidos	Архивы
+Convertir a JPG	Преобразовать в JPG
+Convertir a PNG	Преобразовать в PNG
+Convertir imágenes	Преобразовать изображения
+Convertir monedas	Пересчёт валют
+Convirtiendo…	Преобразование…
+Cuentas, medidas y horas	Расчёты, меры и время
+Cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC	Сколько вы пользовались каждой программой сегодня и за неделю. Хранится только на этом ПК
+{}cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC	{}сколько вы пользовались каждой программой сегодня и за неделю. Хранится только на этом ПК
+Deshacer la última vez	Отменить прошлый раз
+Disco USB ({letter}:)	USB-диск ({letter}:)
+Documentos	Документы
+Imágenes	Изображения
+Instaladores	Установщики
+Vídeos	Видео
+En 20 min sacar la pizza, a las 18 llamar a Ana…	Через 20 мин достать пиццу, в 18:00 позвонить Ане…
+En total	Всего
+Esc: cerrar	Esc: закрыть
+Escribe 100 usd en euros. Descarga el cambio del día de exchangerate-api.com	Введите 100 usd в евро. Загружает курс дня с exchangerate-api.com
+Escribe 15 % de 80, 10 mi en km o la hora en Tokio	Введите 15 % от 80, 10 mi в km или время в Токио
+Escribe cuándo y qué: en 20 min sacar la pizza	Напишите когда и что: через 20 мин достать пиццу
+Escribe en el buscador «en 20 min sacar la pizza» y Kyse te avisa	Напишите в поиске «через 20 мин достать пиццу», и Kyse напомнит
+Escribe en el buscador «en 20 min sacar la pizza». {}muestra los pendientes	Напишите в поиске «через 20 мин достать пиццу». {}показывает ожидающие
+Expulsa un disco USB y, si no se deja, dice qué programa lo usa	Извлекает USB-диск, а если не выходит, показывает, какая программа его держит
+Expulsar USB	Извлечь USB
+Expulsar	Извлечь
+{}expulsa el disco y, si no se deja, dice qué programa lo está usando	{}извлекает диск, а если не выходит, показывает, какая программа его держит
+Hoy {}, en 7 días {}	Сегодня {}, за 7 дней {}
+Imagen lista, al lado de la original	Изображение готово, рядом с исходным
+{done} imágenes listas, al lado de las originales	Готово изображений: {done}, рядом с исходными
+{done} listas, {n} no se pudieron convertir	Готово: {done}, не удалось преобразовать: {n}
+Intro: guardar el nuevo   Supr: borrar   Esc: cerrar	Enter: сохранить новое   Del: удалить   Esc: закрыть
+Lleva cada archivo suelto a la carpeta de su tipo, y se puede deshacer	Раскладывает файлы по папкам их типа, и это можно отменить
+{}cada archivo suelto a la carpeta de su tipo; se ve antes y se puede deshacer	{}файлы по папкам их типа: видно заранее и можно отменить
+Movidos: {done}. Sin mover, por estar en uso: {failed}	Перемещено: {done}. Не перемещено, так как заняты: {failed}
+Nada pendiente: escribe cuándo y qué, como en 20 min sacar la pizza	Ничего нет: напишите когда и что, например через 20 мин достать пиццу
+Nada que ordenar: lo de la última hora se queda donde está	Нечего раскладывать: файлы за последний час остаются на месте
+No encuentro la carpeta Descargas	Не удалось найти папку «Загрузки»
+No hay discos USB conectados	USB-диски не подключены
+Ordenar Descargas	Разобрать «Загрузки»
+Ordenar todo	Разложить всё
+Para abrir HEIC, instala «Extensiones de imagen HEIF» de la Microsoft Store	Для HEIC установите «Расширения для изображений HEIF» из Microsoft Store
+Pasa a JPG o PNG, o reduce, las imágenes seleccionadas en el Explorador	Преобразует в JPG или PNG либо уменьшает изображения, выбранные в Проводнике
+{}con imágenes seleccionadas en el Explorador: a JPG, a PNG o más pequeñas, sin tocar las originales	{}с выбранными в Проводнике изображениями: в JPG, PNG или меньше, исходные не меняются
+Qué disco USB expulsar…	Какой USB-диск извлечь…
+Qué hacer con las imágenes…	Что сделать с изображениями…
+Qué ordenar en Descargas…	Что разложить в «Загрузках»…
+Recordar	Напомнить
+Recordar: {what}	Напомнить: {what}
+Recordatorio	Напоминание
+Recordatorios	Напоминания
+Se guarda 30 días, solo en este PC	Хранится 30 дней и только на этом ПК
+Selecciona imágenes en el Explorador	Выберите изображения в Проводнике
+Solo {}: {}	Только {}: {}
+Te aviso: {}	Напомню: {}
+Tiempo por app	Время в приложениях
+Usando {name} (PID {})	Использует {name} (PID {})
+Windows no deja expulsar {name} todavía	Windows пока не даёт извлечь {name}
+Ya eran así: no hizo falta cambiar nada	Уже так: менять нечего
+Ya puedes desenchufar {name}	Теперь можно отключить {name}
+{asked}. Intro lo copia	{asked}. Enter копирует
+{name} está en uso	{name} используется
+{n} archivos	Файлов: {n}
+{} a su carpeta; lo de la última hora se queda	{} по папкам; за последний час остаются
+{} de vuelta a Descargas	{} обратно в «Загрузки»
+{} h {} min	{} ч {} мин
+{} {}, según exchangerate-api.com. Intro lo copia	{} {}, по данным exchangerate-api.com. Enter копирует
+{}\n\n¿Te lo recuerdo otra vez en 10 minutos?	{}\n\nНапомнить ещё раз через 10 минут?
+«{}» borrado	«{}» удалено
+¿Borrar el tiempo apuntado de todos los programas? No se puede deshacer.	Удалить записанное время всех программ? Отменить нельзя.
+Buenos Aires	Буэнос-Айрес
+Montevideo	Монтевидео
+Santiago	Сантьяго
+São Paulo	Сан-Паулу
+Asunción	Асунсьон
+La Paz	Ла-Пас
+Lima	Лима
+Bogotá	Богота
+Quito	Кито
+Caracas	Каракас
+Ciudad de México	Мехико
+Nueva York	Нью-Йорк
+Toronto	Торонто
+Chicago	Чикаго
+Denver	Денвер
+Los Ángeles	Лос-Анджелес
+Londres	Лондон
+Lisboa	Лиссабон
+Madrid	Мадрид
+París	Париж
+Roma	Рим
+Berlín	Берлин
+Ámsterdam	Амстердам
+Zúrich	Цюрих
+Atenas	Афины
+Kiev	Киев
+Estambul	Стамбул
+Moscú	Москва
+El Cairo	Каир
+Tel Aviv	Тель-Авив
+Dubái	Дубай
+Delhi	Дели
+Bangkok	Бангкок
+Singapur	Сингапур
+Pekín	Пекин
+Hong Kong	Гонконг
+Seúl	Сеул
+Tokio	Токио
+Sídney	Сидней
+Auckland	Окленд
+siempre visible arriba encima adelante chincheta sujetar anclar	поверх всех окон закрепить окно сверху
+miniatura trozo parte ventana flotante pip video en vivo recorte	обрезать миниатюра плавающее окно видео кадр
+salir terminar matar mac cmd q alt q cerrar programa ventana	закрыть выйти завершить программу приложение
+dividir pantalla organizar acomodar mosaico columnas snap fancyzones mitad partir	разделить экран сетка колонки расположить окна
+monitor pantalla recolocar posicion recordar volver acomodar desconectar suspender	запомнить положение окон монитор восстановить
+espacios trabajo mover ventana cambiar escritorio spaces	рабочие столы пространства переключить переместить окно
+mouse botones extra remapear asignar x1 x2 atras adelante gaming	мышь дополнительные кнопки переназначить назад вперёд
+cascos audifonos parlantes emparejar airpods inalambrico sonido vincular	наушники беспроводные подключить гарнитура airpods
+brillo contraste pantalla externa ddc hdmi displayport entrada subir bajar oscurecer luz	яркость контраст внешний экран ddc hdmi вход
+captura pantalla pantallazo flotante referencia pegar imagen encima screenshot snipaste	скриншот снимок экрана плавающий поверх картинка
+avisos mensajes whatsapp correo codigo verificacion sms otp alertas dos pasos	уведомления сообщения whatsapp почта код подтверждения
+abreviaturas plantillas frases atajos autocompletar texto rapido firma reemplazo escribir	сокращения шаблоны фразы быстрый текст подпись
+mouse aceleracion precision doble clic rebote teclas repetidas foco gaming raton	мышь ускорение точность двойной клик дребезг фокус клавиатура
+tildes enie dieresis simbolos caracteres especiales euro idiomas letras	акценты диакритика специальные символы буквы
+puntero cursor perdido ubicar localizar mouse donde esta	курсор указатель мыши потерял найти где
+presentacion grabar tutorial mouse circulo mostrar clic demo ensenar	выделить клики презентация запись обучение мышь
+sin formato plano pegar copiar portapapeles limpio word	вставить без форматирования простой текст буфер
+mayusculas minusculas transformar convertir texto saltos linea unir pegar	верхний нижний регистр заглавные преобразовать текст вставить
+url link privacidad rastreo utm seguimiento limpiar enlace compartir	ссылка url приватность отслеживание utm очистить
+copiado copiar pegar anteriores ditto lista guardado	история буфера обмена скопированное вставить
+arrastrar soltar bandeja dejar temporal dropover guardar mover archivos	полка перетащить файлы временно лоток
+quick look previsualizar ver archivo mac espacio pdf imagen foto rapido	быстрый просмотр предпросмотр файл пробел pdf
+mute microfono callar llamada reunion zoom teams discord meet voz	отключить микрофон звонок встреча zoom teams discord
+parlantes cascos auriculares sonido dispositivo altavoz cambiar salida volumen	вывод звука динамики колонки наушники устройство переключить
+automatico conectar auriculares cascos parlantes sonido usb hdmi	автоматически аудиоустройство подключить наушники звук
+cafeina insomnio no dormir duerma suspender pantalla encendida bloquear reposo apagar energia	кофеин не засыпать сон экран включён питание
+dark mode noche claro apariencia atardecer amanecer horario vista color	тёмная тема светлая ночь закат расписание оформление
+spotlight launcher lanzador abrir programas buscar archivos calculadora comandos raycast powertoys monedas unidades hora	spotlight поиск запуск программ файлы калькулятор команды
+administrador tareas matar colgado congelado no responde terminar cerrar programa memoria	диспетчер задач завершить завис не отвечает процесс
+bloc apuntes anotar sticky post it papel escribir recordar borrador	заметки записка стикер записать блокнот
+bloqueado en uso borrar eliminar no se puede mover desbloquear unlocker carpeta	файл заблокирован занят не удаляется разблокировать папка
+alarma aviso recordar despertador tarea pendiente pizza olvidar hora agenda	напоминание будильник сигнал задача не забыть
+foto fotos jpg jpeg png webp heic achicar comprimir redimensionar tamano peso cambiar formato	фото сжать размер уменьшить jpg png webp heic формат
+organizar carpeta limpiar desorden acomodar clasificar archivos bajados	навести порядок папка сортировать файлы скачанное
+pendrive memoria flash disco externo desconectar quitar seguro extraer sacar	флешка внешний диск безопасное извлечение отключить
+uso pantalla screen time estadisticas productividad horas cuanto programa control	экранное время использование статистика продуктивность часы
+pantallazo screenshot recorte imprimir pantalla printscreen foto imagen	скриншот снимок экрана область изображение
+traducir buscar google seleccion calcular claude ia popclip definicion contar palabras	перевести искать google выделение посчитать ии слова
+mover ventana cambiar tamano redimensionar linux arrastrar facil alt	переместить окно изменить размер alt перетащить
+alternar alt tab cambiar ventana misma aplicacion mac cmd siguiente	переключать окна одного приложения alt tab
+teclas combinaciones ayuda guia cheat sheet teclado aprender hotkeys	горячие клавиши шпаргалка клавиатура помощь
+celular telefono enviar archivos compartir qr wifi android iphone airdrop fotos transferir recibir	телефон отправить файлы поделиться qr wifi android iphone передать фото
+renombrar masivo lote varios archivos nombres numerar fotos	переименовать массово несколько файлов имена нумерация
+reglas automatico cuando entonces ifttt atajos macro programar disparador	правила автоматически когда если макрос триггер
+cuentagotas gotero hex rgb hsl diseno codigo color pantalla tono	пипетка hex rgb hsl дизайн код цвета
+medir pixeles distancia tamano ancho alto diseno	измерить пиксели расстояние размер ширина высота
+ocr reconocer leer imagen extraer foto video texto	ocr распознать извлечь текст картинка видео
+vaciar basura papelera reciclaje ocultar iconos tema oscuro botones	очистить корзину скрыть значки тема кнопки
+limpiar teclado raton pantalla bloquear teclas trapo polvo	чистка клавиатуры мыши экрана заблокировать клавиши
+cpu ram gpu uso procesador temperatura velocidad red internet recursos rendimiento	процессор память видеокарта загрузка сеть скорость
+cronometro alarma cuenta regresiva pomodoro estudiar concentracion minutos descanso	таймер обратный отсчёт помодоро учёба минуты перерыв
+isla notch iphone mac musica spotify volumen reloj reproductor bateria	остров чёлка iphone музыка spotify громкость часы батарея
+bajar archivo navegador chrome terminar notificacion progreso	загрузка файл браузер завершена уведомление
+agenda reunion evento cita google outlook ical horario zoom meet	календарь встреча событие google outlook ical расписание
+karaoke cancion musica spotify cantar letras verso	текст песни караоке музыка spotify петь
+esquina borde gesto mac bloquear mostrar escritorio raton rincon	углы экрана край жест заблокировать показать стол
+translucenttb transparencia vidrio cristal color blur personalizar inicio acrilico	прозрачная панель задач стекло размытие цвет
+mac barra aplicaciones iconos lanzador favoritos zoom inferior rocketdock	mac панель приложения значки избранное запуск
+basura temporales cache liberar espacio ccleaner borrar residuos papelera disco lleno	мусор временные файлы кэш освободить место диск полон
+almacenamiento lleno treesize windirstat carpetas grandes pesadas ocupa analizar	хранилище заполнено большие папки файлы анализ
+lento acelerar optimizar rapido arranque inicio boot fps juegos aligerar	медленно ускорить оптимизация быстро автозагрузка fps игры
+actualizar nueva version winget programas update al dia instalar	обновить новая версия winget программы
+repetidos copias iguales fotos archivos dobles liberar espacio	дубликаты повторы копии одинаковые фото файлы
+temperatura smart disco duro ssd vida util desgaste bateria diagnostico falla calor	температура smart жёсткий диск ssd износ батарея диагностика
+eliminar borrar programas quitar restos revo residuos aplicaciones	удалить программы остатки деинсталляция приложения
+extensiones plugins scripts powershell personalizar crear importar guion	расширения плагины скрипты powershell создать импорт
+modos trabajo juego clase estudio noche concentracion cambiar configuracion	режимы работа игра учёба ночь фокус настройки
+Coinciden	Совпадения
+Relacionadas	Похожие
+Prueba con otra palabra, como «captura», «sonido» o «batería»	Попробуйте другое слово, например «скриншот», «звук» или «батарея»
+Buscar una función	Поиск функции
+También por palabras parecidas	Также по похожим словам
+Buscar una función: captura, sonido, batería…	Поиск функции: скриншот, звук, батарея…
+Kyse oscuro	Kyse тёмный
+Kyse claro	Kyse светлый
+El del tema	Из темы
+Es la única copia que queda: no se manda a la Papelera.	Это последняя копия: в корзину она не отправлена.
+Abrir una app o un enlace	Открыть приложение
+Ctrl derecho	Правый Ctrl
+Tecla de menú	Клавиша меню
+Tecla Copilot	Клавиша Copilot
+teclado remapear cambiar asignar boton ia inteligencia artificial ctrl derecho f23 microsoft tecla	клавиатура переназначить изменить назначить кнопка ии искусственный интеллект правый ctrl f23 microsoft
+Que abra el buscador, una app o un enlace, o que vuelva a ser Ctrl derecho	Пусть открывает поиск, приложение или ссылку либо снова будет правым Ctrl
+Algunos teclados la sueltan al momento: ahí no se puede mantener pulsada	Некоторые клавиатуры сразу её отпускают: удерживать её там не получится
+La de los teclados nuevos, junto a las flechas	Та, что на новых клавиатурах рядом со стрелками
+Qué abre la tecla Copilot	Что открывает клавиша Copilot
+Pulsa para elegir otra app o escribir un enlace	Нажмите, чтобы выбрать другое приложение или ввести ссылку
+Aún nada: elige una app o escribe un enlace	Пока ничего: выберите приложение или введите ссылку
+Ahora abre {}.	Сейчас открывает {}.
+Una app, o escribe un enlace o una ruta…	Приложение, или введите ссылку или путь…
+La tecla Copilot abrirá esto   Intro: elegir   Esc: cancelar	Клавиша Copilot будет открывать это   Enter: выбрать   Esc: отмена
+Abrir:	Открыть:
+Un enlace, un programa, un archivo o una carpeta	Ссылка, программа, файл или папка
+No pude abrir {}	Не удалось открыть {}
+La tecla Copilot abre {name}	Клавиша Copilot открывает {name}
+Ir a la página	Перейти на страницу
+Inspirada en Vorssaint	Вдохновлено Vorssaint
+Una app solo para Mac, de otro autor. Pulsa para verla en GitHub	Приложение только для Mac, от другого автора. Нажмите, чтобы открыть на GitHub
+Automática	Автоматически
+Al principio	В начале
+En el centro	По центру
+Junto al reloj	Рядом с часами
+Donde lo soltaste	Куда вы её перетащили
+Posición del botón	Положение кнопки
+También puedes arrastrarlo por la barra	Её можно и перетащить по панели
+Avisarme	Уведомлять
+Instalarlas solas	Ставить автоматически
+No buscarlas	Не проверять
+Versiones nuevas de Kyse	Новые версии Kyse
+Instalar la versión nueva	Установить новую версию
+La descarga de GitHub y vuelve a abrir Kyse	Скачает с GitHub и снова откроет Kyse
+Volver a abrir Kyse	Открыть Kyse заново
+Para empezar a usar la versión nueva	Чтобы начать пользоваться новой версией
+Buscar ahora	Проверить сейчас
+Pregunta a GitHub si hay una versión nueva	Спрашивает GitHub о новой версии
+Tienes la última versión.	У вас последняя версия.
+Hay una versión nueva: {version}.	Есть новая версия: {version}.
+Descargando la versión {version}…	Скачивается версия {version}…
+La versión {version} está lista.	Версия {version} готова.
+No pude preguntar a GitHub. Prueba más tarde.	Не удалось связаться с GitHub. Попробуйте позже.
+No pude instalar la versión {version}: sigue la de ahora. El registro dice por qué.	Не удалось установить версию {version}: осталась текущая. Причина в журнале.
+Se pregunta a GitHub una vez al día, sin enviar nada tuyo	GitHub опрашивается раз в день, ваши данные не отправляются
+Kyse se actualizó a la versión {version}	Kyse обновлён до версии {version}
+Hay una versión nueva de Kyse, la {version}: está en Ajustes › Acerca de	Новая версия Kyse {version}: Настройки › О программе
+Kyse {version} está instalada: se usará la próxima vez que se abra	Kyse {version} установлен: начнёт работать при следующем запуске
+Buscando…	Проверка…
+Instalar Kyse	Установка Kyse
+Instalando Kyse…	Kyse устанавливается…
+Kyse está listo	Kyse готов
+No se pudo instalar	Не удалось установить
+Actualizar Kyse	Обновление Kyse
+Actualizando Kyse…	Kyse обновляется…
+Kyse está al día	Kyse обновлён
+Quitar Kyse	Удаление Kyse
+Quitando Kyse…	Kyse удаляется…
+Kyse ya no está	Kyse удалён
+No se pudo quitar	Не удалось удалить
+Una isla, un Dock, un buscador y muchas herramientas más para tu escritorio.	Остров, Dock, поиск и много других инструментов для рабочего стола.
+Lo encuentras en el menú Inicio y, mientras está abierto, junto al reloj.	Он в меню «Пуск», а когда открыт — ещё и рядом с часами.
+Si Kyse está abierto, se cierra un momento. Tus ajustes se quedan como están.	Если Kyse открыт, он ненадолго закроется. Настройки останутся прежними.
+Tus ajustes están como los dejaste.	Настройки остались прежними.
+Kyse se cierra y sus archivos se borran de este PC.	Kyse закроется, а его файлы будут удалены с этого ПК.
+Gracias por haberlo probado.	Спасибо, что попробовали.
+Son unos segundos.	Это займёт несколько секунд.
+Cambiar	Изменить
+Icono en el escritorio	Значок на рабочем столе
+En el menú Inicio aparece siempre	В меню «Пуск» он есть всегда
+Borrar también mis ajustes	Удалить и мои настройки
+Con las notas y lo que fijaste del portapapeles	С заметками и закреплёнными копиями
+Hay cambios en Ajustes › Rendimiento que se quedan en Windows. Si no los quieres, apágalos antes de quitar Kyse.	Изменения из раздела Настройки › Производительность останутся в Windows. Если они не нужны, сначала выключите их.
+Versión {version}. No pide permisos de administrador.	Версия {version}. Права администратора не нужны.
+Probar otra vez	Повторить
+Abrir Kyse	Открыть Kyse
+Cambiar la carpeta	Изменить папку
+Carpeta	Папка
+Elige dónde instalar Kyse	Выберите, куда установить Kyse
+Esa carpeta no vale. Elige otra.	Эта папка не подходит. Выберите другую.
+No se pudo escribir en la carpeta. Mira si queda espacio en el disco o elige otra.	Не удалось записать файлы в папку. Проверьте место на диске или выберите другую.
+Windows no dejó apuntar Kyse en Aplicaciones instaladas.	Windows не позволила добавить Kyse в список установленных приложений.
+Otro programa está usando los archivos de Kyse. Ciérralo y prueba otra vez.	Файлы Kyse заняты другой программой. Закройте её и попробуйте ещё раз.
+Kyse sigue abierto. Ciérralo desde su icono, junto al reloj, y prueba otra vez.	Kyse всё ещё открыт. Закройте его через значок рядом с часами и попробуйте ещё раз.
+Quitar de la lista	Убрать из списка
+Quitando de la lista…	Убирается из списка…
+Ya no está en el disco: solo queda en la lista	Уже нет на диске: осталась только запись в списке
+No se pudo quitar {} de la lista.	Не удалось убрать {} из списка.
+{} sigue en la lista: hace falta dar permiso.	{} остаётся в списке: нужно разрешение.

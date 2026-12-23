@@ -1,0 +1,4 @@
+# El runtime de C va dentro del programa: si no, Kyse pediría VCRUNTIME140.dll,
+# que un Windows recién instalado no tiene.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = ["crates/macros", "crates/core", "crates/ui", "crates/app", "crates/taskbar", "crates/setup"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+kyse-macros = { path = "crates/macros" }
+kyse-core = { path = "crates/core" }
+kyse-ui = { path = "crates/ui" }
+kyse-taskbar = { path = "crates/taskbar" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+windows = "0.58"
+
+[workspace.lints.clippy]
+# Avisos de estilo que aquí no aportan: las funciones de dibujo llevan muchos
+# argumentos a propósito, y `chunks_exact` se lee mejor.
+too_many_arguments = "allow"
+type_complexity = "allow"
+enum_variant_names = "allow"
+large_enum_variant = "allow"
+chunks_exact_to_as_chunks = "allow"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

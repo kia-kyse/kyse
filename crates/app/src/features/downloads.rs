@@ -1,0 +1,117 @@
+//! Avisos de descargas: mira la carpeta Descargas cada dos segundos y avisa
+//! cuando aparece un archivo nuevo que ya terminó de llegar (los temporales
+//! del navegador, como `.crdownload`, se ignoran hasta que cambian de nombre).
+
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
+use std::sync::Arc;
+use std::time::Duration;
+
+use windows::Win32::Foundation::{LPARAM, WPARAM};
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::UI::Shell::{FOLDERID_Downloads, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
+use windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW;
+
+const TEMPORARY: &[&str] = &["crdownload", "part", "partial", "tmp", "download", "opdownload", "!ut", "aria2"];
+
+pub(super) fn downloads_dir() -> Option<PathBuf> {
+    unsafe {
+        let path = SHGetKnownFolderPath(&FOLDERID_Downloads, KF_FLAG_DEFAULT, None).ok()?;
+        let dir = path.to_string().ok().map(PathBuf::from);
+        CoTaskMemFree(Some(path.0 as *const _));
+        dir
+    }
+}
+
+/// ¿Es un archivo a medias o uno que no interesa?
+pub fn ignored(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower.starts_with('.')
+        || lower.starts_with("~$")
+        || lower == "desktop.ini"
+        || Path::new(&lower).extension().and_then(|e| e.to_str()).is_some_and(|e| TEMPORARY.contains(&e))
+}
+
+/// `None` si ahora no se puede leer: no es lo mismo que una carpeta vacía
+/// (al volver, todo parecería recién descargado).
+fn snapshot(dir: &Path) -> Option<HashMap<String, u64>> {
+    let entries = std::fs::read_dir(dir).ok()?;
+    let files = entries
+        .flatten()
+        .filter_map(|e| {
+            let meta = e.metadata().ok()?;
+            let name = e.file_name().to_string_lossy().into_owned();
+            (meta.is_file() && !ignored(&name)).then_some((name, meta.len()))
+        })
+        .collect();
+    Some(files)
+}
+
+/// Manda el nombre de cada archivo que termina de descargarse.
+pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
+    let spawned = std::thread::Builder::new().name("descargas".into()).spawn(move || {
+        let Some(dir) = downloads_dir() else {
+            tracing::warn!("no encontré la carpeta Descargas");
+            return;
+        };
+        let mut known: HashSet<String> = HashSet::new();
+        let mut pending: HashMap<String, u64> = HashMap::new();
+        let mut watching = false;
+        loop {
+            std::thread::sleep(Duration::from_secs(2));
+            if !enabled.load(Ordering::Relaxed) {
+                watching = false;
+                continue;
+            }
+            let Some(now) = snapshot(&dir) else { continue };
+            if !watching {
+                // Al encender: lo que ya había no es nuevo.
+                known = now.keys().cloned().collect();
+                pending.clear();
+                watching = true;
+                continue;
+            }
+            known.retain(|name| now.contains_key(name));
+            for (name, size) in &now {
+                if known.contains(name) {
+                    continue;
+                }
+                // Nuevo: se avisa cuando su tamaño deja de cambiar.
+                match pending.insert(name.clone(), *size) {
+                    Some(before) if before == *size && *size > 0 => {
+                        pending.remove(name);
+                        known.insert(name.clone());
+                        if tx.send(name.clone()).is_err() {
+                            return;
+                        }
+                        unsafe {
+                            let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            pending.retain(|name, _| now.contains_key(name));
+        }
+    });
+    if let Err(err) = spawned {
+        tracing::warn!("sin avisos de descargas: {err}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ignored;
+
+    #[test]
+    fn half_downloaded_files_are_ignored() {
+        assert!(ignored("video.mp4.crdownload"));
+        assert!(ignored("setup.exe.part"));
+        assert!(ignored("desktop.ini"));
+        assert!(ignored("~$informe.docx"));
+        assert!(!ignored("informe.pdf"));
+        assert!(!ignored("foto.JPG"));
+    }
+}

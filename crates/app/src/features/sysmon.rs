@@ -1,0 +1,279 @@
+//! Monitor del sistema: CPU, memoria, red y batería, medidos cada segundo
+//! con las mismas fuentes que el Administrador de tareas.
+
+use std::collections::HashMap;
+use std::time::Instant;
+
+use kyse_ui::SystemStats;
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::FILETIME;
+use windows::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
+use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+use windows::Win32::System::Threading::GetSystemTimes;
+
+#[derive(Default)]
+pub struct SysMon {
+    /// El contador del Administrador de tareas. `Some(None)`: no se pudo abrir.
+    utility: Option<Option<CpuUtility>>,
+    /// (inactivo, total) de la CPU en la medida anterior.
+    cpu: Option<(u64, u64)>,
+    /// (recibidos, enviados, cuándo) de la red en la medida anterior.
+    net: Option<(u64, u64, Instant)>,
+    gpu: Option<Option<GpuLoad>>,
+}
+
+impl SysMon {
+    pub fn sample(&mut self, gpu: bool) -> SystemStats {
+        let (down, up) = self.network();
+        let gpu = if gpu {
+            self.gpu.get_or_insert_with(GpuLoad::open).as_ref().and_then(GpuLoad::sample)
+        } else {
+            self.gpu = None;
+            None
+        };
+        SystemStats { cpu: self.cpu(), memory: memory(), down, up, battery: battery(), gpu }
+    }
+
+    /// La misma cifra que el Administrador de tareas. Desde Windows 8 es el
+    /// "uso útil", que tiene en cuenta la frecuencia a la que va la CPU: el
+    /// tiempo ocupado a secas da varios puntos menos con el turbo.
+    fn cpu(&mut self) -> f32 {
+        if let Some(counter) = self.utility.get_or_insert_with(CpuUtility::open) {
+            return counter.sample();
+        }
+        self.busy_time()
+    }
+
+    /// Repuesto si el contador no está: tiempo ocupado entre dos medidas.
+    fn busy_time(&mut self) -> f32 {
+        let ticks = |t: FILETIME| ((t.dwHighDateTime as u64) << 32) | t.dwLowDateTime as u64;
+        let (mut idle, mut kernel, mut user) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
+        if unsafe { GetSystemTimes(Some(&mut idle), Some(&mut kernel), Some(&mut user)) }.is_err() {
+            return 0.0;
+        }
+        // El tiempo de núcleo ya incluye el inactivo.
+        let now = (ticks(idle), ticks(kernel) + ticks(user));
+        let Some(before) = self.cpu.replace(now) else { return 0.0 };
+        let total = now.1.saturating_sub(before.1);
+        let idle = now.0.saturating_sub(before.0);
+        if total == 0 {
+            return 0.0;
+        }
+        (100.0 * (total - idle.min(total)) as f32 / total as f32).clamp(0.0, 100.0)
+    }
+
+    /// Bytes por segundo (bajada, subida) de las tarjetas de red físicas.
+    fn network(&mut self) -> (u64, u64) {
+        let (mut received, mut sent) = (0u64, 0u64);
+        unsafe {
+            let mut table: *mut MIB_IF_TABLE2 = std::ptr::null_mut();
+            if GetIfTable2(&mut table).is_err() || table.is_null() {
+                return (0, 0);
+            }
+            let rows = std::slice::from_raw_parts((*table).Table.as_ptr(), (*table).NumEntries as usize);
+            for row in rows {
+                // Solo tarjetas de verdad: los filtros y adaptadores virtuales repiten el tráfico.
+                // Las desconectadas también: si no, al volver sumarían de golpe todo lo suyo.
+                if row.InterfaceAndOperStatusFlags._bitfield & 1 != 0 {
+                    received += row.InOctets;
+                    sent += row.OutOctets;
+                }
+            }
+            FreeMibTable(table as *const _);
+        }
+        let now = Instant::now();
+        let Some((r0, s0, t0)) = self.net.replace((received, sent, now)) else { return (0, 0) };
+        let secs = now.duration_since(t0).as_secs_f64().max(0.001);
+        let rate = |a: u64, b: u64| (a.saturating_sub(b) as f64 / secs) as u64;
+        (rate(received, r0), rate(sent, s0))
+    }
+}
+
+/// Un contador de rendimiento de Windows.
+struct Counter {
+    query: isize,
+    counter: isize,
+}
+
+impl Counter {
+    fn open(path: PCWSTR) -> Option<Self> {
+        use windows::Win32::System::Performance::{PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhOpenQueryW};
+        unsafe {
+            let (mut query, mut counter) = (0isize, 0isize);
+            if PdhOpenQueryW(None, 0, &mut query) != 0 {
+                return None;
+            }
+            // En inglés vale en cualquier idioma de Windows.
+            if PdhAddEnglishCounterW(query, path, 0, &mut counter) != 0 {
+                PdhCloseQuery(query);
+                return None;
+            }
+            PdhCollectQueryData(query);
+            Some(Self { query, counter })
+        }
+    }
+}
+
+impl Drop for Counter {
+    fn drop(&mut self) {
+        unsafe {
+            windows::Win32::System::Performance::PdhCloseQuery(self.query);
+        }
+    }
+}
+
+/// «% Processor Utility» de todo el procesador.
+struct CpuUtility(Counter);
+
+impl CpuUtility {
+    fn open() -> Option<Self> {
+        Counter::open(w!("\\Processor Information(_Total)\\% Processor Utility")).map(Self)
+    }
+
+    fn sample(&self) -> f32 {
+        use windows::Win32::System::Performance::{PdhCollectQueryData, PdhGetFormattedCounterValue, PDH_FMT_COUNTERVALUE, PDH_FMT, PDH_FMT_DOUBLE};
+        const PDH_FMT_NOCAP100: u32 = 0x8000;
+        unsafe {
+            let mut value = PDH_FMT_COUNTERVALUE::default();
+            if PdhCollectQueryData(self.0.query) != 0 || PdhGetFormattedCounterValue(self.0.counter, PDH_FMT(PDH_FMT_DOUBLE.0 | PDH_FMT_NOCAP100), None, &mut value) != 0 {
+                return 0.0; // la primera vez aún no hay con qué comparar
+            }
+            (value.Anonymous.doubleValue as f32).clamp(0.0, 100.0)
+        }
+    }
+}
+
+/// Lo que trabaja la tarjeta gráfica: como el Administrador de tareas, la
+/// parte más ocupada (3D, vídeo, copia…) sumando todos los programas.
+struct GpuLoad(Counter);
+
+impl GpuLoad {
+    fn open() -> Option<Self> {
+        Counter::open(w!("\\GPU Engine(*)\\Utilization Percentage")).map(Self)
+    }
+
+    fn sample(&self) -> Option<f32> {
+        use windows::Win32::System::Performance::{PdhCollectQueryData, PdhGetFormattedCounterArrayW, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE};
+        unsafe {
+            if PdhCollectQueryData(self.0.query) != 0 {
+                return None;
+            }
+            let (mut bytes, mut count) = (0u32, 0u32);
+            PdhGetFormattedCounterArrayW(self.0.counter, PDH_FMT_DOUBLE, &mut bytes, &mut count, None);
+            if bytes == 0 {
+                return None;
+            }
+            // Los nombres van detrás de la tabla, en el mismo bloque.
+            let item = std::mem::size_of::<PDH_FMT_COUNTERVALUE_ITEM_W>();
+            let mut buf: Vec<PDH_FMT_COUNTERVALUE_ITEM_W> = Vec::with_capacity(bytes as usize / item + 1);
+            if PdhGetFormattedCounterArrayW(self.0.counter, PDH_FMT_DOUBLE, &mut bytes, &mut count, Some(buf.as_mut_ptr())) != 0 {
+                return None; // la primera vez aún no hay con qué comparar
+            }
+            let items = std::slice::from_raw_parts(buf.as_ptr(), count as usize);
+            // 0 y 1: dato válido y dato válido nuevo.
+            let uses = items.iter().filter(|i| i.FmtValue.CStatus <= 1).filter_map(|i| Some((i.szName.to_string().ok()?, i.FmtValue.Anonymous.doubleValue)));
+            Some(busiest(uses))
+        }
+    }
+}
+
+/// `pid_1234_luid_0x0_0x1_phys_0_eng_3_engtype_3D`: todo menos el programa
+/// dice qué parte de qué tarjeta es.
+fn busiest(uses: impl Iterator<Item = (String, f64)>) -> f32 {
+    let mut engines: HashMap<String, f64> = HashMap::new();
+    for (name, value) in uses {
+        if let Some(i) = name.find("luid_") {
+            *engines.entry(name[i..].to_string()).or_default() += value;
+        }
+    }
+    engines.into_values().fold(0.0, f64::max).clamp(0.0, 100.0) as f32
+}
+
+fn memory() -> f32 {
+    let mut status = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
+    if unsafe { GlobalMemoryStatusEx(&mut status) }.is_err() {
+        return 0.0;
+    }
+    status.dwMemoryLoad as f32
+}
+
+/// Nivel y si carga; `None` en un PC sin batería.
+fn battery() -> Option<(u8, bool)> {
+    let mut status = SYSTEM_POWER_STATUS::default();
+    unsafe { GetSystemPowerStatus(&mut status) }.ok()?;
+    const NO_BATTERY: u8 = 128;
+    const UNKNOWN: u8 = 255;
+    const CHARGING: u8 = 8;
+    if status.BatteryFlag & NO_BATTERY != 0 || status.BatteryFlag == UNKNOWN || status.BatteryLifePercent == UNKNOWN {
+        return None;
+    }
+    Some((status.BatteryLifePercent.min(100), status.BatteryFlag & CHARGING != 0 || status.ACLineStatus == 1))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cpu_utility_counter_opens_and_reads() {
+        let counter = CpuUtility::open().expect("el contador existe en Windows 10 y 11");
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert!((0.0..=100.0).contains(&counter.sample()));
+        let mut mon = SysMon::default();
+        mon.sample(true);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let start = Instant::now();
+        let stats = mon.sample(true);
+        println!("{stats:?} en {:?}", start.elapsed());
+        assert!(stats.cpu > 0.0 && stats.memory > 1.0, "{} {}", stats.cpu, stats.memory);
+        assert!(stats.gpu.is_none_or(|g| (0.0..=100.0).contains(&g)));
+        assert_eq!(mon.sample(false).gpu, None);
+    }
+
+    /// Con la gráfica trabajando un par de segundos, la cifra sube.
+    #[test]
+    #[ignore]
+    fn gpu_load_is_seen() {
+        use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_HARDWARE;
+        use windows::Win32::Graphics::Direct3D11::*;
+        use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC};
+        let mut mon = SysMon::default();
+        mon.sample(true);
+        unsafe {
+            let (mut device, mut ctx) = (None, None);
+            D3D11CreateDevice(None, D3D_DRIVER_TYPE_HARDWARE, windows::Win32::Foundation::HMODULE::default(), Default::default(), None, D3D11_SDK_VERSION, Some(&mut device), None, Some(&mut ctx)).unwrap();
+            let (device, ctx): (ID3D11Device, ID3D11DeviceContext) = (device.unwrap(), ctx.unwrap());
+            let desc = D3D11_TEXTURE2D_DESC { Width: 4096, Height: 4096, MipLevels: 1, ArraySize: 1, Format: DXGI_FORMAT_R8G8B8A8_UNORM, SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 }, BindFlags: D3D11_BIND_RENDER_TARGET.0 as u32, ..Default::default() };
+            let (mut a, mut b) = (None, None);
+            device.CreateTexture2D(&desc, None, Some(&mut a)).unwrap();
+            device.CreateTexture2D(&desc, None, Some(&mut b)).unwrap();
+            let (a, b) = (a.unwrap(), b.unwrap());
+            let start = Instant::now();
+            let mut measured = false;
+            while start.elapsed().as_millis() < 2500 {
+                // La primera medida con este programa ya en marcha.
+                if !measured && start.elapsed().as_millis() > 1000 {
+                    mon.sample(true);
+                    measured = true;
+                }
+                for _ in 0..8 {
+                    ctx.CopyResource(&a, &b);
+                }
+                ctx.Flush();
+                std::thread::sleep(std::time::Duration::from_millis(4));
+            }
+            // Antes de soltar la gráfica: sus contadores se van con ella.
+            let gpu = mon.sample(true).gpu;
+            println!("GPU {gpu:?}");
+            assert!(gpu.unwrap() > 5.0);
+        }
+    }
+
+    #[test]
+    fn the_busiest_engine_is_the_load() {
+        let uses = [("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D", 20.0), ("pid_2_luid_0x0_0x1_phys_0_eng_0_engtype_3D", 15.0), ("pid_1_luid_0x0_0x1_phys_0_eng_5_engtype_VideoDecode", 30.0)];
+        assert_eq!(busiest(uses.into_iter().map(|(n, v)| (n.to_string(), v))), 35.0);
+        assert_eq!(busiest(std::iter::empty()), 0.0);
+    }
+}

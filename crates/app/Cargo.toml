@@ -1,0 +1,101 @@
+[package]
+name = "kyse"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Utilidades para la bandeja de Windows con Dynamic Island"
+
+[[bin]]
+name = "kyse"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+kyse-core.workspace = true
+kyse-macros.workspace = true
+kyse-ui.workspace = true
+# Solo el formato del mensaje: la DLL se compila aparte y va junto al .exe.
+kyse-taskbar.workspace = true
+tray-icon = "0.19"
+global-hotkey = "0.6"
+arboard = { version = "3", default-features = false }
+# La macro #[interface] de `windows` (IPolicyConfig) la necesita como dependencia directa.
+windows-core = "0.58"
+# Códigos QR para pasar archivos al móvil.
+qrcodegen = "1.8"
+
+[build-dependencies]
+# Para dibujar el icono del .exe con el mismo logo.
+kyse-core.workspace = true
+
+[dependencies.windows]
+workspace = true
+features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Networking_Connectivity",
+    "UI_Shell",
+    "UI_Notifications",
+    "UI_Notifications_Management",
+    "ApplicationModel",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_UI_Input_XboxController",
+    "Storage_Streams",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Properties",
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_EventLog",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Shutdown",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_System_Power",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Memory",
+    "Win32_System_Performance",
+    "Win32_System_Registry",
+    "Win32_System_RestartManager",
+    "Win32_Graphics_Imaging",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# Solo para la prueba que hace trabajar a la gráfica.
+[dev-dependencies]
+windows = { version = "0.58", features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common"] }
+
+[lints]
+workspace = true

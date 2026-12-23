@@ -1,0 +1,255 @@
+//! Convertir y reducir las imágenes seleccionadas en el Explorador, con los
+//! códecs de Windows. Cada una sale como un archivo nuevo al lado de la
+//! original, que no se toca.
+
+use std::path::{Path, PathBuf};
+
+use kyse_ui::{glyph, PickerItem};
+use windows::core::{w, Result, GUID, HSTRING, VARIANT};
+use windows::Win32::Foundation::{E_FAIL, GENERIC_READ, GENERIC_WRITE};
+use windows::Win32::Graphics::Imaging::{
+    CLSID_WICImagingFactory, GUID_ContainerFormatJpeg, GUID_ContainerFormatPng, GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppBGRA,
+    IWICBitmapFrameDecode, IWICBitmapFrameEncode, IWICBitmapSource, IWICImagingFactory, WICBitmapDitherTypeNone, WICBitmapEncoderNoCache,
+    WICBitmapInterpolationModeFant, WICBitmapPaletteTypeCustom, WICBitmapTransformFlipHorizontal, WICBitmapTransformFlipVertical,
+    WICBitmapTransformOptions, WICBitmapTransformRotate0, WICBitmapTransformRotate180, WICBitmapTransformRotate270, WICBitmapTransformRotate90,
+    WICDecodeMetadataCacheOnDemand,
+};
+use windows::Win32::System::Com::StructuredStorage::{IPropertyBag2, PropVariantToUInt32, PROPBAG2};
+use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
+
+/// Lo que se sabe abrir. Los GIF no: perderían la animación.
+const KNOWN: &[&str] = &["jpg", "jpeg", "jfif", "png", "bmp", "tif", "tiff", "webp", "heic", "heif", "avif", "jxr", "ico"];
+/// Más grande que esto no se abre entera en memoria (bytes, a 4 por píxel).
+const MAX_RAW: u64 = 1 << 30;
+const QUALITY: f32 = 0.9;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Job {
+    /// JPG (`true`), PNG (`false`) o el que más se parezca al de ahora.
+    jpeg: Option<bool>,
+    /// Lado más largo, en píxeles. Nunca agranda.
+    longest: Option<u32>,
+}
+
+pub const JOBS: [Job; 5] = [
+    Job { jpeg: Some(true), longest: None },
+    Job { jpeg: Some(false), longest: None },
+    Job { jpeg: None, longest: Some(2560) },
+    Job { jpeg: None, longest: Some(1920) },
+    Job { jpeg: None, longest: Some(1080) },
+];
+
+fn extension(path: &Path) -> String {
+    path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default()
+}
+
+/// Las imágenes de lo seleccionado.
+pub fn pictures(mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
+    paths.retain(|p| p.is_file() && KNOWN.contains(&extension(p).as_str()));
+    paths
+}
+
+pub fn rows(count: usize) -> Vec<PickerItem> {
+    let sub = if count == 1 { t!("1 imagen: sale una copia al lado").to_string() } else { tf!("{count} imágenes: salen copias al lado") };
+    JOBS.iter()
+        .enumerate()
+        .map(|(i, job)| {
+            let title = match (job.jpeg, job.longest) {
+                (Some(true), _) => t!("Convertir a JPG").to_string(),
+                (Some(false), _) => t!("Convertir a PNG").to_string(),
+                (None, side) => tf!("Reducir a {} píxeles", side.unwrap_or_default()),
+            };
+            PickerItem::new(if job.jpeg.is_some() { glyph::PICTURE } else { glyph::CROP }, title, sub.clone(), i as u64)
+        })
+        .collect()
+}
+
+/// Un nombre que no exista: «foto.jpg», «foto (2).jpg»…
+pub fn free_name(dir: &Path, stem: &str, extension: &str) -> PathBuf {
+    let tail = if extension.is_empty() { String::new() } else { format!(".{extension}") };
+    (1..)
+        .map(|n| dir.join(if n == 1 { format!("{stem}{tail}") } else { format!("{stem} ({n}){tail}") }))
+        .find(|p| !p.exists())
+        .expect("algún número queda libre")
+}
+
+/// Convierte una imagen y devuelve el archivo nuevo. `None`: ya era así.
+pub fn convert(path: &Path, job: Job) -> Result<Option<PathBuf>> {
+    let ext = extension(path);
+    let jpeg = job.jpeg.unwrap_or(!matches!(ext.as_str(), "png" | "ico" | "bmp"));
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+    let dir = path.parent().unwrap_or(Path::new("."));
+    unsafe {
+        let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let decoder = factory.CreateDecoderFromFilename(&HSTRING::from(path.as_os_str()), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?;
+        let frame = decoder.GetFrame(0)?;
+        let (mut width, mut height) = (0, 0);
+        frame.GetSize(&mut width, &mut height)?;
+        if u64::from(width) * u64::from(height) * 4 > MAX_RAW || width == 0 || height == 0 {
+            return Err(E_FAIL.into());
+        }
+        let same = if jpeg { matches!(ext.as_str(), "jpg" | "jpeg" | "jfif") } else { ext == "png" };
+        let scale = job.longest.map_or(1.0, |side| (f64::from(side) / f64::from(width.max(height))).min(1.0));
+        if scale >= 1.0 && same {
+            return Ok(None);
+        }
+        let mut source: IWICBitmapSource = frame.clone().into();
+        if scale < 1.0 {
+            let small = |v: u32| ((f64::from(v) * scale).round() as u32).max(1);
+            let scaler = factory.CreateBitmapScaler()?;
+            scaler.Initialize(&source, small(width), small(height), WICBitmapInterpolationModeFant)?;
+            source = scaler.into();
+        }
+        let name = match job.longest.filter(|_| scale < 1.0) {
+            Some(side) => format!("{stem} {side}px"),
+            None => stem.into_owned(),
+        };
+        let to = free_name(dir, &name, if jpeg { "jpg" } else { "png" });
+        let written = write(&factory, &source, turn(&frame), &to, jpeg);
+        if written.is_err() {
+            // Medio archivo no le sirve a nadie (y lo acabamos de crear).
+            let _ = std::fs::remove_file(&to);
+        }
+        written.map(|()| Some(to))
+    }
+}
+
+/// Los móviles guardan la foto tumbada y apuntan cómo girarla: al perder ese
+/// apunte hay que girarla de verdad.
+unsafe fn turn(frame: &IWICBitmapFrameDecode) -> WICBitmapTransformOptions {
+    let value = (|| {
+        let reader = frame.GetMetadataQueryReader().ok()?;
+        [w!("/app1/ifd/{ushort=274}"), w!("/ifd/{ushort=274}")].into_iter().find_map(|path| {
+            let mut value = Default::default();
+            reader.GetMetadataByName(path, &mut value).ok()?;
+            PropVariantToUInt32(&value).ok()
+        })
+    })();
+    orientation(value.unwrap_or(1))
+}
+
+fn orientation(exif: u32) -> WICBitmapTransformOptions {
+    let both = |a: WICBitmapTransformOptions, b: WICBitmapTransformOptions| WICBitmapTransformOptions(a.0 | b.0);
+    match exif {
+        2 => WICBitmapTransformFlipHorizontal,
+        3 => WICBitmapTransformRotate180,
+        4 => WICBitmapTransformFlipVertical,
+        5 => both(WICBitmapTransformRotate270, WICBitmapTransformFlipHorizontal),
+        6 => WICBitmapTransformRotate90,
+        7 => both(WICBitmapTransformRotate90, WICBitmapTransformFlipHorizontal),
+        8 => WICBitmapTransformRotate270,
+        _ => WICBitmapTransformRotate0,
+    }
+}
+
+unsafe fn write(factory: &IWICImagingFactory, source: &IWICBitmapSource, turn: WICBitmapTransformOptions, to: &Path, jpeg: bool) -> Result<()> {
+    let converter = factory.CreateFormatConverter()?;
+    converter.Initialize(source, &GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom)?;
+    // El giro lee en desorden: con todo en memoria no se eterniza.
+    let bitmap = factory.CreateBitmapFromSource(&converter, windows::Win32::Graphics::Imaging::WICBitmapCacheOnLoad)?;
+    let rotator = factory.CreateBitmapFlipRotator()?;
+    rotator.Initialize(&bitmap, turn)?;
+    let (mut width, mut height) = (0, 0);
+    rotator.GetSize(&mut width, &mut height)?;
+    let mut pixels = vec![0u8; width as usize * height as usize * 4];
+    rotator.CopyPixels(std::ptr::null(), width * 4, &mut pixels)?;
+
+    let stream = factory.CreateStream()?;
+    stream.InitializeFromFilename(&HSTRING::from(to.as_os_str()), GENERIC_WRITE.0)?;
+    let container: &GUID = if jpeg { &GUID_ContainerFormatJpeg } else { &GUID_ContainerFormatPng };
+    let encoder = factory.CreateEncoder(container, std::ptr::null())?;
+    encoder.Initialize(&stream, WICBitmapEncoderNoCache)?;
+    let mut frame: Option<IWICBitmapFrameEncode> = None;
+    let mut options: Option<IPropertyBag2> = None;
+    encoder.CreateNewFrame(&mut frame, &mut options)?;
+    let frame = frame.ok_or_else(|| windows::core::Error::from(E_FAIL))?;
+    if let (true, Some(options)) = (jpeg, &options) {
+        let mut name = HSTRING::from("ImageQuality").as_wide().to_vec();
+        name.push(0);
+        let option = PROPBAG2 { pstrName: windows::core::PWSTR(name.as_mut_ptr()), ..Default::default() };
+        options.Write(1, &option, &VARIANT::from(QUALITY))?;
+    }
+    frame.Initialize(options.as_ref())?;
+    frame.SetSize(width, height)?;
+    let (mut format, stride) = if jpeg { (GUID_WICPixelFormat24bppBGR, width * 3) } else { (GUID_WICPixelFormat32bppBGRA, width * 4) };
+    frame.SetPixelFormat(&mut format)?;
+    if jpeg {
+        pixels = on_white(&pixels);
+    }
+    frame.WritePixels(height, stride, &pixels)?;
+    frame.Commit()?;
+    encoder.Commit()
+}
+
+/// JPG no tiene transparencia: lo transparente queda blanco, no negro.
+fn on_white(bgra: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(bgra.len() / 4 * 3);
+    for p in bgra.chunks_exact(4) {
+        let a = u32::from(p[3]);
+        out.extend(p[..3].iter().map(|&c| ((u32::from(c) * a + 255 * (255 - a) + 127) / 255) as u8));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
+
+    fn size(path: &Path) -> (u32, u32) {
+        unsafe {
+            let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
+            let decoder = factory.CreateDecoderFromFilename(&HSTRING::from(path.as_os_str()), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand).unwrap();
+            let (mut w, mut h) = (0, 0);
+            decoder.GetFrame(0).unwrap().GetSize(&mut w, &mut h).unwrap();
+            (w, h)
+        }
+    }
+
+    #[test]
+    fn converts_shrinks_and_never_touches_the_original() {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        let dir = std::env::temp_dir().join(format!("kyse-imagenes-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = dir.join("foto.png");
+        unsafe {
+            let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
+            // Medio transparente, para el fondo blanco.
+            let raw: Vec<u8> = (0..400 * 200).flat_map(|i| [10, 20, 200, if i % 400 < 200 { 0 } else { 255 }]).collect();
+            let bitmap = factory.CreateBitmapFromMemory(400, 200, &GUID_WICPixelFormat32bppBGRA, 1600, &raw).unwrap();
+            write(&factory, &bitmap.into(), WICBitmapTransformRotate0, &png, false).unwrap();
+        }
+        let before = std::fs::read(&png).unwrap();
+        let jpg = convert(&png, JOBS[0]).unwrap().unwrap();
+        assert_eq!((jpg.file_name().unwrap().to_str().unwrap(), size(&jpg)), ("foto.jpg", (400, 200)));
+        assert_eq!(convert(&png, JOBS[0]).unwrap().unwrap().file_name().unwrap(), "foto (2).jpg", "no pisa lo que hay");
+        assert_eq!(convert(&png, JOBS[1]).unwrap(), None, "ya es PNG");
+        assert_eq!(convert(&png, JOBS[3]).unwrap(), None, "no agranda");
+        let small = convert(&png, Job { jpeg: None, longest: Some(100) }).unwrap().unwrap();
+        assert_eq!((small.file_name().unwrap().to_str().unwrap(), size(&small)), ("foto 100px.png", (100, 50)));
+        assert_eq!(std::fs::read(&png).unwrap(), before);
+        // Un archivo que no es una imagen no deja nada a medias.
+        let bad = dir.join("rota.png");
+        std::fs::write(&bad, b"hola").unwrap();
+        assert!(convert(&bad, JOBS[0]).is_err() && !dir.join("rota.jpg").exists());
+        assert_eq!(pictures(vec![png, dir.join("nada.png"), dir.clone()]).len(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn turned_photos_come_out_straight() {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
+            let raw = vec![255u8; 40 * 20 * 4];
+            let bitmap = factory.CreateBitmapFromMemory(40, 20, &GUID_WICPixelFormat32bppBGRA, 160, &raw).unwrap();
+            let path = std::env::temp_dir().join(format!("kyse-giro-{}.jpg", std::process::id()));
+            write(&factory, &bitmap.into(), orientation(6), &path, true).unwrap();
+            assert_eq!(size(&path), (20, 40));
+            std::fs::remove_file(&path).unwrap();
+        }
+        assert_eq!(on_white(&[0, 0, 0, 0, 1, 2, 3, 255]), [255, 255, 255, 1, 2, 3]);
+    }
+}

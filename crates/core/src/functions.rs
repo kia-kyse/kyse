@@ -1,0 +1,684 @@
+//! Funciones propias: archivos `.kyse` que cualquiera puede escribir y
+//! compartir. Son TOML, con las claves en inglés o en español:
+//!
+//! ```toml
+//! name = "Search Wikipedia"          # nombre
+//! description = "The selected text"  # descripcion
+//! icon = "E721"                      # icono: de Segoe Fluent Icons, opcional
+//! hotkey = "Ctrl+Alt+W"              # atajo, opcional
+//! input = "selection"                # entrada: none, selection, clipboard, ask, files
+//! ask = ["client", "amount"]         # preguntas: más datos que se escriben al lanzarla
+//! open = "https://en.wikipedia.org/w/index.php?search={text}"
+//! ```
+//!
+//! Hace una cosa: `open` (enlace, programa o ruta), `text` (una plantilla),
+//! `script` (código en `language`: powershell, python o node) o `function`
+//! (otra función). O varias seguidas, cada una en su `[[steps]]`: lo que sale
+//! de un paso es el `{text}` del siguiente. Con `output` se elige qué pasa con
+//! el resultado: paste, copy, notify o none.
+
+use serde::Deserialize;
+
+use crate::text_actions::percent_encode;
+
+/// Extensión de los archivos.
+pub const EXTENSION: &str = "kyse";
+/// Más grande que esto no es una función.
+pub const MAX_FILE: u64 = 256 * 1024;
+/// Pasos y datos que puede tener una.
+const MAX_STEPS: usize = 20;
+const MAX_ASK: usize = 8;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Function {
+    pub name: String,
+    pub description: String,
+    pub icon: Option<char>,
+    /// Vacío: sin atajo.
+    pub hotkey: String,
+    pub input: Input,
+    /// Los datos que se preguntan, uno detrás de otro.
+    pub ask: Vec<String>,
+    /// Al menos uno.
+    pub steps: Vec<Step>,
+    pub output: Output,
+}
+
+/// De dónde sale `{text}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Input {
+    #[default]
+    #[serde(alias = "nada")]
+    None,
+    #[serde(alias = "seleccion")]
+    Selection,
+    #[serde(alias = "portapapeles")]
+    Clipboard,
+    /// Se escribe al lanzarla.
+    #[serde(alias = "pregunta")]
+    Ask,
+    /// Los seleccionados en el Explorador, uno por línea.
+    #[serde(alias = "archivos")]
+    Files,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Step {
+    Open(String),
+    Text(String),
+    Script(Language, String),
+    /// Otra función, por su archivo o su nombre.
+    Function(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Language {
+    #[default]
+    Powershell,
+    Python,
+    Node,
+}
+
+impl Language {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Powershell => "PowerShell",
+            Self::Python => "Python",
+            Self::Node => "Node.js",
+        }
+    }
+}
+
+/// Qué se hace con el resultado.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Output {
+    /// En lugar de lo seleccionado (o donde esté el cursor).
+    #[serde(alias = "pegar")]
+    Paste,
+    #[serde(alias = "copiar")]
+    Copy,
+    #[serde(alias = "avisar")]
+    Notify,
+    #[serde(alias = "nada")]
+    None,
+}
+
+/// El archivo tal cual. Una clave desconocida es un error: casi siempre es
+/// una errata y, si se ignorase, la función haría otra cosa sin decirlo.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct File {
+    #[serde(alias = "nombre")]
+    name: String,
+    #[serde(default, alias = "descripcion")]
+    description: String,
+    #[serde(default, alias = "icono")]
+    icon: String,
+    #[serde(default, alias = "atajo", alias = "shortcut")]
+    hotkey: String,
+    #[serde(default, alias = "entrada")]
+    input: Input,
+    #[serde(default, alias = "preguntas", alias = "preguntar")]
+    ask: Vec<String>,
+    #[serde(alias = "abrir")]
+    open: Option<String>,
+    #[serde(alias = "texto")]
+    text: Option<String>,
+    #[serde(alias = "guion")]
+    script: Option<String>,
+    #[serde(alias = "lenguaje")]
+    language: Option<Language>,
+    #[serde(alias = "funcion")]
+    function: Option<String>,
+    #[serde(default, alias = "pasos")]
+    steps: Vec<StepFile>,
+    #[serde(alias = "salida")]
+    output: Option<Output>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StepFile {
+    #[serde(alias = "abrir")]
+    open: Option<String>,
+    #[serde(alias = "texto")]
+    text: Option<String>,
+    #[serde(alias = "guion")]
+    script: Option<String>,
+    #[serde(alias = "lenguaje")]
+    language: Option<Language>,
+    #[serde(alias = "funcion")]
+    function: Option<String>,
+}
+
+impl StepFile {
+    fn read(self, ask: &[String]) -> Result<Step, String> {
+        let step = match (self.open, self.text, self.script, self.function) {
+            (Some(target), None, None, None) => Step::Open(check_target(target.trim(), ask)?),
+            (None, Some(text), None, None) => Step::Text(text),
+            (None, None, Some(code), None) if !code.trim().is_empty() => Step::Script(self.language.unwrap_or_default(), code),
+            (None, None, Some(_), None) => return Err(t!("«script» está vacío").into()),
+            (None, None, None, Some(name)) if !name.trim().is_empty() => Step::Function(name.trim().to_string()),
+            (None, None, None, _) => return Err(t!("no dice qué hacer: pon «open», «text», «script» o «function»").into()),
+            _ => return Err(t!("solo puede llevar uno: «open», «text», «script» o «function»; para hacer varios, usa [[steps]]").into()),
+        };
+        if self.language.is_some() && !matches!(step, Step::Script(..)) {
+            return Err(t!("«language» solo vale con «script»").into());
+        }
+        Ok(step)
+    }
+
+    fn is_empty(&self) -> bool {
+        self.open.is_none() && self.text.is_none() && self.script.is_none() && self.language.is_none() && self.function.is_none()
+    }
+}
+
+impl Function {
+    /// Lee un archivo. El error es para enseñarlo a la persona.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let file: File = toml::from_str(text.trim_start_matches('\u{FEFF}')).map_err(|err| explain(&err, text))?;
+        let name = one_line(&file.name, 60);
+        if name.is_empty() {
+            return Err(t!("le falta el nombre («name»)").into());
+        }
+        let ask = check_ask(file.ask)?;
+        let only = StepFile { open: file.open, text: file.text, script: file.script, language: file.language, function: file.function };
+        let steps = match (file.steps.is_empty(), only.is_empty()) {
+            (true, _) => vec![only.read(&ask)?],
+            (false, false) => return Err(t!("lo que hace va dentro de los [[steps]] o fuera, no en los dos sitios").into()),
+            (false, true) if file.steps.len() > MAX_STEPS => return Err(tf!("tiene demasiados pasos: caben {max}", max = MAX_STEPS)),
+            (false, true) => {
+                let read = |(i, step): (usize, StepFile)| step.read(&ask).map_err(|err| tf!("paso {n}: {err}", n = i + 1));
+                file.steps.into_iter().enumerate().map(read).collect::<Result<_, _>>()?
+            }
+        };
+        let icon = match file.icon.trim() {
+            "" => None,
+            code => Some(
+                u32::from_str_radix(code.trim_start_matches("U+"), 16)
+                    .ok()
+                    .filter(|c| (0xE000..=0xF8FF).contains(c))
+                    .and_then(char::from_u32)
+                    .ok_or_else(|| tf!("el icono «{code}» no es un código de Segoe Fluent Icons, como E721"))?,
+            ),
+        };
+        let output = file.output.unwrap_or(match (steps.last(), file.input) {
+            (Some(Step::Open(_)), _) => Output::None,
+            (_, Input::Selection) => Output::Paste,
+            _ => Output::Copy,
+        });
+        Ok(Self { name, description: one_line(&file.description, 120), icon, hotkey: file.hotkey.trim().to_string(), input: file.input, ask, steps, output })
+    }
+
+    /// El código que ejecuta: al importarla hay que enseñarlo.
+    pub fn code(&self) -> Vec<(Language, &str)> {
+        let code = |step| match step {
+            &Step::Script(language, ref code) => Some((language, code.as_str())),
+            _ => None,
+        };
+        self.steps.iter().filter_map(code).collect()
+    }
+
+    /// Las otras funciones que usa.
+    pub fn uses(&self) -> impl Iterator<Item = &str> {
+        self.steps.iter().filter_map(|step| if let Step::Function(name) = step { Some(name.as_str()) } else { None })
+    }
+
+    /// "Abre https://…", para enseñar qué hace sin leer el archivo.
+    pub fn summary(&self) -> String {
+        self.steps.iter().map(Step::summary).collect::<Vec<_>>().join(" \u{2192} ")
+    }
+}
+
+impl Step {
+    fn summary(&self) -> String {
+        match self {
+            Step::Open(target) => tf!("Abre {name}", name = one_line(target, 80)),
+            Step::Text(_) => t!("Escribe un texto").into(),
+            Step::Script(language, _) => tf!("Ejecuta código de {language}", language = language.label()),
+            Step::Function(name) => tf!("Hace «{name}»"),
+        }
+    }
+}
+
+/// Nombres que ya significan algo, en las plantillas o en algún lenguaje.
+const TAKEN: &str = " text texto original date fecha time hora input entrada and as assert async await break case catch class const continue \
+debugger def default del delete do elif else enum error except export extends false finally for from function global globalthis home host if \
+import in instanceof interface is lambda let matches new none nonlocal not null or os outvar package pass print private process profile \
+protected psitem public pwd pid raise require return self static super switch sys this throw true try typeof undefined var void while with yield args event exports module foreach ";
+
+/// Los datos que se piden: cada nombre es un hueco `{nombre}` en los textos y
+/// una variable en el código, así que solo letras sin tilde, números y `_`.
+fn check_ask(names: Vec<String>) -> Result<Vec<String>, String> {
+    if names.len() > MAX_ASK {
+        return Err(tf!("pide demasiados datos: caben {max}", max = MAX_ASK));
+    }
+    let mut out: Vec<String> = Vec::new();
+    for name in names {
+        let name = name.trim().to_string();
+        let letters = name.starts_with(|c: char| c.is_ascii_alphabetic()) && name.len() <= 30 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !letters {
+            return Err(tf!("«{name}» no vale como nombre en «ask»: usa letras sin tilde, números y _"));
+        }
+        if TAKEN.contains(&format!(" {} ", name.to_lowercase())) || out.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
+            return Err(tf!("«{name}» ya está cogido: usa otro nombre en «ask»"));
+        }
+        out.push(name);
+    }
+    Ok(out)
+}
+
+/// Un programa con un hueco detrás dejaría que lo seleccionado se colase como
+/// opciones suyas: solo se admiten en enlaces, donde van codificados.
+fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
+    if target.is_empty() {
+        return Err(t!("«open» está vacío").into());
+    }
+    let known = |name: &str| ["text", "texto", "original", "date", "fecha", "time", "hora"].contains(&name) || ask.iter().any(|a| a == name);
+    let hole = target.match_indices('{').map(|(i, _)| i).find(|&i| target[i + 1..].split_once('}').is_some_and(|(name, _)| known(name)));
+    if let Some(at) = hole {
+        let fixed = &target[..at];
+        let scheme = fixed.split_once(':').map(|(s, _)| s).unwrap_or_default();
+        let link = scheme.len() > 1 && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c));
+        if !link {
+            return Err(t!("los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»").into());
+        }
+        let web = scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https");
+        // Sin esto, el texto elegiría a qué web se va.
+        if web && !fixed.split_once("://").is_some_and(|(_, rest)| rest.contains(['/', '?', '#'])) {
+            return Err(t!("{text} tiene que ir detrás de la dirección: https://web.com/{text}").into());
+        }
+    }
+    Ok(target.to_string())
+}
+
+/// Lo que rellena los huecos.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Values {
+    /// Lo que entra en el paso: lo de partida o lo que salió del anterior.
+    pub text: String,
+    /// Lo de partida.
+    pub original: String,
+    pub date: String,
+    pub time: String,
+    pub asked: Vec<(String, String)>,
+}
+
+impl Values {
+    fn get(&self, name: &str) -> Option<&str> {
+        match name {
+            "text" | "texto" => Some(&self.text),
+            "original" => Some(&self.original),
+            "date" | "fecha" => Some(&self.date),
+            "time" | "hora" => Some(&self.time),
+            _ => self.asked.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str()),
+        }
+    }
+
+    /// El enlace con los valores dentro.
+    pub fn fill_link(&self, target: &str) -> String {
+        self.fill(target, |value| percent_encode(value.trim()))
+    }
+
+    /// Una plantilla con sus huecos rellenos.
+    pub fn fill_text(&self, template: &str) -> String {
+        self.fill(template, str::to_string)
+    }
+
+    /// De una pasada: lo que traigan dentro los valores no se vuelve a mirar.
+    /// Unas llaves con otra cosa se quedan como están.
+    fn fill(&self, template: &str, write: impl Fn(&str) -> String) -> String {
+        let mut out = String::with_capacity(template.len());
+        let mut rest = template;
+        while let Some(i) = rest.find('{') {
+            out.push_str(&rest[..i]);
+            let tail = &rest[i + 1..];
+            match tail.split_once('}').and_then(|(name, after)| Some((self.get(name)?, after))) {
+                Some((value, after)) => {
+                    out.push_str(&write(value));
+                    rest = after;
+                }
+                None => {
+                    out.push('{');
+                    rest = tail;
+                }
+            }
+        }
+        out.push_str(rest);
+        out
+    }
+}
+
+fn one_line(text: &str, max: usize) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect()
+}
+
+/// El error de TOML, en corto y en el idioma de la persona.
+fn explain(err: &toml::de::Error, text: &str) -> String {
+    let line = err.span().map(|s| text.get(..s.start).map_or(1, |t| t.matches('\n').count() + 1));
+    let message = err.message();
+    let quoted = message.split('`').nth(1).unwrap_or_default();
+    let what = if message.starts_with("unknown field") {
+        tf!("no conozco «{quoted}»")
+    } else if message.starts_with("missing field") {
+        return tf!("le falta «{quoted}»");
+    } else if message.starts_with("duplicate field") {
+        tf!("«{quoted}» está dos veces")
+    } else if message.starts_with("unknown variant") {
+        tf!("«{quoted}» no es una opción válida")
+    } else {
+        t!("no se entiende (¿faltan comillas?)").into()
+    };
+    match line {
+        Some(line) => tf!("línea {line}: {what}"),
+        None => what,
+    }
+}
+
+/// El archivo que se abre al crear una función: funciona tal cual.
+pub fn template() -> &'static str {
+    if crate::i18n::language() == crate::Language::Spanish { TEMPLATE_ES } else { TEMPLATE_EN }
+}
+
+const TEMPLATE_EN: &str = r#"# Your own Kyse function. Save the file and Kyse loads it right away.
+# To share it, send this file: others add it with "Import".
+
+name = "My function"
+description = "Puts the selected text in quotes"
+
+# Optional: a Segoe Fluent Icons code and a keyboard shortcut.
+icon = "E8D2"
+hotkey = ""
+
+# Where {text} comes from:
+#   none, selection, clipboard, ask (you type it when it runs)
+#   or files (the ones selected in File Explorer, one per line)
+input = "selection"
+
+# Optional: more things to ask for. Each one becomes {client}, {amount}…
+# ask = ["client", "amount"]
+
+# What it does. Just one of these:
+#
+#   open = "https://en.wikipedia.org/w/index.php?search={text}"
+#
+#   text = "Template with {text}, {client}, {date} and {time}"
+#
+#   language = "powershell"   # powershell, python or node
+#   script = '''
+#   $text.ToUpper()
+#   '''
+#   (the script gets the variable "text" and whatever you ask for;
+#   what it prints is the result)
+#
+#   function = "sort-lines"   # another function of yours
+text = "“{text}”"
+
+# What happens with the result: paste, copy, notify or none
+output = "paste"
+
+# To do several things in a row, delete the line that says what it does
+# and put each thing in its own [[steps]] at the end of the file.
+# {text} is what came out of the previous step; {original}, the initial text.
+#
+# [[steps]]
+# function = "sort-lines"
+#
+# [[steps]]
+# text = "{date}\n{text}"
+"#;
+
+const TEMPLATE_ES: &str = r#"# Una función propia de Kyse. Guarda el archivo y Kyse la carga al momento.
+# Para compartirla, manda este archivo: se añade con «Importar».
+
+name = "Mi función"
+description = "Escribe el texto seleccionado entre comillas"
+
+# Opcional: código de Segoe Fluent Icons y atajo de teclado.
+icon = "E8D2"
+hotkey = ""
+
+# De dónde sale {text}:
+#   none (nada), selection, clipboard, ask (se escribe al lanzarla)
+#   o files (los archivos seleccionados en el Explorador, uno por línea)
+input = "selection"
+
+# Opcional: más datos que preguntar. Cada uno es un hueco: {cliente}, {importe}…
+# ask = ["cliente", "importe"]
+
+# Qué hace. Solo una de estas:
+#
+#   open = "https://es.wikipedia.org/w/index.php?search={text}"
+#
+#   text = "Plantilla con {text}, {cliente}, {date} y {time}"
+#
+#   language = "powershell"   # powershell, python o node
+#   script = '''
+#   $text.ToUpper()
+#   '''
+#   (el código recibe la variable «text» y los datos que preguntes;
+#   lo que escribe es el resultado)
+#
+#   function = "ordenar-lineas"   # otra de tus funciones
+text = "«{text}»"
+
+# Qué pasa con el resultado: paste (pegar), copy, notify (avisar) o none
+output = "paste"
+
+# Para hacer varias cosas seguidas, borra la línea que dice qué hace
+# y pon cada cosa en su [[steps]], al final del archivo.
+# {text} es lo que salió del paso anterior; {original}, el texto de partida.
+#
+# [[steps]]
+# function = "ordenar-lineas"
+#
+# [[steps]]
+# text = "{date}\n{text}"
+"#;
+
+/// Los ejemplos que se pueden añadir: nombre del archivo y contenido.
+pub fn examples() -> [(&'static str, &'static str); 4] {
+    if crate::i18n::language() == crate::Language::Spanish { EXAMPLES_ES } else { EXAMPLES_EN }
+}
+
+const EXAMPLES_EN: [(&str, &str); 4] = [
+    (
+        "search-wikipedia",
+        r#"name = "Search Wikipedia"
+description = "The selected text"
+icon = "E721"
+input = "selection"
+open = "https://en.wikipedia.org/w/index.php?search={text}"
+"#,
+    ),
+    (
+        "date-and-time",
+        r#"name = "Type the date and time"
+description = "Wherever the cursor is"
+icon = "E787"
+text = "{date}, {time}"
+output = "paste"
+"#,
+    ),
+    (
+        "sort-lines",
+        r#"name = "Sort lines"
+description = "Alphabetically and without repeats"
+icon = "E8CB"
+input = "selection"
+language = "powershell"
+script = '''
+$text -split "\r?\n" | Where-Object { $_.Trim() } | Sort-Object -Unique
+'''
+output = "paste"
+"#,
+    ),
+    (
+        "reply-to-a-client",
+        r#"name = "Reply to a client"
+description = "Asks for two things and pastes the message"
+icon = "E8BD"
+ask = ["client", "day"]
+output = "paste"
+
+[[steps]]
+text = "Hi {client}, your order will arrive on {day}."
+
+[[steps]]
+text = "{text}\n\nThanks!"
+"#,
+    ),
+];
+
+const EXAMPLES_ES: [(&str, &str); 4] = [
+    (
+        "buscar-en-la-wikipedia",
+        r#"name = "Buscar en la Wikipedia"
+description = "El texto seleccionado"
+icon = "E721"
+input = "selection"
+open = "https://es.wikipedia.org/w/index.php?search={text}"
+"#,
+    ),
+    (
+        "firma-con-fecha",
+        r#"name = "Escribir fecha y hora"
+description = "Donde esté el cursor"
+icon = "E787"
+text = "{date}, {time}"
+output = "paste"
+"#,
+    ),
+    (
+        "ordenar-lineas",
+        r#"name = "Ordenar líneas"
+description = "Alfabéticamente y sin repetidas"
+icon = "E8CB"
+input = "selection"
+language = "powershell"
+script = '''
+$text -split "\r?\n" | Where-Object { $_.Trim() } | Sort-Object -Unique
+'''
+output = "paste"
+"#,
+    ),
+    (
+        "responder-a-un-cliente",
+        r#"name = "Responder a un cliente"
+description = "Pregunta dos datos y pega el mensaje"
+icon = "E8BD"
+ask = ["cliente", "dia"]
+output = "paste"
+
+[[steps]]
+text = "Hola, {cliente}: tu pedido llega el {dia}."
+
+[[steps]]
+text = "{text}\n\n¡Gracias!"
+"#,
+    ),
+];
+
+/// Nombre de archivo a partir del nombre de la función: "¡Hola, tú!" → "hola-tu".
+pub fn file_stem(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        let c = match c {
+            'á' | 'à' | 'ä' | 'â' => 'a',
+            'é' | 'è' | 'ë' | 'ê' => 'e',
+            'í' | 'ì' | 'ï' | 'î' => 'i',
+            'ó' | 'ò' | 'ö' | 'ô' => 'o',
+            'ú' | 'ù' | 'ü' | 'û' => 'u',
+            'ñ' => 'n',
+            'ç' => 'c',
+            c => c,
+        };
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    let stem: String = out.trim_end_matches('-').chars().take(40).collect();
+    // Nombres que Windows se reserva, y los que se quedan en nada.
+    let reserved = matches!(stem.as_str(), "" | "con" | "prn" | "aux" | "nul") || (stem.len() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")));
+    if reserved { format!("function{}{stem}", if stem.is_empty() { "" } else { "-" }) } else { stem }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn template_and_examples_work_as_they_are() {
+        for (template, text) in [(TEMPLATE_ES, "«{text}»"), (TEMPLATE_EN, "“{text}”")] {
+            let f = Function::parse(template).unwrap();
+            assert_eq!((f.input, f.output), (Input::Selection, Output::Paste));
+            assert_eq!(f.steps, [Step::Text(text.into())]);
+        }
+        for (stem, text) in EXAMPLES_ES.into_iter().chain(EXAMPLES_EN) {
+            let f = Function::parse(text).unwrap_or_else(|e| panic!("{stem}: {e}"));
+            assert!(f.icon.is_some() && !f.description.is_empty());
+            assert_eq!(file_stem(stem), stem);
+        }
+        assert_eq!(Function::parse(EXAMPLES_ES[2].1).unwrap().code().len(), 1);
+        assert_eq!(Function::parse(EXAMPLES_ES[3].1).unwrap().steps.len(), 2);
+    }
+
+    #[test]
+    fn spanish_files_still_work() {
+        let old = "nombre = \"a\"\ndescripcion = \"b\"\nicono = \"E721\"\natajo = \"Ctrl+Alt+W\"\nentrada = \"seleccion\"\nlenguaje = \"python\"\nguion = \"print(texto)\"\nsalida = \"avisar\"";
+        let f = Function::parse(old).unwrap();
+        assert_eq!((f.input, f.output, f.hotkey.as_str()), (Input::Selection, Output::Notify, "Ctrl+Alt+W"));
+        assert_eq!(f.steps, [Step::Script(Language::Python, "print(texto)".into())]);
+        let steps = Function::parse("nombre = \"a\"\npreguntas = [\"cliente\"]\n[[pasos]]\ntexto = \"{cliente}\"\n[[pasos]]\nabrir = \"https://a.b/?q={texto}\"").unwrap();
+        assert_eq!((steps.steps.len(), steps.output), (2, Output::None));
+    }
+
+    #[test]
+    fn errors_say_what_is_wrong() {
+        let err = |t: &str| Function::parse(t).unwrap_err();
+        assert_eq!(err("text = \"a\""), "le falta «name»");
+        assert!(err("name = \"a\"").starts_with("no dice qué hacer"));
+        assert_eq!(err("name = \"a\"\nopne = \"x\""), "línea 2: no conozco «opne»");
+        assert!(err("name = \"a\"\ntext = \"x\"\noutput = \"fly\"").contains("«fly» no es una opción"));
+        assert!(err("name = a").starts_with("línea 1"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nopen = \"y\"").contains("solo puede llevar uno"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nicon = \"zz\"").contains("icono"));
+        assert!(err("name = \"a\"\ntext = \"x\"\n[[steps]]\ntext = \"y\"").contains("[[steps]]"));
+        assert!(err("name = \"a\"\n[[steps]]\ntext = \"y\"\n[[steps]]").starts_with("paso 2: no dice"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"class\"]").contains("cogido"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a\", \"A\"]").contains("cogido"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a; rm\"]").contains("no vale"));
+    }
+
+    #[test]
+    fn selected_text_cannot_become_a_program_or_another_site() {
+        let open = |t: &str| Function::parse(&format!("name = \"a\"\nask = [\"who\"]\nopen = '{t}'"));
+        for bad in ["notepad.exe {text}", r"C:\Windows\{texto}", "{text}", "{who}", "{original}", "https://{who}", "https://{text}", "{x} {who}"] {
+            assert!(open(bad).is_err(), "{bad}");
+        }
+        for good in ["https://web.com/?q={text}&w={who}", "mailto:{text}", "notepad.exe", "app.exe {x}"] {
+            assert!(open(good).is_ok(), "{good}");
+        }
+        let v = Values { text: " a&b=c ñ ".into(), ..Default::default() };
+        assert_eq!(v.fill_link("https://w.com/?q={texto}"), "https://w.com/?q=a%26b%3Dc%20%C3%B1");
+    }
+
+    #[test]
+    fn text_inside_the_input_is_not_expanded() {
+        let v = Values { text: "{time} {who}".into(), date: "1/1".into(), time: "10:00".into(), asked: vec![("who".into(), "{text}".into())], ..Default::default() };
+        assert_eq!(v.fill_text("{date}: {text} {who} { a: {x} } {"), "1/1: {time} {who} {text} { a: {x} } {");
+    }
+
+    #[test]
+    fn file_names_are_safe() {
+        assert_eq!(file_stem("¡Hola, tú! Ñu"), "hola-tu-nu");
+        assert_eq!(file_stem("../../x"), "x");
+        assert_eq!(file_stem("???"), "function");
+        assert_eq!(file_stem("CON"), "function-con");
+    }
+}

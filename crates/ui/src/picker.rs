@@ -1,0 +1,821 @@
+//! Buscador flotante: una caja de texto y una lista que se filtra al
+//! escribir. Lo usan el buscador de comandos, el historial del portapapeles
+//! y la lista de procesos. Flechas para moverse, Intro para elegir, Esc o un
+//! clic fuera para cerrar.
+
+use anyhow::Result;
+use kyse_core::shortcuts::Shortcut;
+use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow, ShowWindow, SW_HIDE, SW_SHOW};
+
+use crate::anim::approach;
+use crate::app_icons::{self, AppIcon};
+use crate::gfx::{contains, rect, Align, Font, Gfx, Painter, Rect, Surface};
+use crate::panel::{Field, QuickAction};
+use crate::theme::{size, Palette};
+use crate::widgets;
+
+/// Qué lista muestra el buscador.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PickerKind {
+    Commands,
+    Clipboard,
+    Processes,
+    /// Programas que usan un archivo.
+    Locks,
+    /// Qué hacer con el texto seleccionado.
+    Text,
+    /// Distribuciones de ventanas con nombre.
+    Layouts,
+    /// Cambiar el nombre a varios archivos (lo escrito es el patrón).
+    Rename,
+    /// Regla nueva: cuándo actúa y qué hace.
+    RuleWhen,
+    RuleDo,
+    /// El texto para una función propia que lo pregunta.
+    Ask,
+    /// Lo que hace un perfil (se queda abierto) y su nombre.
+    Profile,
+    ProfileName,
+    /// Brillo, contraste y entrada de cada monitor.
+    Monitors,
+    /// Auriculares emparejados, para conectarlos o soltarlos.
+    Bluetooth,
+    /// Recordatorios pendientes (lo escrito es uno nuevo).
+    Reminders,
+    /// A qué convertir las imágenes seleccionadas.
+    Images,
+    /// Lo que se ordenaría en Descargas.
+    Tidy,
+    /// Discos USB para expulsar.
+    Eject,
+    /// Cuánto se usó cada programa.
+    AppTime,
+    /// La app que abre la tecla Copilot (lo escrito es un enlace o una ruta).
+    CopilotApp,
+}
+
+impl PickerKind {
+    fn placeholder(self) -> &'static str {
+        match self {
+            PickerKind::Commands => t!("Una app, un archivo, una cuenta o qué hacer…"),
+            PickerKind::Clipboard => t!("Busca en lo que copiaste…"),
+            PickerKind::Processes => t!("Busca un programa…"),
+            PickerKind::Locks => t!("Programas que lo están usando…"),
+            PickerKind::Text => t!("Qué hacer con el texto…"),
+            PickerKind::Layouts => t!("Busca una distribución o escribe un nombre nuevo…"),
+            PickerKind::Rename => t!("Nombre nuevo: foto #, viaje *, IMG>Playa…"),
+            PickerKind::RuleWhen => t!("¿Cuándo? Elige o escribe un programa…"),
+            PickerKind::Ask => t!("Escribe el texto…"),
+            PickerKind::Profile => t!("¿Qué hace este perfil? Elige o escribe qué abrir o avisar…"),
+            PickerKind::ProfileName => t!("Nombre del perfil…"),
+            PickerKind::Monitors => t!("Brillo, contraste o entrada…"),
+            PickerKind::Bluetooth => t!("Busca unos auriculares…"),
+            PickerKind::Reminders => t!("En 20 min sacar la pizza, a las 18 llamar a Ana…"),
+            PickerKind::Images => t!("Qué hacer con las imágenes…"),
+            PickerKind::Tidy => t!("Qué ordenar en Descargas…"),
+            PickerKind::Eject => t!("Qué disco USB expulsar…"),
+            PickerKind::AppTime => t!("Busca un programa…"),
+            PickerKind::CopilotApp => t!("Una app, o escribe un enlace o una ruta…"),
+            PickerKind::RuleDo => t!("¿Qué hago? Elige o escribe qué abrir o avisar…"),
+        }
+    }
+
+    fn hint(self) -> &'static str {
+        match self {
+            PickerKind::Commands | PickerKind::Monitors => t!("Intro: hacerlo   Esc: cerrar"),
+            PickerKind::Images | PickerKind::Tidy | PickerKind::Eject => t!("Intro: hacerlo   Esc: cerrar"),
+            PickerKind::Reminders => t!("Intro: guardar el nuevo   Supr: borrar   Esc: cerrar"),
+            PickerKind::AppTime => t!("Esc: cerrar"),
+            PickerKind::CopilotApp => t!("La tecla Copilot abrirá esto   Intro: elegir   Esc: cancelar"),
+            PickerKind::Bluetooth => t!("Intro: conectar o desconectar   Esc: cerrar"),
+            PickerKind::Clipboard => t!("Intro: pegar   Ctrl+P: fijar   Supr: borrar"),
+            PickerKind::Processes => t!("Intro: cerrar el programa a la fuerza   Esc: salir"),
+            PickerKind::Locks => t!("Intro: cerrarlo a la fuerza para soltar el archivo   Esc: salir"),
+            PickerKind::Text => t!("Intro: hacerlo   Esc: cerrar"),
+            PickerKind::Layouts => t!("Intro: colocar las ventanas   Supr: borrar   Esc: cerrar"),
+            PickerKind::Rename => t!("# número   * nombre de ahora   viejo>nuevo cambia un trozo   Intro: aplicar"),
+            PickerKind::RuleWhen => t!("Regla nueva, 1 de 2: cuándo   Intro: elegir   Esc: cancelar"),
+            PickerKind::Ask => t!("Intro: hacerlo   Esc: cancelar"),
+            PickerKind::Profile => t!("Intro: añadir o quitar   Esc: listo"),
+            PickerKind::ProfileName => t!("Intro: guardar   Esc: cancelar"),
+            PickerKind::RuleDo => t!("Qué hacer entonces   Intro: guardar la regla   Esc: cancelar"),
+        }
+    }
+
+    fn empty(self) -> &'static str {
+        match self {
+            PickerKind::Commands => t!("Nada coincide"),
+            PickerKind::Clipboard => t!("Aún no has copiado texto (o nada coincide)"),
+            PickerKind::Processes => t!("Ningún programa coincide"),
+            PickerKind::Locks => t!("Ningún programa coincide"),
+            PickerKind::Monitors => t!("Preguntando a los monitores…"),
+            PickerKind::Bluetooth => t!("No hay auriculares emparejados con este PC"),
+            PickerKind::Text | PickerKind::Images => t!("Nada coincide"),
+            PickerKind::Reminders => t!("Nada pendiente: escribe cuándo y qué, como en 20 min sacar la pizza"),
+            PickerKind::Tidy => t!("Nada que ordenar: lo de la última hora se queda donde está"),
+            PickerKind::Eject => t!("No hay discos USB conectados"),
+            PickerKind::AppTime => t!("Aún no hay nada: vuelve en un rato"),
+            PickerKind::Layouts => t!("Aún no hay ninguna: escribe un nombre para guardar cómo están ahora"),
+            PickerKind::Rename => t!("No hay archivos"),
+            PickerKind::RuleWhen | PickerKind::RuleDo | PickerKind::Profile | PickerKind::CopilotApp => t!("Nada coincide"),
+            PickerKind::Ask | PickerKind::ProfileName => t!("Escribe algo y pulsa Intro"),
+        }
+    }
+
+    /// La lista la manda la app según lo escrito (no se filtra aquí) e
+    /// Intro aplica lo escrito.
+    pub fn live(self) -> bool {
+        self == PickerKind::Rename
+    }
+
+    /// La app también quiere saber lo escrito (busca apps y archivos).
+    pub fn listens(self) -> bool {
+        self.live() || self == PickerKind::Commands
+    }
+
+    /// Lo escrito es un dato, no una búsqueda.
+    fn icon(self) -> char {
+        match self {
+            PickerKind::Ask | PickerKind::ProfileName | PickerKind::Rename => crate::glyph::EDIT,
+            _ => crate::glyph::SEARCH,
+        }
+    }
+
+    fn deletes(self) -> bool {
+        matches!(self, PickerKind::Clipboard | PickerKind::Layouts | PickerKind::Reminders)
+    }
+}
+
+/// Una miniatura cuadrada (BGRA premultiplicado).
+#[derive(Clone)]
+pub struct Thumb {
+    /// Dos con el mismo son la misma.
+    pub id: u64,
+    pub side: u32,
+    pub pixels: std::sync::Arc<[u8]>,
+}
+
+impl PartialEq for Thumb {
+    fn eq(&self, other: &Self) -> bool {
+        (self.id, self.side) == (other.id, other.side)
+    }
+}
+
+impl std::fmt::Debug for Thumb {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Thumb({:x}, {})", self.id, self.side)
+    }
+}
+
+impl Thumb {
+    pub(crate) fn draw(&self, p: &Painter, r: Rect, opacity: f32) {
+        if let Some(bitmap) = p.create_bitmap(&self.pixels, self.side) {
+            p.bitmap(&bitmap, r, opacity);
+        }
+    }
+}
+
+impl PickerItem {
+    /// La fila de una app, con su icono.
+    pub fn of_app(self, app: impl Into<AppIcon>) -> Self {
+        Self { app: app.into(), ..self }
+    }
+}
+
+/// Una fila que manda la app (portapapeles o procesos).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PickerItem {
+    pub icon: char,
+    pub title: String,
+    pub sub: String,
+    /// Lo que la app reconoce al elegirla (índice, PID…).
+    pub id: u64,
+    /// Fijada arriba (portapapeles).
+    pub pinned: bool,
+    /// En lugar del icono (imágenes del portapapeles).
+    pub thumb: Option<Thumb>,
+    /// La app que enseña: sale su icono.
+    pub app: AppIcon,
+    /// Antes (negativo) o después que las filas de siempre.
+    pub rank: i8,
+    /// Sale aunque no contenga lo escrito (el resultado de una cuenta).
+    pub loose: bool,
+}
+
+impl PickerItem {
+    /// `id` de la fila "crear con lo escrito": solo sale si hay algo escrito,
+    /// y su título lleva detrás lo escrito entre comillas.
+    pub const CREATE: u64 = u64::MAX;
+
+    pub fn new(icon: char, title: impl Into<String>, sub: impl Into<String>, id: u64) -> Self {
+        Self { icon, title: title.into(), sub: sub.into(), id, pinned: false, thumb: None, app: AppIcon::default(), rank: 0, loose: false }
+    }
+}
+
+/// Qué hace una fila al elegirla.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Pick {
+    Toggle(Field),
+    Quick(QuickAction),
+    Shortcut(Shortcut),
+    Settings,
+    Pause,
+    Function(usize),
+    Profile(Option<usize>),
+    Item(u64),
+    Create,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Row {
+    pub icon: char,
+    pub title: String,
+    pub sub: String,
+    pub pick: Pick,
+    pub pinned: bool,
+    pub thumb: Option<Thumb>,
+    pub app: AppIcon,
+    pub rank: i8,
+    pub loose: bool,
+    /// Texto en el que se busca, ya plegado.
+    key: String,
+}
+
+impl Row {
+    pub fn new(icon: char, title: impl Into<String>, sub: impl Into<String>, pick: Pick, pinned: bool) -> Self {
+        let (title, sub) = (title.into(), sub.into());
+        let key = crate::settings::fold(&format!("{title} {sub}"));
+        Self { icon, title, sub, pick, pinned, thumb: None, app: AppIcon::default(), rank: 0, loose: false, key }
+    }
+}
+
+/// Lo que pide el teclado o el ratón.
+pub(crate) enum Outcome {
+    /// Se eligió una fila: el buscador ya se cerró.
+    Chosen(PickerKind, Pick),
+    /// Intro con lo escrito (fila "crear" o buscador `live`).
+    Created(PickerKind, String),
+    /// Acción secundaria sobre una fila (fijar o borrar en el portapapeles).
+    Secondary(PickerKind, u64, Secondary),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Secondary {
+    Pin,
+    Delete,
+}
+
+const W: f32 = 620.0;
+/// Margen para la sombra alrededor de la tarjeta.
+const SH: f32 = 24.0;
+const SEARCH_H: f32 = 56.0;
+const ROW_H: f32 = 52.0;
+const VISIBLE: usize = 8;
+const FOOT_H: f32 = 34.0;
+
+pub(crate) struct Picker {
+    pub hwnd: HWND,
+    surface: Surface,
+    pub open: bool,
+    kind: PickerKind,
+    rows: Vec<Row>,
+    query: String,
+    /// Índices de `rows` que coinciden con `query`.
+    shown: Vec<usize>,
+    selected: usize,
+    first: usize,
+    hover: Option<usize>,
+    alpha: f32,
+    window_visible: bool,
+    needs_activation: bool,
+    dirty: bool,
+    was_animating: bool,
+    pos: POINT,
+    scale: f32,
+    zoom: f32,
+    /// Ventana activa antes de abrir: vuelve a ella al elegir (para pegar).
+    previous: HWND,
+}
+
+impl Picker {
+    pub fn new(hwnd: HWND) -> Result<Self> {
+        Ok(Self {
+            hwnd,
+            surface: Surface::new(1, 1)?,
+            open: false,
+            kind: PickerKind::Commands,
+            rows: Vec::new(),
+            query: String::new(),
+            shown: Vec::new(),
+            selected: 0,
+            first: 0,
+            hover: None,
+            alpha: 0.0,
+            window_visible: false,
+            needs_activation: false,
+            dirty: false,
+            was_animating: false,
+            pos: POINT::default(),
+            scale: 1.0,
+            zoom: 1.0,
+            previous: HWND::default(),
+        })
+    }
+
+    pub fn kind(&self) -> Option<PickerKind> {
+        self.open.then_some(self.kind)
+    }
+
+    /// Abre el buscador centrado en la pantalla de `monitor`.
+    pub fn show(&mut self, kind: PickerKind, rows: Vec<Row>, geo: &crate::screen::Geometry) -> Result<()> {
+        if !self.open {
+            self.previous = unsafe { GetForegroundWindow() };
+        }
+        self.kind = kind;
+        self.rows = rows;
+        self.query.clear();
+        self.selected = 0;
+        self.first = 0;
+        self.hover = None;
+        self.filter();
+        self.zoom = crate::theme::text_scale();
+        let s = geo.scale() * self.zoom;
+        let w_px = ((W + 2.0 * SH) * s).ceil() as i32;
+        let h_px = (Self::height() * s).ceil() as i32;
+        if self.surface.width != w_px || self.surface.height != h_px {
+            self.surface = Surface::new(w_px, h_px)?;
+        }
+        let m = geo.monitor;
+        let x = (m.left + m.right - w_px) / 2;
+        let y = m.top + (m.bottom - m.top) / 5;
+        self.pos = POINT { x, y };
+        self.scale = s;
+        if !self.open {
+            self.alpha = 0.0;
+        }
+        self.open = true;
+        self.needs_activation = true;
+        self.dirty = true;
+        Ok(())
+    }
+
+    /// La app manda la lista de nuevo (tras fijar o borrar): se conserva lo escrito.
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+
+    pub fn replace_rows(&mut self, rows: Vec<Row>) {
+        // Lo que llega tarde (los archivos) no mueve la fila en la que estabas.
+        let pick = |p: &Self| Some(p.rows[*p.shown.get(p.selected)?].pick);
+        let was = pick(self).filter(|_| self.selected > 0);
+        self.rows = rows;
+        self.filter();
+        if let Some(now) = was.and_then(|was| self.shown.iter().position(|&i| self.rows[i].pick == was)) {
+            self.selected = now;
+            self.scroll_into_view();
+        }
+        self.dirty = true;
+    }
+
+    pub fn close(&mut self) {
+        if self.open {
+            self.open = false;
+            self.dirty = true;
+        }
+    }
+
+    pub fn mark_dirty(&mut self) {
+        self.dirty = true;
+    }
+
+    fn height() -> f32 {
+        2.0 * SH + SEARCH_H + VISIBLE as f32 * ROW_H + FOOT_H + 8.0
+    }
+
+    fn filter(&mut self) {
+        let words: Vec<String> = crate::settings::fold(&self.query).split_whitespace().map(str::to_string).collect();
+        let typed = !self.query.trim().is_empty();
+        let live = self.kind.live();
+        self.shown = (0..self.rows.len())
+            .filter(|&i| match self.rows[i].pick {
+                Pick::Create => typed,
+                _ => live || self.rows[i].loose || words.iter().all(|w| self.rows[i].key.contains(w.as_str())),
+            })
+            .collect();
+        // Las fijadas primero, el resto en su orden.
+        self.shown.sort_by_key(|&i| (!self.rows[i].pinned, self.rows[i].rank));
+        self.selected = self.selected.min(self.shown.len().saturating_sub(1));
+        self.scroll_into_view();
+    }
+
+    fn scroll_into_view(&mut self) {
+        if self.selected < self.first {
+            self.first = self.selected;
+        } else if self.selected >= self.first + VISIBLE {
+            self.first = self.selected + 1 - VISIBLE;
+        }
+        self.first = self.first.min(self.shown.len().saturating_sub(VISIBLE));
+    }
+
+    fn card(&self) -> Rect {
+        // Tan alta como lo que enseña: un hueco enorme para pedir un nombre
+        // parece que falta algo.
+        let slots = self.shown.len().clamp(1, VISIBLE) as f32;
+        rect(SH, SH, SH + W, SH + SEARCH_H + slots * ROW_H + FOOT_H + 8.0)
+    }
+
+    fn row_rect(&self, slot: usize) -> Rect {
+        let c = self.card();
+        let top = c.top + SEARCH_H + 4.0 + slot as f32 * ROW_H;
+        rect(c.left + 6.0, top, c.right - 6.0, top + ROW_H)
+    }
+
+    fn row_at(&self, x: f32, y: f32) -> Option<usize> {
+        let (x, y) = (x / self.scale, y / self.scale);
+        (0..VISIBLE).find(|&slot| self.first + slot < self.shown.len() && contains(&self.row_rect(slot), x, y)).map(|slot| self.first + slot)
+    }
+
+    pub fn on_char(&mut self, ch: char) {
+        if ch.is_control() {
+            return;
+        }
+        self.query.push(ch);
+        self.rows.retain(|r| !r.loose);
+        self.selected = 0;
+        self.first = 0;
+        self.filter();
+        self.dirty = true;
+    }
+
+    pub fn on_backspace(&mut self, word: bool) {
+        self.rows.retain(|r| !r.loose);
+        if word {
+            let trimmed = self.query.trim_end().len();
+            self.query.truncate(trimmed);
+            let cut = self.query.rfind(char::is_whitespace).map_or(0, |i| i + 1);
+            self.query.truncate(cut);
+        } else {
+            self.query.pop();
+        }
+        self.filter();
+        self.dirty = true;
+    }
+
+    /// Mover la selección `delta` filas (página = ±VISIBLE).
+    pub fn move_by(&mut self, delta: isize) {
+        if self.shown.is_empty() {
+            return;
+        }
+        let last = self.shown.len() as isize - 1;
+        self.selected = (self.selected as isize + delta).clamp(0, last) as usize;
+        self.scroll_into_view();
+        self.dirty = true;
+    }
+
+    pub fn move_to(&mut self, end: bool) {
+        self.selected = if end { self.shown.len().saturating_sub(1) } else { 0 };
+        self.scroll_into_view();
+        self.dirty = true;
+    }
+
+    pub fn on_wheel(&mut self, notches: f32) {
+        let max = self.shown.len().saturating_sub(VISIBLE);
+        let first = (self.first as f32 - notches * 3.0).round().clamp(0.0, max as f32) as usize;
+        if first != self.first {
+            self.first = first;
+            self.selected = self.selected.clamp(first, first + VISIBLE - 1).min(self.shown.len().saturating_sub(1));
+            self.dirty = true;
+        }
+    }
+
+    pub fn on_mouse_move(&mut self, x: f32, y: f32) {
+        let hover = self.row_at(x, y);
+        if hover != self.hover {
+            self.hover = hover;
+            self.dirty = true;
+        }
+    }
+
+    pub fn hovering(&self) -> bool {
+        self.hover.is_some()
+    }
+
+    pub fn on_click(&mut self, x: f32, y: f32) -> Option<Outcome> {
+        let index = self.row_at(x, y)?;
+        self.selected = index;
+        self.choose()
+    }
+
+    /// Intro: elegir la fila seleccionada.
+    pub fn choose(&mut self) -> Option<Outcome> {
+        let outcome = if self.kind.live() {
+            Outcome::Created(self.kind, self.query.trim().to_string())
+        } else {
+            let row = self.rows.get(*self.shown.get(self.selected)?)?;
+            match row.pick {
+                Pick::Create => Outcome::Created(self.kind, self.query.trim().to_string()),
+                pick => Outcome::Chosen(self.kind, pick),
+            }
+        };
+        self.close();
+        // Devolver el foco antes de que la app pegue o actúe.
+        unsafe {
+            let _ = ShowWindow(self.hwnd, SW_HIDE);
+            self.window_visible = false;
+            if !self.previous.is_invalid() {
+                let _ = SetForegroundWindow(self.previous);
+            }
+        }
+        self.alpha = 0.0;
+        Some(outcome)
+    }
+
+    pub fn secondary(&self, action: Secondary) -> Option<Outcome> {
+        if !self.kind.deletes() || (action == Secondary::Pin && self.kind != PickerKind::Clipboard) {
+            return None;
+        }
+        let row = self.rows.get(*self.shown.get(self.selected)?)?;
+        match row.pick {
+            Pick::Item(id) => Some(Outcome::Secondary(self.kind, id, action)),
+            _ => None,
+        }
+    }
+
+    pub fn tick(&mut self, dt: f32) -> Option<u32> {
+        if !self.open && !self.window_visible {
+            return None;
+        }
+        let moving = approach(&mut self.alpha, if self.open { 1.0 } else { 0.0 }, dt, if self.open { 18.0 } else { 26.0 });
+        moving.then_some(16)
+    }
+
+    pub fn render_if_needed(&mut self, gfx: &mut Gfx, interval: Option<u32>, pal: &Palette) {
+        if interval.is_some() || self.was_animating || self.dirty {
+            self.render(gfx, pal);
+        }
+        self.was_animating = interval.is_some();
+        self.dirty = false;
+    }
+
+    fn render(&mut self, gfx: &mut Gfx, pal: &Palette) {
+        if !self.open && self.alpha <= 0.002 {
+            if self.window_visible {
+                unsafe {
+                    let _ = ShowWindow(self.hwnd, SW_HIDE);
+                }
+                self.window_visible = false;
+            }
+            if self.surface.width > 1 {
+                if let Ok(surface) = Surface::new(1, 1) {
+                    self.surface = surface;
+                }
+            }
+            return;
+        }
+        if let Err(err) = gfx.frame_zoomed(&self.surface, self.zoom, |p| self.draw(p, pal)) {
+            tracing::warn!("no pude dibujar el buscador: {err:#}");
+            return;
+        }
+        if let Err(err) = self.surface.present(self.hwnd, self.pos, self.alpha) {
+            tracing::warn!("UpdateLayeredWindow (buscador) falló: {err:#}");
+            return;
+        }
+        if !self.window_visible {
+            unsafe {
+                let _ = ShowWindow(self.hwnd, SW_SHOW);
+            }
+            self.window_visible = true;
+        }
+        if self.needs_activation {
+            unsafe {
+                let _ = SetForegroundWindow(self.hwnd);
+            }
+            self.needs_activation = false;
+        }
+    }
+
+    fn draw(&self, p: &Painter, pal: &Palette) {
+        let card = self.card();
+        widgets::shadow(p, pal, card, size::RADIUS_PANEL, 1.0);
+        p.fill_round_rect(card, size::RADIUS_PANEL, pal.surface, 1.0);
+        p.stroke_round_rect(card, size::RADIUS_PANEL, pal.stroke, 1.0, 1.0);
+
+        // Caja de búsqueda: icono, texto y cursor.
+        let cy = card.top + SEARCH_H / 2.0;
+        p.text(&self.kind.icon().to_string(), Font::Icon, rect(card.left + 14.0, cy - 14.0, card.left + 46.0, cy + 14.0), Align::Center, pal.text_secondary, 1.0);
+        let text_l = card.left + 52.0;
+        let text_r = rect(text_l, cy - 14.0, card.right - 16.0, cy + 14.0);
+        if self.query.is_empty() {
+            p.text(self.kind.placeholder(), Font::Title, text_r, Align::Left, pal.text_tertiary, 1.0);
+            p.fill_round_rect(rect(text_l, cy - 11.0, text_l + 1.5, cy + 11.0), 0.5, pal.accent, 1.0);
+        } else {
+            p.text(&self.query, Font::Title, text_r, Align::Left, pal.text, 1.0);
+            let caret = (text_l + p.measure(Font::Title, &self.query) + 1.0).min(card.right - 16.0);
+            p.fill_round_rect(rect(caret, cy - 11.0, caret + 1.5, cy + 11.0), 0.5, pal.accent, 1.0);
+        }
+        p.fill_round_rect(rect(card.left, card.top + SEARCH_H, card.right, card.top + SEARCH_H + 1.0), 0.0, pal.divider, 1.0);
+
+        if self.shown.is_empty() {
+            let r = self.row_rect(0);
+            p.text(self.kind.empty(), Font::Label, rect(r.left + 16.0, r.top, r.right - 16.0, r.bottom), Align::Left, pal.text_tertiary, 1.0);
+        }
+        for slot in 0..VISIBLE {
+            let index = self.first + slot;
+            let Some(&row_index) = self.shown.get(index) else { break };
+            let row = &self.rows[row_index];
+            let r = self.row_rect(slot);
+            if index == self.selected {
+                p.fill_round_rect(r, size::RADIUS_CONTROL, pal.pressed, 1.0);
+                // Barra de énfasis a la izquierda de la fila elegida.
+                let mid = (r.top + r.bottom) / 2.0;
+                p.fill_round_rect(rect(r.left, mid - 9.0, r.left + 3.0, mid + 9.0), 1.5, pal.accent, 1.0);
+            } else if self.hover == Some(index) {
+                p.fill_round_rect(r, size::RADIUS_CONTROL, pal.hover, 1.0);
+            }
+            let mid = (r.top + r.bottom) / 2.0;
+            match &row.thumb {
+                Some(thumb) => thumb.draw(p, rect(r.left + 8.0, mid - 18.0, r.left + 44.0, mid + 18.0), 1.0),
+                None if app_icons::draw(p, &row.app, rect(r.left + 12.0, mid - 14.0, r.left + 40.0, mid + 14.0), 1.0) => {}
+                None => p.text(&row.icon.to_string(), Font::Icon, rect(r.left + 10.0, mid - 12.0, r.left + 42.0, mid + 12.0), Align::Center, pal.text_secondary, 1.0),
+            }
+            let right = if row.pinned { r.right - 40.0 } else { r.right - 14.0 };
+            let created;
+            let title = if row.pick == Pick::Create {
+                created = format!("{} «{}»", row.title, self.query.trim());
+                &created
+            } else {
+                &row.title
+            };
+            if row.sub.is_empty() {
+                p.text(title, Font::Label, rect(r.left + 52.0, mid - 11.0, right, mid + 11.0), Align::Left, pal.text, 1.0);
+            } else {
+                p.text(title, Font::Label, rect(r.left + 52.0, mid - 19.0, right, mid + 1.0), Align::Left, pal.text, 1.0);
+                p.text(&row.sub, Font::Caption, rect(r.left + 52.0, mid + 1.0, right, mid + 19.0), Align::Left, pal.text_tertiary, 1.0);
+            }
+            if row.pinned {
+                p.text(&crate::glyph::PIN.to_string(), Font::IconSmall, rect(r.right - 36.0, mid - 10.0, r.right - 12.0, mid + 10.0), Align::Center, pal.accent, 1.0);
+            }
+        }
+
+        // Pie con las teclas.
+        let foot = rect(card.left, card.bottom - FOOT_H, card.right, card.bottom);
+        p.fill_round_rect(rect(foot.left, foot.top, foot.right, foot.top + 1.0), 0.0, pal.divider, 1.0);
+        p.text(self.kind.hint(), Font::Caption, rect(foot.left + 16.0, foot.top, foot.right - 16.0, foot.bottom), Align::Left, pal.text_tertiary, 1.0);
+        if self.shown.len() > VISIBLE {
+            let count = tf!("{} de {}", self.selected + 1, self.shown.len());
+            p.text(&count, Font::Caption, rect(foot.left + 16.0, foot.top, foot.right - 16.0, foot.bottom), Align::Right, pal.text_tertiary, 1.0);
+        }
+    }
+}
+
+/// Los interruptores del panel, como comandos. Si la herramienta del mismo
+/// nombre ya está en la lista, sobra: serían dos filas iguales, una que la usa
+/// y otra que la apaga.
+pub(crate) fn add_toggles(rows: &mut Vec<Row>, cfg: &kyse_core::Config) {
+    for (field, icon, label) in crate::panel::toggle_commands(cfg) {
+        if rows.iter().any(|r| r.title == label) {
+            continue;
+        }
+        let state = if field.get(cfg) { t!("Activado: elige para apagarlo") } else { t!("Apagado: elige para activarlo") };
+        rows.push(Row::new(icon, label, state, Pick::Toggle(field), false));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn late_rows_do_not_move_the_selection_and_ranks_order_them() {
+        let row = |title: &str, id, rank| Row { rank, ..Row::new('x', title, "", Pick::Item(id), false) };
+        let mut p = Picker::new(HWND::default()).unwrap();
+        p.rows = vec![row("nota uno", 1, 0), row("nota dos", 2, 0)];
+        "nota".chars().for_each(|c| p.on_char(c));
+        p.move_by(1);
+        p.replace_rows(vec![row("nota uno", 1, 0), row("nota dos", 2, 0), row("nota.txt", 3, 2), row("Notas", 4, -1)]);
+        let ids: Vec<Pick> = p.shown.iter().map(|&i| p.rows[i].pick).collect();
+        assert_eq!(ids, [4, 1, 2, 3].map(Pick::Item));
+        assert_eq!(p.selected, 2, "sigue en «nota dos»");
+        // Una cuenta sale aunque no contenga lo escrito, y se va al seguir escribiendo.
+        p.replace_rows(vec![Row { loose: true, rank: -3, ..row("42", 9, 0) }]);
+        assert_eq!(p.shown.len(), 1);
+        p.on_char('s');
+        assert!(p.shown.is_empty());
+    }
+
+    /// Nada se corta en ningún idioma (aparte: cambia el idioma del proceso).
+    #[test]
+    #[ignore]
+    fn every_language_fits_the_picker() {
+        use PickerKind::*;
+        let mut bad = Vec::new();
+        for lang in kyse_core::Language::ALL {
+            kyse_core::i18n::set_language(lang);
+            for kind in [Commands, Clipboard, Processes, Locks, Text, Layouts, Rename, RuleWhen, RuleDo, Ask, Profile, ProfileName, Monitors, Bluetooth, Reminders, Images, Tidy, Eject, AppTime] {
+                for (font, text, room) in [(Font::Title, kind.placeholder(), 552.0), (Font::Caption, kind.hint(), 530.0), (Font::Label, kind.empty(), 576.0)] {
+                    let w = crate::gfx::width(font, text);
+                    if w > room {
+                        bad.push(format!("{lang:?} {w} {text}"));
+                    }
+                }
+            }
+        }
+        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    /// La foto del buscador que sale en el README: en target/fotos
+    /// (`photo_for_the_readme -- --ignored --test-threads=1`).
+    #[test]
+    #[ignore]
+    fn picker_photo_for_the_readme() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut look = kyse_core::Config::default().appearance;
+        look.theme = kyse_core::UiTheme::KyseDark;
+        let pal = Palette::with(&look);
+        let mut gfx = Gfx::new(192.0).unwrap();
+        for (language, name) in [(kyse_core::Language::Spanish, "es"), (kyse_core::Language::English, "en")] {
+            kyse_core::i18n::set_language(language);
+            let mut cfg = kyse_core::Config::default();
+            cfg.removed.clear();
+            let mut p = Picker::new(HWND::default()).unwrap();
+            // Lo mismo que saldría al escribirlo.
+            p.rows = kyse_core::shortcuts::Shortcut::ALL
+                .into_iter()
+                .map(|s| Row::new(crate::settings::shortcut_glyph(s), s.label(), crate::pretty_hotkey(s.get(&cfg)), Pick::Shortcut(s), false))
+                .collect();
+            add_toggles(&mut p.rows, &cfg);
+            if name == "es" { "pantalla" } else { "screen" }.chars().for_each(|c| p.on_char(c));
+            let card = p.card();
+            let (w, h) = (card.right - card.left, card.bottom - card.top);
+            let surface = Surface::new((w * 2.0) as i32, (h * 2.0) as i32).unwrap();
+            gfx.frame(&surface, |g| g.placed(-SH, -SH, 1.0, |g| p.draw(g, &pal))).unwrap();
+            surface.save(&dir.join(format!("readme-buscador-{name}.bmp")));
+        }
+    }
+
+    #[test]
+    fn a_tool_is_not_listed_twice() {
+        let mut cfg = kyse_core::Config::default();
+        cfg.removed.clear();
+        let ruler = kyse_core::shortcuts::Shortcut::ScreenRuler;
+        let mut rows = vec![Row::new('a', ruler.label(), "", Pick::Shortcut(ruler), false)];
+        add_toggles(&mut rows, &cfg);
+        assert_eq!(rows.iter().filter(|r| r.title == ruler.label()).count(), 1);
+        // Apagada no sale como herramienta, y entonces se puede encender.
+        let mut rows = Vec::new();
+        add_toggles(&mut rows, &cfg);
+        assert!(rows.iter().any(|r| r.title == ruler.label()));
+        let mut names: Vec<_> = rows.iter().map(|r| r.title.clone()).collect();
+        names.sort();
+        let all = names.len();
+        names.dedup();
+        assert_eq!(names.len(), all, "interruptores con el mismo nombre");
+    }
+
+    fn rows() -> Vec<Row> {
+        vec![
+            Row::new('a', "Selector de color", "Win+Alt+C", Pick::Settings, false),
+            Row::new('b', "Cámara en uso", "", Pick::Item(1), false),
+            Row::new('c', "Nota", "", Pick::Item(2), true),
+        ]
+    }
+
+    #[test]
+    fn typing_filters_without_accents_and_pins_go_first() {
+        let mut p = Picker::new(HWND::default()).unwrap();
+        p.rows = rows();
+        p.filter();
+        assert_eq!(p.shown, vec![2, 0, 1], "la fijada arriba");
+        for ch in "camara".chars() {
+            p.on_char(ch);
+        }
+        assert_eq!(p.shown, vec![1]);
+        p.on_backspace(true);
+        assert!(p.query.is_empty());
+        for ch in "color win".chars() {
+            p.on_char(ch);
+        }
+        assert_eq!(p.shown, vec![0], "todas las palabras");
+        p.query = "zzz".into();
+        p.filter();
+        assert!(p.shown.is_empty());
+        assert_eq!(p.selected, 0);
+    }
+
+    #[test]
+    fn selection_scrolls_with_the_keyboard() {
+        let mut p = Picker::new(HWND::default()).unwrap();
+        p.rows = (0..20).map(|i| Row::new('x', format!("fila {i}"), "", Pick::Item(i), false)).collect();
+        p.filter();
+        p.move_by(10);
+        assert_eq!(p.selected, 10);
+        assert_eq!(p.first, 10 + 1 - VISIBLE);
+        p.move_to(true);
+        assert_eq!((p.selected, p.first), (19, 20 - VISIBLE));
+        p.move_by(-100);
+        assert_eq!((p.selected, p.first), (0, 0));
+    }
+}

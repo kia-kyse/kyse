@@ -1,0 +1,36 @@
+[package]
+name = "kyse-taskbar"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Fondo de la barra de tareas de Windows 11 (se carga en el Explorador)"
+
+[lib]
+name = "kyse_taskbar"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+windows-core = "0.58"
+
+[dependencies.windows]
+workspace = true
+features = [
+    "implement",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Threading",
+    "Win32_System_WinRT",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[features]
+# Para depurar: escribe en %TEMP%\kyse-arbol.txt los elementos que ve.
+dump = []
+
+[lints]
+workspace = true

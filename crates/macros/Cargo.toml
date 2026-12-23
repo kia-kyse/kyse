@@ -1,0 +1,13 @@
+[package]
+name = "kyse-macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "tf!: format! con la plantilla traducida"
+
+[lib]
+proc-macro = true
+
+[lints]
+workspace = true

@@ -1,0 +1,75 @@
+# Al subir una etiqueta (v0.1.0) compila y deja un borrador de la versión con el
+# instalador y el .zip. No se publica hasta que alguien lo revise y pulse «Publish».
+name: Publicar
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  compilar:
+    strategy:
+      matrix:
+        include:
+          - { arch: x64, runner: windows-latest }
+          - { arch: arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    env:
+      TAG: ${{ github.ref_name }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v6
+      # Kyse busca las versiones nuevas por el número de la etiqueta.
+      - name: La etiqueta es la versión de Cargo.toml
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.+?)"').Groups[1].Value
+          if ($env:TAG -cne "v$version") { throw "La etiqueta es $env:TAG y Cargo.toml dice $version" }
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --release -p kyse -p kyse-taskbar --locked
+      - name: Juntar los archivos
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory Kyse, salida | Out-Null
+          Copy-Item target/release/kyse.exe, target/release/kyse_taskbar.dll, README.md, LICENSE, docs/licencias-de-terceros.txt Kyse
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $env:KYSE_ARCHIVOS = (Resolve-Path Kyse).Path
+          cargo +stable build --release -p kyse-setup --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item target/release/kyse-setup.exe "salida/Kyse-Setup-$env:ARCH.exe"
+      - name: Portátil
+        shell: pwsh
+        run: |
+          $zip = "Kyse-$env:ARCH.zip"
+          Compress-Archive Kyse "salida/$zip"
+          $sum = (Get-FileHash "salida/$zip" -Algorithm SHA256).Hash.ToLower()
+          "$sum  $zip" | Out-File "salida/$zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.arch }}
+          path: salida/*
+          if-no-files-found: error
+
+  borrador:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: salida
+          merge-multiple: true
+      - run: gh release create "$TAG" salida/* --draft --verify-tag --generate-notes --title "Kyse $TAG"

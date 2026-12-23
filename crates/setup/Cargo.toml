@@ -1,0 +1,26 @@
+[package]
+name = "kyse-setup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Instalador de Kyse: descomprime la app y le deja el resto a ella"
+
+[[bin]]
+name = "kyse-setup"
+path = "src/main.rs"
+
+[dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_Storage_Compression", "Win32_UI_WindowsAndMessaging"]
+
+[build-dependencies]
+# Para el icono del .exe.
+kyse-core.workspace = true
+
+[build-dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_Storage_Compression"]
+
+[lints]
+workspace = true
