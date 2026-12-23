@@ -26,9 +26,12 @@ one can run at a time.
 
 ## Texts and translations
 
-Kyse was first written in Spanish, so the Spanish text is the key: `t!("Guardar")`. Each new text needs a line in the eight files in
-`crates/core/lang/` (the Spanish text, a tab and the translation). The test `every_text_has_every_language`
-tells you which ones are missing. If you don't speak Spanish, write your text in English and say so in the pull request.
+The English text in the code is the key: `t!("Save")`. Each new text needs a line in the eight files in `crates/core/lang/`
+(the English text, a tab and the translation), Spanish included. The test `every_text_has_every_language` tells you which ones
+are missing. If you don't speak some of the languages, say so in the pull request.
+
+When the same English word needs two translations, add a note after a `|`, as in `t!("Left|side of the screen")`. The note is
+never shown: `en.tsv` holds only those texts, without it.
 
 If a text is longer than the one it replaces, check that it fits in every language:
 

@@ -99,18 +99,18 @@ mod tests {
     #[test]
     fn warns_on_plug_changes_and_low_levels_once() {
         let mut w = Watch::default();
-        assert_eq!(w.step(r(true, 80)), None, "la primera lectura no avisa");
+        assert_eq!(w.step(r(true, 80)), None, "the first reading doesn't alert");
         assert_eq!(w.step(r(false, 80)), Some(Notice::Unplugged(80, None)));
         assert_eq!(w.step(r(false, 21)), None);
         assert_eq!(w.step(r(false, 20)), Some(Notice::Low(20)));
-        assert_eq!(w.step(r(false, 19)), None, "una sola vez");
+        assert_eq!(w.step(r(false, 19)), None, "only once");
         assert_eq!(w.step(r(false, 10)), Some(Notice::Low(10)));
         assert_eq!(w.step(r(false, 5)), None);
         assert_eq!(w.step(r(true, 5)), Some(Notice::Plugged(5)));
         w.step(r(false, 40));
         assert_eq!(w.step(r(false, 8)), Some(Notice::Low(8)));
-        assert_eq!(w.step(r(false, 8)), None, "bajó de los dos a la vez: un aviso");
-        assert_eq!(w.step(None), None, "sin batería, nada");
+        assert_eq!(w.step(r(false, 8)), None, "it went below both at once: one alert");
+        assert_eq!(w.step(None), None, "no battery, nothing");
         assert_eq!(pretty_time(3 * 3600 + 600), "3 h 10 min");
         assert_eq!(pretty_time(45 * 60), "45 min");
     }

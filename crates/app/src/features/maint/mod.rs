@@ -208,12 +208,12 @@ impl Maint {
             }
             MaintAction::DupHome => {
                 let roots = dupes::home_folders();
-                self.start_dups(roots, t!("En Documentos, Descargas, Imágenes, Vídeos, Música y Escritorio").into());
+                self.start_dups(roots, t!("In Documents, Downloads, Pictures, Videos, Music and Desktop").into());
             }
             MaintAction::DupPick => {
                 let (tx, waker) = (self.tx.clone(), self.waker);
                 std::thread::spawn(move || {
-                    if let Some(path) = pick_folder(t!("Elige qué carpeta analizar")) {
+                    if let Some(path) = pick_folder(t!("Choose which folder to analyze")) {
                         let _ = tx.send(Msg::DupPicked(path));
                         waker.wake();
                     }
@@ -223,7 +223,7 @@ impl Maint {
                 if let Some(scan) = self.dup_scan.take() {
                     scan.cancel.store(true, Ordering::Relaxed);
                     self.dup_generation += 1;
-                    self.dup_status = Some(t!("Búsqueda parada.").into());
+                    self.dup_status = Some(t!("Search stopped.").into());
                 }
             }
             MaintAction::DupReveal(g, i) => {
@@ -234,7 +234,7 @@ impl Maint {
             MaintAction::DupRecycle(g, i) => {
                 let Some(path) = self.dup_path(g, i) else { return };
                 if is_protected(&path) {
-                    self.dup_status = Some(t!("Kyse no manda a la Papelera archivos de Windows ni de programas.").into());
+                    self.dup_status = Some(t!("Kyse doesn't move Windows or program files to the recycle bin.").into());
                     return;
                 }
                 if std::mem::replace(&mut self.dup_recycling, true) {
@@ -244,7 +244,7 @@ impl Maint {
                 // Since the search, the others may have been deleted or changed.
                 if !group.another_copy(&path) {
                     self.dup_recycling = false;
-                    self.dup_status = Some(t!("Es la única copia que queda: no se manda a la Papelera.").into());
+                    self.dup_status = Some(t!("This is the only copy left, so it stays out of the Recycle Bin.").into());
                     return;
                 }
                 let (tx, waker, generation) = (self.tx.clone(), self.waker, self.dup_generation);
@@ -264,14 +264,14 @@ impl Maint {
                 if self.health_busy.is_some() {
                     return;
                 }
-                self.health_busy = Some(t!("Leyendo el desgaste y la temperatura de los discos…").into());
+                self.health_busy = Some(t!("Reading disk wear and temperature…").into());
                 self.health_status = None;
                 let (tx, waker) = (self.tx.clone(), self.waker);
                 std::thread::spawn(move || {
                     let result = match admin::run(&["health".to_string()]) {
                         Ok(lines) => Ok(lines),
-                        Err(admin::Error::Cancelled) => Err(t!("No se leyó: hace falta dar permiso.").to_string()),
-                        Err(admin::Error::Failed(e)) => Err(tf!("No se pudo: {e}")),
+                        Err(admin::Error::Cancelled) => Err(t!("Not read: permission is needed.").to_string()),
+                        Err(admin::Error::Failed(e)) => Err(tf!("It didn't work: {e}")),
                     };
                     let _ = tx.send(Msg::HealthDetails(result));
                     waker.wake();
@@ -289,7 +289,7 @@ impl Maint {
                     return;
                 }
                 let Some((_, items)) = self.leftovers.take().filter(|(_, items)| !items.is_empty()) else { return };
-                self.apps_busy = Some(t!("Quitando los restos…").into());
+                self.apps_busy = Some(t!("Removing the leftovers…").into());
                 let (tx, waker) = (self.tx.clone(), self.waker);
                 let backup = kyse_core::paths::data_dir().join("copias del registro");
                 std::thread::spawn(move || {
@@ -328,7 +328,7 @@ impl Maint {
             MaintAction::PickFolder => {
                 let (tx, waker) = (self.tx.clone(), self.waker);
                 std::thread::spawn(move || {
-                    if let Some(path) = pick_folder(t!("Elige qué carpeta analizar")) {
+                    if let Some(path) = pick_folder(t!("Choose which folder to analyze")) {
                         let _ = tx.send(Msg::Picked(path));
                         waker.wake();
                     }
@@ -357,7 +357,7 @@ impl Maint {
                 if let Some(scan) = self.scan.take() {
                     scan.cancel();
                     self.generation += 1;
-                    self.disk_note = Some(t!("Análisis parado.").into());
+                    self.disk_note = Some(t!("Analysis stopped.").into());
                 }
             }
             MaintAction::Startup(i) => self.toggle_startup(i),
@@ -366,15 +366,15 @@ impl Maint {
                 if self.perf_busy.is_some() {
                     return;
                 }
-                self.perf_busy = Some(t!("Creando el punto de restauración…").into());
+                self.perf_busy = Some(t!("Creating the restore point…").into());
                 let store = self.store_path.clone();
                 self.perf_job(move || {
                     let lines = vec![format!("store\t{}", store.display()), "restore-point".into()];
                     Some(match admin::run(&lines) {
-                        Ok(out) if out.iter().any(|l| l == "restore-point\tok") => t!("Punto de restauración creado.").into(),
-                        Ok(_) => t!("Windows no hizo el punto de restauración (solo deja uno al día).").into(),
-                        Err(admin::Error::Cancelled) => t!("No se hizo: hace falta dar permiso.").into(),
-                        Err(admin::Error::Failed(e)) => tf!("No se pudo: {e}"),
+                        Ok(out) if out.iter().any(|l| l == "restore-point\tok") => t!("Restore point created.").into(),
+                        Ok(_) => t!("Windows didn't create the restore point (it only allows one per day).").into(),
+                        Err(admin::Error::Cancelled) => t!("Not done: permission is needed.").into(),
+                        Err(admin::Error::Failed(e)) => tf!("It didn't work: {e}"),
                     })
                 });
             }
@@ -395,9 +395,9 @@ impl Maint {
                 }
                 Msg::Cleaned { freed, notes } => {
                     self.clean_busy = None;
-                    let mut status = if freed.bytes > 0 { tf!("Liberados {}.", fmt_bytes(freed.bytes)) } else { t!("Hecho.").to_string() };
+                    let mut status = if freed.bytes > 0 { tf!("Freed {}.", fmt_bytes(freed.bytes)) } else { t!("Done.").to_string() };
                     if freed.skipped > 0 {
-                        status.push_str(&tf!(" {} archivos en uso se dejaron.", freed.skipped));
+                        status.push_str(&tf!(" {} files in use were left alone.", freed.skipped));
                     }
                     for n in notes {
                         status.push(' ');
@@ -416,12 +416,12 @@ impl Maint {
                 Msg::Picked(path) => self.start_scan(path),
                 Msg::Recycled { generation, parent, entry, ok } => {
                     if !ok {
-                        self.disk_note = Some(tf!("«{}» no se mandó a la Papelera.", entry.name));
+                        self.disk_note = Some(tf!("“{}” wasn't moved to the recycle bin.", entry.name));
                     } else if generation == self.generation {
                         if let Some(tree) = &mut self.tree {
                             tree.remove(parent, &entry);
                         }
-                        self.disk_note = Some(tf!("«{}» está en la Papelera ({}).", entry.name, fmt_bytes(entry.size)));
+                        self.disk_note = Some(tf!("“{}” is in the recycle bin ({}).", entry.name, fmt_bytes(entry.size)));
                         let dir = self.dir;
                         self.show_dir(dir);
                     }
@@ -451,10 +451,10 @@ impl Maint {
                 Msg::UpdatesDone { done, failed } => {
                     self.updates_busy = None;
                     self.updates_status = Some(match (done, failed) {
-                        (1, 0) => t!("1 app puesta al día.").into(),
-                        (d, 0) => tf!("{d} apps puestas al día."),
-                        (0, f) => tf!("No se pudieron actualizar: {f}. Puede que estén abiertas: ciérralas y vuelve a probar."),
-                        (d, f) => tf!("{d} actualizadas; {f} no se pudieron (quizá estaban abiertas)."),
+                        (1, 0) => t!("1 app updated.").into(),
+                        (d, 0) => tf!("{d} apps updated."),
+                        (0, f) => tf!("Couldn't be updated: {f}. They may be open: close them and try again."),
+                        (d, f) => tf!("{d} updated; {f} couldn't be (maybe they were open)."),
                     });
                 }
                 Msg::DupsFound { generation, groups } => {
@@ -465,20 +465,20 @@ impl Maint {
                     }
                 }
                 Msg::DupPicked(path) => {
-                    let scope = tf!("En {}", path.display());
+                    let scope = tf!("In {}", path.display());
                     self.start_dups(vec![path], scope);
                 }
                 Msg::DupRecycled { generation, path, ok } => {
                     self.dup_recycling = false;
                     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                     if !ok {
-                        self.dup_status = Some(tf!("«{name}» no se mandó a la Papelera."));
+                        self.dup_status = Some(tf!("“{name}” wasn't moved to the recycle bin."));
                     } else if generation == self.dup_generation {
                         for g in &mut self.dups {
                             g.files.retain(|f| f != &path);
                         }
                         self.dups.retain(|g| g.files.len() > 1);
-                        self.dup_status = Some(tf!("«{name}» está en la Papelera."));
+                        self.dup_status = Some(tf!("“{name}” is in the recycle bin."));
                     }
                 }
                 Msg::Health(result) => {
@@ -494,7 +494,7 @@ impl Maint {
                         (Ok(lines), Some(report)) => {
                             report.apply(&lines);
                             if !report.detailed {
-                                self.health_status = Some(t!("Este PC no da el desgaste ni la temperatura de sus discos.").into());
+                                self.health_status = Some(t!("This PC doesn't report its disks' wear or temperature.").into());
                             }
                         }
                         (Err(e), _) => self.health_status = Some(e),
@@ -521,8 +521,8 @@ impl Maint {
                 Msg::LeftoversDone { removed, failed } => {
                     self.apps_busy = None;
                     self.apps_status = Some(match failed {
-                        0 => tf!("Restos quitados ({removed}). Las carpetas están en la Papelera."),
-                        f => tf!("Se quitaron {removed}; {f} no se pudieron (quizá estaban en uso o dijiste que no)."),
+                        0 => tf!("Leftovers removed ({removed}). The folders are in the recycle bin."),
+                        f => tf!("{removed} removed; {f} couldn't be (maybe they were in use or you said no)."),
                     });
                 }
                 Msg::Perf { status, startup, tweaks } => {
@@ -567,7 +567,7 @@ impl Maint {
                 let node = &tree.nodes[self.dir as usize];
                 let mut note = self.disk_note.clone();
                 if self.denied > 0 && note.is_none() {
-                    note = Some(tf!("{} carpetas sin permiso no se cuentan (son de Windows u otros usuarios).", self.denied));
+                    note = Some(tf!("{} folders without permission aren't counted (they belong to Windows or other users).", self.denied));
                 }
                 DiskView {
                     path: tree.path(self.dir).display().to_string(),
@@ -584,7 +584,7 @@ impl Maint {
             })
         };
         let disk = match (disk, &self.disk_note) {
-            (None, Some(note)) => Some(DiskView { path: t!("Nada analizado").into(), note: Some(note.clone()), ..Default::default() }),
+            (None, Some(note)) => Some(DiskView { path: t!("Nothing analyzed").into(), note: Some(note.clone()), ..Default::default() }),
             (d, _) => d,
         };
         let startup = self
@@ -622,17 +622,17 @@ impl Maint {
                     .collect(),
             })
             .collect();
-        let dup_busy = self.dup_scan.as_ref().map(|s| tf!("Buscando repetidos… {} archivos vistos", s.seen.load(Ordering::Relaxed)));
+        let dup_busy = self.dup_scan.as_ref().map(|s| tf!("Looking for repeats… {} files seen", s.seen.load(Ordering::Relaxed)));
         let apps = self
             .apps
             .iter()
             .map(|(a, status)| AppRow {
                 name: a.name.clone(),
                 icon: a.icon.clone(),
-                sub: if a.lost { t!("Ya no está en el disco: solo queda en la lista").into() } else { match (a.publisher.is_empty(), a.version.is_empty()) {
-                    (false, false) => tf!("{}, versión {}", a.publisher, a.version),
+                sub: if a.lost { t!("No longer on the disk: only the list entry is left").into() } else { match (a.publisher.is_empty(), a.version.is_empty()) {
+                    (false, false) => tf!("{}, version {}", a.publisher, a.version),
                     (false, true) => a.publisher.clone(),
-                    (true, false) => tf!("Versión {}", a.version),
+                    (true, false) => tf!("Version {}", a.version),
                     (true, true) => String::new(),
                 } },
                 size: a.size,
@@ -695,7 +695,7 @@ impl Maint {
     }
 
     fn read_health(&mut self) {
-        self.health_busy = Some(t!("Preguntando a Windows…").into());
+        self.health_busy = Some(t!("Asking Windows…").into());
         self.health_status = None;
         let (tx, waker) = (self.tx.clone(), self.waker);
         std::thread::spawn(move || {
@@ -705,7 +705,7 @@ impl Maint {
     }
 
     fn read_apps(&mut self) {
-        self.apps_busy = Some(t!("Leyendo las apps instaladas…").into());
+        self.apps_busy = Some(t!("Reading the installed apps…").into());
         let (tx, waker) = (self.tx.clone(), self.waker);
         std::thread::spawn(move || {
             let _ = tx.send(Msg::Apps(uninstall::list()));
@@ -724,9 +724,9 @@ impl Maint {
         if status.is_some() {
             return;
         }
-        *status = Some(if app.lost { t!("Quitando de la lista…") } else { t!("Desinstalando…") }.into());
+        *status = Some(if app.lost { t!("Removing from the list…") } else { t!("Uninstalling…") }.into());
         let app = app.clone();
-        self.apps_busy = Some(if app.lost { t!("Quitando de la lista…").into() } else { tf!("Desinstalando {}…", app.name) });
+        self.apps_busy = Some(if app.lost { t!("Removing from the list…").into() } else { tf!("Uninstalling {}…", app.name) });
         self.apps_status = None;
         self.leftovers = None;
         let (tx, waker) = (self.tx.clone(), self.waker);
@@ -738,7 +738,7 @@ impl Maint {
                     std::thread::sleep(std::time::Duration::from_secs(1));
                 }
                 if app.installed() {
-                    result = Err(tf!("{} sigue instalada. Si cancelaste el desinstalador, no pasa nada.", app.name));
+                    result = Err(tf!("{} is still installed. If you canceled the uninstaller, that's fine.", app.name));
                 }
             }
             let apps = uninstall::list();
@@ -749,7 +749,7 @@ impl Maint {
     }
 
     fn check_updates(&mut self) {
-        self.updates_busy = Some(t!("Buscando versiones nuevas…").into());
+        self.updates_busy = Some(t!("Looking for new versions…").into());
         self.updates_status = None;
         let (tx, waker) = (self.tx.clone(), self.waker);
         std::thread::spawn(move || {
@@ -768,15 +768,15 @@ impl Maint {
         if jobs.is_empty() {
             return;
         }
-        self.updates_busy = Some(t!("Actualizando…").into());
+        self.updates_busy = Some(t!("Updating…").into());
         self.updates_status = None;
         let (tx, waker) = (self.tx.clone(), self.waker);
         std::thread::spawn(move || {
             let total = jobs.len();
             let (mut done, mut failed) = (0, 0);
             for (n, (index, u)) in jobs.into_iter().enumerate() {
-                let busy = if total == 1 { tf!("Actualizando {}…", u.name) } else { tf!("Actualizando {} de {total}: {}…", n + 1, u.name) };
-                let _ = tx.send(Msg::UpdateProgress { index, status: t!("Actualizando…").into(), busy: Some(busy) });
+                let busy = if total == 1 { tf!("Updating {}…", u.name) } else { tf!("Updating {} of {total}: {}…", n + 1, u.name) };
+                let _ = tx.send(Msg::UpdateProgress { index, status: t!("Updating…").into(), busy: Some(busy) });
                 waker.wake();
                 let ok = updates::upgrade(&u.id);
                 if ok {
@@ -784,7 +784,7 @@ impl Maint {
                 } else {
                     failed += 1;
                 }
-                let status = if ok { tf!("Actualizada a {}", u.available) } else { t!("No se pudo actualizar").to_string() };
+                let status = if ok { tf!("Updated to {}", u.available) } else { t!("Couldn't be updated").to_string() };
                 let _ = tx.send(Msg::UpdateProgress { index, status, busy: None });
                 waker.wake();
             }
@@ -819,7 +819,7 @@ impl Maint {
         if picked.is_empty() {
             return;
         }
-        self.clean_busy = Some(t!("Limpiando…").into());
+        self.clean_busy = Some(t!("Cleaning…").into());
         self.clean_status = None;
         let (tx, waker) = (self.tx.clone(), self.waker);
         std::thread::spawn(move || {
@@ -830,7 +830,7 @@ impl Maint {
             for id in user_ids {
                 if let Some(exe) = id.blocking_process() {
                     if running.iter().any(|p| p == exe) {
-                        notes.push(tf!("{} está abierto: ciérralo para limpiarlo.", browser_name(id)));
+                        notes.push(tf!("{} is open: close it to clean it.", browser_name(id)));
                         continue;
                     }
                 }
@@ -851,8 +851,8 @@ impl Maint {
                             }
                         }
                     }
-                    Err(admin::Error::Cancelled) => notes.push(t!("Lo de Windows no se limpió: hace falta dar permiso.").into()),
-                    Err(admin::Error::Failed(e)) => notes.push(tf!("Lo de Windows no se limpió: {e}")),
+                    Err(admin::Error::Cancelled) => notes.push(t!("The Windows part wasn't cleaned: permission is needed.").into()),
+                    Err(admin::Error::Failed(e)) => notes.push(tf!("The Windows part wasn't cleaned: {e}")),
                 }
             }
             let _ = tx.send(Msg::Cleaned { freed, notes });
@@ -898,7 +898,7 @@ impl Maint {
     fn recycle(&mut self, i: u16) {
         let (Some(path), Some(entry)) = (self.entry_path(i), self.entries.get(i as usize).cloned()) else { return };
         if is_protected(&path) {
-            self.disk_note = Some(t!("Kyse no manda a la Papelera carpetas de Windows ni de programas.").into());
+            self.disk_note = Some(t!("Kyse doesn't move Windows or program folders to the recycle bin.").into());
             return;
         }
         let (tx, waker, generation, parent) = (self.tx.clone(), self.waker, self.generation, self.dir);
@@ -916,19 +916,19 @@ impl Maint {
         }
         let Some(item) = self.startup.get(i as usize).cloned() else { return };
         let enable = !item.enabled;
-        self.perf_busy = Some(if enable { tf!("Encendiendo {}…", item.name) } else { tf!("Apagando {}…", item.name) });
+        self.perf_busy = Some(if enable { tf!("Turning on {}…", item.name) } else { tf!("Turning off {}…", item.name) });
         self.perf_job(move || {
             if item.admin() {
                 let line = format!("startup\t{}\t{}\t{}\t{}", item.root.key(), item.approved, item.value, u8::from(enable));
                 match admin::run(&[line]) {
                     Ok(_) => None,
-                    Err(admin::Error::Cancelled) => Some(t!("No se cambió: hace falta dar permiso.").into()),
-                    Err(admin::Error::Failed(e)) => Some(tf!("No se pudo: {e}")),
+                    Err(admin::Error::Cancelled) => Some(t!("Not changed: permission is needed.").into()),
+                    Err(admin::Error::Failed(e)) => Some(tf!("It didn't work: {e}")),
                 }
             } else if startup::set_enabled(item.root, &item.approved, &item.value, enable) {
                 None
             } else {
-                Some(tf!("No se pudo cambiar {}.", item.name))
+                Some(tf!("Couldn't change {}.", item.name))
             }
         });
     }
@@ -939,7 +939,7 @@ impl Maint {
         }
         let (Some(tweak), Some(&on)) = (tweaks::offered().get(i as usize).copied(), self.tweaks.get(i as usize)) else { return };
         let enable = !on;
-        self.perf_busy = Some(if enable { tf!("Aplicando «{}»…", tr(tweak.label)) } else { tf!("Deshaciendo «{}»…", tr(tweak.label)) });
+        self.perf_busy = Some(if enable { tf!("Applying “{}”…", tr(tweak.label)) } else { tf!("Undoing “{}”…", tr(tweak.label)) });
         let store_path = self.store_path.clone();
         self.perf_job(move || {
             // The administrator part first: if the answer is no, nothing is touched.
@@ -953,20 +953,20 @@ impl Maint {
                 match admin::run(&lines) {
                     Ok(out) => {
                         if !out.iter().any(|l| l.starts_with("tweak\t") && l.ends_with("\tok")) {
-                            return Some(tf!("«{}» no se pudo cambiar del todo.", tr(tweak.label)));
+                            return Some(tf!("“{}” couldn't be changed completely.", tr(tweak.label)));
                         }
                     }
-                    Err(admin::Error::Cancelled) => return Some(t!("No se cambió: hace falta dar permiso.").into()),
-                    Err(admin::Error::Failed(e)) => return Some(tf!("No se pudo: {e}")),
+                    Err(admin::Error::Cancelled) => return Some(t!("Not changed: permission is needed.").into()),
+                    Err(admin::Error::Failed(e)) => return Some(tf!("It didn't work: {e}")),
                 }
             }
             let mut store = tweaks::Store::load(&store_path);
             let ok = tweaks::run(tweak, enable, false, &mut store);
             store.save();
             if !ok {
-                return Some(tf!("«{}» no se pudo cambiar del todo.", tr(tweak.label)));
+                return Some(tf!("“{}” couldn't be changed completely.", tr(tweak.label)));
             }
-            Some(if enable { tf!("«{}» aplicado. Apágalo para dejarlo como antes.", tr(tweak.label)) } else { tf!("«{}» quedó como estaba.", tr(tweak.label)) })
+            Some(if enable { tf!("“{}” applied. Turn it off to leave it as before.", tr(tweak.label)) } else { tf!("“{}” is back to how it was.", tr(tweak.label)) })
         });
     }
 
@@ -996,7 +996,7 @@ fn browser_name(id: CleanId) -> &'static str {
         CleanId::Edge => "Edge",
         CleanId::Brave => "Brave",
         CleanId::Firefox => "Firefox",
-        _ => t!("La app"),
+        _ => t!("The app"),
     }
 }
 
@@ -1078,7 +1078,7 @@ mod tests {
             assert!(is_protected(&Path::new(&win).join("System32")));
         }
         assert!(is_protected(Path::new("C:\\")));
-        assert!(!is_protected(Path::new("D:\\Descargas\\video.mkv")));
+        assert!(!is_protected(Path::new("D:\\Downloads\\video.mkv")));
         let home = PathBuf::from(std::env::var("USERPROFILE").unwrap());
         assert!(is_protected(&home) && is_protected(home.parent().unwrap()) && is_protected(&home.join("AppData")));
         assert!(!is_protected(&home.join(r"Downloads\video.mkv")));

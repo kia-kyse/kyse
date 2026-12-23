@@ -25,7 +25,7 @@ pub fn apply(until: Option<Duration>) {
         _ => Ok(()),
     };
     if let Err(err) = result {
-        tracing::warn!("modo concentración: {err}");
+        tracing::warn!("focus mode: {err}");
     }
 }
 

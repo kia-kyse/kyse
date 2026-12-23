@@ -155,7 +155,7 @@ fn answer(icon: char, title: String, sub: String) -> Candidate {
 /// "15 km in miles": what is copied is the result.
 fn conversion(text: &str) -> Option<Candidate> {
     let (asked, result) = convert::units(text)?;
-    Some(answer(glyph::RULER, result, tf!("{asked}. Intro lo copia")))
+    Some(answer(glyph::RULER, result, tf!("{asked}. Enter copies it")))
 }
 
 /// The time somewhere else ("time in Tokyo") or the time here when it is
@@ -165,20 +165,20 @@ fn time_in(asked: &convert::Clock, now: i64) -> Option<Candidate> {
     let show = |local: i64| format!("{:02}:{:02}", local.rem_euclid(86_400) / 3600, local.rem_euclid(3600) / 60);
     // The day may be another: it says so.
     let day = |there: i64, here: i64| match there.div_euclid(86_400) - here.div_euclid(86_400) {
-        d if d > 0 => t!(", mañana"),
-        d if d < 0 => t!(", ayer"),
+        d if d > 0 => t!(", tomorrow"),
+        d if d < 0 => t!(", yesterday"),
         _ => "",
     };
     let here = calendar::utc_to_local(now);
     Some(match asked.minutes {
         None => {
             let there = world_clock::there(asked.zone, now)?;
-            answer(glyph::TIMER, show(there), tf!("Ahora en {place}{}", day(there, here)))
+            answer(glyph::TIMER, show(there), tf!("Now in {place}{}", day(there, here)))
         }
         Some(minutes) => {
             let local = calendar::utc_to_local(world_clock::when(asked.zone, minutes, now)?);
             let there = show(i64::from(minutes) * 60);
-            answer(glyph::TIMER, show(local), tf!("Aquí, cuando en {place} son las {there}{}", day(local, here)))
+            answer(glyph::TIMER, show(local), tf!("Here, when it is {there} in {place}{}", day(local, here)))
         }
     })
 }
@@ -199,7 +199,7 @@ impl Finder {
         if query.math {
             if let Some(result) = kyse_core::text_actions::calc(&query.text) {
                 let asked = query.text.trim().trim_end_matches('=').trim();
-                list.push(answer(glyph::CALCULATOR, result, tf!("{asked}. Intro lo copia")));
+                list.push(answer(glyph::CALCULATOR, result, tf!("{asked}. Enter copies it")));
             }
         }
         if query.math {
@@ -210,7 +210,7 @@ impl Finder {
             if let Some(money) = convert::money(&query.text, &self.home) {
                 if let Some(result) = self.rates.known(&money) {
                     let title = format!("{} {}", convert::pretty(cents(result)), money.to);
-                    let sub = tf!("{} {}, según exchangerate-api.com. Intro lo copia", convert::pretty(money.amount), money.from);
+                    let sub = tf!("{} {}, from exchangerate-api.com. Enter copies it", convert::pretty(money.amount), money.from);
                     list.push(answer(glyph::SWITCH_APPS, title, sub));
                 }
             }
@@ -220,7 +220,7 @@ impl Finder {
                 let now = calendar::now_utc();
                 list.push(Candidate {
                     icon: glyph::BELL,
-                    title: tf!("Recordar: {what}"),
+                    title: tf!("Remind me: {what}"),
                     sub: calendar::day_clock(super::reminders::due(when, now), now),
                     rank: -3,
                     loose: true,
@@ -294,7 +294,7 @@ impl Finder {
             match open_index() {
                 Ok(connection) => self.index = Some(connection),
                 Err(err) => {
-                    tracing::info!("el índice de Windows no responde: {err}");
+                    tracing::info!("the Windows index doesn't answer: {err}");
                     self.index_failed = Some(Instant::now());
                 }
             }
@@ -303,7 +303,7 @@ impl Finder {
         match run_index(connection, &sql) {
             Ok(paths) => paths,
             Err(err) => {
-                tracing::debug!("índice de Windows: {err}");
+                tracing::debug!("Windows index: {err}");
                 // Next time, with a new connection.
                 self.index = None;
                 Vec::new()
@@ -493,7 +493,7 @@ mod tests {
 
     #[test]
     fn enter_copies_the_converted_measure() {
-        let found = conversion("15 km en millas").unwrap();
+        let found = conversion("15 km in miles").unwrap();
         assert!(found.title.ends_with("mi"), "{}", found.title);
         assert!(found.sub.starts_with("15 km"), "{}", found.sub);
         assert!(matches!(found.hit, Hit::Copy(c) if c == found.title));
@@ -534,8 +534,8 @@ mod tests {
         }
         data.extend(tail);
         assert_eq!(everything_list(&data), ["C:\\x\\a.txt", "D:\\b.txt"]);
-        assert!(everything_list(&data[..30]).is_empty(), "una respuesta cortada no rompe nada");
-        assert_eq!(everything_query(7, " hola ").len(), 20 + 10);
+        assert!(everything_list(&data[..30]).is_empty(), "an answer cut short breaks nothing");
+        assert_eq!(everything_query(7, " hello ").len(), 20 + 12);
     }
 
     /// With the apps and the index on this PC.

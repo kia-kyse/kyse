@@ -82,7 +82,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             SetBkMode(dc, TRANSPARENT);
             SetTextColor(dc, COLORREF(0x0060_6060));
             let text = tf!(
-                "Modo limpieza: teclado y ratón bloqueados.\nQuedan {left} s. Para salir antes, mantén pulsados los dos Ctrl."
+                "Cleaning mode: keyboard and mouse locked.\n{left} s left. To leave early, hold down both Ctrl keys."
             );
             let mut wide: Vec<u16> = text.encode_utf16().collect();
             let mut r = RECT { left: cx - 420, top: cy - 40, right: cx + 420, bottom: cy + 60 };

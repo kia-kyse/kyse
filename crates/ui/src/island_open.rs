@@ -438,7 +438,7 @@ fn empty(p: &Painter, c: &Rect, text: &str, o: f32) {
 
 /// What is shown on a page with nothing to show.
 fn nothing(p: &Painter, c: &Rect, o: f32) {
-    empty(p, c, t!("Nada que mostrar en esta pestaña"), o);
+    empty(p, c, t!("Nothing to show in this tab"), o);
 }
 
 fn chip(p: &Painter, r: &Rect, label: &str, primary: bool, o: f32) {
@@ -463,7 +463,7 @@ fn mm_ss(ms: u64) -> String {
 
 fn draw_music(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     let Some(m) = &v.music else {
-        empty(p, c, t!("No suena nada ahora"), o);
+        empty(p, c, t!("Nothing is playing now"), o);
         return;
     };
     let blocks = layout(v, c).0;
@@ -494,7 +494,7 @@ fn draw_music(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
                     let g = output_geo(&b);
                     p.fill_round_rect(g, 14.0, CONTROL, o);
                     p.text(&glyph::SPEAKERS.to_string(), Font::IconSmall, rect(g.left + 8.0, g.top, g.left + 28.0, g.bottom), Align::Center, TEXT, o);
-                    let name = if output.is_empty() { t!("Salida de audio") } else { output.as_str() };
+                    let name = if output.is_empty() { t!("Audio output") } else { output.as_str() };
                     p.text(name, Font::Tiny, rect(g.left + 30.0, g.top, g.right - 10.0, g.bottom), Align::Left, TEXT, o);
                 }
             }
@@ -540,9 +540,9 @@ fn draw_transport(p: &Painter, b: &Rect, playing: bool, o: f32) {
 fn draw_calendar(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     if v.events.is_empty() {
         let text = if v.calendar_ready {
-            t!("Sin reuniones en los próximos dos días")
+            t!("No meetings in the next two days")
         } else {
-            t!("Conecta tu calendario en Ajustes › Dynamic Island")
+            t!("Connect your calendar in Settings › Dynamic Island")
         };
         empty(p, c, text, o);
         return;
@@ -557,7 +557,7 @@ fn draw_calendar(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
 
 fn draw_system(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     let Some(s) = &v.stats else {
-        empty(p, c, t!("Midiendo…"), o);
+        empty(p, c, t!("Measuring…"), o);
         return;
     };
     let blocks = layout(v, c).0;
@@ -571,14 +571,14 @@ fn draw_system(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
                 let gpu = s.gpu.unwrap_or(0.0);
                 ("GPU", percent(gpu.round() as u32), Some(gpu / 100.0))
             }
-            IslandPart::Memory => (t!("Memoria"), percent(s.memory.round() as u32), Some(s.memory / 100.0)),
+            IslandPart::Memory => (t!("Memory"), percent(s.memory.round() as u32), Some(s.memory / 100.0)),
             IslandPart::Battery => {
                 let (level, charging) = s.battery.unwrap_or((0, false));
-                let label = if charging { t!("Batería (cargando)") } else { t!("Batería") };
+                let label = if charging { t!("Battery (charging)") } else { t!("Battery") };
                 (label, percent(level), Some(level as f32 / 100.0))
             }
-            IslandPart::Download => (t!("Bajada"), rate_label(s.down), None),
-            IslandPart::Upload => (t!("Subida"), rate_label(s.up), None),
+            IslandPart::Download => (t!("Download"), rate_label(s.down), None),
+            IslandPart::Upload => (t!("Upload"), rate_label(s.up), None),
             _ => {
                 draw_accessories(p, &b, v, o);
                 continue;
@@ -606,9 +606,9 @@ fn draw_accessories(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
 fn draw_timer(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     if let Some((left, phase)) = &v.timer {
         p.text(left, Font::Clock, rect(c.left, c.top, c.right - 110.0, c.top + 44.0), Align::Left, AWAKE, o);
-        let sub = phase.as_deref().unwrap_or(t!("Cuenta atrás"));
+        let sub = phase.as_deref().unwrap_or(t!("Countdown"));
         p.text(sub, Font::Caption, rect(c.left, c.top + 46.0, c.right - 110.0, c.top + 66.0), Align::Left, TEXT_SECONDARY, o);
-        chip(p, &rect(c.right - 100.0, c.top + 14.0, c.right, c.top + 46.0), t!("Parar"), false, o);
+        chip(p, &rect(c.right - 100.0, c.top + 14.0, c.right, c.top + 46.0), t!("Stop"), false, o);
         return;
     }
     let blocks = layout(v, c).0;
@@ -618,13 +618,13 @@ fn draw_timer(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     for (part, b) in blocks {
         chip(p, &b, &timer_label(part), part == IslandPart::Pomodoro, o);
     }
-    let hint = t!("La cuenta atrás se ve en la isla cerrada y avisa con un sonido");
+    let hint = t!("The countdown shows in the closed island and ends with a sound");
     p.text(hint, Font::Caption, rect(c.left, c.top + 56.0, c.right, c.top + 76.0), Align::Left, TEXT_SECONDARY, o);
 }
 
 fn draw_files(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     if v.shelf.is_empty() {
-        empty(p, c, t!("Arrastra archivos a la isla para dejarlos aquí"), o);
+        empty(p, c, t!("Drag files to the island to leave them here"), o);
         return;
     }
     let rows = v.shelf.len().min(MAX_ROWS);
@@ -638,19 +638,19 @@ fn draw_files(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     let top = c.top + rows as f32 * ROW_FILE + 6.0;
     let right = blocks.first().map_or(c.right, |(_, b)| b.left - 8.0);
     let (left, text) = if v.shelf.len() > rows {
-        (c.left + 30.0, tf!("y {} más", v.shelf.len() - rows))
+        (c.left + 30.0, tf!("and {} more", v.shelf.len() - rows))
     } else {
-        (c.left, t!("Arrástralos fuera para usarlos").to_string())
+        (c.left, t!("Drag them out to use them").to_string())
     };
     p.text(&text, Font::Caption, rect(left, top, right, top + 28.0), Align::Left, TEXT_SECONDARY, o);
     for (part, b) in blocks {
-        chip(p, &b, if part == IslandPart::Phone { t!("Al móvil") } else { t!("Vaciar") }, false, o);
+        chip(p, &b, if part == IslandPart::Phone { t!("To phone") } else { t!("Empty") }, false, o);
     }
 }
 
 fn draw_clips(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     if v.clips.is_empty() {
-        empty(p, c, t!("Lo que copies aparecerá aquí"), o);
+        empty(p, c, t!("What you copy will appear here"), o);
         return;
     }
     for (i, clip) in v.clips.iter().take(MAX_ROWS).enumerate() {
@@ -675,7 +675,7 @@ pub fn tokens_label(n: u64) -> String {
 
 fn draw_agents(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     let Some(a) = v.agents.as_ref().filter(|a| !a.sessions.is_empty() || !a.limits.is_empty()) else {
-        empty(p, c, t!("No hay sesiones de Claude Code ni Codex de hoy en este PC"), o);
+        empty(p, c, t!("No Claude Code or Codex sessions today on this PC"), o);
         return;
     };
     let blocks = layout(v, c).0;
@@ -687,10 +687,10 @@ fn draw_agents(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
             IslandPart::AgentsToday => {
                 let value = tf!("{} tokens", tokens_label(a.today_tokens));
                 let line = rect(b.left, b.top + 14.0, b.right, b.top + 40.0);
-                p.text(t!("Hoy"), Font::Tiny, rect(b.left, b.top, b.right, b.top + 16.0), Align::Left, TEXT_SECONDARY, o);
+                p.text(t!("Today"), Font::Tiny, rect(b.left, b.top, b.right, b.top + 16.0), Align::Left, TEXT_SECONDARY, o);
                 p.text(&value, Font::Title, line, Align::Left, TEXT, o);
                 if a.today_cost > 0.0 {
-                    let cost = tf!("≈ {} $ a precio de API", kyse_core::i18n::decimal(a.today_cost, 2));
+                    let cost = tf!("≈ ${} at API prices", kyse_core::i18n::decimal(a.today_cost, 2));
                     p.text(&cost, Font::Caption, line, Align::Right, TEXT_SECONDARY, o);
                 }
             }
@@ -720,7 +720,7 @@ fn draw_sessions(p: &Painter, c: &Rect, a: &AgentsView, o: f32) {
         p.fill_circle(c.left + 5.0, cy, 4.0, if s.active { PLAYING } else { CONTROL }, o);
         let name = format!("{} · {}", s.tool, s.project);
         p.text(&name, Font::Body, rect(c.left + 18.0, top, c.right - 120.0, top + ROW_AGENT), Align::Left, TEXT, o);
-        let detail = if s.active { tf!("trabajando · {}", tokens_label(s.tokens)) } else { tokens_label(s.tokens) };
+        let detail = if s.active { tf!("working · {}", tokens_label(s.tokens)) } else { tokens_label(s.tokens) };
         p.text(&detail, Font::Caption, rect(c.right - 120.0, top, c.right, top + ROW_AGENT), Align::Right, TEXT_SECONDARY, o);
     }
 }
@@ -730,23 +730,23 @@ fn draw_watch(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     match v.watch.as_ref().filter(|w| w.active) {
         Some(w) => {
             let lines: Vec<&str> = w.text.lines().filter(|l| !l.trim().is_empty()).take(2).collect();
-            let shown = if lines.is_empty() { t!("(sin texto en la zona)").to_string() } else { lines.join("  ·  ") };
+            let shown = if lines.is_empty() { t!("(no text in the area)").to_string() } else { lines.join("  ·  ") };
             p.text(&shown, Font::Body, rect(c.left, c.top, c.right, c.top + 24.0), Align::Left, TEXT, o);
-            let sub = w.changed.as_deref().unwrap_or(t!("Sin cambios desde que empezaste a vigilar"));
+            let sub = w.changed.as_deref().unwrap_or(t!("No changes since you started watching"));
             p.text(sub, Font::Caption, rect(c.left, c.top + 26.0, c.right, c.top + 46.0), Align::Left, TEXT_SECONDARY, o);
         }
         None => {
-            let text = t!("Marca una parte de la pantalla (una barra de progreso, un marcador…)");
+            let text = t!("Mark a part of the screen (a progress bar, a score…)");
             p.text(text, Font::Caption, rect(c.left, c.top, c.right, c.top + 20.0), Align::Left, TEXT_SECONDARY, o);
-            let text = t!("y la isla te avisa cuando cambie lo que pone");
+            let text = t!("and the island tells you when what it says changes");
             p.text(text, Font::Caption, rect(c.left, c.top + 20.0, c.right, c.top + 40.0), Align::Left, TEXT_SECONDARY, o);
         }
     }
     for (r, hit) in watch_chips(c, active) {
         let label = match (hit, active) {
-            (Hit::WatchPick, true) => t!("Otra zona"),
-            (Hit::WatchPick, false) => t!("Elegir zona"),
-            _ => t!("Dejar de vigilar"),
+            (Hit::WatchPick, true) => t!("Another area"),
+            (Hit::WatchPick, false) => t!("Choose area"),
+            _ => t!("Stop watching"),
         };
         chip(p, &r, label, !active, o);
     }
@@ -762,8 +762,8 @@ mod tests {
             page,
             parts: IslandPart::of(page).to_vec(),
             music: Some(MusicView {
-                title: "Tema".into(),
-                artist: "Grupo".into(),
+                title: "Track".into(),
+                artist: "Band".into(),
                 app: "Spotify".into(),
                 playing: true,
                 has_art: true,
@@ -772,46 +772,46 @@ mod tests {
                 duration: 120_000,
                 lyrics: Some(["a".into(), "b".into(), "c".into()]),
             }),
-            volume: Some((0.5, false, "Altavoces".into())),
+            volume: Some((0.5, false, "Speakers".into())),
             events: Vec::new(),
             calendar_ready: false,
             stats: None,
             timer: None,
             shelf: vec![(false, "a.txt".into()); 7],
-            clips: (0..3).map(|id| crate::Clip { id, text: format!("texto {id}"), thumb: None }).collect(),
+            clips: (0..3).map(|id| crate::Clip { id, text: format!("text {id}"), thumb: None }).collect(),
             agents: None,
             accessories: Vec::new(),
             watch: None,
         }
     }
 
-    /// Pictures of the open island in target/fotos.
+    /// Pictures of the open island in target/photos.
     #[test]
     #[ignore]
     fn photos_of_the_island() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut gfx = crate::gfx::Gfx::new(144.0).unwrap();
         let limit = |label: &str, used: f32, resets: &str| crate::AgentLimit { label: label.into(), used, resets_at: 0, resets: resets.into() };
-        let limits = vec![limit("Claude Code · 5 h", 23.5, "hasta 16:30"), limit("Claude Code · semana", 81.2, "hasta Mié 16:30"), limit("Codex · 5 h", 96.0, "hasta 18:05")];
+        let limits = vec![limit("Claude Code · 5 h", 23.5, "hasta 16:30"), limit("Claude Code · week", 81.2, "until Wed 16:30"), limit("Codex · 5 h", 96.0, "hasta 18:05")];
         let session = |tool: &str, active: bool| crate::AgentSession { tool: tool.into(), project: "Kyse".into(), active, tokens: 1_250_000 };
-        for (name, sessions) in [("agentes", vec![session("Claude Code", true), session("Codex", false)]), ("agentes-solo-limites", Vec::new())] {
+        for (name, sessions) in [("agents", vec![session("Claude Code", true), session("Codex", false)]), ("agents-only-limits", Vec::new())] {
             let mut v = view(IslandPage::Agents);
             v.agents = Some(AgentsView { limits: limits.clone(), today_tokens: 2_500_000, today_cost: 12.5, sessions });
-            shoot(&mut gfx, &v, &dir.join(format!("isla-{name}.bmp")));
+            shoot(&mut gfx, &v, &dir.join(format!("island-{name}.bmp")));
         }
         let mut v = view(IslandPage::System);
         v.stats = Some(SystemStats { cpu: 12.0, memory: 48.0, down: 1_200_000, up: 80_000, battery: None, gpu: Some(31.0) });
         v.accessories = vec![("Redmi Buds 6 Pro".into(), 80), ("G305 LIGHTSPEED".into(), 15)];
-        shoot(&mut gfx, &v, &dir.join("isla-sistema.bmp"));
+        shoot(&mut gfx, &v, &dir.join("island-system.bmp"));
     }
 
     /// All the pages, with data and empty, in each language: one sheet per language
-    /// in target/fotos, to see whether any text is cut or overlaps.
+    /// in target/photos, to see whether any text is cut or overlaps.
     #[test]
     #[ignore]
     fn photos_of_every_island_page() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let (cell_w, cell_h) = (OPEN_W + 16.0, 300.0);
         for language in kyse_core::Language::ALL {
@@ -827,7 +827,7 @@ mod tests {
                         } else {
                             v.stats = Some(SystemStats { cpu: 12.0, memory: 48.0, down: 1_200_000, up: 80_000, battery: Some((76, true)), gpu: Some(31.0) });
                             v.accessories = vec![("Redmi Buds 6 Pro".into(), 80)];
-                            v.timer = Some(("12:34".into(), Some(t!("Trabajo").into())));
+                            v.timer = Some(("12:34".into(), Some(t!("Work").into())));
                         }
                         let row = (i / 4) * 2 + usize::from(empty);
                         p.placed((i % 4) as f32 * cell_w, row as f32 * cell_h, 1.0, |p| {
@@ -839,18 +839,18 @@ mod tests {
                 }
             })
             .unwrap();
-            surface.save(&dir.join(format!("isla-paginas-{}.bmp", language.code())));
+            surface.save(&dir.join(format!("island-pages-{}.bmp", language.code())));
         }
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        kyse_core::i18n::set_language(kyse_core::Language::English);
     }
 
     /// The picture of the island in the README, in Spanish and in English, with
-    /// made-up data: in target/fotos.
+    /// made-up data: in target/photos.
     #[test]
     #[ignore]
     fn photo_for_the_readme() {
         use kyse_core::Language;
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         for (language, name) in [(Language::Spanish, "es"), (Language::English, "en")] {
             kyse_core::i18n::set_language(language);
@@ -865,7 +865,7 @@ mod tests {
                 v.volume = Some((0.5, false, say("Altavoces", "Speakers")));
                 v.stats = Some(SystemStats { cpu: 12.0, memory: 48.0, down: 1_200_000, up: 80_000, battery: Some((76, true)), gpu: Some(31.0) });
                 v.accessories = vec![(say("Auriculares", "Headphones"), 80)];
-                v.timer = Some(("18:42".into(), Some(t!("Trabajo").into())));
+                v.timer = Some(("18:42".into(), Some(t!("Work").into())));
                 v.calendar_ready = true;
                 let event = |title: String, when: String, now| crate::EventView { title, when, now };
                 v.events = vec![
@@ -892,7 +892,7 @@ mod tests {
                 }
             })
             .unwrap();
-            surface.save(&dir.join(format!("readme-isla-{name}.bmp")));
+            surface.save(&dir.join(format!("readme-island-{name}.bmp")));
         }
     }
 
@@ -943,7 +943,7 @@ mod tests {
         assert_eq!(at(&v), [(0.0, 0.0, 448.0), (0.0, 92.0, 122.0), (134.0, 92.0, 292.0), (304.0, 92.0, 448.0), (0.0, 132.0, 448.0)]);
         assert_eq!(height(&v), HEADER + 206.0 + 12.0);
         let mut v = view(IslandPage::System);
-        v.accessories = vec![("Ratón".into(), 50)];
+        v.accessories = vec![("Mouse".into(), 50)];
         assert_eq!(height(&v), HEADER + 128.0 + ROW_ACCESSORY + 12.0);
         let shelf = view(IslandPage::Files);
         assert_eq!(at(&shelf), [(260.0, 156.0, 350.0), (358.0, 156.0, 448.0)]);
@@ -957,7 +957,7 @@ mod tests {
         music.parts = vec![P::Transport, P::Track, P::Volume, P::Lyrics, P::Output];
         let mut system = view(IslandPage::System);
         system.stats = Some(SystemStats { cpu: 1.0, memory: 1.0, down: 0, up: 0, battery: Some((50, false)), gpu: Some(1.0) });
-        system.accessories = vec![("Ratón".into(), 50); 9];
+        system.accessories = vec![("Mouse".into(), 50); 9];
         system.parts = vec![P::Cpu, P::Accessories, P::Gpu, P::Memory, P::Battery, P::Download, P::Upload];
         for v in [music, system] {
             assert!(height(&v) <= crate::island::MAX_OPEN_H, "{:?}: {}", v.page, height(&v));
@@ -970,7 +970,7 @@ mod tests {
         let c = content(&r);
         let files = view(IslandPage::Files);
         assert_eq!(hit(&r, &files, c.left + 40.0, c.top + ROW_FILE * 1.5), Some(Hit::ShelfRow(1)));
-        assert_eq!(hit(&r, &files, c.left + 40.0, c.top + ROW_FILE * 6.5), None, "solo 5 filas");
+        assert_eq!(hit(&r, &files, c.left + 40.0, c.top + ROW_FILE * 6.5), None, "only 5 rows");
         let clips = view(IslandPage::Clipboard);
         assert_eq!(hit(&r, &clips, c.left + 40.0, c.top + ROW_CLIP * 2.5), Some(Hit::Clip(2)));
         // No page is taller than the island's window.

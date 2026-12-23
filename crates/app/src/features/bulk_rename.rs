@@ -52,19 +52,19 @@ impl Pending {
         let names = self.names();
         let new = self.new_names(pattern);
         let head = match self.check(pattern) {
-            Err(text) if pattern.trim().is_empty() => PickerItem::new(glyph::RENAME, tf!("{} elementos", names.len()), text, 0),
-            Err(text) => PickerItem::new(glyph::WARNING, text, t!("Cambia el patrón para seguir"), 0),
+            Err(text) if pattern.trim().is_empty() => PickerItem::new(glyph::RENAME, tf!("{} items", names.len()), text, 0),
+            Err(text) => PickerItem::new(glyph::WARNING, text, t!("Change the pattern to continue"), 0),
             Ok(_) => {
                 let n = names.len();
-                let title = if n == 1 { t!("Intro: cambiar el nombre").to_string() } else { tf!("Intro: cambiar el nombre a los {n}") };
-                PickerItem::new(glyph::CHECK, title, t!("La extensión no cambia; para volver atrás, aplica otro patrón"), 0)
+                let title = if n == 1 { t!("Enter: rename").to_string() } else { tf!("Enter: rename all {n}") };
+                PickerItem::new(glyph::CHECK, title, t!("The extension doesn't change; to go back, apply another pattern"), 0)
             }
         };
         let mut rows = vec![head];
         rows.extend(names.iter().zip(&new).take(SHOWN).enumerate().map(|(i, (old, new))| {
             let changed = old != new;
             let icon = if self.paths[i].is_dir() { glyph::FOLDER } else { glyph::DOCUMENT };
-            let sub = if changed { tf!("Antes: {old}") } else { t!("Sin cambios").into() };
+            let sub = if changed { tf!("Before: {old}") } else { t!("No changes").into() };
             PickerItem::new(icon, new.clone(), sub, i as u64 + 1)
         }));
         rows
@@ -80,7 +80,7 @@ impl Pending {
             .filter(|(p, n)| p.file_name().map(|f| f.to_string_lossy() != n.as_str()).unwrap_or(false))
             .map(|(p, n)| (p.clone(), p.with_file_name(n)))
             .collect();
-        rename_all(&moves).map_err(|e| tf!("No pude cambiar el nombre: {e}"))
+        rename_all(&moves).map_err(|e| tf!("Couldn't rename: {e}"))
     }
 }
 
@@ -103,7 +103,7 @@ fn rename_all(moves: &[(PathBuf, PathBuf)]) -> std::io::Result<usize> {
     for (i, (_, to)) in moves.iter().enumerate() {
         if to.exists() {
             undo(moves, &temps, &finished, i);
-            return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, tf!("ya existe {}", to.display())));
+            return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, tf!("{} already exists", to.display())));
         }
         if let Err(err) = std::fs::rename(&temps[i], to) {
             undo(moves, &temps, &finished, i);
@@ -145,20 +145,20 @@ mod tests {
         assert!(dir.join("z.txt").exists());
         let pending = Pending::new(vec![dir.join("z.txt"), dir.join("b.txt")]).unwrap();
         // b.txt, z.txt → "foto 1", "foto 2" in name order.
-        assert_eq!(pending.apply("foto #"), Ok(2));
-        assert_eq!(std::fs::read_to_string(dir.join("foto 1.txt")).unwrap(), "b.txt");
-        assert_eq!(std::fs::read_to_string(dir.join("foto 2.txt")).unwrap(), "a.txt");
+        assert_eq!(pending.apply("photo #"), Ok(2));
+        assert_eq!(std::fs::read_to_string(dir.join("photo 1.txt")).unwrap(), "b.txt");
+        assert_eq!(std::fs::read_to_string(dir.join("photo 2.txt")).unwrap(), "a.txt");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn refuses_to_overwrite_other_files() {
-        let dir = folder("clash", &["a.txt", "otro.txt"]);
+        let dir = folder("clash", &["a.txt", "other.txt"]);
         let pending = Pending::new(vec![dir.join("a.txt")]).unwrap();
-        assert!(pending.apply("otro").unwrap_err().contains("Ya hay"));
+        assert!(pending.apply("other").unwrap_err().contains("There's already"));
         assert!(dir.join("a.txt").exists());
-        let rows = pending.rows("nuevo");
-        assert_eq!(rows[1].title, "nuevo.txt");
+        let rows = pending.rows("new");
+        assert_eq!(rows[1].title, "new.txt");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -225,7 +225,7 @@ mod tests {
     fn values_are_found_by_path() {
         let text = r#"{"a":{"b":[1,{"x":2}],"used":41.5},"c":null}"#;
         assert_eq!(path(text, &["a", "used"]), Some("41.5"));
-        assert_eq!(path(text, &["a", "x"]), None, "solo los de ese objeto");
+        assert_eq!(path(text, &["a", "x"]), None, "only the ones in that object");
         assert_eq!(get(text, "c"), Some("null"));
         assert_eq!(get("{\"a\":1", "a"), None);
         assert_eq!(string(r#""\u00f1 \ud83d\ude00 \\ \"""#).as_deref(), Some("ñ 😀 \\ \""));
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn broken_files_are_left_alone() {
-        for bad in ["", "{", "{\"a\": }", "{\"a\": 1,}", "// nota\n{}", "{\"a\": 1} x", "[1]", "{\"a\": tru}"] {
+        for bad in ["", "{", "{\"a\": }", "{\"a\": 1,}", "// note\n{}", "{\"a\": 1} x", "[1]", "{\"a\": tru}"] {
             assert_eq!(set(bad, "b", Some("1")), None, "{bad}");
         }
     }

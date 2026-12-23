@@ -74,7 +74,7 @@ pub fn run(lines: &[String]) -> Result<Vec<String>, Error> {
             let _ = CloseHandle(info.hProcess);
         }
     }
-    let result = std::fs::read_to_string(&out).map_err(|_| Error::Failed(t!("la copia de administrador no dejó resultado").into()));
+    let result = std::fs::read_to_string(&out).map_err(|_| Error::Failed(t!("the administrator copy left no result").into()));
     let _ = std::fs::remove_file(&task);
     let _ = std::fs::remove_file(&out);
     Ok(result?.lines().map(str::to_string).collect())
@@ -142,7 +142,7 @@ fn restore_point() -> bool {
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "Enable-ComputerRestore -Drive \"$env:SystemDrive\\\"; Checkpoint-Computer -Description 'Kyse: antes de los ajustes' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop",
+            "Enable-ComputerRestore -Drive \"$env:SystemDrive\\\"; Checkpoint-Computer -Description 'Kyse: before the tweaks' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop",
         ],
     )
 }

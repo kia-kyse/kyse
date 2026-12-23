@@ -69,7 +69,7 @@ pub(super) fn device_name(device: &IMMDevice) -> String {
             Ok(take_pwstr(PropVariantToStringAlloc(&value)?))
         }
     };
-    name().unwrap_or_else(|_| t!("Dispositivo de audio").into())
+    name().unwrap_or_else(|_| t!("Audio device").into())
 }
 
 /// Default audio output: name and whether it is headphones.
@@ -133,7 +133,7 @@ pub fn set_output_volume(percent: u8) {
 pub fn toggle_mic_mute() -> Result<(bool, String)> {
     let enumerator = enumerator()?;
     unsafe {
-        let main = enumerator.GetDefaultAudioEndpoint(eCapture, eConsole).context("no hay micrófono")?;
+        let main = enumerator.GetDefaultAudioEndpoint(eCapture, eConsole).context("there is no microphone")?;
         let volume: IAudioEndpointVolume = main.Activate(CLSCTX_ALL, None)?;
         let muted = !volume.GetMute()?.as_bool();
         volume.SetMute(muted, std::ptr::null())?;

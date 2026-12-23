@@ -130,7 +130,7 @@ pub fn drag_out(hwnd: HWND, paths: &[PathBuf]) -> bool {
         match result {
             Ok(effect) => effect != DROPEFFECT_NONE,
             Err(err) => {
-                tracing::debug!("arrastre cancelado: {err}");
+                tracing::debug!("drag canceled: {err}");
                 false
             }
         }

@@ -16,23 +16,23 @@ use windows::Win32::UI::Shell::{FOLDERID_Pictures, SHGetKnownFolderPath, KF_FLAG
 
 fn folder() -> Result<PathBuf> {
     let pictures = unsafe {
-        let path = SHGetKnownFolderPath(&FOLDERID_Pictures, KF_FLAG_DEFAULT, None).context("carpeta Imágenes")?;
+        let path = SHGetKnownFolderPath(&FOLDERID_Pictures, KF_FLAG_DEFAULT, None).context("Pictures folder")?;
         let dir = path.to_string().map(PathBuf::from);
         CoTaskMemFree(Some(path.0 as *const _));
         dir?
     };
-    let dir = pictures.join(t!("Capturas de Kyse"));
-    std::fs::create_dir_all(&dir).with_context(|| tf!("crear {}", dir.display()))?;
+    let dir = pictures.join(t!("Kyse Captures"));
+    std::fs::create_dir_all(&dir).with_context(|| tf!("create {}", dir.display()))?;
     Ok(dir)
 }
 
 /// Saves the pixels (BGRA, top-down) and returns the path of the PNG.
 pub fn save(pixels: &[u8], width: u32, height: u32) -> Result<PathBuf> {
     if width == 0 || height == 0 || pixels.len() < (width * height * 4) as usize {
-        return Err(anyhow!(t!("captura vacía")));
+        return Err(anyhow!(t!("empty capture")));
     }
     let t = unsafe { GetLocalTime() };
-    let name = tf!("Captura {:04}-{:02}-{:02} {:02}.{:02}.{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    let name = tf!("Capture {:04}-{:02}-{:02} {:02}.{:02}.{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     let dir = folder()?;
     let mut path = dir.join(format!("{name}.png"));
     let mut n = 2;
@@ -40,7 +40,7 @@ pub fn save(pixels: &[u8], width: u32, height: u32) -> Result<PathBuf> {
         path = dir.join(format!("{name} ({n}).png"));
         n += 1;
     }
-    unsafe { write_png(&path, pixels, width, height) }.with_context(|| tf!("guardar {}", path.display()))?;
+    unsafe { write_png(&path, pixels, width, height) }.with_context(|| tf!("save {}", path.display()))?;
     Ok(path)
 }
 

@@ -70,7 +70,7 @@ fn install(silent: bool) -> bool {
         return ok;
     }
     let plan = Plan { kind, version: APP_VERSION, choices, tweaks_left: false };
-    let pick = |_: &Path| maint::pick_folder(t!("Elige dónde instalar Kyse")).map(|f| own_subfolder(&f));
+    let pick = |_: &Path| maint::pick_folder(t!("Choose where to install Kyse")).map(|f| own_subfolder(&f));
     match setup::run(plan, Jobs { pick_folder: pick, work: Arc::new(work) }) {
         Ok(Some((choices, true))) => {
             open(&choices.folder);
@@ -97,7 +97,7 @@ fn uninstall(args: &[String], silent: bool) -> bool {
 
 fn continue_from_temp(silent: bool) -> bool {
     let (Some(folder), Ok(exe)) = (own_folder(), std::env::current_exe()) else { return false };
-    let temp = std::env::temp_dir().join("Kyse-quitar");
+    let temp = std::env::temp_dir().join("Kyse-remove");
     let copy = temp.join(format!("kyse-{}.exe", std::process::id()));
     let _ = std::fs::remove_dir_all(&temp); // whatever was left from another time
     if std::fs::create_dir_all(&temp).is_err() || std::fs::copy(&exe, &copy).is_err() {
@@ -116,14 +116,14 @@ fn continue_from_temp(silent: bool) -> bool {
 fn put(source: &Path, choices: &Choices, kind: Kind) -> Result<(), String> {
     let folder = &choices.folder;
     if !folder.is_absolute() {
-        return Err(t!("Esa carpeta no vale. Elige otra.").into());
+        return Err(t!("That folder won't work. Choose another one.").into());
     }
     close_running()?;
     if source != folder {
         std::fs::create_dir_all(folder)
             .map_err(anyhow::Error::from)
             .and_then(|()| self_update::swap(source, folder))
-            .map_err(|_| t!("No se pudo escribir en la carpeta. Mira si queda espacio en el disco o elige otra.").to_string())?;
+            .map_err(|_| t!("Couldn't write to the folder. Check that the disk has free space or choose another one.").to_string())?;
         for name in PROGRAM {
             let _ = std::fs::remove_file(self_update::aside(&folder.join(name)));
         }
@@ -135,7 +135,7 @@ fn put(source: &Path, choices: &Choices, kind: Kind) -> Result<(), String> {
         let start = shortcut(&FOLDERID_Programs);
         let desktop = !choices.desktop_shortcut || shortcut(&FOLDERID_Desktop);
         if !start || !desktop {
-            tracing::warn!("instalar: no pude crear algún acceso directo");
+            tracing::warn!("install: couldn't create some shortcut");
         }
     }
     register(folder)
@@ -159,7 +159,7 @@ fn register(folder: &Path) -> Result<(), String> {
     if values.iter().all(|(name, value)| reg::set(Root::User, ENTRY, name, value)) {
         Ok(())
     } else {
-        Err(t!("Windows no dejó apuntar Kyse en Aplicaciones instaladas.").into())
+        Err(t!("Windows didn't allow adding Kyse to Installed apps.").into())
     }
 }
 
@@ -177,7 +177,7 @@ fn take_away(choices: &Choices) -> Result<(), String> {
     let folder = &choices.folder;
     let exe = folder.join(EXE);
     close_running()?;
-    let locked = || t!("Otro programa está usando los archivos de Kyse. Ciérralo y prueba otra vez.").to_string();
+    let locked = || t!("Another program is using Kyse's files. Close it and try again.").to_string();
     // The programs first: if they can't be deleted, the rest is still in place.
     for name in PROGRAM.iter().rev() {
         let file = folder.join(name);
@@ -227,7 +227,7 @@ fn forget(folder: &Path) {
     let bar = folder.join("barra");
     for (i, file) in std::fs::read_dir(&bar).into_iter().flatten().flatten().enumerate() {
         if std::fs::remove_file(file.path()).is_err() {
-            let _ = std::fs::rename(file.path(), std::env::temp_dir().join(format!("kyse-barra-{}-{i}.dll", std::process::id())));
+            let _ = std::fs::rename(file.path(), std::env::temp_dir().join(format!("kyse-bar-{}-{i}.dll", std::process::id())));
         }
     }
     let _ = std::fs::remove_dir_all(folder);
@@ -269,7 +269,7 @@ fn close_running() -> Result<(), String> {
             }
         };
         if !closed {
-            return Err(t!("Kyse sigue abierto. Ciérralo desde su icono, junto al reloj, y prueba otra vez.").into());
+            return Err(t!("Kyse is still open. Close it from its icon next to the clock and try again.").into());
         }
     }
     Ok(())
@@ -371,7 +371,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("kyse-instalar-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("kyse-install-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         root
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn shortcuts_lead_to_the_program() {
-        let root = scratch("acceso");
+        let root = scratch("shortcut");
         let exe = root.join("ñandú").join(EXE);
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
         std::fs::write(&exe, "x").unwrap();
@@ -399,7 +399,7 @@ mod tests {
         // When removing Kyse, the program is already gone when they are compared.
         std::fs::remove_file(&exe).unwrap();
         assert!(same_path(&target(&file).unwrap(), &exe));
-        assert_eq!(target(&root.join("no-está.lnk")), None);
+        assert_eq!(target(&root.join("missing.lnk")), None);
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -409,14 +409,14 @@ mod tests {
     #[test]
     #[ignore]
     fn installs_and_leaves_no_trace() {
-        assert!(!reg::key_exists(Root::User, ENTRY), "Kyse está instalado en este PC");
+        assert!(!reg::key_exists(Root::User, ENTRY), "Kyse is installed on this PC");
         let links = [&FOLDERID_Programs, &FOLDERID_Desktop].map(|id| known(id).unwrap().join("Kyse.lnk"));
-        assert!(links.iter().all(|l| !l.exists()), "ya hay un acceso directo a Kyse");
-        let root = scratch("todo");
-        let (source, folder) = (root.join("nueva"), root.join("puesta").join("Kyse"));
+        assert!(links.iter().all(|l| !l.exists()), "there is already a Kyse shortcut");
+        let root = scratch("everything");
+        let (source, folder) = (root.join("new"), root.join("installed").join("Kyse"));
         std::fs::create_dir_all(&source).unwrap();
         for name in PROGRAM.iter().chain(&EXTRAS) {
-            std::fs::write(source.join(name), "uno").unwrap();
+            std::fs::write(source.join(name), "one").unwrap();
         }
         let choices = Choices { folder: folder.clone(), desktop_shortcut: true, forget: false };
         put(&source, &choices, Kind::Install).unwrap();
@@ -426,14 +426,14 @@ mod tests {
         // Updating doesn't bring back a shortcut that was deleted, or leave anything
         // behind.
         std::fs::remove_file(&links[1]).unwrap();
-        std::fs::write(source.join(EXE), "dos").unwrap();
+        std::fs::write(source.join(EXE), "two").unwrap();
         put(&source, &choices, Kind::Update).unwrap();
-        assert_eq!(std::fs::read_to_string(folder.join(EXE)).unwrap(), "dos");
+        assert_eq!(std::fs::read_to_string(folder.join(EXE)).unwrap(), "two");
         assert!(!links[1].exists());
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), PROGRAM.len() + EXTRAS.len());
 
         // On removing it, what isn't its own stays.
-        std::fs::write(folder.join("mio.txt"), "mío").unwrap();
+        std::fs::write(folder.join("mine.txt"), "mine").unwrap();
         take_away(&choices).unwrap();
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
         assert!(!reg::key_exists(Root::User, ENTRY));
@@ -443,14 +443,14 @@ mod tests {
 
     #[test]
     fn only_a_folder_called_kyse_is_forgotten() {
-        let root = scratch("olvidar");
-        for name in ["Kyse", "Otra"] {
+        let root = scratch("forget");
+        for name in ["Kyse", "Other"] {
             std::fs::create_dir_all(root.join(name).join("barra")).unwrap();
             std::fs::write(root.join(name).join("barra").join("a.dll"), "x").unwrap();
             forget(&root.join(name));
         }
         assert!(!root.join("Kyse").exists());
-        assert!(root.join("Otra").join("barra").join("a.dll").is_file());
+        assert!(root.join("Other").join("barra").join("a.dll").is_file());
         std::fs::remove_dir_all(root).unwrap();
     }
 }

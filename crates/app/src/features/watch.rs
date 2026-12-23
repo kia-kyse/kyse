@@ -34,7 +34,7 @@ impl Watch {
         let shared = Arc::new(Mutex::new(Snapshot::default()));
         let (stop2, shared2) = (stop.clone(), shared.clone());
         std::thread::Builder::new()
-            .name("vigilar".into())
+            .name("watch".into())
             .spawn(move || {
                 while !stop2.load(Ordering::Relaxed) {
                     match screen_pick::grab_text(rect) {
@@ -43,7 +43,7 @@ impl Watch {
                             s.text = text;
                             s.seq += 1;
                         }
-                        Err(err) => tracing::debug!("vigilar: {err:#}"),
+                        Err(err) => tracing::debug!("watch: {err:#}"),
                     }
                     let until = Instant::now() + EVERY;
                     while Instant::now() < until && !stop2.load(Ordering::Relaxed) {
@@ -86,9 +86,9 @@ impl Watch {
             active: true,
             text: self.text.clone(),
             changed: self.changed_at.map(|t| match t.elapsed().as_secs() / 60 {
-                0 => t!("Cambió hace un momento").to_string(),
-                1 => t!("Cambió hace 1 min").to_string(),
-                m => tf!("Cambió hace {m} min"),
+                0 => t!("Changed a moment ago").to_string(),
+                1 => t!("Changed 1 min ago").to_string(),
+                m => tf!("Changed {m} min ago"),
             }),
         }
     }
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn whitespace_is_not_a_change() {
-        assert_eq!(normalize(" 42 %\n listo "), normalize("42 % listo"));
+        assert_eq!(normalize(" 42 %\n done "), normalize("42 % done"));
         assert_ne!(normalize("42 %"), normalize("43 %"));
     }
 }

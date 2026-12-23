@@ -66,9 +66,9 @@ fn title(hwnd: HWND) -> String {
     let text = String::from_utf16_lossy(&buf[..n]);
     let text: String = text.chars().take(60).collect();
     if text.is_empty() {
-        t!("Recorte").into()
+        t!("Crop").into()
     } else {
-        tf!("Recorte de {text}")
+        tf!("Crop of {text}")
     }
 }
 
@@ -77,7 +77,7 @@ pub fn open(target: isize, rect: RECT) -> Result<()> {
     let source_hwnd = HWND(target as _);
     unsafe {
         if !IsWindow(source_hwnd).as_bool() {
-            bail!(t!("La ventana ya no está abierta"));
+            bail!(t!("The window is no longer open"));
         }
         let mut wr = RECT::default();
         GetWindowRect(source_hwnd, &mut wr).context("GetWindowRect")?;
@@ -89,7 +89,7 @@ pub fn open(target: isize, rect: RECT) -> Result<()> {
             bottom: rect.bottom.min(wr.bottom),
         };
         if r.right - r.left < 8 || r.bottom - r.top < 8 {
-            bail!(t!("La zona no está sobre la ventana activa"));
+            bail!(t!("The area isn't over the active window"));
         }
         let source = RECT { left: r.left - wr.left, top: r.top - wr.top, right: r.right - wr.left, bottom: r.bottom - wr.top };
 
@@ -166,7 +166,7 @@ fn update(hwnd: HWND) {
     };
     unsafe {
         if let Err(err) = DwmUpdateThumbnailProperties(thumb, &props) {
-            tracing::warn!("recorte: {err}");
+            tracing::warn!("crop: {err}");
         }
     }
 }

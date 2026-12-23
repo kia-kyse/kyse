@@ -79,7 +79,7 @@ pub(crate) fn start(hwnd: HWND) {
     let (tx, requests) = mpsc::channel::<(AppIcon, u32)>();
     let (done, rx) = mpsc::channel();
     let target = hwnd.0 as isize;
-    let _ = std::thread::Builder::new().name("iconos".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("icons".into()).spawn(move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
@@ -398,17 +398,17 @@ mod tests {
 
     #[test]
     fn the_main_program_of_a_folder() {
-        let dir = std::env::temp_dir().join(format!("kyse-iconos-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kyse-icons-{}", std::process::id()));
         let inner = dir.join("app-1.0.2");
         std::fs::create_dir_all(&inner).unwrap();
-        for f in [dir.join("Update.exe"), dir.join("unins000.exe"), inner.join("Discord.exe"), inner.join("otra cosa.exe")] {
+        for f in [dir.join("Update.exe"), dir.join("unins000.exe"), inner.join("Discord.exe"), inner.join("something else.exe")] {
             std::fs::write(f, "").unwrap();
         }
         let found = main_program(&dir, "Discord");
         let none = main_program(&dir, "Slack");
         let _ = std::fs::remove_dir_all(&dir);
         assert!(found.is_some_and(|p| p.ends_with("Discord.exe")));
-        assert_eq!(none, None, "con varios, mejor ninguno que uno cualquiera");
+        assert_eq!(none, None, "with several, better none than any of them");
     }
 
     /// The real icons of this PC.
@@ -422,9 +422,9 @@ mod tests {
         let explorer = finder.load(&[IconSource::File(format!(r"{windir}\explorer.exe"))].into(), 32);
         assert!(explorer.is_some_and(|(px, side)| side == 32 && px.len() == 32 * 32 * 4 && px.iter().any(|b| *b != 0)));
         // The second place is good if the first has nothing.
-        let second = [IconSource::File(r"C:\no\existe.exe".into()), IconSource::Inside(format!(r"{windir}\System32\shell32.dll"), 4)];
+        let second = [IconSource::File(r"C:\does\not\exist.exe".into()), IconSource::Inside(format!(r"{windir}\System32\shell32.dll"), 4)];
         assert!(finder.load(&second.into(), 32).is_some());
-        assert!(finder.load(&[IconSource::File(r"C:\no\existe.exe".into())].into(), 32).is_none());
+        assert!(finder.load(&[IconSource::File(r"C:\does\not\exist.exe".into())].into(), 32).is_none());
         assert!(finder.load(&[IconSource::Process(std::process::id())].into(), 32).is_some());
     }
 }

@@ -65,7 +65,7 @@ pub fn open(program: &str, argument: Option<&str>) -> bool {
         );
         let ok = result.0 as isize > 32;
         if !ok {
-            tracing::warn!("no pude abrir {program}: ShellExecute devolvió {}", result.0 as isize);
+            tracing::warn!("couldn't open {program}: ShellExecute returned {}", result.0 as isize);
         }
         ok
     }

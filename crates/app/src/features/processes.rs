@@ -37,7 +37,7 @@ pub fn list() -> Result<Vec<Process>> {
     let me = unsafe { GetCurrentProcessId() };
     let mut out = Vec::new();
     unsafe {
-        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).context("instantánea de procesos")?;
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).context("process snapshot")?;
         let mut entry = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
         let mut ok = Process32FirstW(snapshot, &mut entry).is_ok();
         while ok {
@@ -81,12 +81,12 @@ pub fn exe_name(pid: u32) -> Option<String> {
 pub fn kill(pid: u32, exe: Option<&str>) -> Result<()> {
     if let Some(now) = &exe_name(pid) {
         if protected(now) || exe.is_some_and(|e| !e.eq_ignore_ascii_case(now)) {
-            anyhow::bail!("el {pid} ahora es {now}");
+            anyhow::bail!("{pid} is now {now}");
         }
     }
     unsafe {
-        let handle: HANDLE = OpenProcess(PROCESS_TERMINATE, false, pid).context("sin permiso para cerrarlo")?;
-        let result = TerminateProcess(handle, 1).context("Windows no dejó cerrarlo");
+        let handle: HANDLE = OpenProcess(PROCESS_TERMINATE, false, pid).context("no permission to close it")?;
+        let result = TerminateProcess(handle, 1).context("Windows didn't let it be closed");
         let _ = CloseHandle(handle);
         result
     }
@@ -112,6 +112,6 @@ mod tests {
         assert!(protected("svchost.exe"));
         assert!(!protected("chrome.exe"));
         assert_eq!(pretty_memory(350 * 1024 * 1024), "350 MB");
-        assert_eq!(pretty_memory(1288 * 1024 * 1024), "1,3 GB");
+        assert_eq!(pretty_memory(1288 * 1024 * 1024), "1.3 GB");
     }
 }

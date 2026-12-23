@@ -57,68 +57,68 @@ pub enum PickerKind {
 impl PickerKind {
     fn placeholder(self) -> &'static str {
         match self {
-            PickerKind::Commands => t!("Una app, un archivo, una cuenta o qué hacer…"),
-            PickerKind::Clipboard => t!("Busca en lo que copiaste…"),
-            PickerKind::Processes => t!("Busca un programa…"),
-            PickerKind::Locks => t!("Programas que lo están usando…"),
-            PickerKind::Text => t!("Qué hacer con el texto…"),
-            PickerKind::Layouts => t!("Busca una distribución o escribe un nombre nuevo…"),
-            PickerKind::Rename => t!("Nombre nuevo: foto #, viaje *, IMG>Playa…"),
-            PickerKind::RuleWhen => t!("¿Cuándo? Elige o escribe un programa…"),
-            PickerKind::Ask => t!("Escribe el texto…"),
-            PickerKind::Profile => t!("¿Qué hace este perfil? Elige o escribe qué abrir o avisar…"),
-            PickerKind::ProfileName => t!("Nombre del perfil…"),
-            PickerKind::Monitors => t!("Brillo, contraste o entrada…"),
-            PickerKind::Bluetooth => t!("Busca unos auriculares…"),
-            PickerKind::Reminders => t!("En 20 min sacar la pizza, a las 18 llamar a Ana…"),
-            PickerKind::Images => t!("Qué hacer con las imágenes…"),
-            PickerKind::Tidy => t!("Qué ordenar en Descargas…"),
-            PickerKind::Eject => t!("Qué disco USB expulsar…"),
-            PickerKind::AppTime => t!("Busca un programa…"),
-            PickerKind::CopilotApp => t!("Una app, o escribe un enlace o una ruta…"),
-            PickerKind::RuleDo => t!("¿Qué hago? Elige o escribe qué abrir o avisar…"),
+            PickerKind::Commands => t!("An app, a file, a sum or what to do…"),
+            PickerKind::Clipboard => t!("Search what you copied…"),
+            PickerKind::Processes => t!("Find a program…"),
+            PickerKind::Locks => t!("Programs using it…"),
+            PickerKind::Text => t!("What to do with the text…"),
+            PickerKind::Layouts => t!("Find a layout or type a new name…"),
+            PickerKind::Rename => t!("New name: photo #, trip *, IMG>Beach…"),
+            PickerKind::RuleWhen => t!("When? Choose or type a program…"),
+            PickerKind::Ask => t!("Type the text…"),
+            PickerKind::Profile => t!("What does this profile do? Choose, or type what to open or say…"),
+            PickerKind::ProfileName => t!("Profile name…"),
+            PickerKind::Monitors => t!("Brightness, contrast or input…"),
+            PickerKind::Bluetooth => t!("Find headphones…"),
+            PickerKind::Reminders => t!("In 20 min take the pizza out, at 18 call Ana…"),
+            PickerKind::Images => t!("What to do with the images…"),
+            PickerKind::Tidy => t!("What to tidy in Downloads…"),
+            PickerKind::Eject => t!("Which USB drive to eject…"),
+            PickerKind::AppTime => t!("Find a program…"),
+            PickerKind::CopilotApp => t!("An app, or type a link or a path…"),
+            PickerKind::RuleDo => t!("What should I do? Choose, or type what to open or say…"),
         }
     }
 
     fn hint(self) -> &'static str {
         match self {
-            PickerKind::Commands | PickerKind::Monitors => t!("Intro: hacerlo   Esc: cerrar"),
-            PickerKind::Images | PickerKind::Tidy | PickerKind::Eject => t!("Intro: hacerlo   Esc: cerrar"),
-            PickerKind::Reminders => t!("Intro: guardar el nuevo   Supr: borrar   Esc: cerrar"),
-            PickerKind::AppTime => t!("Esc: cerrar"),
-            PickerKind::CopilotApp => t!("La tecla Copilot abrirá esto   Intro: elegir   Esc: cancelar"),
-            PickerKind::Bluetooth => t!("Intro: conectar o desconectar   Esc: cerrar"),
-            PickerKind::Clipboard => t!("Intro: pegar   Ctrl+P: fijar   Supr: borrar"),
-            PickerKind::Processes => t!("Intro: cerrar el programa a la fuerza   Esc: salir"),
-            PickerKind::Locks => t!("Intro: cerrarlo a la fuerza para soltar el archivo   Esc: salir"),
-            PickerKind::Text => t!("Intro: hacerlo   Esc: cerrar"),
-            PickerKind::Layouts => t!("Intro: colocar las ventanas   Supr: borrar   Esc: cerrar"),
-            PickerKind::Rename => t!("# número   * nombre de ahora   viejo>nuevo cambia un trozo   Intro: aplicar"),
-            PickerKind::RuleWhen => t!("Regla nueva, 1 de 2: cuándo   Intro: elegir   Esc: cancelar"),
-            PickerKind::Ask => t!("Intro: hacerlo   Esc: cancelar"),
-            PickerKind::Profile => t!("Intro: añadir o quitar   Esc: listo"),
-            PickerKind::ProfileName => t!("Intro: guardar   Esc: cancelar"),
-            PickerKind::RuleDo => t!("Qué hacer entonces   Intro: guardar la regla   Esc: cancelar"),
+            PickerKind::Commands | PickerKind::Monitors => t!("Enter: do it   Esc: close"),
+            PickerKind::Images | PickerKind::Tidy | PickerKind::Eject => t!("Enter: do it   Esc: close"),
+            PickerKind::Reminders => t!("Enter: save the new one   Del: delete   Esc: close"),
+            PickerKind::AppTime => t!("Esc: close"),
+            PickerKind::CopilotApp => t!("The Copilot key will open this   Enter: choose   Esc: cancel"),
+            PickerKind::Bluetooth => t!("Enter: connect or disconnect   Esc: close"),
+            PickerKind::Clipboard => t!("Enter: paste   Ctrl+P: pin   Del: delete"),
+            PickerKind::Processes => t!("Enter: force the program to close   Esc: exit"),
+            PickerKind::Locks => t!("Enter: force it to close to release the file   Esc: exit"),
+            PickerKind::Text => t!("Enter: do it   Esc: close"),
+            PickerKind::Layouts => t!("Enter: arrange the windows   Del: delete   Esc: close"),
+            PickerKind::Rename => t!("# number   * current name   old>new changes a part   Enter: apply"),
+            PickerKind::RuleWhen => t!("New rule, 1 of 2: when   Enter: choose   Esc: cancel"),
+            PickerKind::Ask => t!("Enter: do it   Esc: cancel"),
+            PickerKind::Profile => t!("Enter: add or remove   Esc: done"),
+            PickerKind::ProfileName => t!("Enter: save   Esc: cancel"),
+            PickerKind::RuleDo => t!("What to do then   Enter: save the rule   Esc: cancel"),
         }
     }
 
     fn empty(self) -> &'static str {
         match self {
-            PickerKind::Commands => t!("Nada coincide"),
-            PickerKind::Clipboard => t!("Aún no has copiado texto (o nada coincide)"),
-            PickerKind::Processes => t!("Ningún programa coincide"),
-            PickerKind::Locks => t!("Ningún programa coincide"),
-            PickerKind::Monitors => t!("Preguntando a los monitores…"),
-            PickerKind::Bluetooth => t!("No hay auriculares emparejados con este PC"),
-            PickerKind::Text | PickerKind::Images => t!("Nada coincide"),
-            PickerKind::Reminders => t!("Nada pendiente: escribe cuándo y qué, como en 20 min sacar la pizza"),
-            PickerKind::Tidy => t!("Nada que ordenar: lo de la última hora se queda donde está"),
-            PickerKind::Eject => t!("No hay discos USB conectados"),
-            PickerKind::AppTime => t!("Aún no hay nada: vuelve en un rato"),
-            PickerKind::Layouts => t!("Aún no hay ninguna: escribe un nombre para guardar cómo están ahora"),
-            PickerKind::Rename => t!("No hay archivos"),
-            PickerKind::RuleWhen | PickerKind::RuleDo | PickerKind::Profile | PickerKind::CopilotApp => t!("Nada coincide"),
-            PickerKind::Ask | PickerKind::ProfileName => t!("Escribe algo y pulsa Intro"),
+            PickerKind::Commands => t!("Nothing matches"),
+            PickerKind::Clipboard => t!("You haven't copied any text yet (or nothing matches)"),
+            PickerKind::Processes => t!("No program matches"),
+            PickerKind::Locks => t!("No program matches"),
+            PickerKind::Monitors => t!("Asking the monitors…"),
+            PickerKind::Bluetooth => t!("No headphones are paired with this PC"),
+            PickerKind::Text | PickerKind::Images => t!("Nothing matches"),
+            PickerKind::Reminders => t!("Nothing pending: type when and what, like in 20 min take the pizza out"),
+            PickerKind::Tidy => t!("Nothing to tidy: files from the last hour stay where they are"),
+            PickerKind::Eject => t!("No USB drives connected"),
+            PickerKind::AppTime => t!("Nothing yet: come back in a while"),
+            PickerKind::Layouts => t!("There are none yet: type a name to save how they are now"),
+            PickerKind::Rename => t!("There are no files"),
+            PickerKind::RuleWhen | PickerKind::RuleDo | PickerKind::Profile | PickerKind::CopilotApp => t!("Nothing matches"),
+            PickerKind::Ask | PickerKind::ProfileName => t!("Type something and press Enter"),
         }
     }
 
@@ -574,11 +574,11 @@ impl Picker {
             return;
         }
         if let Err(err) = gfx.frame_zoomed(&self.surface, self.zoom, |p| self.draw(p, pal)) {
-            tracing::warn!("no pude dibujar el buscador: {err:#}");
+            tracing::warn!("couldn't draw the launcher: {err:#}");
             return;
         }
         if let Err(err) = self.surface.present(self.hwnd, self.pos, self.alpha) {
-            tracing::warn!("UpdateLayeredWindow (buscador) falló: {err:#}");
+            tracing::warn!("UpdateLayeredWindow (launcher) failed: {err:#}");
             return;
         }
         if !self.window_visible {
@@ -663,7 +663,7 @@ impl Picker {
         p.fill_round_rect(rect(foot.left, foot.top, foot.right, foot.top + 1.0), 0.0, pal.divider, 1.0);
         p.text(self.kind.hint(), Font::Caption, rect(foot.left + 16.0, foot.top, foot.right - 16.0, foot.bottom), Align::Left, pal.text_tertiary, 1.0);
         if self.shown.len() > VISIBLE {
-            let count = tf!("{} de {}", self.selected + 1, self.shown.len());
+            let count = tf!("{} of {}", self.selected + 1, self.shown.len());
             p.text(&count, Font::Caption, rect(foot.left + 16.0, foot.top, foot.right - 16.0, foot.bottom), Align::Right, pal.text_tertiary, 1.0);
         }
     }
@@ -677,7 +677,7 @@ pub(crate) fn add_toggles(rows: &mut Vec<Row>, cfg: &kyse_core::Config) {
         if rows.iter().any(|r| r.title == label) {
             continue;
         }
-        let state = if field.get(cfg) { t!("Activado: elige para apagarlo") } else { t!("Apagado: elige para activarlo") };
+        let state = if field.get(cfg) { t!("On: choose to turn it off") } else { t!("Off: choose to turn it on") };
         rows.push(Row::new(icon, label, state, Pick::Toggle(field), false));
     }
 }
@@ -690,13 +690,13 @@ mod tests {
     fn late_rows_do_not_move_the_selection_and_ranks_order_them() {
         let row = |title: &str, id, rank| Row { rank, ..Row::new('x', title, "", Pick::Item(id), false) };
         let mut p = Picker::new(HWND::default()).unwrap();
-        p.rows = vec![row("nota uno", 1, 0), row("nota dos", 2, 0)];
-        "nota".chars().for_each(|c| p.on_char(c));
+        p.rows = vec![row("note one", 1, 0), row("note two", 2, 0)];
+        "note".chars().for_each(|c| p.on_char(c));
         p.move_by(1);
-        p.replace_rows(vec![row("nota uno", 1, 0), row("nota dos", 2, 0), row("nota.txt", 3, 2), row("Notas", 4, -1)]);
+        p.replace_rows(vec![row("note one", 1, 0), row("note two", 2, 0), row("note.txt", 3, 2), row("Notes", 4, -1)]);
         let ids: Vec<Pick> = p.shown.iter().map(|&i| p.rows[i].pick).collect();
         assert_eq!(ids, [4, 1, 2, 3].map(Pick::Item));
-        assert_eq!(p.selected, 2, "sigue en «nota dos»");
+        assert_eq!(p.selected, 2, "it is still on “note two”");
         // A sum appears even if it doesn't contain what was typed, and goes away when
         // typing goes on.
         p.replace_rows(vec![Row { loose: true, rank: -3, ..row("42", 9, 0) }]);
@@ -723,16 +723,16 @@ mod tests {
                 }
             }
         }
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        kyse_core::i18n::set_language(kyse_core::Language::English);
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
-    /// The picture of the launcher in the README: in target/fotos
+    /// The picture of the launcher in the README: in target/photos
     /// (`photo_for_the_readme -- --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn picker_photo_for_the_readme() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut look = kyse_core::Config::default().appearance;
         look.theme = kyse_core::UiTheme::KyseDark;
@@ -754,7 +754,7 @@ mod tests {
             let (w, h) = (card.right - card.left, card.bottom - card.top);
             let surface = Surface::new((w * 2.0) as i32, (h * 2.0) as i32).unwrap();
             gfx.frame(&surface, |g| g.placed(-SH, -SH, 1.0, |g| p.draw(g, &pal))).unwrap();
-            surface.save(&dir.join(format!("readme-buscador-{name}.bmp")));
+            surface.save(&dir.join(format!("readme-launcher-{name}.bmp")));
         }
     }
 
@@ -774,14 +774,14 @@ mod tests {
         names.sort();
         let all = names.len();
         names.dedup();
-        assert_eq!(names.len(), all, "interruptores con el mismo nombre");
+        assert_eq!(names.len(), all, "switches with the same name");
     }
 
     fn rows() -> Vec<Row> {
         vec![
-            Row::new('a', "Selector de color", "Win+Alt+C", Pick::Settings, false),
-            Row::new('b', "Cámara en uso", "", Pick::Item(1), false),
-            Row::new('c', "Nota", "", Pick::Item(2), true),
+            Row::new('a', "Color picker", "Win+Alt+C", Pick::Settings, false),
+            Row::new('b', "Café in use", "", Pick::Item(1), false),
+            Row::new('c', "Note", "", Pick::Item(2), true),
         ]
     }
 
@@ -790,8 +790,8 @@ mod tests {
         let mut p = Picker::new(HWND::default()).unwrap();
         p.rows = rows();
         p.filter();
-        assert_eq!(p.shown, vec![2, 0, 1], "la fijada arriba");
-        for ch in "camara".chars() {
+        assert_eq!(p.shown, vec![2, 0, 1], "the pinned one at the top");
+        for ch in "CAFE".chars() {
             p.on_char(ch);
         }
         assert_eq!(p.shown, vec![1]);
@@ -800,7 +800,7 @@ mod tests {
         for ch in "color win".chars() {
             p.on_char(ch);
         }
-        assert_eq!(p.shown, vec![0], "todas las palabras");
+        assert_eq!(p.shown, vec![0], "all the words");
         p.query = "zzz".into();
         p.filter();
         assert!(p.shown.is_empty());
@@ -810,7 +810,7 @@ mod tests {
     #[test]
     fn selection_scrolls_with_the_keyboard() {
         let mut p = Picker::new(HWND::default()).unwrap();
-        p.rows = (0..20).map(|i| Row::new('x', format!("fila {i}"), "", Pick::Item(i), false)).collect();
+        p.rows = (0..20).map(|i| Row::new('x', format!("row {i}"), "", Pick::Item(i), false)).collect();
         p.filter();
         p.move_by(10);
         assert_eq!(p.selected, 10);

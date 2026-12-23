@@ -88,7 +88,7 @@ impl AppTime {
         days.retain(|day, _| *day > today() - KEEP_DAYS);
         let done = kyse_core::paths::write_atomic(&file(), write(days));
         if let Err(err) = done {
-            tracing::warn!("guardar el tiempo por app: {err}");
+            tracing::warn!("save the time per app: {err}");
         }
     }
 
@@ -119,10 +119,10 @@ fn rows(days: &Days, today: i64) -> Vec<PickerItem> {
     }
     apps.sort_by_key(|(_, seconds)| std::cmp::Reverse(*seconds));
     let all = apps.iter().fold((0, 0), |t, (_, s)| (t.0 + s.0, t.1 + s.1));
-    let line = |(day, week): (u32, u32)| tf!("Hoy {}, en 7 días {}", pretty(day), pretty(week));
-    let mut out = vec![PickerItem::new(glyph::STOPWATCH, t!("En total"), line(all), u64::MAX - 2)];
+    let line = |(day, week): (u32, u32)| tf!("Today {}, in 7 days {}", pretty(day), pretty(week));
+    let mut out = vec![PickerItem::new(glyph::STOPWATCH, t!("In total"), line(all), u64::MAX - 2)];
     out.extend(apps.iter().enumerate().map(|(i, (name, s))| PickerItem::new(glyph::APP, quit_app::pretty_name(name), line(*s), i as u64).of_app([IconSource::Program(name.to_string())])));
-    out.push(PickerItem::new(glyph::DELETE, t!("Borrar lo apuntado"), t!("Se guarda 30 días, solo en este PC"), FORGET));
+    out.push(PickerItem::new(glyph::DELETE, t!("Delete the history"), t!("Kept for 30 days, only on this PC"), FORGET));
     out
 }
 
@@ -157,12 +157,12 @@ mod tests {
 
     #[test]
     fn adds_up_today_and_the_week() {
-        let days = read("100\t600\tcode\n99\t3600\tcode\n93\t9999\tcode\n100\t30\tcalc\n20\t60\tviejo\nroto\n", 100);
+        let days = read("100\t600\tcode\n99\t3600\tcode\n93\t9999\tcode\n100\t30\tcalc\n20\t60\told\nbroken\n", 100);
         assert_eq!(read(&write(&days), 100), days);
-        assert!(!days.contains_key(&20), "más de 30 días");
+        assert!(!days.contains_key(&20), "more than 30 days");
         let rows = rows(&days, 100);
-        assert_eq!(rows.len(), 3, "lo de menos de un minuto no sale");
-        assert_eq!(rows[1].sub, "Hoy 10 min, en 7 días 1 h 10 min");
+        assert_eq!(rows.len(), 3, "less than a minute isn't shown");
+        assert_eq!(rows[1].sub, "Today 10 min, in 7 days 1 h 10 min");
         assert!(super::rows(&Days::new(), 100).is_empty());
     }
 }

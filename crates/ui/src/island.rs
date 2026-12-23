@@ -326,13 +326,13 @@ impl Island {
             std::thread::Builder::new()
                 .name("island-media".into())
                 .spawn(move || media::run(shared, rx, raw, notify_msg, filter))
-                .context("lanzar hilo multimedia")?;
+                .context("start the media thread")?;
         }
         let shared_level: SharedLevel = Arc::new(Mutex::new(None));
         let audio = match audio::spawn(shared_level.clone(), hwnd.0 as isize, level_msg) {
             Ok(watcher) => Some(watcher),
             Err(err) => {
-                tracing::warn!("no pude lanzar el hilo de audio: {err}");
+                tracing::warn!("couldn't start the audio thread: {err}");
                 None
             }
         };
@@ -340,16 +340,16 @@ impl Island {
         let brightness = match brightness::spawn(shared_brightness.clone(), hwnd.0 as isize, level_msg) {
             Ok(control) => Some(control),
             Err(err) => {
-                tracing::warn!("no pude lanzar el hilo de brillo: {err}");
+                tracing::warn!("couldn't start the brightness thread: {err}");
                 None
             }
         };
         let notices = Notices::new(hwnd, notice_msg);
         let privacy_watcher = privacy::spawn(notices.clone())
-            .map_err(|err| tracing::warn!("no pude vigilar el micrófono/cámara: {err}"))
+            .map_err(|err| tracing::warn!("couldn't watch the microphone/camera: {err}"))
             .ok();
         let bluetooth_watcher = bluetooth::spawn(notices.clone())
-            .map_err(|err| tracing::warn!("no pude vigilar el Bluetooth: {err}"))
+            .map_err(|err| tracing::warn!("couldn't watch Bluetooth: {err}"))
             .ok();
         let mut island = Self {
             hwnd,
@@ -608,12 +608,12 @@ impl Island {
         if let Some(event) = brightness_event {
             match event {
                 brightness::Event::Level(value) => self.show_level(LevelKind::Brightness, Level { volume: value, muted: false }),
-                brightness::Event::Contrast(v) => self.notify(crate::glyph::BRIGHTNESS, tf!("Contraste al {v} %")),
+                brightness::Event::Contrast(v) => self.notify(crate::glyph::BRIGHTNESS, tf!("Contrast to {v}%")),
                 brightness::Event::Input(code) => {
-                    self.notify(crate::glyph::MONITOR, tf!("Monitor a {}", kyse_core::automations::input_name(code)))
+                    self.notify(crate::glyph::MONITOR, tf!("Monitor to {}", kyse_core::automations::input_name(code)))
                 }
                 brightness::Event::Unsupported => {
-                    self.notify(crate::glyph::WARNING, t!("El monitor no deja cambiar eso (DDC/CI)").into())
+                    self.notify(crate::glyph::WARNING, t!("The monitor does not allow changing that (DDC/CI)").into())
                 }
             }
             return;
@@ -736,14 +736,14 @@ impl Island {
                     self.privacy = now;
                     if let (Some(u), true) = (started, cfg.show_privacy) {
                         let (icon, what) = match u.sensor {
-                            Sensor::Microphone => (glyph::MICROPHONE, t!("el micrófono")),
-                            Sensor::Camera => (glyph::CAMERA, t!("la cámara")),
+                            Sensor::Microphone => (glyph::MICROPHONE, t!("the microphone")),
+                            Sensor::Camera => (glyph::CAMERA, t!("the camera")),
                         };
-                        self.notify(icon, tf!("{} usa {what}", u.app));
+                        self.notify(icon, tf!("{} is using {what}", u.app));
                     }
                 }
                 Notice::Device { name, connected, battery } if cfg.show_devices => {
-                    let text = if connected { tf!("{name} conectados") } else { tf!("{name} desconectados") };
+                    let text = if connected { tf!("{name} connected") } else { tf!("{name} disconnected") };
                     let detail = battery.map(|b| (bluetooth::battery_glyph(b), percent(b)));
                     self.notify_detail(glyph::HEADPHONES, text, detail);
                 }
@@ -1462,7 +1462,7 @@ impl Island {
             _ => gfx.frame(&self.surface, |p| draw(p, &scene)).and_then(|()| self.surface.present(self.hwnd, self.pos, self.alpha)),
         };
         if let Err(err) = shown {
-            tracing::warn!("no pude dibujar la isla: {err:#}");
+            tracing::warn!("couldn't draw the island: {err:#}");
             return;
         }
         self.painted = Some((area, self.alpha));
@@ -1702,7 +1702,7 @@ const LEVEL_SIDES: f32 = 76.0;
 const LEVEL_TRACK: f32 = 136.0;
 
 fn level_value_width(muted: bool, measure: impl Fn(Font, &str) -> f32) -> f32 {
-    measure(Font::Body, if muted { t!("Silencio") } else { "100" })
+    measure(Font::Body, if muted { t!("Muted") } else { "100" })
 }
 
 /// A value of the pill at rest: icon or label, and its value.
@@ -1757,7 +1757,7 @@ fn fitting(pieces: &[Piece], measure: impl Fn(Font, &str) -> f32) -> (usize, f32
 fn shelf_label(paths: &[PathBuf]) -> String {
     match paths {
         [one] => shelf_item(one).1,
-        many => tf!("{} archivos", many.len()),
+        many => tf!("{} files", many.len()),
     }
 }
 
@@ -1924,8 +1924,8 @@ fn draw(p: &Painter, s: &Scene) {
             p.fill_circle(cx, cy, 16.0, ring, o);
             let fg = if s.drop_hover { ON_LIGHT } else { TEXT };
             p.text(&glyph::FOLDER.to_string(), Font::Icon, rect(cx - 16.0, cy - 16.0, cx + 16.0, cy + 16.0), Align::Center, fg, o);
-            let title = if s.drop_hover { t!("Suéltalo") } else { t!("Suelta aquí para guardarlo") };
-            let sub = t!("Lo sacas luego arrastrándolo");
+            let title = if s.drop_hover { t!("Drop it") } else { t!("Drop here to keep it") };
+            let sub = t!("Drag it out later");
             p.text(title, Font::Body, rect(r.left + 56.0, r.top + 9.0, r.right - 16.0, cy + 2.0), Align::Left, TEXT, o);
             p.text(sub, Font::Caption, rect(r.left + 56.0, cy + 1.0, r.right - 16.0, r.bottom - 8.0), Align::Left, TEXT_SECONDARY, o);
             if s.drop_hover {
@@ -1938,7 +1938,7 @@ fn draw(p: &Painter, s: &Scene) {
             p.text(&glyph::FOLDER.to_string(), Font::IconSmall, rect(cx - 11.0, cy - 11.0, cx + 11.0, cy + 11.0), Align::Center, TEXT, o);
             let label = match s.shelf.as_slice() {
                 [(_, one)] => one.clone(),
-                many => tf!("{} archivos", many.len()),
+                many => tf!("{} files", many.len()),
             };
             p.text(&label, Font::Body, rect(r.left + 36.0, r.top, r.right - 34.0, r.bottom), Align::Left, TEXT, o);
             close_button(p, clear_button(&r, Mode::Shelf), o);
@@ -1948,9 +1948,9 @@ fn draw(p: &Painter, s: &Scene) {
             let cx = r.left + 24.0;
             p.fill_circle(cx, header_cy, 12.0, CONTROL, o);
             p.text(&glyph::FOLDER.to_string(), Font::IconSmall, rect(cx - 12.0, header_cy - 12.0, cx + 12.0, header_cy + 12.0), Align::Center, TEXT, o);
-            let title = if s.shelf.len() == 1 { t!("1 archivo").to_string() } else { tf!("{} archivos", s.shelf.len()) };
+            let title = if s.shelf.len() == 1 { t!("1 file").to_string() } else { tf!("{} files", s.shelf.len()) };
             p.text(&title, Font::Body, rect(r.left + 44.0, r.top, r.right - 48.0, r.top + SHELF_HEADER), Align::Left, TEXT, o);
-            p.text(t!("Arrastra para sacarlos"), Font::Caption, rect(r.left + 44.0, r.top, r.right - 48.0, r.top + SHELF_HEADER), Align::Right, TEXT_SECONDARY, o);
+            p.text(t!("Drag to take them out"), Font::Caption, rect(r.left + 44.0, r.top, r.right - 48.0, r.top + SHELF_HEADER), Align::Right, TEXT_SECONDARY, o);
             close_button(p, clear_button(&r, Mode::ShelfOpen), o);
             for (i, (dir, name)) in s.shelf.iter().take(SHELF_ROWS).enumerate() {
                 let top = r.top + SHELF_HEADER + i as f32 * SHELF_ROW;
@@ -1962,7 +1962,7 @@ fn draw(p: &Painter, s: &Scene) {
             }
             if s.shelf.len() > SHELF_ROWS {
                 let top = r.top + SHELF_HEADER + SHELF_ROWS as f32 * SHELF_ROW;
-                let more = tf!("y {} más", s.shelf.len() - SHELF_ROWS);
+                let more = tf!("and {} more", s.shelf.len() - SHELF_ROWS);
                 p.text(&more, Font::Caption, rect(r.left + 48.0, top, r.right - 12.0, top + 20.0), Align::Left, TEXT_SECONDARY, o);
             }
         }
@@ -2002,7 +2002,7 @@ fn draw(p: &Painter, s: &Scene) {
                     let fill = rect(track.left, track.top, track.left + fill_w.max(4.0), track.bottom);
                     p.fill_round_rect(fill, 2.0, if level.muted { TEXT_SECONDARY } else { TEXT }, o);
                 }
-                let value = if level.muted { t!("Silencio").to_string() } else { format!("{}", (level.volume * 100.0).round() as u32) };
+                let value = if level.muted { t!("Muted").to_string() } else { format!("{}", (level.volume * 100.0).round() as u32) };
                 p.text(&value, Font::Body, rect(r.right - 18.0 - value_w, r.top, r.right - 16.0, r.bottom), Align::Right, TEXT_SECONDARY, o);
             }
         }
@@ -2076,7 +2076,7 @@ mod tests {
         let gauge = |label: &'static str, v: &str| Piece { label, room: "88%", ..Piece::text(v.into()) };
         vec![
             Piece::text("22:47".into()),
-            Piece { dim: true, ..Piece::text("lunes 21 dic".into()) },
+            Piece { dim: true, ..Piece::text("Monday 21 Dec".into()) },
             gauge("CPU", "7%"),
             gauge("GPU", "31%"),
             gauge("RAM", "48%"),
@@ -2093,7 +2093,7 @@ mod tests {
         for room in [0.0, 10.0, 32.0, 48.0, 90.0, 400.0] {
             let (inside, moved) = fit_open(room);
             assert_eq!(inside + moved, room);
-            assert!(moved >= 0.0 && inside + crate::island_open::OPEN_W < WIN_W, "{room}: se corta");
+            assert!(moved >= 0.0 && inside + crate::island_open::OPEN_W < WIN_W, "{room}: it is cut");
         }
         assert_eq!(fit_open(10.0), (10.0, 0.0));
     }
@@ -2129,15 +2129,15 @@ mod tests {
             gfx.frame(&whole, |p| draw(p, &small)).unwrap();
             let (whole, parts) = (whole.pixels(), parts.pixels());
             let worst = whole.iter().zip(&parts).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
-            assert!(worst <= 2, "{dpi} ppp: {worst}");
+            assert!(worst <= 2, "{dpi} dpi: {worst}");
         }
     }
 
-    /// Pictures of the island at rest in target/fotos.
+    /// Pictures of the island at rest in target/photos.
     #[test]
     #[ignore]
     fn photos_of_the_idle_pill() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut gfx = Gfx::new(144.0).unwrap();
         let all = pieces();
@@ -2152,26 +2152,26 @@ mod tests {
             }
         })
         .unwrap();
-        surface.save(&dir.join("isla-reposo.bmp"));
+        surface.save(&dir.join("island-rest.bmp"));
     }
 
-    /// Picture of a reminder in target/fotos.
+    /// Picture of a reminder in target/photos.
     #[test]
     #[ignore]
     fn photos_of_a_reminder() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let cfg = Config::default();
         let mut gfx = Gfx::new(144.0).unwrap();
         let surface = Surface::new((WIN_W * 1.5) as i32, 180).unwrap();
         let mut island = Island::new(HWND::default(), &Geometry::current(), &cfg, 0, 0, 0).unwrap();
-        island.remind("sacar la pizza".into());
+        island.remind("take the pizza out".into());
         let short = island.target(&cfg.island, false, &gfx);
-        island.toast.as_mut().unwrap().text = "un texto larguísimo que no cabe entero en la isla ni aunque se estire todo lo que puede estirarse".into();
+        island.toast.as_mut().unwrap().text = "a very long text that doesn't fit whole in the island even if it stretches as far as it can".into();
         let long = island.target(&cfg.island, false, &gfx);
         assert!(short.mode == Mode::Toast && long.width <= MAX_W);
         gfx.frame(&surface, |p| {
-            for (i, (t, text)) in [(short, "sacar la pizza"), (long, island.toast.as_ref().unwrap().text.as_str())].into_iter().enumerate() {
+            for (i, (t, text)) in [(short, "take the pizza out"), (long, island.toast.as_ref().unwrap().text.as_str())].into_iter().enumerate() {
                 let top = 6.0 + i as f32 * 56.0;
                 let mut s = scene(rect((WIN_W - t.width) / 2.0, top, (WIN_W + t.width) / 2.0, top + t.height), Mode::Toast, Vec::new());
                 s.toast = Some((glyph::BELL, AppIcon::default(), text.into()));
@@ -2180,7 +2180,7 @@ mod tests {
             }
         })
         .unwrap();
-        surface.save(&dir.join("isla-recordatorio.bmp"));
+        surface.save(&dir.join("island-reminder.bmp"));
     }
 
     /// Reminders wait their turn and no other alert swallows them.
@@ -2191,8 +2191,8 @@ mod tests {
         island.remind("a".into());
         island.remind("b".into());
         assert_eq!(shown(&island), "a");
-        island.notify(glyph::INFO, "otro".into());
-        assert_eq!(shown(&island), "otro");
+        island.notify(glyph::INFO, "another".into());
+        assert_eq!(shown(&island), "another");
         island.toast = None;
         island.next_reminder();
         assert_eq!(shown(&island), "a");

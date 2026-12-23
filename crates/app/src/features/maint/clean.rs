@@ -70,39 +70,39 @@ impl CleanId {
 
     pub fn label(self) -> &'static str {
         match self {
-            CleanId::UserTemp => t!("Archivos temporales"),
-            CleanId::RecycleBin => t!("Papelera de reciclaje"),
-            CleanId::Chrome => t!("Caché de Google Chrome"),
-            CleanId::Edge => t!("Caché de Microsoft Edge"),
-            CleanId::Brave => t!("Caché de Brave"),
-            CleanId::Firefox => t!("Caché de Firefox"),
-            CleanId::Shaders => t!("Caché de sombreadores"),
-            CleanId::Thumbnails => t!("Caché de miniaturas"),
-            CleanId::CrashReports => t!("Informes de errores"),
-            CleanId::WindowsTemp => t!("Temporales de Windows"),
-            CleanId::UpdateCache => t!("Descargas de Windows Update"),
-            CleanId::DeliveryOptimization => t!("Optimización de distribución"),
-            CleanId::SystemDumps => t!("Volcados de memoria del sistema"),
-            CleanId::Components => t!("Componentes de Windows antiguos"),
+            CleanId::UserTemp => t!("Temporary files"),
+            CleanId::RecycleBin => t!("Recycle bin"),
+            CleanId::Chrome => t!("Google Chrome cache"),
+            CleanId::Edge => t!("Microsoft Edge cache"),
+            CleanId::Brave => t!("Brave cache"),
+            CleanId::Firefox => t!("Firefox cache"),
+            CleanId::Shaders => t!("Shader cache"),
+            CleanId::Thumbnails => t!("Thumbnail cache"),
+            CleanId::CrashReports => t!("Error reports"),
+            CleanId::WindowsTemp => t!("Windows temporary files"),
+            CleanId::UpdateCache => t!("Windows Update downloads"),
+            CleanId::DeliveryOptimization => t!("Delivery Optimization"),
+            CleanId::SystemDumps => t!("System memory dumps"),
+            CleanId::Components => t!("Old Windows components"),
         }
     }
 
     pub fn sub(self) -> &'static str {
         match self {
-            CleanId::UserTemp => t!("Los de tu usuario que llevan más de un día"),
-            CleanId::RecycleBin => t!("Lo que ya borraste. Después no se puede recuperar"),
+            CleanId::UserTemp => t!("Your user's, more than a day old"),
+            CleanId::RecycleBin => t!("What you already deleted. It can't be recovered afterwards"),
             CleanId::Chrome | CleanId::Edge | CleanId::Brave => {
-                t!("Imágenes y código de webs guardados. No toca historial, cookies ni contraseñas")
+                t!("Saved website images and code. Doesn't touch history, cookies or passwords")
             }
-            CleanId::Firefox => t!("Imágenes y código de webs guardados. No toca historial ni contraseñas"),
-            CleanId::Shaders => t!("De DirectX y la tarjeta gráfica; los juegos los rehacen la primera vez"),
-            CleanId::Thumbnails => t!("Las vistas previas del Explorador; las que esté usando se saltan"),
-            CleanId::CrashReports => t!("Volcados e informes de apps que se cerraron solas"),
-            CleanId::WindowsTemp => t!("Temporales de Windows y de instaladores, de más de un día"),
-            CleanId::UpdateCache => t!("Actualizaciones ya instaladas; Windows baja otra vez lo que le falte"),
-            CleanId::DeliveryOptimization => t!("Trozos de actualizaciones para compartir con otros PC"),
-            CleanId::SystemDumps => t!("Informes de pantallazos azules y errores de Windows"),
-            CleanId::Components => t!("Versiones viejas de actualizaciones (DISM). Tarda unos minutos"),
+            CleanId::Firefox => t!("Saved website images and code. Doesn't touch history or passwords"),
+            CleanId::Shaders => t!("From DirectX and the graphics card; games rebuild them the first time"),
+            CleanId::Thumbnails => t!("File Explorer previews; the ones in use are skipped"),
+            CleanId::CrashReports => t!("Dumps and reports from apps that crashed"),
+            CleanId::WindowsTemp => t!("Windows and installer temporary files, more than a day old"),
+            CleanId::UpdateCache => t!("Updates already installed; Windows downloads again whatever it needs"),
+            CleanId::DeliveryOptimization => t!("Pieces of updates to share with other PCs"),
+            CleanId::SystemDumps => t!("Reports of blue screens and Windows errors"),
+            CleanId::Components => t!("Old versions of updates (DISM). Takes a few minutes"),
         }
     }
 
@@ -525,8 +525,8 @@ mod tests {
         let mut w = Walk::default();
         walk(&Target::all(dir.clone()), now, true, &mut w);
         assert_eq!((w.bytes, w.freed, w.files), (160, 160, 3));
-        assert!(dir.exists(), "la carpeta de arriba se queda");
-        assert!(!dir.join("sub").exists(), "las vacías se van");
+        assert!(dir.exists(), "the top folder stays");
+        assert!(!dir.join("sub").exists(), "the empty ones go away");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

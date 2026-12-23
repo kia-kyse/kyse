@@ -1,1711 +1,1711 @@
-Esenciales	基础
-Funciones	功能
-Escritorio	桌面
-Mantenimiento	维护
-Sistema	系统
-Apariencia	外观
-Atajos de teclado	快捷键
-Ventanas	窗口
-Ratón y teclado	鼠标和键盘
-Portapapeles y archivos	剪贴板和文件
-Sonido	声音
-Herramientas	工具
-Píldora de avisos	提醒胶囊
-Esquinas activas	触发角
-Barra de tareas	任务栏
-Avanzado	高级
-Acerca de	关于
-Limpieza	清理
-Espacio en disco	磁盘空间
-Rendimiento	性能
-Actualizaciones	更新
-Duplicados	重复文件
-Salud del PC	电脑健康
-Desinstalar	卸载
-Automatizaciones	自动化
-Funciones propias	自定义功能
-Perfiles	情景模式
-Colores del panel y de esta ventana, animaciones y el botón de la barra de tareas.	面板和此窗口的颜色、动画以及任务栏按钮。
-Instala solo lo que uses. Lo que quitas desaparece del panel, de Ajustes y de la bandeja, y deja de cargarse.	只安装你用的。移除的功能会从面板、设置和托盘中消失，也不再加载。
-Atajos que funcionan en cualquier app. Elige tus propias combinaciones.	在任何应用中都能用的快捷键。选择你自己的组合。
-Ventanas siempre encima, recortes flotantes y cerrar apps con un atajo.	窗口置顶、悬浮裁剪以及用快捷键关闭应用。
-Expansión de texto y cómo responden el ratón y el teclado.	文本扩展以及鼠标和键盘的响应方式。
-Historial de lo copiado, pegar sin formato, enlaces limpios y el estante de archivos.	复制历史、无格式粘贴、干净的链接和文件架。
-Micrófono y salidas de audio.	麦克风和音频输出。
-La píldora con lo que suena, los avisos y el estante de archivos.	显示正在播放、提醒和文件架的胶囊。
-Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos.	灵动岛关闭时，已启用的提醒会以小胶囊出现并自动消失。
-Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve.	你的应用排成一栏，鼠标经过时放大，就像 Mac。只在移动时消耗资源。
-Deja el ratón en una esquina de la pantalla para hacer algo.	把鼠标停在屏幕角落即可触发操作。
-El fondo de la barra de Windows: transparente, de un color o de cristal.	Windows 任务栏的背景：透明、纯色或玻璃。
-Los archivos de Kyse y la copia de seguridad de los ajustes.	Kyse 的文件和设置备份。
-Qué versión de Kyse tienes.	你的 Kyse 版本。
-Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar.	临时文件、缓存和回收站。先测量；在你点击“清理”之前不会删除任何内容。
-Qué carpetas y archivos ocupan más, en un mapa. Pulsa un bloque para entrar.	用地图显示哪些文件夹和文件占用最多。点击方块可进入。
-Apps que se abren al iniciar y ajustes que aligeran Windows. Todo se puede deshacer.	开机启动的应用以及让 Windows 更轻快的设置。全部可以撤销。
-Las apps instaladas que tienen versión nueva, con winget. Se actualizan sin ventanas ni asistentes.	通过 winget 查看有新版本的已安装应用。更新时没有窗口和向导。
-Archivos con el mismo contenido aunque tengan otro nombre. Tú eliges qué copia sobra.	内容相同但名称可能不同的文件。由你决定删除哪一份。
-Estado de los discos, desgaste de la batería y temperaturas.	磁盘状态、电池损耗和温度。
-Las apps instaladas y, al quitar una, lo que deja olvidado.	已安装的应用以及卸载后留下的内容。
-Las que creas tú o importas de otros: con un atajo, desde el buscador o en una regla.	你创建或导入的功能：通过快捷键、搜索或规则使用。
-Varios cambios a la vez para cada momento. Al quitarlo, todo vuelve a como estaba.	为每个场景一次应用多项更改。关闭后一切恢复原样。
-Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos, apps y horas.	“当发生这个时，就做那个”规则：耳机、电池、游戏、应用和时间。
-Iniciar con Windows	随 Windows 启动
-Kyse se abre solo al encender el PC	开机时自动打开 Kyse
-Reanudar Kyse	恢复 Kyse
-Kyse está en pausa: todo vuelve a funcionar como estaba	Kyse 已暂停：恢复后一切照常运行
-Pausar Kyse	暂停 Kyse
-Apaga atajos, isla y funciones sin cerrar la app; tus ajustes no cambian	关闭快捷键、灵动岛和功能而不退出应用；你的设置不会改变
-Mantener despierto	保持唤醒
-Evita que el PC se suspenda	防止电脑进入睡眠
-La isla muestra la cuenta atrás	灵动岛会显示倒计时
-Pantalla siempre encendida	屏幕常亮
-Además, que la pantalla no se apague	同时屏幕也不会关闭
-Temporizador	计时器
-Cuenta atrás en la isla, con aviso al terminar	在灵动岛中倒计时，结束时提醒
-Pomodoro: trabajo y descanso en bucle hasta que lo pares	番茄钟：工作和休息循环，直到你停止
-Modo concentración	专注模式
-Con el pomodoro, Windows queda en No molestar mientras trabajas	使用番茄钟时，工作期间 Windows 保持“请勿打扰”
-Ventanas de Kyse	Kyse 窗口
-Del panel rápido y de esta ventana; la isla siempre es oscura	快速面板和此窗口；灵动岛始终为深色
-Interruptores, selección y foco	开关、选中项和焦点
-Animaciones	动画
-Si las apagas, todo cambia al instante (también si Windows las tiene apagadas)	关闭后所有变化立即完成（Windows 关闭动画时也一样）
-Botón de la barra de tareas	任务栏按钮
-Abre el panel rápido; sin él, se abre con un clic en el icono de la bandeja	打开快速面板；没有它时，点击托盘图标打开
-Fondo del botón	按钮背景
-El círculo oscuro; sin él queda solo el icono	深色圆圈；关闭后只剩图标
-Solo cuando la isla está en la barra de tareas	仅当灵动岛位于任务栏时
-Listas preparadas	现成清单
-Haz clic en una combinación y pulsa la nueva. Si otra app ya la usa, Kyse te avisa aquí.	点击一个组合并按下新的。如果已被其他应用占用，Kyse 会在这里告诉你。
-Portapapeles	剪贴板
-Sonido y ratón	声音和鼠标
-Fijar ventana encima	窗口置顶
-{}siempre visible; el mismo atajo la suelta	{}始终可见；同一快捷键取消
-Recortar y fijar	裁剪并固定
-{}marca una parte de la ventana activa y queda flotando	{}框选当前窗口的一部分，它会悬浮显示
-Cerrar la app activa	关闭当前应用
-{}como ⌘Q en Mac	{}就像 Mac 上的 ⌘Q
-Mantener para cerrar	按住才关闭
-Hay que dejarlo pulsado un momento: no se cierra nada sin querer	需要按住片刻：不会误关任何东西
-Zonas para ventanas	窗口分区
-Arrastra una ventana con Mayús pulsada y suéltala en una zona	按住 Shift 拖动窗口并放到某个分区
-Cómo se reparte cada pantalla	每个屏幕如何划分
-Moverse entre ventanas	在窗口间切换
-Alt + arrastrar	Alt + 拖动
-Mueve una ventana desde cualquier punto con Alt pulsado; con el botón derecho, la cambia de tamaño	按住 Alt 可从任意位置移动窗口；用右键调整大小
-Ventanas de la misma app	同一应用的窗口
-Alt + º (la tecla debajo de Esc) pasa a la siguiente ventana de la app que estás usando	Alt + `（Esc 下方的键）切换到当前应用的下一个窗口
-Pantallas	屏幕
-Ventanas en su sitio	窗口归位
-Al volver a conectar una pantalla o salir de la suspensión, cada ventana vuelve a donde estaba	重新连接屏幕或从睡眠唤醒时，每个窗口回到原来的位置
-Recolocar ahora	立即重新排列
-Como estaban con estas pantallas antes del último cambio	恢复到这些屏幕上次更改之前的样子
-Distribuciones con nombre	命名布局
-Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras	保存当前布局（“工作”“家”），随时恢复
-Ventanas fijadas	已置顶的窗口
-Expansión de texto	文本扩展
-Escribe un atajo y se cambia por el texto completo	输入缩写，它会替换为完整文本
-Ratón	鼠标
-Sin aceleración	无加速
-El puntero recorre lo mismo a cualquier velocidad	无论速度快慢，指针移动的距离都相同
-Encontrar el ratón	查找鼠标
-Pulsa Ctrl dos veces y la pantalla señala el puntero	按两次 Ctrl，屏幕会指出指针位置
-Chuleta de atajos	快捷键速查
-Mantén Ctrl un segundo, sin tocar nada más: salen los atajos de la app que tienes delante	按住 Ctrl 一秒且不碰其他键：显示当前应用的快捷键
-Resaltar clics	突出显示点击
-{}lo enciende o lo apaga: un círculo marca cada clic	{}开启或关闭：用圆圈标记每次点击
-El foco sigue al ratón	焦点跟随鼠标
-La ventana bajo el puntero se activa sola	指针下的窗口会自动激活
-Más espera: menos ventanas activadas al pasar	等待越久，路过时激活的窗口越少
-Filtro de clics	点击过滤
-Ignora los dobles clics fantasma de un botón gastado	忽略磨损按键产生的误双击
-Teclado	键盘
-Acentos rápidos	快速重音
-Mantén una letra y pulsa Espacio o ← → para elegir á, ñ, ü…	按住一个字母并按空格或 ← → 选择 á、ñ、ü…
-Filtro de pulsaciones	按键过滤
-Ignora una tecla que se repite sin querer	忽略意外重复的按键
-Historial del portapapeles	剪贴板历史
-{}busca en lo último que copiaste y pégalo	{}搜索最近复制的内容并粘贴
-Se olvidan al cerrar Kyse; lo que fijas se queda en este PC	关闭 Kyse 后会清除；固定的内容保留在此电脑上
-Imágenes también	也包括图片
-Las 10 últimas, con su miniatura	最近 10 张，带缩略图
-Pegar	粘贴
-Pegar como texto plano	粘贴为纯文本
-{}sin negritas, colores ni enlaces	{}不带粗体、颜色和链接
-Pegar transformado	转换后粘贴
-Mayúsculas, minúsculas o en una sola línea (Ajustes › Atajos)	大写、小写或合并为一行（设置 › 快捷键）
-Limpiar enlaces copiados	清理复制的链接
-Quita el rastreo (utm, fbclid, si…) al copiar un enlace	复制链接时去除跟踪参数（utm、fbclid、si…）
-Texto seleccionado	选中的文本
-Acciones con el texto	文本操作
-{}selecciona texto en cualquier app: buscar, traducir, calcular, abrir el enlace o cambiar mayúsculas	{}在任何应用中选中文本：搜索、翻译、计算、打开链接或更改大小写
-Archivos	文件
-Estante de archivos	文件架
-Arrastra archivos a la isla y sácalos después	把文件拖到灵动岛，稍后再取出
-Pasar al móvil	发送到手机
-{}con archivos seleccionados en el Explorador: sale un QR para bajarlos desde el móvil por la wifi de casa	{}在文件资源管理器中选中文件：显示二维码，通过家里的 Wi-Fi 下载到手机
-Cambiar el nombre a muchos	批量重命名
-{}con varios archivos seleccionados en el Explorador: numerar, reemplazar o añadir texto, con vista previa	{}在文件资源管理器中选中多个文件：编号、替换或添加文本，可预览
-Quién usa este archivo	谁在使用此文件
-{}con un archivo seleccionado en el Explorador, qué programa no te deja borrarlo o moverlo	{}在文件资源管理器中选中文件：查看哪个程序阻止删除或移动
-Vista previa en el Explorador	在文件资源管理器中预览
-Selecciona un archivo y pulsa la tecla para verlo sin abrirlo	选中文件并按下该键，无需打开即可查看
-Con Espacio solo, escribir para buscar un archivo sigue funcionando	仅用空格时，输入文字查找文件仍然有效
-Silenciar el micrófono	麦克风静音
-{}silencia o reactiva, con aviso en la isla	{}静音或取消静音，并在灵动岛提醒
-Cambiar la salida de audio	切换音频输出
-{}pasa a los siguientes altavoces o auriculares	{}切换到下一个扬声器或耳机
-Seguir al dispositivo nuevo	跟随新设备
-Al conectar unos auriculares o altavoces, el sonido pasa a ellos	连接耳机或扬声器时，声音会切换过去
-Buscar y anotar	搜索和记录
-Buscador rápido	快速搜索
-{}escribe y haz cualquier cosa de Kyse	{}输入即可使用 Kyse 的任何功能
-Procesos	进程
-{}busca un programa y ciérralo	{}查找程序并关闭
-Nota rápida	快速笔记
-{}una nota flotante que se guarda sola	{}自动保存的悬浮笔记
-Selector de color	取色器
-{}clic en cualquier punto y su color va al portapapeles	{}点击任意位置，颜色会复制到剪贴板
-Pantalla	屏幕
-Regla de pantalla	屏幕标尺
-{}mide huecos y zonas en píxeles	{}以像素测量间距和区域
-Copiar texto de la pantalla	复制屏幕文字
-{}marca una zona y su texto se copia	{}框选区域即可复制其中的文字
-Captura rápida	快速截图
-{}marca una zona: se guarda en Imágenes y queda en el estante de la isla	{}框选区域：保存到“图片”并留在灵动岛的文件架上
-Monitor del sistema	系统监视器
-En el panel rápido	在快速面板中
-CPU, memoria, red y batería, al momento	实时显示 CPU、内存、网络和电池
-Acciones rápidas	快速操作
-Tema, papelera, iconos del escritorio, copiar texto y limpieza	主题、回收站、桌面图标、复制文字和清洁
-Cambiar el tema	更改主题
-Pasa de modo claro a oscuro, o al revés	在浅色和深色模式之间切换
-Iconos del escritorio	桌面图标
-Los oculta o los vuelve a mostrar	隐藏或重新显示
-Vaciar la papelera	清空回收站
-Windows pide confirmación antes	Windows 会先请求确认
-Modo limpieza	清洁模式
-Teclado y ratón dejan de responder ese rato	在此期间键盘和鼠标停止响应
-Empezar ahora	立即开始
-Para salir antes, mantén pulsados los dos Ctrl	要提前退出，请同时按住两个 Ctrl 键
-Mostrar la isla	显示灵动岛
-Lo que suena, avisos y el estante	正在播放、提醒和文件架
-Posición	位置
-Forma	形状
-Comportamiento	行为
-Con un clic se abre entera, con sus pestañas	点击后完整展开，并显示标签页
-Cuando no suena nada ni hay avisos	没有播放内容也没有提醒时
-Con la isla arriba; en la barra va siempre en la principal	灵动岛在顶部时；在任务栏时始终位于主屏幕
-Rueda sobre la isla	在灵动岛上滚动
-Volumen; con Ctrl, el brillo. Clic central: silencio	音量；按住 Ctrl 调节亮度。中键：静音
-Barras al ritmo de la música	随音乐跳动的音柱
-Se mueven con el sonido que sale, no con una animación	跟随实际声音，而不是动画
-Ocultar cuando no hay nada	没有内容时隐藏
-Reaparece con música, avisos o al arrastrar	有音乐、提醒或拖动文件时重新出现
-Aparecer al pasar el ratón	悬停时显示
-Aunque esté oculta, se abre al llevar el ratón a su sitio	即使已隐藏，把鼠标移到它的位置也会打开
-Ocultar en pantalla completa	全屏时隐藏
-Juegos, vídeos y presentaciones	游戏、视频和演示
-Salir en capturas y grabaciones	在截图和录屏中显示
-Apagado, la isla no aparece en capturas, grabaciones ni al compartir pantalla	关闭后，灵动岛不会出现在截图、录屏或屏幕共享中
-Avisos	提醒
-Cuánto se ve cada aviso	每条提醒显示多久
-Lo que suena	正在播放
-Con la carátula del álbum y controles	带专辑封面和控制按钮
-Volumen	音量
-Al cambiarlo con el teclado o una app	用键盘或应用更改音量时
-Bloq Mayús y Bloq Num	Caps Lock 和 Num Lock
-Al activarlos o desactivarlos	开启或关闭时
-Micrófono y cámara en uso	麦克风和摄像头使用中
-Qué app los usa, mientras los usa	使用期间显示是哪个应用
-Auriculares Bluetooth	蓝牙耳机
-Al conectarlos, con su batería	连接时显示电量
-Descargas	下载
-Cuando un archivo termina de llegar a Descargas	文件完整到达“下载”时
-Batería del portátil	笔记本电池
-Al enchufarlo o desenchufarlo, y cuando queda poca	接通或断开电源时，以及电量不足时
-Batería baja de accesorios	配件电量低
-Letra sincronizada	同步歌词
-Al abrir la isla, la línea que suena	打开灵动岛时显示正在唱的那一行
-Buscar la letra en internet	在网上查找歌词
-Envía a lrclib.net el título, el artista, el álbum y la duración. Lo descargado se queda en este PC	向 lrclib.net 发送标题、艺人、专辑和时长。下载的内容保留在此电脑上
-Calendario en la isla	灵动岛中的日历
-La próxima reunión y cuánto falta al pasar el ratón, y un aviso antes	悬停时显示下一个会议及剩余时间，并提前提醒
-Cuenta atrás en la isla cerrada	收起的灵动岛中显示倒计时
-La hora antes de cada reunión. El título puede salir en capturas	每个会议前一小时。标题可能出现在截图中
-Lo que queda de la reunión	会议剩余时间
-En la isla cerrada, durante la última hora de la reunión en curso	在收起的灵动岛中，当前会议的最后一小时
-Pegar enlace del calendario	粘贴日历链接
-Copia la dirección iCal privada de tu calendario y pulsa aquí	复制日历的私有 iCal 地址并点击此处
-Qué música sale en la isla	灵动岛显示哪些音乐
-La app de escritorio	桌面应用
-La app o una pestaña con música (con álbum)	应用或带有音乐（有专辑）的标签页
-Vídeos en el navegador o la app de YouTube	浏览器或 YouTube 应用中的视频
-Otras webs	其他网站
-Cualquier otra pestaña que reproduzca algo	任何正在播放内容的其他标签页
-Otras apps	其他应用
-Reproductor de Windows, VLC, Apple Music…	Windows 播放器、VLC、Apple Music…
-Una pestaña no dice en qué web está: con álbum cuenta como YouTube Music y con imagen de vídeo, como YouTube.	标签页不会说明所在网站：有专辑视为 YouTube Music，有视频画面视为 YouTube。
-Mostrar la píldora de avisos	显示提醒胶囊
-Solo sale con la isla apagada	仅在灵动岛关闭时出现
-Abajo queda justo encima de la barra de tareas	在底部时位于任务栏正上方
-Avisa de lo mismo que la isla: elige qué en Dynamic Island › Avisos.	提醒内容与灵动岛相同：在“Dynamic Island › 提醒”中选择。
-Mostrar el Dock	显示 Dock
-Tus apps fijadas y las abiertas, con ampliación al pasar el ratón	你固定和打开的应用，悬停时放大
-Aspecto	样式
-Vuelve al llevar el ratón al borde de la pantalla	鼠标移到屏幕边缘时返回
-Mostrar las apps abiertas	显示打开的应用
-Las que no están fijadas salen detrás de una raya	未固定的显示在分隔线之后
-Punto bajo las apps abiertas	打开的应用下方显示圆点
-Para ver de un vistazo qué está abierto	一眼看出哪些已打开
-Nombre al pasar el ratón	悬停时显示名称
-Encima del icono, o a su lado si el Dock va en un lado	在图标上方；Dock 在侧边时显示在旁边
-Rebotar al abrir una app	打开应用时弹跳
-Hasta que sale su ventana	直到窗口出现
-Rebotar cuando una app te llama	应用呼叫你时弹跳
-Cuando en la barra de tareas parpadearía	当它本会在任务栏闪烁时
+Essentials	基础
+Features	功能
+Desktop	桌面
+Maintenance	维护
+System	系统
+Appearance	外观
+Keyboard shortcuts	快捷键
+Windows|app windows	窗口
+Mouse and keyboard	鼠标和键盘
+Clipboard and files	剪贴板和文件
+Sound	声音
+Tools	工具
+Alert pill	提醒胶囊
+Hot corners	触发角
+Taskbar	任务栏
+Advanced	高级
+About	关于
+Cleanup	清理
+Disk space	磁盘空间
+Performance	性能
+Updates	更新
+Duplicates	重复文件
+PC health	电脑健康
+Uninstall	卸载
+Automations	自动化
+Custom functions	自定义功能
+Profiles	情景模式
+Colors of the panel and this window, animations and the taskbar button.	面板和此窗口的颜色、动画以及任务栏按钮。
+Install only what you use. What you remove disappears from the panel, Settings and the tray, and is no longer loaded.	只安装你用的。移除的功能会从面板、设置和托盘中消失，也不再加载。
+Shortcuts that work in any app. Choose your own combinations.	在任何应用中都能用的快捷键。选择你自己的组合。
+Windows always on top, floating crops and closing apps with a shortcut.	窗口置顶、悬浮裁剪以及用快捷键关闭应用。
+Text expansion and how the mouse and keyboard respond.	文本扩展以及鼠标和键盘的响应方式。
+Clipboard history, pasting as plain text, clean links and the file shelf.	复制历史、无格式粘贴、干净的链接和文件架。
+Microphone and audio outputs.	麦克风和音频输出。
+The pill with what's playing, alerts and the file shelf.	显示正在播放、提醒和文件架的胶囊。
+With the island off, the alerts you have turned on appear in a small pill and go away on their own.	灵动岛关闭时，已启用的提醒会以小胶囊出现并自动消失。
+Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	你的应用排成一栏，鼠标经过时放大，就像 Mac。只在移动时消耗资源。
+Rest the mouse in a corner of the screen to do something.	把鼠标停在屏幕角落即可触发操作。
+The background of the Windows taskbar: clear, a color or glass.	Windows 任务栏的背景：透明、纯色或玻璃。
+Kyse's files and the backup of your settings.	Kyse 的文件和设置备份。
+Which version of Kyse you have.	你的 Kyse 版本。
+Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	临时文件、缓存和回收站。先测量；在你点击“清理”之前不会删除任何内容。
+Which folders and files take up the most, on a map. Click a block to go in.	用地图显示哪些文件夹和文件占用最多。点击方块可进入。
+Apps that open at startup and settings that make Windows lighter. Everything can be undone.	开机启动的应用以及让 Windows 更轻快的设置。全部可以撤销。
+Installed apps with a new version, using winget. They update without windows or wizards.	通过 winget 查看有新版本的已安装应用。更新时没有窗口和向导。
+Files with the same content even if their names differ. You choose which copy goes.	内容相同但名称可能不同的文件。由你决定删除哪一份。
+Disk status, battery wear and temperatures.	磁盘状态、电池损耗和温度。
+Installed apps and what they leave behind when you remove them.	已安装的应用以及卸载后留下的内容。
+The ones you create or import: with a shortcut, from search or in a rule.	你创建或导入的功能：通过快捷键、搜索或规则使用。
+Several changes at once for each moment. When you turn it off, everything goes back to how it was.	为每个场景一次应用多项更改。关闭后一切恢复原样。
+“When this happens, do that” rules: headphones, battery, games, apps and times.	“当发生这个时，就做那个”规则：耳机、电池、游戏、应用和时间。
+Start with Windows	随 Windows 启动
+Kyse opens by itself when you turn on the PC	开机时自动打开 Kyse
+Resume Kyse	恢复 Kyse
+Kyse is paused: everything works again as before	Kyse 已暂停：恢复后一切照常运行
+Pause Kyse	暂停 Kyse
+Turns off shortcuts, island and features without closing the app; your settings don't change	关闭快捷键、灵动岛和功能而不退出应用；你的设置不会改变
+Keep awake	保持唤醒
+Stops the PC from going to sleep	防止电脑进入睡眠
+The island shows the countdown	灵动岛会显示倒计时
+Screen always on	屏幕常亮
+Also keep the screen from turning off	同时屏幕也不会关闭
+Timer	计时器
+Countdown in the island, with an alert at the end	在灵动岛中倒计时，结束时提醒
+Pomodoro: work and breaks in a loop until you stop it	番茄钟：工作和休息循环，直到你停止
+Focus mode	专注模式
+With the pomodoro, Windows stays in Do not disturb while you work	使用番茄钟时，工作期间 Windows 保持“请勿打扰”
+Kyse windows	Kyse 窗口
+The quick panel and this window; the island is always dark	快速面板和此窗口；灵动岛始终为深色
+Switches, selection and focus	开关、选中项和焦点
+Animations	动画
+If you turn them off, everything changes instantly (also if Windows has them off)	关闭后所有变化立即完成（Windows 关闭动画时也一样）
+Taskbar button	任务栏按钮
+Opens the quick panel; without it, click the tray icon to open it	打开快速面板；没有它时，点击托盘图标打开
+Button background	按钮背景
+The dark circle; without it only the icon remains	深色圆圈；关闭后只剩图标
+Only when the island is in the taskbar	仅当灵动岛位于任务栏时
+Ready-made lists	现成清单
+Click a combination and press the new one. If another app already uses it, Kyse tells you here.	点击一个组合并按下新的。如果已被其他应用占用，Kyse 会在这里告诉你。
+Clipboard	剪贴板
+Sound and mouse	声音和鼠标
+Pin window on top	窗口置顶
+{}always visible; the same shortcut releases it	{}始终可见；同一快捷键取消
+Crop and pin	裁剪并固定
+{}mark part of the active window and it stays floating	{}框选当前窗口的一部分，它会悬浮显示
+Close the active app	关闭当前应用
+{}like ⌘Q on a Mac	{}就像 Mac 上的 ⌘Q
+Hold to close	按住才关闭
+You have to hold it for a moment, so nothing closes by accident	需要按住片刻：不会误关任何东西
+Window zones	窗口分区
+Drag a window while holding Shift and drop it in a zone	按住 Shift 拖动窗口并放到某个分区
+How each screen is divided	每个屏幕如何划分
+Move between windows	在窗口间切换
+Alt + drag	Alt + 拖动
+Move a window from any point while holding Alt; with the right button, resize it	按住 Alt 可从任意位置移动窗口；用右键调整大小
+Windows of the same app	同一应用的窗口
+Alt + ` (the key below Esc) goes to the next window of the app you're using	Alt + `（Esc 下方的键）切换到当前应用的下一个窗口
+Screens	屏幕
+Windows back in place	窗口归位
+When you reconnect a screen or wake the PC, each window goes back to where it was	重新连接屏幕或从睡眠唤醒时，每个窗口回到原来的位置
+Rearrange now	立即重新排列
+The way they were with these screens before the last change	恢复到这些屏幕上次更改之前的样子
+Named layouts	命名布局
+Save how they are now (“Work”, “Home”) and go back to them whenever you want	保存当前布局（“工作”“家”），随时恢复
+Pinned windows	已置顶的窗口
+Text expansion	文本扩展
+Type an abbreviation and it's replaced with the full text	输入缩写，它会替换为完整文本
+Mouse	鼠标
+No acceleration	无加速
+The pointer travels the same distance at any speed	无论速度快慢，指针移动的距离都相同
+Find the mouse	查找鼠标
+Press Ctrl twice and the screen points out the pointer	按两次 Ctrl，屏幕会指出指针位置
+Shortcut cheat sheet	快捷键速查
+Hold Ctrl for a second without touching anything else to see the shortcuts of the app in front of you	按住 Ctrl 一秒且不碰其他键：显示当前应用的快捷键
+Highlight clicks	突出显示点击
+{}turns it on or off: a circle marks each click	{}开启或关闭：用圆圈标记每次点击
+Focus follows the mouse	焦点跟随鼠标
+The window under the pointer activates by itself	指针下的窗口会自动激活
+Longer wait: fewer windows activated in passing	等待越久，路过时激活的窗口越少
+Click filter	点击过滤
+Ignores phantom double clicks from a worn button	忽略磨损按键产生的误双击
+Keyboard	键盘
+Quick accents	快速重音
+Hold a letter and press Space or ← → to choose á, ñ, ü…	按住一个字母并按空格或 ← → 选择 á、ñ、ü…
+Keystroke filter	按键过滤
+Ignores a key that repeats by accident	忽略意外重复的按键
+Clipboard history	剪贴板历史
+{}search what you last copied and paste it	{}搜索最近复制的内容并粘贴
+Forgotten when Kyse closes; what you pin stays on this PC	关闭 Kyse 后会清除；固定的内容保留在此电脑上
+Images too	也包括图片
+The last 10, with a thumbnail	最近 10 张，带缩略图
+Paste	粘贴
+Paste as plain text	粘贴为纯文本
+{}without bold, colors or links	{}不带粗体、颜色和链接
+Paste transformed	转换后粘贴
+Uppercase, lowercase or on a single line (Settings › Shortcuts)	大写、小写或合并为一行（设置 › 快捷键）
+Clean copied links	清理复制的链接
+Removes tracking (utm, fbclid, si…) when you copy a link	复制链接时去除跟踪参数（utm、fbclid、si…）
+Selected text	选中的文本
+Text actions	文本操作
+{}select text in any app: search, translate, calculate, open the link or change case	{}在任何应用中选中文本：搜索、翻译、计算、打开链接或更改大小写
+Files	文件
+File shelf	文件架
+Drag files to the island and take them out later	把文件拖到灵动岛，稍后再取出
+Send to phone	发送到手机
+{}with files selected in File Explorer: shows a QR code to download them on your phone over your home Wi-Fi	{}在文件资源管理器中选中文件：显示二维码，通过家里的 Wi-Fi 下载到手机
+Rename many files	批量重命名
+{}with several files selected in File Explorer: number, replace or add text, with a preview	{}在文件资源管理器中选中多个文件：编号、替换或添加文本，可预览
+Who's using this file	谁在使用此文件
+{}with a file selected in File Explorer, which program won't let you delete or move it	{}在文件资源管理器中选中文件：查看哪个程序阻止删除或移动
+Preview in File Explorer	在文件资源管理器中预览
+Select a file and press the key to see it without opening it	选中文件并按下该键，无需打开即可查看
+With Space alone, typing to find a file still works	仅用空格时，输入文字查找文件仍然有效
+Mute the microphone	麦克风静音
+{}mutes or unmutes, with an alert in the island	{}静音或取消静音，并在灵动岛提醒
+Switch audio output	切换音频输出
+{}goes to the next speakers or headphones	{}切换到下一个扬声器或耳机
+Follow the new device	跟随新设备
+When you connect headphones or speakers, the sound moves to them	连接耳机或扬声器时，声音会切换过去
+Search and take notes	搜索和记录
+Quick search	快速搜索
+{}type to do anything in Kyse	{}输入即可使用 Kyse 的任何功能
+Processes	进程
+{}find a program and close it	{}查找程序并关闭
+Quick note	快速笔记
+{}a floating note that saves itself	{}自动保存的悬浮笔记
+Color picker	取色器
+{}click anywhere and its color goes to the clipboard	{}点击任意位置，颜色会复制到剪贴板
+Screen	屏幕
+Screen ruler	屏幕标尺
+{}measures gaps and areas in pixels	{}以像素测量间距和区域
+Copy text from the screen	复制屏幕文字
+{}mark an area and its text is copied	{}框选区域即可复制其中的文字
+Quick capture	快速截图
+{}mark an area: it's saved in Pictures and stays on the island's shelf	{}框选区域：保存到“图片”并留在灵动岛的文件架上
+System monitor	系统监视器
+In the quick panel	在快速面板中
+CPU, memory, network and battery, live	实时显示 CPU、内存、网络和电池
+Quick actions	快速操作
+Theme, recycle bin, desktop icons, copy text and cleaning	主题、回收站、桌面图标、复制文字和清洁
+Change the theme	更改主题
+Switches between light and dark mode	在浅色和深色模式之间切换
+Desktop icons	桌面图标
+Hides them or shows them again	隐藏或重新显示
+Empty the recycle bin	清空回收站
+Windows asks for confirmation first	Windows 会先请求确认
+Cleaning mode	清洁模式
+Keyboard and mouse stop responding for that time	在此期间键盘和鼠标停止响应
+Start now	立即开始
+To leave early, hold down both Ctrl keys	要提前退出，请同时按住两个 Ctrl 键
+Show the island	显示灵动岛
+What's playing, alerts and the shelf	正在播放、提醒和文件架
+Position	位置
+Shape	形状
+Behavior	行为
+One click opens it in full, with its tabs	点击后完整展开，并显示标签页
+When nothing is playing and there are no alerts	没有播放内容也没有提醒时
+With the island on top; in the taskbar it's always on the main one	灵动岛在顶部时；在任务栏时始终位于主屏幕
+Scroll over the island	在灵动岛上滚动
+Volume; with Ctrl, brightness. Middle click: mute	音量；按住 Ctrl 调节亮度。中键：静音
+Bars that follow the music	随音乐跳动的音柱
+They move with the actual sound, not an animation	跟随实际声音，而不是动画
+Hide when there's nothing	没有内容时隐藏
+Comes back with music, alerts or when you drag something	有音乐、提醒或拖动文件时重新出现
+Show on hover	悬停时显示
+Even when hidden, it opens when you move the mouse to its place	即使已隐藏，把鼠标移到它的位置也会打开
+Hide in full screen	全屏时隐藏
+Games, videos and presentations	游戏、视频和演示
+Show in captures and recordings	在截图和录屏中显示
+When off, the island doesn't appear in captures, recordings or screen sharing	关闭后，灵动岛不会出现在截图、录屏或屏幕共享中
+Alerts	提醒
+How long each alert stays	每条提醒显示多久
+What's playing	正在播放
+With the album cover and controls	带专辑封面和控制按钮
+Volume	音量
+When you change it with the keyboard or an app	用键盘或应用更改音量时
+Caps Lock and Num Lock	Caps Lock 和 Num Lock
+When you turn them on or off	开启或关闭时
+Microphone and camera in use	麦克风和摄像头使用中
+Which app is using them, while it does	使用期间显示是哪个应用
+Bluetooth headphones	蓝牙耳机
+When they connect, with their battery	连接时显示电量
+Downloads	下载
+When a file finishes arriving in Downloads	文件完整到达“下载”时
+Laptop battery	笔记本电池
+When you plug it in or unplug it, and when it's low	接通或断开电源时，以及电量不足时
+Low accessory battery	配件电量低
+Synced lyrics	同步歌词
+The line being sung, when you open the island	打开灵动岛时显示正在唱的那一行
+Look up lyrics online	在网上查找歌词
+Sends the title, artist, album and duration to lrclib.net. What's downloaded stays on this PC	向 lrclib.net 发送标题、艺人、专辑和时长。下载的内容保留在此电脑上
+Calendar in the island	灵动岛中的日历
+The next meeting and how long until it on hover, and an alert before it	悬停时显示下一个会议及剩余时间，并提前提醒
+Countdown in the closed island	收起的灵动岛中显示倒计时
+The hour before each meeting. The title may show up in captures	每个会议前一小时。标题可能出现在截图中
+Time left in the meeting	会议剩余时间
+In the closed island, during the last hour of the current meeting	在收起的灵动岛中，当前会议的最后一小时
+Paste calendar link	粘贴日历链接
+Copy your calendar's private iCal address and press here	复制日历的私有 iCal 地址并点击此处
+Which music shows in the island	灵动岛显示哪些音乐
+The desktop app	桌面应用
+The app or a tab with music (with an album)	应用或带有音乐（有专辑）的标签页
+Videos in the browser or the YouTube app	浏览器或 YouTube 应用中的视频
+Other websites	其他网站
+Any other tab that plays something	任何正在播放内容的其他标签页
+Other apps	其他应用
+Windows Media Player, VLC, Apple Music…	Windows 播放器、VLC、Apple Music…
+A tab doesn't say which website it's on: with an album it counts as YouTube Music and with a video image, as YouTube.	标签页不会说明所在网站：有专辑视为 YouTube Music，有视频画面视为 YouTube。
+Show the alert pill	显示提醒胶囊
+Only appears when the island is off	仅在灵动岛关闭时出现
+At the bottom it sits right above the taskbar	在底部时位于任务栏正上方
+It alerts you to the same things as the island: choose them in Dynamic Island › Alerts.	提醒内容与灵动岛相同：在“Dynamic Island › 提醒”中选择。
+Show the Dock	显示 Dock
+Your pinned and open apps, magnified on hover	你固定和打开的应用，悬停时放大
+Look	样式
+Comes back when you move the mouse to the edge of the screen	鼠标移到屏幕边缘时返回
+Show open apps	显示打开的应用
+Unpinned ones appear after a divider	未固定的显示在分隔线之后
+Dot under open apps	打开的应用下方显示圆点
+To see at a glance what's open	一眼看出哪些已打开
+Name on hover	悬停时显示名称
+Above the icon, or next to it if the Dock is on a side	在图标上方；Dock 在侧边时显示在旁边
+Bounce when opening an app	打开应用时弹跳
+Until its window appears	直到窗口出现
+Bounce when an app calls you	应用呼叫你时弹跳
+When it would flash in the taskbar	当它本会在任务栏闪烁时
 Apps	应用
-Arrastra un icono para moverlo y sácalo del Dock para quitarlo. Suelta una app, una carpeta o un archivo para fijarlo; un documento soltado sobre una app se abre con ella. Clic derecho: más opciones.	拖动图标可移动，拖出 Dock 可移除。放入应用、文件夹或文件即可固定；把文档放到应用上会用它打开。右键查看更多选项。
-Volver a copiar las de la barra de tareas	重新复制任务栏的应用
-Cambia las apps fijadas del Dock por las ancladas a la barra	用任务栏固定的应用替换 Dock 中固定的应用
-Deja el ratón en una esquina de la pantalla	把鼠标停在屏幕角落
-Cuánto dejar el ratón antes de que actúe	鼠标停留多久后触发
-Modo oscuro automático	自动深色模式
-Claro de día y oscuro de noche	白天浅色，夜晚深色
-Al amanecer y al anochecer, o a horas fijas	日出和日落时，或固定时间
-Barra de tareas transparente	透明任务栏
-Al apagarla o cerrar Kyse vuelve la de Windows	关闭此项或退出 Kyse 后恢复 Windows 原样
-A cuál se aplica lo de debajo	以下设置应用于哪个屏幕
-Igual que las demás	与其他屏幕相同
-Esta pantalla deja de tener su propio aspecto	此屏幕不再有自己的外观
-Sin la línea de arriba	去掉顶部线条
-La que separa la barra del escritorio	任务栏与桌面之间的那条线
-Normal con una ventana maximizada	窗口最大化时恢复正常
-Mientras haya alguna en esa pantalla, su barra se ve como la de siempre	该屏幕有最大化窗口时，其任务栏保持原样
-Si usas TranslucentTB, cierra uno de los dos: ambos cambian lo mismo y se pisan.	如果你使用 TranslucentTB，请关闭其中一个：两者更改相同内容，会互相干扰。
-Editar la configuración	编辑配置
-config.toml, en el Bloc de notas	config.toml，在记事本中
-Abrir el registro	打开日志
-kyse.log: qué hizo Kyse y qué falló	kyse.log：Kyse 做了什么以及哪里失败
-Abrir la carpeta de datos	打开数据文件夹
-Donde Kyse guarda sus archivos	Kyse 存放文件的位置
-Copia de seguridad	备份
-Exportar los ajustes	导出设置
-Guarda un archivo para otro PC o para más tarde	保存一个文件，供其他电脑或以后使用
-Importar ajustes	导入设置
-Carga un archivo exportado; lo que no traiga queda de fábrica	载入导出的文件；缺少的部分使用默认值
-Restablecer todo	全部重置
-Vuelve a los ajustes de fábrica (pregunta antes)	恢复默认设置（会先询问）
-Ver la bienvenida	再次查看欢迎页
-Elegir otra vez el idioma, las funciones y el aspecto	重新选择语言、功能和外观
-Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).	没有日历。Google 日历：设置 › 你的日历 › iCal 格式的私密地址。Outlook：日历 › 共享日历 › 发布日历 (ICS)。
-Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.	已连接到 {host}。此电脑每 15 分钟读取一次；要移除，请关闭日历。
-Sin atajos todavía	还没有缩写
- y {more} más	，还有 {more} 个
-. Se editan en la configuración (Avanzado).	。可在配置中编辑（高级）。
-Qué borrar	要删除的内容
-Midiendo lo que se puede borrar…	正在测量可删除的内容…
-El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.	盾牌表示 Windows 会请求管理员权限。缓存会自动重新生成；回收站清空后无法恢复。
-Elegir una carpeta…	选择文件夹…
-Analiza solo esa carpeta, más rápido que una unidad entera	只分析该文件夹，比整个驱动器更快
-Unidades	驱动器
-Analizando… {} archivos, {}	正在分析… {} 个文件，{}
-{} en total	共 {}
-Lo que más ocupa	占用最多的内容
-Buscando las apps que se abren al iniciar…	正在查找开机启动的应用…
-Apagada, la app no se abre sola al iniciar sesión (como en el Administrador de tareas). Puedes abrirla igual cuando quieras.	关闭后，登录时应用不会自动打开（与任务管理器相同）。你仍可随时打开它。
-Al iniciar Windows	Windows 启动时
-Ajustes de Windows	Windows 设置
-Volver atrás	恢复
-Crear un punto de restauración	创建还原点
-Una copia del estado de Windows por si algo va mal. Kyse hace una antes del primer ajuste con escudo	保存 Windows 状态以防出错。Kyse 会在首次更改带盾牌的设置前创建一个
-Apagar un ajuste lo deja como estaba antes de encenderlo: Kyse guarda el valor original de cada cosa que cambia. No se incluyen trucos sin efecto o arriesgados (limpiar la RAM, apagar SysMain, tocar el archivo de paginación).	关闭某项设置后会恢复原样：Kyse 会保存所更改内容的原始值。这里没有无效或有风险的技巧（清理内存、关闭 SysMain、改动页面文件）。
-Con versión nueva	有新版本
-Repetidos	重复
-Estado	状态
-Restos	残留
-Instaladas	已安装
-Te damos la bienvenida a Kyse	欢迎使用 Kyse
-Elige el idioma y los colores. Todo se puede cambiar después en Ajustes.	选择语言和颜色。以后都可以在设置中更改。
-¿Qué quieres usar?	你想使用哪些功能？
-Empieza con poco si quieres: las funciones se añaden y se quitan cuando haga falta.	可以从少量开始：需要时随时添加或移除功能。
-Dale tu aspecto	设置成你喜欢的样子
-Los cambios se ven en el escritorio según los haces.	更改会立即显示在桌面上。
-Todo listo	一切就绪
-El idioma de tu Windows	你的 Windows 语言
-Tus apps en una barra que se amplía bajo el ratón	你的应用排成一栏，鼠标经过时放大
-No entiendo esta regla	无法理解此规则
-Regla nueva	新建规则
-Elige cuándo y qué hacer; se enciende al guardarla	选择何时以及做什么；保存后即启用
-Editar como texto	以文本编辑
-En la configuración, sección [automations]	在配置的 [automations] 部分
-Las reglas encendidas actúan solas; lo que dura se deshace al acabar	启用的规则会自动执行；持续性的更改会在结束时撤销
-Reglas	规则
-Aún no hace nada: edítalo para elegir	还没有任何操作：编辑以选择
-Perfil nuevo	新建情景模式
-Ponle nombre y elige qué cambia mientras esté puesto	命名并选择启用时更改的内容
-Volver a poner los de fábrica	恢复默认模式
-Trabajo, Juego y Clase	工作、游戏和上课
-Tus perfiles	你的情景模式
-Que se ponga solo	自动启用
-Crea una regla: con un juego abierto, en la wifi del trabajo, por la noche…	创建规则：打开游戏时、连接公司 Wi-Fi 时、夜晚…
-Aún no tienes ninguna. Crea una, importa la de alguien o empieza por los ejemplos.	你还没有自定义功能。创建一个、导入别人的，或从示例开始。
-Añadir ejemplos	添加示例
-Buscar en la Wikipedia, escribir la fecha y ordenar líneas; apagadas hasta que quieras	搜索维基百科、输入日期和排序行；在你启用之前保持关闭
-Apagado, no funciona ninguna ni sus atajos	关闭后全部失效，包括它们的快捷键
-Crear una función	创建功能
-Abre un archivo con las instrucciones dentro; al guardarlo ya funciona	打开一个附有说明的文件；保存后即可使用
-Importar	导入
-Un archivo .kyse. Si lleva código, lo ves antes de aceptar	一个 .kyse 文件。如果包含代码，接受前会先显示
-Abrir la carpeta	打开文件夹
-Un archivo por función	每个功能一个文件
-Tus funciones	你的功能
-Ninguna ventana fijada. Pulsa {} en una ventana para dejarla siempre encima.	没有置顶的窗口。在窗口中按 {} 可让它始终置顶。
-Soltar todas	全部取消置顶
-Vuelven a comportarse como cualquier ventana	它们会恢复为普通窗口
-Posición de la isla	灵动岛的位置
-izquierda centro derecha barra de tareas	左 中 右 任务栏
-Versión {APP_VERSION}	版本 {APP_VERSION}
-{title} fijada encima	{title} 已置顶
-atajo {}	快捷键 {}
-{} función instalar quitar	{} 功能 安装 移除
-redondeo bordes esquinas forma radio	圆角 边缘 角落 形状 半径
-barra de tareas opacidad transparencia tinte	任务栏 不透明度 透明 色调
-dock iconos tamaño ampliación lupa opacidad transparencia	dock 图标 大小 放大 缩放 不透明度 透明
-{} función propia	{} 自定义功能
-{sub} perfil modo	{sub} 情景模式
-{} lista funciones	{} 清单 功能
-{sub} automatización regla	{sub} 自动化 规则
-Quitar la regla	移除规则
-Cambiar lo que hace	更改操作
-Borrar el perfil	删除情景模式
-Quitar la función	移除功能
-Compartir la función	分享功能
-Editar la función	编辑功能
-Probar la función	测试功能
-Minimizar	最小化
-Restaurar	还原
-Maximizar	最大化
-Cerrar	关闭
-Ya es el atajo de «{}»	已是“{}”的快捷键
-Borrar la búsqueda (Esc)	清除搜索（Esc）
-Buscar un ajuste	搜索设置
-Borrar la búsqueda	清除搜索
-Nada coincide con «{}»	没有与“{}”匹配的内容
-Atrás	返回
-Siguiente	下一步
-Empezar	开始使用
-Soltar {app}	取消置顶 {app}
-Quitar	移除
-Instalar	安装
-Usa las flechas izquierda y derecha	使用左右方向键
-Pulsa Intro y luego la combinación nueva	按 Enter，然后按新的组合键
-{APP_NAME}, versión {APP_VERSION}	{APP_NAME}，版本 {APP_VERSION}
-Esa tecla no sirve: prueba con una letra, un número o F1–F12	该键不可用：请尝试字母、数字或 F1–F12
-Otra app ya usa esa combinación: elige otra	该组合已被其他应用使用：请选择另一个
-{} de {}	{} / {}
-Ajustes de {APP_NAME}	{APP_NAME} 设置
-{} funciones	{} 个功能
-Soltar	取消置顶
-Pulsa la combinación nueva. Esc cancela y Retroceso pone la de fábrica	按下新的组合。Esc 取消，Backspace 恢复默认
-Otra app ya la usa, así que no funciona: haz clic para cambiarla	已被其他应用占用，因此无效：点击更改
-La función está apagada	该功能已关闭
-De fábrica: {}	默认：{}
-Esperando teclas…	等待按键…
-Redondeo de las esquinas	圆角
-Tamaño de los iconos	图标大小
-Ampliación	放大
-Opacidad del fondo	背景不透明度
-Intensidad del color	颜色强度
-De píldora a casi cuadrada. La isla cambia mientras arrastras	从胶囊形到近似方形。拖动时灵动岛会随之变化
-En reposo. Si no caben, se encogen solos	静止时。如果放不下，会自动缩小
-Cuánto crecen bajo el ratón. Al 0 %, nada	鼠标经过时放大多少。0% 为不放大
-Del todo transparente a sólido	从完全透明到不透明
-Al 0 % casi no se nota; al 100 %, color sólido	0% 几乎看不出；100% 为纯色
-Duración de los avisos	提醒时长
-Paso de volumen de la rueda	滚轮音量步长
-Avisar por debajo de	低于此值时提醒
-Espera en la esquina	在角落停留
-Cuánto mantener	按住多久
-Espera antes de activar	激活前等待
-Ignorar clics más seguidos que	忽略间隔短于此值的点击
-Ignorar repeticiones más seguidas que	忽略间隔短于此值的重复
-Cuántos guarda	保留多少条
-Separación entre zonas	分区间距
-Avisar	提醒
+Drag an icon to move it and out of the Dock to remove it. Drop an app, folder or file to pin it; a document dropped on an app opens with it. Right-click for more options.	拖动图标可移动，拖出 Dock 可移除。放入应用、文件夹或文件即可固定；把文档放到应用上会用它打开。右键查看更多选项。
+Copy the taskbar ones again	重新复制任务栏的应用
+Replaces the Dock's pinned apps with the ones pinned to the taskbar	用任务栏固定的应用替换 Dock 中固定的应用
+Rest the mouse in a corner of the screen	把鼠标停在屏幕角落
+How long to rest the mouse before it acts	鼠标停留多久后触发
+Automatic dark mode	自动深色模式
+Light in the day and dark at night	白天浅色，夜晚深色
+At sunrise and sunset, or at set times	日出和日落时，或固定时间
+Transparent taskbar	透明任务栏
+Turning it off or closing Kyse brings back the Windows one	关闭此项或退出 Kyse 后恢复 Windows 原样
+Which one the settings below apply to	以下设置应用于哪个屏幕
+Same as the others	与其他屏幕相同
+This screen no longer has its own look	此屏幕不再有自己的外观
+No top line	去掉顶部线条
+The one between the taskbar and the desktop	任务栏与桌面之间的那条线
+Normal with a maximized window	窗口最大化时恢复正常
+While there's one on that screen, its taskbar looks the usual way	该屏幕有最大化窗口时，其任务栏保持原样
+If you use TranslucentTB, close one of the two: both change the same thing and clash.	如果你使用 TranslucentTB，请关闭其中一个：两者更改相同内容，会互相干扰。
+Edit the configuration	编辑配置
+config.toml, in Notepad	config.toml，在记事本中
+Open the log	打开日志
+kyse.log: what Kyse did and what failed	kyse.log：Kyse 做了什么以及哪里失败
+Open the data folder	打开数据文件夹
+Where Kyse keeps its files	Kyse 存放文件的位置
+Backup	备份
+Export settings	导出设置
+Saves a file for another PC or for later	保存一个文件，供其他电脑或以后使用
+Import settings	导入设置
+Loads an exported file; anything missing goes back to default	载入导出的文件；缺少的部分使用默认值
+Reset everything	全部重置
+Goes back to the default settings (asks first)	恢复默认设置（会先询问）
+See the welcome again	再次查看欢迎页
+Choose the language, features and look again	重新选择语言、功能和外观
+No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	没有日历。Google 日历：设置 › 你的日历 › iCal 格式的私密地址。Outlook：日历 › 共享日历 › 发布日历 (ICS)。
+Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	已连接到 {host}。此电脑每 15 分钟读取一次；要移除，请关闭日历。
+No abbreviations yet	还没有缩写
+ and {more} more	，还有 {more} 个
+. Edit them in the configuration (Advanced).	。可在配置中编辑（高级）。
+What to delete	要删除的内容
+Measuring what can be deleted…	正在测量可删除的内容…
+The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	盾牌表示 Windows 会请求管理员权限。缓存会自动重新生成；回收站清空后无法恢复。
+Choose a folder…	选择文件夹…
+Analyzes only that folder, faster than a whole drive	只分析该文件夹，比整个驱动器更快
+Drives	驱动器
+Analyzing… {} files, {}	正在分析… {} 个文件，{}
+{} in total	共 {}
+What takes up the most	占用最多的内容
+Looking for apps that open at startup…	正在查找开机启动的应用…
+When off, the app doesn't open by itself when you sign in (same as in Task Manager). You can still open it whenever you want.	关闭后，登录时应用不会自动打开（与任务管理器相同）。你仍可随时打开它。
+At Windows startup	Windows 启动时
+Windows settings	Windows 设置
+Go back	恢复
+Create a restore point	创建还原点
+A copy of the state of Windows in case something goes wrong. Kyse makes one before the first setting with a shield	保存 Windows 状态以防出错。Kyse 会在首次更改带盾牌的设置前创建一个
+Turning a setting off leaves things as they were before you turned it on: Kyse saves the original value of everything it changes. Useless or risky tricks (cleaning RAM, disabling SysMain, touching the page file) aren't included.	关闭某项设置后会恢复原样：Kyse 会保存所更改内容的原始值。这里没有无效或有风险的技巧（清理内存、关闭 SysMain、改动页面文件）。
+New version available	有新版本
+Repeated	重复
+Status	状态
+Leftovers	残留
+Installed	已安装
+Welcome to Kyse	欢迎使用 Kyse
+Choose your language and colors. You can change everything later in Settings.	选择语言和颜色。以后都可以在设置中更改。
+What do you want to use?	你想使用哪些功能？
+Start small if you like: features can be added and removed whenever you need.	可以从少量开始：需要时随时添加或移除功能。
+Make it yours	设置成你喜欢的样子
+You'll see the changes on the desktop as you make them.	更改会立即显示在桌面上。
+All set	一切就绪
+Your Windows language	你的 Windows 语言
+Your apps in a bar that magnifies under the mouse	你的应用排成一栏，鼠标经过时放大
+I don't understand this rule	无法理解此规则
+New rule	新建规则
+Choose when and what to do; it turns on when you save it	选择何时以及做什么；保存后即启用
+Edit as text	以文本编辑
+In the configuration, [automations] section	在配置的 [automations] 部分
+Rules that are on act by themselves; anything ongoing is undone at the end	启用的规则会自动执行；持续性的更改会在结束时撤销
+Rules	规则
+Doesn't do anything yet: edit it to choose	还没有任何操作：编辑以选择
+New profile	新建情景模式
+Name it and choose what changes while it's on	命名并选择启用时更改的内容
+Bring back the default ones	恢复默认模式
+Work, Gaming and Class	工作、游戏和上课
+Your profiles	你的情景模式
+Turn it on automatically	自动启用
+Create a rule: with a game open, on the office Wi-Fi, at night…	创建规则：打开游戏时、连接公司 Wi-Fi 时、夜晚…
+You don't have any yet. Create one, import someone else's or start with the examples.	你还没有自定义功能。创建一个、导入别人的，或从示例开始。
+Add examples	添加示例
+Search Wikipedia, type the date and sort lines; off until you want them	搜索维基百科、输入日期和排序行；在你启用之前保持关闭
+When off, none of them work, nor their shortcuts	关闭后全部失效，包括它们的快捷键
+Create a function	创建功能
+Opens a file with the instructions inside; it works as soon as you save it	打开一个附有说明的文件；保存后即可使用
+Import	导入
+A .kyse file. If it contains code, you see it before accepting	一个 .kyse 文件。如果包含代码，接受前会先显示
+Open the folder	打开文件夹
+One file per function	每个功能一个文件
+Your functions	你的功能
+No pinned windows. Press {} in a window to keep it always on top.	没有置顶的窗口。在窗口中按 {} 可让它始终置顶。
+Unpin all	全部取消置顶
+They behave like any other window again	它们会恢复为普通窗口
+Island position	灵动岛的位置
+left center right taskbar	左 中 右 任务栏
+Version {APP_VERSION}	版本 {APP_VERSION}
+{title} pinned on top	{title} 已置顶
+shortcut {}	快捷键 {}
+{} feature install remove	{} 功能 安装 移除
+rounding edges corners shape radius	圆角 边缘 角落 形状 半径
+taskbar opacity transparency tint	任务栏 不透明度 透明 色调
+dock icons size magnification zoom opacity transparency	dock 图标 大小 放大 缩放 不透明度 透明
+{} custom function	{} 自定义功能
+{sub} profile mode	{sub} 情景模式
+{} list features	{} 清单 功能
+{sub} automation rule	{sub} 自动化 规则
+Remove the rule	移除规则
+Change what it does	更改操作
+Delete the profile	删除情景模式
+Remove the function	移除功能
+Share the function	分享功能
+Edit the function	编辑功能
+Try the function	测试功能
+Minimize	最小化
+Restore	还原
+Maximize	最大化
+Close	关闭
+It's already the shortcut for “{}”	已是“{}”的快捷键
+Clear search (Esc)	清除搜索（Esc）
+Search settings	搜索设置
+Clear search	清除搜索
+Nothing matches “{}”	没有与“{}”匹配的内容
+Back	返回
+Next	下一步
+Get started	开始使用
+Unpin {app}	取消置顶 {app}
+Remove	移除
+Install	安装
+Use the left and right arrows	使用左右方向键
+Press Enter and then the new combination	按 Enter，然后按新的组合键
+{APP_NAME}, version {APP_VERSION}	{APP_NAME}，版本 {APP_VERSION}
+That key doesn't work: try a letter, a number or F1–F12	该键不可用：请尝试字母、数字或 F1–F12
+Another app already uses that combination: choose another	该组合已被其他应用使用：请选择另一个
+{} of {}	{} / {}
+{APP_NAME} Settings	{APP_NAME} 设置
+{} features	{} 个功能
+Unpin	取消置顶
+Press the new combination. Esc cancels and Backspace restores the default	按下新的组合。Esc 取消，Backspace 恢复默认
+Another app already uses it, so it doesn't work: click to change it	已被其他应用占用，因此无效：点击更改
+The feature is off	该功能已关闭
+Default: {}	默认：{}
+Waiting for keys…	等待按键…
+Corner rounding	圆角
+Icon size	图标大小
+Magnification	放大
+Background opacity	背景不透明度
+Color strength	颜色强度
+From pill to almost square. The island changes as you drag	从胶囊形到近似方形。拖动时灵动岛会随之变化
+At rest. If they don't fit, they shrink by themselves	静止时。如果放不下，会自动缩小
+How much they grow under the mouse. At 0%, not at all	鼠标经过时放大多少。0% 为不放大
+From fully transparent to solid	从完全透明到不透明
+At 0% you barely notice it; at 100%, solid color	0% 几乎看不出；100% 为纯色
+Alert duration	提醒时长
+Scroll wheel volume step	滚轮音量步长
+Alert below	低于此值时提醒
+Wait in the corner	在角落停留
+How long to hold	按住多久
+Wait before activating	激活前等待
+Ignore clicks closer than	忽略间隔短于此值的点击
+Ignore repeats closer than	忽略间隔短于此值的重复
+How many it keeps	保留多少条
+Gap between zones	分区间距
+Remind me|before a meeting	提醒
 {v} s	{v} 秒
-Ninguna	无
+None	无
 {} s	{} 秒
 {v} ms	{v} 毫秒
-{v} elementos	{v} 条
-Al empezar	开始时
-{v} min antes	提前 {v} 分钟
-Duración	时长
-Cuándo cambia	何时切换
-Cuenta atrás de	计时时长
-Duración de la limpieza	清洁时长
-Icono	图标
-Con la isla en la barra	灵动岛位于任务栏时
-Posición de la píldora	胶囊位置
-En reposo muestra	空闲时显示
-Cómo se abre	打开方式
-Posición en la pantalla	屏幕上的位置
-Ocultar solo	自动隐藏
-Modo	模式
-Color de énfasis	强调色
-Color del icono	图标颜色
-Formato del color	颜色格式
-Zonas	分区
-Tecla	按键
+{v} items	{v} 条
+When it starts	开始时
+{v} min before	提前 {v} 分钟
+Duration	时长
+When it changes	何时切换
+Timer duration	计时时长
+Cleaning duration	清洁时长
+Icon	图标
+With the island in the taskbar	灵动岛位于任务栏时
+Pill position	胶囊位置
+At rest it shows	空闲时显示
+How it opens	打开方式
+Position on the screen	屏幕上的位置
+Auto-hide	自动隐藏
+Mode	模式
+Accent color	强调色
+Icon color	图标颜色
+Color format	颜色格式
+Zones	分区
+Key	按键
 Color	颜色
-Idioma	语言
-Perfil	情景模式
-Con el sol	随日出日落
-A las {} y {}	{} 和 {}
-Pantalla {}	屏幕 {}
-Todas	全部
-Ninguno	无
-Avisos en la isla	灵动岛提醒
-Utilidades	实用工具
-La cuenta atrás se ve en la isla	倒计时显示在灵动岛中
-Lo que suena, avisos y el reloj	正在播放、提醒和时钟
-Rueda: volumen y brillo	滚轮：音量和亮度
-Sin la isla: píldora de avisos	无灵动岛：提醒胶囊
-Mayúsculas, minúsculas, una línea	大写、小写、单行
-Pasar a los auriculares al conectarlos	连接耳机时自动切换
-Escribe {} y se cambia	输入 {} 即可替换
-Ratón sin aceleración	鼠标无加速
-Filtro de clics fantasma	误点击过滤
-Mantener para cerrar apps	按住以关闭应用
-Deja el ratón en una esquina	把鼠标停在角落
-Recortar y fijar ventana	裁剪并固定窗口
-Mantén una letra y pulsa Espacio	按住字母并按空格
-Pulsa Ctrl dos veces	按两次 Ctrl
-Tema	主题
-Papelera	回收站
-Iconos	图标
-Limpiar	清理
-Cambiar entre modo claro y oscuro	切换浅色和深色模式
-Mostrar u ocultar los iconos del escritorio	显示或隐藏桌面图标
-Modo limpieza: bloquea teclado y ratón	清洁模式：锁定键盘和鼠标
-Memoria	内存
-Bajada	下载
-Subida	上传
-Cargando	正在充电
-Batería	电池
-Ajustes	设置
-Reanudar	恢复
-Pausar	暂停
-Salir	退出
-1 ventana fijada	1 个置顶窗口
-{count} ventanas fijadas	{count} 个置顶窗口
-Energía y pantalla	电源和屏幕
-Fijar ventanas encima	窗口置顶
-Ajustes del ratón y el teclado	鼠标和键盘调整
-Limpiar enlaces	清理链接
-Vista previa con Espacio	按空格预览
-Avisos de descargas	下载提醒
-Letra de lo que suena	正在播放的歌词
-Una ventana siempre visible, con un atajo	用快捷键让窗口始终可见
-Una parte de una ventana, flotando encima	悬浮在上方的窗口局部
-Arrastra una ventana con Mayús y suéltala en una zona	按住 Shift 拖动窗口并放到分区
-Al volver a conectar una pantalla, cada ventana vuelve a donde estaba	重新连接屏幕时，每个窗口回到原位
-Un atajo escrito se cambia por un texto	输入的缩写会替换为文本
-Sin aceleración, foco que sigue al ratón y filtros	无加速、焦点跟随鼠标和过滤
-Mantén una letra para elegir su acento	按住字母选择重音
-Ctrl dos veces señala el puntero	按两次 Ctrl 指出指针
-Un círculo marca cada clic	用圆圈标记每次点击
-Pega sin formato	无格式粘贴
-Mayúsculas, minúsculas o una línea	大写、小写或单行
-Quita el rastreo de los enlaces copiados	去除复制链接中的跟踪
-Lo último que copiaste, con búsqueda	最近复制的内容，可搜索
-Deja archivos en la isla para después	把文件留在灵动岛稍后使用
-Mira un archivo del Explorador sin abrirlo	无需打开即可查看文件资源管理器中的文件
-Silencia o reactiva desde cualquier app	在任何应用中静音或取消静音
-Altavoces, auriculares… con un atajo	用快捷键切换扬声器、耳机…
-Al conectar unos auriculares, el sonido pasa a ellos	连接耳机时，声音自动切换
-Que el PC no se suspenda	让电脑不进入睡眠
-Claro de día, oscuro de noche	白天浅色，夜晚深色
-Un campo que encuentra y hace cualquier cosa de Kyse	一个搜索框，查找并执行 Kyse 的一切
-Busca un proceso y ciérralo	查找进程并关闭
-Una nota flotante que se guarda sola	自动保存的悬浮笔记
-Qué programa no te deja borrar o mover un archivo	哪个程序阻止你删除或移动文件
-Una zona de la pantalla, directa al estante de la isla	截取屏幕区域，直接放到灵动岛文件架
-Selecciona texto y búscalo, tradúcelo, calcúlalo o cámbialo	选中文本即可搜索、翻译、计算或修改
-Pasa a la siguiente ventana de la app que estás usando, como en Mac	切换到当前应用的下一个窗口，就像 Mac
-Mantén Ctrl un momento y salen los atajos de la app que tienes delante	按住 Ctrl 片刻即可看到当前应用的快捷键
-Archivos del PC al móvil con un QR, por la red de casa y sin nube	用二维码把文件从电脑传到手机，走家庭网络，无需云端
-Varios archivos a la vez, con vista previa: numerar, reemplazar o añadir texto	一次处理多个文件，可预览：编号、替换或添加文本
-Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos y apps	“当发生这个时，就做那个”规则：耳机、电池、游戏和应用
-Copia el color de cualquier punto	复制任意点的颜色
-Mide en píxeles	以像素测量
-El texto de una imagen, al portapapeles	把图片中的文字复制到剪贴板
-Tema, papelera e iconos en un clic	一键切换主题、清空回收站和图标
-Bloquea teclado y ratón para limpiarlos	锁定键盘和鼠标以便清洁
-CPU, memoria, red y batería	CPU、内存、网络和电池
-Cuenta atrás y pomodoro en la isla	灵动岛中的倒计时和番茄钟
-Música, avisos y estante arriba de la pantalla	屏幕顶部的音乐、提醒和文件架
-La isla avisa cuando termina una descarga	下载完成时灵动岛会提醒
-La próxima reunión y cuánto falta	下一个会议及剩余时间
-La letra sincronizada con la canción	与歌曲同步的歌词
-Acciones al llevar el ratón a una esquina	把鼠标移到角落触发操作
-Transparente, de un color o de cristal	透明、纯色或玻璃
-Tus apps en una barra con ampliación, como en Mac	带放大效果的应用栏，就像 Mac
-Trabajo, Juego, Clase: varios cambios a la vez, con un clic o con una regla	工作、游戏、上课：一次更改多项，点击或规则触发
-Crea las tuyas o importa las de otros: enlaces, plantillas y guiones	创建自己的或导入别人的：链接、模板和脚本
-Productividad	高效
-Completo	全部
-La isla, el buscador, el portapapeles, las capturas y poco más	灵动岛、搜索、剪贴板、截图等少量功能
-Lo esencial y además ventanas, notas, calendario, texto y archivos	基础功能，外加窗口、笔记、日历、文本和文件
-Todas las funciones de Kyse	Kyse 的所有功能
-Trabajo	工作
-Juego	游戏
-Clase	上课
-Abajo	底部
-A la izquierda	左侧
-A la derecha	右侧
-Nunca	从不
-Cuando una ventana lo tapa	被窗口遮挡时
-Siempre, al apartar el ratón	始终，鼠标移开后
-Dos columnas	两列
-Tres columnas	三列
-Columna central ancha	中间宽列
-Una grande y dos apiladas	一大两小（堆叠）
-Cuatro cuartos	四等分
-Dos filas	两行
-Espacio	空格
-Ctrl+Espacio	Ctrl+空格
-Como Windows	与 Windows 相同
-Claro	浅色
-Oscuro	深色
-Azul	蓝色
-Turquesa	青绿色
-Verde	绿色
-Naranja	橙色
-Rojo	红色
-Rosa	粉色
-Morado	紫色
+Language	语言
+Profile	情景模式
+With the sun	随日出日落
+At {} and {}	{} 和 {}
+Screen {}	屏幕 {}
+All	全部
+None|profile	无
+Alerts in the island	灵动岛提醒
+Utilities	实用工具
+The countdown shows in the island	倒计时显示在灵动岛中
+What's playing, alerts and the clock	正在播放、提醒和时钟
+Scroll: volume and brightness	滚轮：音量和亮度
+Without the island: alert pill	无灵动岛：提醒胶囊
+Uppercase, lowercase, single line	大写、小写、单行
+Use headphones when connected	连接耳机时自动切换
+Type {} and it's replaced	输入 {} 即可替换
+Mouse without acceleration	鼠标无加速
+Phantom click filter	误点击过滤
+Hold to close apps	按住以关闭应用
+Rest the mouse in a corner	把鼠标停在角落
+Crop and pin window	裁剪并固定窗口
+Hold a letter and press Space	按住字母并按空格
+Press Ctrl twice	按两次 Ctrl
+Theme	主题
+Recycle bin|button	回收站
+Icons	图标
+Clean	清理
+Switch between light and dark mode	切换浅色和深色模式
+Show or hide the desktop icons	显示或隐藏桌面图标
+Cleaning mode: locks keyboard and mouse	清洁模式：锁定键盘和鼠标
+Memory	内存
+Download	下载
+Upload	上传
+Charging	正在充电
+Battery	电池
+Settings	设置
+Resume	恢复
+Pause	暂停
+Exit	退出
+1 pinned window	1 个置顶窗口
+{count} pinned windows	{count} 个置顶窗口
+Power and screen	电源和屏幕
+Pin windows on top	窗口置顶
+Mouse and keyboard tweaks	鼠标和键盘调整
+Clean links	清理链接
+Preview with Space	按空格预览
+Download alerts	下载提醒
+Lyrics of what's playing	正在播放的歌词
+A window that's always visible, with a shortcut	用快捷键让窗口始终可见
+Part of a window, floating on top	悬浮在上方的窗口局部
+Drag a window with Shift and drop it in a zone	按住 Shift 拖动窗口并放到分区
+When you reconnect a screen, each window goes back to where it was	重新连接屏幕时，每个窗口回到原位
+An abbreviation you type is replaced with text	输入的缩写会替换为文本
+No acceleration, focus that follows the mouse and filters	无加速、焦点跟随鼠标和过滤
+Hold a letter to choose its accent	按住字母选择重音
+Ctrl twice points out the pointer	按两次 Ctrl 指出指针
+A circle marks each click	用圆圈标记每次点击
+Pastes without formatting	无格式粘贴
+Uppercase, lowercase or single line	大写、小写或单行
+Removes tracking from copied links	去除复制链接中的跟踪
+What you last copied, searchable	最近复制的内容，可搜索
+Leave files in the island for later	把文件留在灵动岛稍后使用
+Look at a file in File Explorer without opening it	无需打开即可查看文件资源管理器中的文件
+Mute or unmute from any app	在任何应用中静音或取消静音
+Speakers, headphones… with a shortcut	用快捷键切换扬声器、耳机…
+When you connect headphones, the sound moves to them	连接耳机时，声音自动切换
+Keep the PC from sleeping	让电脑不进入睡眠
+Light by day, dark by night	白天浅色，夜晚深色
+One field that finds and does anything in Kyse	一个搜索框，查找并执行 Kyse 的一切
+Find a process and close it	查找进程并关闭
+A floating note that saves itself	自动保存的悬浮笔记
+Which program won't let you delete or move a file	哪个程序阻止你删除或移动文件
+An area of the screen, straight to the island's shelf	截取屏幕区域，直接放到灵动岛文件架
+Select text and search, translate, calculate or change it	选中文本即可搜索、翻译、计算或修改
+Goes to the next window of the app you're using, like on a Mac	切换到当前应用的下一个窗口，就像 Mac
+Hold Ctrl for a moment to see the shortcuts of the app in front of you	按住 Ctrl 片刻即可看到当前应用的快捷键
+Files from the PC to your phone with a QR code, over your home network, no cloud	用二维码把文件从电脑传到手机，走家庭网络，无需云端
+Several files at once, with a preview: number, replace or add text	一次处理多个文件，可预览：编号、替换或添加文本
+“When this happens, do that” rules: headphones, battery, games and apps	“当发生这个时，就做那个”规则：耳机、电池、游戏和应用
+Copies the color of any point	复制任意点的颜色
+Measures in pixels	以像素测量
+The text in an image, to the clipboard	把图片中的文字复制到剪贴板
+Theme, recycle bin and icons in one click	一键切换主题、清空回收站和图标
+Locks keyboard and mouse so you can clean them	锁定键盘和鼠标以便清洁
+CPU, memory, network and battery	CPU、内存、网络和电池
+Countdown and pomodoro in the island	灵动岛中的倒计时和番茄钟
+Music, alerts and shelf at the top of the screen	屏幕顶部的音乐、提醒和文件架
+The island tells you when a download finishes	下载完成时灵动岛会提醒
+The next meeting and how long until it starts	下一个会议及剩余时间
+Lyrics in sync with the song	与歌曲同步的歌词
+Actions when you move the mouse to a corner	把鼠标移到角落触发操作
+Clear, a color or glass	透明、纯色或玻璃
+Your apps in a bar with magnification, like on a Mac	带放大效果的应用栏，就像 Mac
+Work, Gaming, Class: several changes at once, with a click or a rule	工作、游戏、上课：一次更改多项，点击或规则触发
+Create your own or import others': links, templates and scripts	创建自己的或导入别人的：链接、模板和脚本
+Productivity	高效
+Everything	全部
+The island, search, clipboard, captures and little else	灵动岛、搜索、剪贴板、截图等少量功能
+The essentials plus windows, notes, calendar, text and files	基础功能，外加窗口、笔记、日历、文本和文件
+Every Kyse feature	Kyse 的所有功能
+Work	工作
+Gaming	游戏
+Class	上课
+Bottom	底部
+Left|side of the screen	左侧
+Right|side of the screen	右侧
+Never	从不
+When a window covers it	被窗口遮挡时
+Always, when mouse leaves	始终，鼠标移开后
+Two columns	两列
+Three columns	三列
+Wide center column	中间宽列
+One large and two stacked	一大两小（堆叠）
+Four quarters	四等分
+Two rows	两行
+Space	空格
+Ctrl+Space	Ctrl+空格
+Same as Windows	与 Windows 相同
+Light	浅色
+Dark	深色
+Blue	蓝色
+Turquoise	青绿色
+Green	绿色
+Orange	橙色
+Red	红色
+Pink	粉色
+Purple	紫色
 Pomodoro ({} + {})	番茄钟（{} + {}）
-¡Muchas gracias!	非常感谢！
+Thank you very much!	非常感谢！
 {} min	{} 分钟
 {seconds} s	{seconds} 秒
-Nada	无
-Vista de tareas	任务视图
-Mostrar el escritorio	显示桌面
-Menú Inicio	开始菜单
-Notificaciones	通知
-Bloquear el PC	锁定电脑
-Apagar la pantalla	关闭屏幕
-Arriba a la izquierda	左上
-Arriba a la derecha	右上
-Abajo a la izquierda	左下
-Abajo a la derecha	右下
-Hasta desactivarlo	直到我关闭
+Nothing	无
+Task view	任务视图
+Show the desktop	显示桌面
+Start menu	开始菜单
+Notifications	通知
+Lock the PC	锁定电脑
+Turn off the screen	关闭屏幕
+Top left	左上
+Top right	右上
+Bottom left	左下
+Bottom right	右下
+Until I turn it off	直到我关闭
 {} h	{} 小时
 {m} min	{m} 分钟
-Izquierda	左
-Centro	中
-Derecha	右
-Barra	任务栏
-Arriba al centro	顶部居中
-En la barra de tareas (izquierda)	在任务栏（左侧）
-Transparente	透明
-De un color	纯色
-Cristal esmerilado	磨砂玻璃
-Abajo al centro	底部居中
-A la izquierda de la isla	灵动岛左侧
-A la derecha de la isla	灵动岛右侧
-Logo de Kyse	Kyse 标志
-Rueda	齿轮
-Cuadrícula	网格
-Rayo	闪电
-Estrella	星形
-Corazón	心形
-Casa	房子
-Tres puntos	三个点
+Left	左
+Center	中
+Right	右
+Taskbar|island position	任务栏
+Top center	顶部居中
+In the taskbar (left)	在任务栏（左侧）
+Clear	透明
+A color	纯色
+Frosted glass	磨砂玻璃
+Bottom center	底部居中
+Left of the island	灵动岛左侧
+Right of the island	灵动岛右侧
+Kyse logo	Kyse 标志
+Gear	齿轮
+Grid	网格
+Bolt	闪电
+Star	星形
+Heart	心形
+Home	房子
+Three dots	三个点
 Robot	机器人
-Blanco	白色
-Color de énfasis de Windows	Windows 强调色
-Amarillo	黄色
-Negro	黑色
-La hora	时间
-La batería	电池
-Vista previa al pasar el ratón	悬停时预览
-Solo con un clic	仅点击时
-La principal	主屏幕
-La que tiene el ratón	鼠标所在的屏幕
-Música	音乐
-Calendario	日历
-Estante	文件架
-Agentes de IA	AI 代理
-Vigilar	监视
-el archivo está vacío	文件为空
-Dejar de compartir	停止共享
-Atajos de {}	{} 的快捷键
-Suelta Ctrl para cerrar	松开 Ctrl 关闭
-Explorador de archivos	文件资源管理器
-Nueva ventana	新建窗口
-Abrir	打开
-Quitar del Dock	从 Dock 移除
-Fijar en el Dock	固定到 Dock
-Mostrar en el Explorador	在文件资源管理器中显示
-Cerrar la ventana	关闭窗口
-Cerrar las {} ventanas	关闭全部 {} 个窗口
-Ajustes del Dock…	Dock 设置…
-el micrófono	麦克风
-la cámara	摄像头
-{} usa {what}	{} 正在使用{what}
-{name} conectados	{name} 已连接
-{name} desconectados	{name} 已断开
+White	白色
+Windows accent color	Windows 强调色
+Yellow	黄色
+Black	黑色
+The time	时间
+The battery	电池
+Preview on hover	悬停时预览
+Only with a click	仅点击时
+The main one	主屏幕
+The one with the mouse	鼠标所在的屏幕
+Music	音乐
+Calendar	日历
+Shelf	文件架
+AI agents	AI 代理
+Watch	监视
+the file is empty	文件为空
+Stop sharing	停止共享
+Shortcuts for {}	{} 的快捷键
+Release Ctrl to close	松开 Ctrl 关闭
+File Explorer	文件资源管理器
+New window|Dock menu	新建窗口
+Open	打开
+Remove from Dock	从 Dock 移除
+Pin to Dock	固定到 Dock
+Show in File Explorer	在文件资源管理器中显示
+Close window	关闭窗口
+Close all {} windows	关闭全部 {} 个窗口
+Dock settings…	Dock 设置…
+the microphone	麦克风
+the camera	摄像头
+{} is using {what}	{} 正在使用{what}
+{name} connected	{name} 已连接
+{name} disconnected	{name} 已断开
 {} h {:02}	{} 小时 {:02}
 {minutes} min	{minutes} 分钟
-{} archivos	{} 个文件
-Suéltalo	松开
-Suelta aquí para guardarlo	在此松开以保存
-Lo sacas luego arrastrándolo	稍后拖出即可取回
-1 archivo	1 个文件
-Arrastra para sacarlos	拖动即可取出
-y {} más	还有 {} 个
-Silencio	静音
-No suena nada ahora	当前没有播放内容
-Salida de audio	音频输出
-Sin reuniones en los próximos dos días	未来两天没有会议
-Conecta tu calendario en Ajustes › Dynamic Island	在“设置 › Dynamic Island”中连接日历
-Midiendo…	正在测量…
-Batería (cargando)	电池（充电中）
-Cuenta atrás	倒计时
-Parar	停止
-La cuenta atrás se ve en la isla cerrada y avisa con un sonido	倒计时显示在收起的灵动岛中，结束时发出声音
-Arrastra archivos a la isla para dejarlos aquí	把文件拖到灵动岛即可存放在这里
-Arrástralos fuera para usarlos	拖出即可使用
-Al móvil	到手机
-Vaciar	清空
-Lo que copies aparecerá aquí	你复制的内容会显示在这里
-No hay sesiones de Claude Code ni Codex de hoy en este PC	今天此电脑上没有 Claude Code 或 Codex 会话
+{} files	{} 个文件
+Drop it	松开
+Drop here to keep it	在此松开以保存
+Drag it out later	稍后拖出即可取回
+1 file	1 个文件
+Drag to take them out	拖动即可取出
+and {} more	还有 {} 个
+Muted	静音
+Nothing is playing now	当前没有播放内容
+Audio output	音频输出
+No meetings in the next two days	未来两天没有会议
+Connect your calendar in Settings › Dynamic Island	在“设置 › Dynamic Island”中连接日历
+Measuring…	正在测量…
+Battery (charging)	电池（充电中）
+Countdown	倒计时
+Stop	停止
+The countdown shows in the closed island and ends with a sound	倒计时显示在收起的灵动岛中，结束时发出声音
+Drag files to the island to leave them here	把文件拖到灵动岛即可存放在这里
+Drag them out to use them	拖出即可使用
+To phone	到手机
+Empty	清空
+What you copy will appear here	你复制的内容会显示在这里
+No Claude Code or Codex sessions today on this PC	今天此电脑上没有 Claude Code 或 Codex 会话
 {} tokens	{} 个 token
-Hoy	今天
-≈ {} $ a precio de API	按 API 价格约 ${}
-trabajando · {}	工作中 · {}
-(sin texto en la zona)	（该区域没有文字）
-Sin cambios desde que empezaste a vigilar	自开始监视以来没有变化
-Marca una parte de la pantalla (una barra de progreso, un marcador…)	框选屏幕的一部分（进度条、比分…）
-y la isla te avisa cuando cambie lo que pone	当其中的文字变化时，灵动岛会提醒你
-Otra zona	其他区域
-Elegir zona	选择区域
-Dejar de vigilar	停止监视
-Kyse en pausa\nAbre el panel para reanudarlo	Kyse 已暂停\n打开面板以恢复
-Ajustes de Kyse	Kyse 设置
-Ajustes de Kyse\nMantener despierto: activado	Kyse 设置\n保持唤醒：已开启
-Ajustes de Kyse\nMantener despierto: quedan {left}	Kyse 设置\n保持唤醒：剩余 {left}
-Puesto ahora: elige para quitarlo	已启用：选择以关闭
-Poner este perfil	使用此情景模式
-Perfil {}	{}模式
-Acción rápida	快速操作
-Activado: elige para apagarlo	已开启：选择以关闭
-Apagado: elige para activarlo	已关闭：选择以开启
-Abrir Ajustes	打开设置
-Todas las opciones	所有选项
-Todo vuelve a funcionar como estaba	一切恢复如常
-Apaga todo sin cerrar la app	关闭所有功能而不退出应用
-Analizar	分析
-Otra carpeta…	其他文件夹…
-Subir	向上
-Actualizar todas	全部更新
-Buscar	查找
-Actualizar	更新
-Mis carpetas	我的文件夹
-Mandar esta copia a la Papelera	将此副本移到回收站
-Más detalles	更多详情
-Dejar	保留
-A la Papelera	移到回收站
-Mandar a la Papelera	移到回收站
-marcado	已选中
-sin marcar	未选中
-Marcado: {} en {count} categorías	已选：{}，共 {count} 类
-Analizar {}	分析 {}
-Mapa del disco	磁盘地图
-Cada bloque mide lo que ocupa	方块大小表示占用空间
-carpeta	文件夹
-archivo	文件
-se abre al iniciar	开机启动
-no se abre	不启动
-activado	开
-desactivado	关
-{count} apps con versión nueva	{count} 个应用有新版本
-{}: {} a {}	{}：{} 更新到 {}
-{groups} grupos de archivos repetidos, {} de sobra	{groups} 组重复文件，可释放 {}
-{count} copias de {}	{count} 份 {}
-{count} apps instaladas	已安装 {count} 个应用
-{app} dejó {count} restos, {}	{app} 留下 {count} 项残留，{}
-{} rendimiento optimizar	{} 性能 优化
-{} limpiar borrar caché	{} 清理 删除 缓存
-{} desinstalar quitar	{} 卸载 移除
-{} {} salud	{} {} 健康
-Puedes seguir usando el PC mientras tanto	期间你可以继续使用电脑
-Marca lo que quieras borrar	选择要删除的内容
-Nada se borra hasta que pulses Limpiar	在你点击“清理”之前不会删除任何内容
-tamaño por saber	大小未知
-Marcado: {total}	已选：{total}
-1 categoría. Lo que esté en uso se salta	1 个类别。正在使用的会跳过
-{count} categorías. Lo que esté en uso se salta	{count} 个类别。正在使用的会跳过
-Archivo	文件
-Puedes seguir usando el PC; algunas apps pedirán permiso	你可以继续使用电脑；部分应用会请求权限
-Buscando versiones nuevas…	正在查找新版本…
-Con winget, el gestor de apps de Windows	通过 Windows 的应用管理器 winget
-Todo al día	全部为最新
-Ninguna app de winget tiene versión nueva	没有 winget 应用有新版本
-1 app tiene versión nueva	1 个应用有新版本
-{count} apps tienen versión nueva	{count} 个应用有新版本
-Se actualizan sin ventanas; algunas pedirán permiso	更新时没有窗口；部分会请求权限
-Busca archivos repetidos	查找重复文件
-Ningún archivo repetido	没有重复文件
-{} de sobra en {groups} grupos	可释放 {}，共 {groups} 组
-Tarda unos segundos	需要几秒钟
-Discos, batería y temperaturas	磁盘、电池和温度
-«Más detalles» pide permiso para leer el desgaste y la temperatura de los discos	“更多详情”会请求权限以读取磁盘损耗和温度
-Sigue los pasos del desinstalador de la app	请按照应用卸载程序的步骤操作
-Al acabar, Kyse busca las carpetas que dejan y te las enseña	完成后，Kyse 会查找残留文件夹并显示给你
-{app} no dejó nada	{app} 没有留下任何内容
-Ni carpetas ni claves del registro	没有文件夹或注册表项
-{app} dejó {count} restos ({})	{app} 留下 {count} 项残留（{}）
-Las carpetas van a la Papelera; las claves del registro se guardan antes en un .reg	文件夹会移到回收站；注册表项会先保存为 .reg 文件
-Por saber	未知
-Vacío	空
-{} libres de {}	可用 {}，共 {}
-Reproductor multimedia	媒体播放器
-Busca en lo que copiaste…	搜索复制过的内容…
-Busca un programa…	查找程序…
-Programas que lo están usando…	正在使用它的程序…
-Qué hacer con el texto…	对文本做什么…
-Busca una distribución o escribe un nombre nuevo…	查找布局或输入新名称…
-Nombre nuevo: foto #, viaje *, IMG>Playa…	新名称：照片 #、旅行 *、IMG>海滩…
-¿Cuándo? Elige o escribe un programa…	何时？选择或输入程序…
-Escribe el texto…	输入文本…
-¿Qué hace este perfil? Elige o escribe qué abrir o avisar…	这个情景模式做什么？选择，或输入要打开或提示的内容…
-Nombre del perfil…	情景模式名称…
-¿Qué hago? Elige o escribe qué abrir o avisar…	要做什么？选择，或输入要打开或提示的内容…
-Intro: hacerlo   Esc: cerrar	Enter：执行   Esc：关闭
-Intro: pegar   Ctrl+P: fijar   Supr: borrar	Enter：粘贴   Ctrl+P：固定   Del：删除
-Intro: cerrar el programa a la fuerza   Esc: salir	Enter：强制关闭程序   Esc：退出
-Intro: cerrarlo a la fuerza para soltar el archivo   Esc: salir	Enter：强制关闭以释放文件   Esc：退出
-Intro: colocar las ventanas   Supr: borrar   Esc: cerrar	Enter：排列窗口   Del：删除   Esc：关闭
-# número   * nombre de ahora   viejo>nuevo cambia un trozo   Intro: aplicar	# 编号   * 当前名称   旧>新 替换部分   Enter：应用
-Regla nueva, 1 de 2: cuándo   Intro: elegir   Esc: cancelar	新建规则，1/2：何时   Enter：选择   Esc：取消
-Intro: hacerlo   Esc: cancelar	Enter：执行   Esc：取消
-Intro: añadir o quitar   Esc: listo	Enter：添加或移除   Esc：完成
-Intro: guardar   Esc: cancelar	Enter：保存   Esc：取消
-Qué hacer entonces   Intro: guardar la regla   Esc: cancelar	然后做什么   Enter：保存规则   Esc：取消
-Nada coincide	没有匹配项
-Aún no has copiado texto (o nada coincide)	你还没有复制文本（或没有匹配项）
-Ningún programa coincide	没有匹配的程序
-Aún no hay ninguna: escribe un nombre para guardar cómo están ahora	还没有布局：输入名称以保存当前布局
-No hay archivos	没有文件
-Escribe algo y pulsa Intro	输入内容并按 Enter
-…y la pantalla encendida	…并且屏幕常亮
-Transformar texto	转换文本
-Mostrar lo que suena	显示正在播放
-Mostrar el volumen al cambiarlo	更改音量时显示
-Rueda sobre la isla: volumen (Ctrl: brillo)	在灵动岛上滚动：音量（Ctrl：亮度）
-Avisar de Bloq Mayús y Bloq Num	提醒 Caps Lock 和 Num Lock
-Ajustes…	设置…
-Pausar {APP_NAME}	暂停 {APP_NAME}
-Soltar ventanas fijadas	取消窗口置顶
-Editar configuración…	编辑配置…
-Recargar configuración	重新加载配置
-{APP_NAME} está listo	{APP_NAME} 已就绪
-Descargado: {name}	已下载：{name}
-Enlace copiado sin rastreo	已复制去除跟踪的链接
-No pude abrir el registro	无法打开日志
-Ajustes exportados	设置已导出
-No pude exportar los ajustes	无法导出设置
-No pude guardar los ajustes: se perderán al cerrar Kyse	无法保存设置：关闭 Kyse 后将丢失
-winget no pudo buscar versiones nuevas. ¿Hay conexión?	winget 无法查找新版本。网络是否已连接？
-Ajustes importados	设置已导入
-Ese archivo no es una configuración de Kyse	该文件不是 Kyse 配置
-Ajustes de fábrica	默认设置
-No pude abrir la carpeta	无法打开文件夹
-Aún no hay nada que recolocar con estas pantallas	这些屏幕还没有可重新排列的内容
-Las ventanas ya estaban en su sitio	窗口已在原位
-1 ventana recolocada	已重新排列 1 个窗口
-{n} ventanas recolocadas	已重新排列 {n} 个窗口
-«{}» borrada	已删除“{}”
-Ya no se comparte con el móvil	已停止与手机共享
-Mayúsculas activadas	Caps Lock 已开启
-Mayúsculas desactivadas	Caps Lock 已关闭
-Bloq Num activado	Num Lock 已开启
-Bloq Num desactivado	Num Lock 已关闭
-1 ventana vuelve a su sitio	1 个窗口已归位
-{n} ventanas vuelven a su sitio	{n} 个窗口已归位
-Se dejó de compartir: nadie descargó nada en un rato	共享已结束：有一段时间没有人下载
-Cargando: {p} %	正在充电：{p}%
-Con batería: {p} %, quedan {}	使用电池：{p}%，剩余 {}
-Con batería: {p} %	使用电池：{p}%
-Batería baja: {p} %. Enchufa el portátil	电量低：{p}%。请连接电源
-Mantener despierto: terminó el tiempo	保持唤醒：时间到
-Despierto mientras {name} esté abierto	{name} 打开期间保持唤醒
-Sonido por {name}	声音输出到 {name}
-Modo claro	浅色模式
-Modo oscuro	深色模式
-Perfil {name}	{name}模式
-Perfil {name} quitado	{name}模式已关闭
-No hay ninguna distribución «{name}»	没有名为“{name}”的布局
-Se borra el perfil «{}».	将删除情景模式“{}”。
-Cambiar el nombre a	重命名为
-Crear el perfil	创建情景模式
-Cambiar el nombre	重命名
-Cambiar el icono	更改图标
-Pasa al siguiente	切换到下一个
-Quitar «{}»	移除“{}”
-Lo hace ahora	立即执行
-Se quitan {n} funciones: {list}.\n\nSus ajustes se guardan y puedes volver a instalarlas cuando quieras. ¿Seguir?	将移除 {n} 个功能：{list}。\n\n它们的设置会保留，你可以随时重新安装。要继续吗？
-Lista «{}»	“{}”清单
-Lista «{}» en uso	正在使用“{}”清单
-«{}»: las ventanas ya estaban así	“{}”：窗口已是这样排列
-«{}»: 1 ventana colocada	“{}”：已排列 1 个窗口
-«{}»: {n} ventanas colocadas	“{}”：已排列 {n} 个窗口
- ({missing} sin abrir)	（{missing} 个未打开）
-Configuración recargada	配置已重新加载
-Vista previa	预览
-Elige qué carpeta analizar	选择要分析的文件夹
-El archivo tiene un error: sigue la configuración de antes	文件有错误：保留之前的配置
-No pude cambiar el inicio con Windows	无法更改随 Windows 启动
-Mantener despierto: activado	保持唤醒：已开启
-Despierto durante {}	保持唤醒 {}
-Mantener despierto: desactivado	保持唤醒：已关闭
-Temporizador parado	计时器已停止
-TranslucentTB está abierto: cierra uno de los dos	TranslucentTB 正在运行：请关闭其中一个
-Cerrando {name}	正在关闭 {name}
-{name} corre como administrador	{name} 以管理员身份运行
-{name}: siempre encima	{name}：始终置顶
-{name}: ya no está fijada	{name}：已取消置顶
-1 ventana soltada	已取消 1 个窗口置顶
-{n} ventanas soltadas	已取消 {n} 个窗口置顶
-Soltar ventanas fijadas ({n})	取消窗口置顶（{n}）
-{} ya lo usa otra app: cámbialo en Ajustes › Atajos	{} 已被其他应用使用：请在“设置 › 快捷键”中更改
-{} atajos ya los usa otra app: cámbialos en Ajustes › Atajos	{} 个快捷键已被其他应用使用：请在“设置 › 快捷键”中更改
-No pude cambiar la barra de tareas	无法更改任务栏
-Reanudar {APP_NAME}	恢复 {APP_NAME}
-{APP_NAME} (en pausa)	{APP_NAME}（已暂停）
-{APP_NAME} vuelve a funcionar	{APP_NAME} 已恢复运行
-El historial no está disponible	历史记录不可用
-Selecciona archivos en el Explorador	在文件资源管理器中选择文件
-Copiada a las {}, {size}	复制于 {}，{size}
-{chars} caracteres en {lines} líneas	{chars} 个字符，{lines} 行
-{chars} caracteres	{chars} 个字符
-No pude leer los procesos	无法读取进程
+Today	今天
+≈ ${} at API prices	按 API 价格约 ${}
+working · {}	工作中 · {}
+(no text in the area)	（该区域没有文字）
+No changes since you started watching	自开始监视以来没有变化
+Mark a part of the screen (a progress bar, a score…)	框选屏幕的一部分（进度条、比分…）
+and the island tells you when what it says changes	当其中的文字变化时，灵动岛会提醒你
+Another area	其他区域
+Choose area	选择区域
+Stop watching	停止监视
+Kyse is paused\nOpen the panel to resume it	Kyse 已暂停\n打开面板以恢复
+Kyse Settings	Kyse 设置
+Kyse Settings\nKeep awake: on	Kyse 设置\n保持唤醒：已开启
+Kyse Settings\nKeep awake: {left} left	Kyse 设置\n保持唤醒：剩余 {left}
+On now: choose to turn it off	已启用：选择以关闭
+Use this profile	使用此情景模式
+{} profile	{}模式
+Quick action	快速操作
+On: choose to turn it off	已开启：选择以关闭
+Off: choose to turn it on	已关闭：选择以开启
+Open Settings	打开设置
+All the options	所有选项
+Everything works again as before	一切恢复如常
+Turns everything off without closing the app	关闭所有功能而不退出应用
+Analyze	分析
+Another folder…	其他文件夹…
+Up	向上
+Update all	全部更新
+Search	查找
+Update	更新
+My folders	我的文件夹
+Move this copy to the recycle bin	将此副本移到回收站
+More details	更多详情
+Keep	保留
+To the recycle bin	移到回收站
+Move to the recycle bin	移到回收站
+selected	已选中
+not selected	未选中
+Selected: {} in {count} categories	已选：{}，共 {count} 类
+Analyze {}	分析 {}
+Disk map	磁盘地图
+Each block is as big as what it takes up	方块大小表示占用空间
+folder	文件夹
+file	文件
+opens at startup	开机启动
+doesn't open	不启动
+on	开
+off	关
+{count} apps with a new version	{count} 个应用有新版本
+{}: {} to {}	{}：{} 更新到 {}
+{groups} groups of repeated files, {} to spare	{groups} 组重复文件，可释放 {}
+{count} copies of {}	{count} 份 {}
+{count} apps installed	已安装 {count} 个应用
+{app} left {count} items behind, {}	{app} 留下 {count} 项残留，{}
+{} performance optimize	{} 性能 优化
+{} clean delete cache	{} 清理 删除 缓存
+{} uninstall remove	{} 卸载 移除
+{} {} health	{} {} 健康
+You can keep using the PC in the meantime	期间你可以继续使用电脑
+Select what you want to delete	选择要删除的内容
+Nothing is deleted until you press Clean	在你点击“清理”之前不会删除任何内容
+size unknown	大小未知
+Selected: {total}	已选：{total}
+1 category. Anything in use is skipped	1 个类别。正在使用的会跳过
+{count} categories. Anything in use is skipped	{count} 个类别。正在使用的会跳过
+File	文件
+You can keep using the PC; some apps will ask for permission	你可以继续使用电脑；部分应用会请求权限
+Looking for new versions…	正在查找新版本…
+With winget, the Windows app manager	通过 Windows 的应用管理器 winget
+Everything is up to date	全部为最新
+No winget app has a new version	没有 winget 应用有新版本
+1 app has a new version	1 个应用有新版本
+{count} apps have a new version	{count} 个应用有新版本
+They update without windows; some will ask for permission	更新时没有窗口；部分会请求权限
+Find repeated files	查找重复文件
+No repeated files	没有重复文件
+{} to spare in {groups} groups	可释放 {}，共 {groups} 组
+Takes a few seconds	需要几秒钟
+Disks, battery and temperatures	磁盘、电池和温度
+“More details” asks for permission to read disk wear and temperature	“更多详情”会请求权限以读取磁盘损耗和温度
+Follow the steps in the app's uninstaller	请按照应用卸载程序的步骤操作
+When it's done, Kyse looks for the folders left behind and shows them to you	完成后，Kyse 会查找残留文件夹并显示给你
+{app} left nothing behind	{app} 没有留下任何内容
+No folders or registry keys	没有文件夹或注册表项
+{app} left {count} items behind ({})	{app} 留下 {count} 项残留（{}）
+Folders go to the recycle bin; registry keys are saved to a .reg file first	文件夹会移到回收站；注册表项会先保存为 .reg 文件
+Unknown	未知
+Empty|folder	空
+{} free of {}	可用 {}，共 {}
+Media player	媒体播放器
+Search what you copied…	搜索复制过的内容…
+Find a program…	查找程序…
+Programs using it…	正在使用它的程序…
+What to do with the text…	对文本做什么…
+Find a layout or type a new name…	查找布局或输入新名称…
+New name: photo #, trip *, IMG>Beach…	新名称：照片 #、旅行 *、IMG>海滩…
+When? Choose or type a program…	何时？选择或输入程序…
+Type the text…	输入文本…
+What does this profile do? Choose, or type what to open or say…	这个情景模式做什么？选择，或输入要打开或提示的内容…
+Profile name…	情景模式名称…
+What should I do? Choose, or type what to open or say…	要做什么？选择，或输入要打开或提示的内容…
+Enter: do it   Esc: close	Enter：执行   Esc：关闭
+Enter: paste   Ctrl+P: pin   Del: delete	Enter：粘贴   Ctrl+P：固定   Del：删除
+Enter: force the program to close   Esc: exit	Enter：强制关闭程序   Esc：退出
+Enter: force it to close to release the file   Esc: exit	Enter：强制关闭以释放文件   Esc：退出
+Enter: arrange the windows   Del: delete   Esc: close	Enter：排列窗口   Del：删除   Esc：关闭
+# number   * current name   old>new changes a part   Enter: apply	# 编号   * 当前名称   旧>新 替换部分   Enter：应用
+New rule, 1 of 2: when   Enter: choose   Esc: cancel	新建规则，1/2：何时   Enter：选择   Esc：取消
+Enter: do it   Esc: cancel	Enter：执行   Esc：取消
+Enter: add or remove   Esc: done	Enter：添加或移除   Esc：完成
+Enter: save   Esc: cancel	Enter：保存   Esc：取消
+What to do then   Enter: save the rule   Esc: cancel	然后做什么   Enter：保存规则   Esc：取消
+Nothing matches	没有匹配项
+You haven't copied any text yet (or nothing matches)	你还没有复制文本（或没有匹配项）
+No program matches	没有匹配的程序
+There are none yet: type a name to save how they are now	还没有布局：输入名称以保存当前布局
+There are no files	没有文件
+Type something and press Enter	输入内容并按 Enter
+…and the screen on	…并且屏幕常亮
+Transform text	转换文本
+Show what's playing	显示正在播放
+Show the volume when it changes	更改音量时显示
+Scroll over the island: volume (Ctrl: brightness)	在灵动岛上滚动：音量（Ctrl：亮度）
+Caps Lock and Num Lock alerts	提醒 Caps Lock 和 Num Lock
+Settings…	设置…
+Pause {APP_NAME}	暂停 {APP_NAME}
+Unpin windows	取消窗口置顶
+Edit configuration…	编辑配置…
+Reload configuration	重新加载配置
+{APP_NAME} is ready	{APP_NAME} 已就绪
+Downloaded: {name}	已下载：{name}
+Link copied without tracking	已复制去除跟踪的链接
+Couldn't open the log	无法打开日志
+Settings exported	设置已导出
+Couldn't export the settings	无法导出设置
+Couldn't save the settings: they will be lost when Kyse closes	无法保存设置：关闭 Kyse 后将丢失
+winget couldn't look for new versions. Are you online?	winget 无法查找新版本。网络是否已连接？
+Settings imported	设置已导入
+That file isn't a Kyse configuration	该文件不是 Kyse 配置
+Default settings	默认设置
+Couldn't open the folder	无法打开文件夹
+There's nothing to rearrange with these screens yet	这些屏幕还没有可重新排列的内容
+The windows were already in place	窗口已在原位
+1 window rearranged	已重新排列 1 个窗口
+{n} windows rearranged	已重新排列 {n} 个窗口
+“{}” deleted	已删除“{}”
+No longer shared with your phone	已停止与手机共享
+Caps Lock on	Caps Lock 已开启
+Caps Lock off	Caps Lock 已关闭
+Num Lock on	Num Lock 已开启
+Num Lock off	Num Lock 已关闭
+1 window back in place	1 个窗口已归位
+{n} windows back in place	{n} 个窗口已归位
+Sharing stopped: nobody downloaded anything for a while	共享已结束：有一段时间没有人下载
+Charging: {p}%	正在充电：{p}%
+On battery: {p}%, {} left	使用电池：{p}%，剩余 {}
+On battery: {p}%	使用电池：{p}%
+Low battery: {p}%. Plug in the laptop	电量低：{p}%。请连接电源
+Keep awake: time's up	保持唤醒：时间到
+Awake while {name} is open	{name} 打开期间保持唤醒
+Sound through {name}	声音输出到 {name}
+Light mode	浅色模式
+Dark mode	深色模式
+{name} profile	{name}模式
+{name} profile off	{name}模式已关闭
+There's no layout called “{name}”	没有名为“{name}”的布局
+The “{}” profile will be deleted.	将删除情景模式“{}”。
+Rename to	重命名为
+Create the profile	创建情景模式
+Rename	重命名
+Change the icon	更改图标
+Goes to the next one	切换到下一个
+Remove “{}”	移除“{}”
+Does it now	立即执行
+{n} features will be removed: {list}.\n\nTheir settings are kept and you can install them again whenever you want. Continue?	将移除 {n} 个功能：{list}。\n\n它们的设置会保留，你可以随时重新安装。要继续吗？
+“{}” list	“{}”清单
+“{}” list in use	正在使用“{}”清单
+“{}”: the windows were already like that	“{}”：窗口已是这样排列
+“{}”: 1 window arranged	“{}”：已排列 1 个窗口
+“{}”: {n} windows arranged	“{}”：已排列 {n} 个窗口
+ ({missing} not open)	（{missing} 个未打开）
+Configuration reloaded	配置已重新加载
+Preview	预览
+Choose which folder to analyze	选择要分析的文件夹
+The file has an error: keeping the previous configuration	文件有错误：保留之前的配置
+Couldn't change starting with Windows	无法更改随 Windows 启动
+Keep awake: on	保持唤醒：已开启
+Awake for {}	保持唤醒 {}
+Keep awake: off	保持唤醒：已关闭
+Timer stopped	计时器已停止
+TranslucentTB is open: close one of the two	TranslucentTB 正在运行：请关闭其中一个
+Closing {name}	正在关闭 {name}
+{name} runs as administrator	{name} 以管理员身份运行
+{name}: always on top	{name}：始终置顶
+{name}: no longer pinned	{name}：已取消置顶
+1 window unpinned	已取消 1 个窗口置顶
+{n} windows unpinned	已取消 {n} 个窗口置顶
+Unpin windows ({n})	取消窗口置顶（{n}）
+Another app already uses {}: change it in Settings › Shortcuts	{} 已被其他应用使用：请在“设置 › 快捷键”中更改
+Other apps already use {} shortcuts: change them in Settings › Shortcuts	{} 个快捷键已被其他应用使用：请在“设置 › 快捷键”中更改
+Couldn't change the taskbar	无法更改任务栏
+Resume {APP_NAME}	恢复 {APP_NAME}
+{APP_NAME} (paused)	{APP_NAME}（已暂停）
+{APP_NAME} is working again	{APP_NAME} 已恢复运行
+The history isn't available	历史记录不可用
+Select files in File Explorer	在文件资源管理器中选择文件
+Copied at {}, {size}	复制于 {}，{size}
+{chars} characters in {lines} lines	{chars} 个字符，{lines} 行
+{chars} characters	{chars} 个字符
+Couldn't read the processes	无法读取进程
 {} (PID {}){memory}	{}（PID {}）{memory}
-{title}, hasta las {}	{title}，到 {}
-{title}, en {minutes} min	{title}，{minutes} 分钟后
-{title}, a las {}	{title}，{}
+{title}, until {}	{title}，到 {}
+{title}, in {minutes} min	{title}，{minutes} 分钟后
+{title}, at {}	{title}，{}
 {} {minutes} min	{} {minutes} 分钟
-{}: faltan {} min	{}：剩余 {} 分钟
-(sin texto)	（无文字）
-Cambió la zona vigilada: {shown}	监视的区域已变化：{shown}
-Copia primero la dirección iCal del calendario	请先复制日历的 iCal 地址
-Calendario conectado	日历已连接
-Selecciona texto primero	请先选择文本
-Selecciona un archivo en el Explorador	在文件资源管理器中选择一个文件
-{} elementos	{} 项
-No pude ver quién usa {what}	无法查看谁在使用 {what}
-Ningún programa está usando {what}	没有程序在使用 {what}
-Servicio de Windows	Windows 服务
-Programa	程序
-{kind} (PID {}) usando {what}	{kind}（PID {}）正在使用 {what}
-{name} cerrado	已关闭 {name}
-No pude cerrar {name}	无法关闭 {name}
-{} no se puede usar: lo tiene otra app o no es válido	{} 无法使用：已被其他应用占用或无效
-Está mal escrita: {err}	内容有误：{err}
-{} ({} de {total})	{}（{}/{total}）
-No pude crear la función	无法创建功能
-«{name}» importada	已导入“{name}”
-No la puedo importar: {err}	无法导入：{err}
-No pude añadir los ejemplos	无法添加示例
-No pude abrir el archivo	无法打开文件
-Copia guardada: mándala a quien quieras	副本已保存：可以发给任何人
-No pude guardar la copia	无法保存副本
-No pude abrir la configuración	无法打开配置
-Poner el perfil {}	使用{}模式
-Mientras dure	持续期间
-Ventanas como en «{}»	窗口布局“{}”
-Función propia	自定义功能
-Con este programa abierto:	打开此程序时：
-También vale time:22:00-07:00, battery<30, screens:2, network:<nombre> o usb:<nombre>	也可输入 time:22:00-07:00、battery<30、screens:2、network:<名称> 或 usb:<名称>
-Abrir o avisar:	打开或提示：
-Un enlace, un programa o una ruta se abre; cualquier otro texto sale como aviso	链接、程序或路径会被打开；其他文本会显示为提醒
-Regla quitada: no le quedaba nada que hacer	规则已移除：没有剩余操作
-Regla guardada	规则已保存
-Guardar cómo están ahora como	将当前布局保存为
-Si ya hay una con ese nombre, se cambia	如果已有同名布局，将被替换
-{} ventanas: {}	{} 个窗口：{}
-«{}» guardada con {} ventanas	已保存“{}”，共 {} 个窗口
-1 nombre cambiado	已更改 1 个名称
-{n} nombres cambiados	已更改 {n} 个名称
-Activa «Pasar al móvil» en Ajustes	请在设置中启用“发送到手机”
-No pude abrir la nota	无法打开笔记
-Pomodoro: {} min de trabajo	番茄钟：工作 {} 分钟
-Temporizador: {}	计时器：{}
-Temporizador: se acabó el tiempo	计时器：时间到
-Descanso de {} min	休息 {} 分钟
-A trabajar: pomodoro {} de {} min	开始工作：第 {} 个番茄钟，{} 分钟
-Descanso	休息
-la app	该应用
-Mantén {} para cerrar {name}	按住 {} 关闭 {name}
-Micrófono silenciado	麦克风已静音
-Micrófono activado	麦克风已开启
-No encuentro un micrófono	找不到麦克风
-Solo hay una salida de audio	只有一个音频输出
-No pude cambiar la salida de audio	无法切换音频输出
-No pude cambiar el tema	无法更改主题
-Iconos del escritorio visibles	桌面图标已显示
-Iconos del escritorio ocultos	桌面图标已隐藏
-No encuentro el escritorio	找不到桌面
-Activa primero la ventana que quieres recortar	请先激活要裁剪的窗口
-Resaltar clics activado	突出显示点击：已开启
-Resaltar clics desactivado	突出显示点击：已关闭
-No pude copiar al portapapeles	无法复制到剪贴板
-No encontré texto en esa zona	该区域没有找到文字
-Texto copiado ({n} caracteres)	已复制文字（{n} 个字符）
-{text} copiado	已复制 {text}
-Vigilando la zona: te aviso cuando cambie	正在监视该区域：变化时会提醒你
-Captura en el estante: arrástrala donde quieras	截图已放到文件架：可拖到任何位置
-Captura guardada en Imágenes › Capturas de Kyse	截图已保存到 图片 › Kyse 截图
-No pude guardar la captura	无法保存截图
-{text} px copiado	已复制 {text} px
-Recorte fijado. Doble clic trae la ventana original	裁剪已固定。双击可返回原窗口
-Modo limpieza terminado	清洁模式已结束
-{name}: queda {level} % de batería	{name}：剩余电量 {level}%
-Imagen de {} × {}	图片，{} × {}
-Accesorio	配件
-sin proyecto	无项目
-Dispositivo de audio	音频设备
-Con auriculares puestos	戴上耳机时
-Con cable o Bluetooth, al ser la salida de audio	有线或蓝牙耳机，作为音频输出时
-Con un juego o vídeo a pantalla completa	全屏游戏或视频时
-Mientras tape toda la pantalla	占满整个屏幕期间
-Por la noche	夜晚
-De {from} a {to}	{from} 到 {to}
-En horario de trabajo	工作时间
-Con dos pantallas	使用两个屏幕时
-Al conectar la segunda	连接第二个屏幕时
-Con una memoria USB conectada	连接 U 盘时
-También un disco externo	也包括外接硬盘
-Al volver tras 10 minutos fuera	离开 10 分钟后返回时
-En cuanto tocas el ratón o el teclado	一碰鼠标或键盘就触发
-Tras 10 minutos sin tocar el PC	10 分钟未操作电脑后
-Hasta que vuelvas	直到你回来
-Con la batería por debajo del 20 %	电量低于 20% 时
-Sin el cargador	未接充电器时
-Con el cargador enchufado	接通充电器时
-En la red «{name}»	连接“{name}”网络时
-Conectada ahora	当前已连接
-Con {name} abierto	打开 {name} 时
-Está abierto ahora	当前已打开
-Con «{name}» conectado	连接“{name}”时
-Conectado ahora	当前已连接
-No molestar mientras dure	期间请勿打扰
-Silenciar el sonido	静音
-Vuelve como estaba al acabar	结束后恢复原样
-Mantener despierto el PC	保持电脑唤醒
-Sin transparencias ni animaciones	无透明效果和动画
-Para que el PC vaya más suelto mientras dure	让电脑在此期间更流畅
-Esconder la isla	隐藏灵动岛
-Esconder el Dock	隐藏 Dock
-Barra de tareas normal	普通任务栏
-Sin transparencia mientras dure	期间不透明
-Volumen al 30 %	音量 30%
-Una vez, al empezar	一次，在开始时
-Volumen al 60 %	音量 60%
-Abrir {name}	打开 {name}
-Cambia el patrón para seguir	更改模式以继续
-Intro: cambiar el nombre	Enter：重命名
-Intro: cambiar el nombre a los {n}	Enter：重命名全部 {n} 个
-La extensión no cambia; para volver atrás, aplica otro patrón	扩展名不变；要还原，请应用另一个模式
-Antes: {old}	原名：{old}
-Sin cambios	没有更改
-No pude cambiar el nombre: {e}	无法重命名：{e}
-ya existe {}	{} 已存在
-{} en {} min	{}，{} 分钟后
-Empieza: {}	开始：{}
-Ahora, hasta las {}	现在，到 {}
-Hoy {range}	今天 {range}
-Mañana {range}	明天 {range}
-Lun	周一
-Mar	周二
-Mié	周三
-Jue	周四
-Vie	周五
-Sáb	周六
-Dom	周日
-Reunión	会议
-Capturas de Kyse	Kyse 截图
-crear {}	创建 {}
-captura vacía	空截图
-Captura {:04}-{:02}-{:02} {:02}.{:02}.{:02}	截图 {:04}-{:02}-{:02} {:02}.{:02}.{:02}
-guardar {}	保存 {}
-Modo limpieza: teclado y ratón bloqueados.\nQuedan {left} s. Para salir antes, mantén pulsados los dos Ctrl.	清洁模式：键盘和鼠标已锁定。\n剩余 {left} 秒。要提前退出，请同时按住两个 Ctrl 键。
-Configuración de Kyse	Kyse 配置
-Todos los archivos	所有文件
-escribir {path}	写入 {path}
-leer {path}	读取 {path}
-Restablecer {APP_NAME}	重置 {APP_NAME}
-Recorte	裁剪
-Recorte de {text}	{text} 的裁剪
-La ventana ya no está abierta	该窗口已关闭
-La zona no está sobre la ventana activa	该区域不在当前窗口上
-el archivo es demasiado grande	文件太大
-no encuentro la función «{name}»	找不到功能“{name}”
-«{name}» se llama a sí misma	“{name}”调用了自身
-no pude leer el archivo	无法读取文件
-escribir {id}	写入 {id}
-Mi función	我的功能
-Importar una función	导入功能
-Funciones de Kyse	Kyse 功能
-\nAtajo: {}.	\n快捷键：{}。
-\nUsa otras funciones, que también tendrás que tener: {}.	\n它使用了你也需要的其他功能：{}。
-\n\nPodrá hacer en tu PC lo mismo que tú: impórtala solo si te fías de quien la hizo. Este es su código:\n\n	\n\n它可以在你的电脑上做你能做的任何事：仅在信任作者时导入。这是它的代码：\n\n
-\n\n(No cabe entero: son {} líneas. Mira el archivo antes de aceptar.)	\n\n（无法完整显示：共 {} 行。接受前请查看文件。）
-\n\n¿Importarla?	\n\n要导入吗？
-{}: hecho, sin resultado	{}：完成，无结果
-{}: copiado	{}：已复制
-no pude abrirlo	无法打开
-No hay texto en el portapapeles	剪贴板中没有文本
-no pude preparar el guion ({e})	无法准备脚本（{e}）
-no encuentro {}: ¿está instalado?	找不到 {}：是否已安装？
-tardaba más de {} s y lo paré	运行超过 {} 秒，已停止
-el guion falló	脚本失败
+{}: {} min left	{}：剩余 {} 分钟
+(no text)	（无文字）
+The watched area changed: {shown}	监视的区域已变化：{shown}
+Copy the calendar's iCal address first	请先复制日历的 iCal 地址
+Calendar connected	日历已连接
+Select some text first	请先选择文本
+Select a file in File Explorer	在文件资源管理器中选择一个文件
+{} items	{} 项
+Couldn't see who's using {what}	无法查看谁在使用 {what}
+No program is using {what}	没有程序在使用 {what}
+Windows service	Windows 服务
+Program	程序
+{kind} (PID {}) using {what}	{kind}（PID {}）正在使用 {what}
+{name} closed	已关闭 {name}
+Couldn't close {name}	无法关闭 {name}
+{} can't be used: another app has it or it isn't valid	{} 无法使用：已被其他应用占用或无效
+There's a mistake in it: {err}	内容有误：{err}
+{} ({} of {total})	{}（{}/{total}）
+Couldn't create the function	无法创建功能
+“{name}” imported	已导入“{name}”
+I can't import it: {err}	无法导入：{err}
+Couldn't add the examples	无法添加示例
+Couldn't open the file	无法打开文件
+Copy saved: send it to anyone you like	副本已保存：可以发给任何人
+Couldn't save the copy	无法保存副本
+Couldn't open the configuration	无法打开配置
+Use the {} profile	使用{}模式
+While it lasts	持续期间
+Windows as in “{}”	窗口布局“{}”
+Custom function	自定义功能
+With this program open:	打开此程序时：
+You can also type time:22:00-07:00, battery<30, screens:2, network:<name> or usb:<name>	也可输入 time:22:00-07:00、battery<30、screens:2、network:<名称> 或 usb:<名称>
+Open or say:	打开或提示：
+A link, program or path is opened; any other text appears as an alert	链接、程序或路径会被打开；其他文本会显示为提醒
+Rule removed: it had nothing left to do	规则已移除：没有剩余操作
+Rule saved	规则已保存
+Save how they are now as	将当前布局保存为
+If there's already one with that name, it's replaced	如果已有同名布局，将被替换
+{} windows: {}	{} 个窗口：{}
+“{}” saved with {} windows	已保存“{}”，共 {} 个窗口
+1 name changed	已更改 1 个名称
+{n} names changed	已更改 {n} 个名称
+Turn on “Send to phone” in Settings	请在设置中启用“发送到手机”
+Couldn't open the note	无法打开笔记
+Pomodoro: {} min of work	番茄钟：工作 {} 分钟
+Timer: {}	计时器：{}
+Timer: time's up	计时器：时间到
+{} min break	休息 {} 分钟
+Back to work: pomodoro {} of {} min	开始工作：第 {} 个番茄钟，{} 分钟
+Break	休息
+the app	该应用
+Hold {} to close {name}	按住 {} 关闭 {name}
+Microphone muted	麦克风已静音
+Microphone on	麦克风已开启
+I can't find a microphone	找不到麦克风
+There's only one audio output	只有一个音频输出
+Couldn't change the audio output	无法切换音频输出
+Couldn't change the theme	无法更改主题
+Desktop icons visible	桌面图标已显示
+Desktop icons hidden	桌面图标已隐藏
+I can't find the desktop	找不到桌面
+First activate the window you want to crop	请先激活要裁剪的窗口
+Highlight clicks on	突出显示点击：已开启
+Highlight clicks off	突出显示点击：已关闭
+Couldn't copy to the clipboard	无法复制到剪贴板
+I found no text in that area	该区域没有找到文字
+Text copied ({n} characters)	已复制文字（{n} 个字符）
+{text} copied	已复制 {text}
+Watching the area: I'll tell you when it changes	正在监视该区域：变化时会提醒你
+Capture on the shelf: drag it wherever you want	截图已放到文件架：可拖到任何位置
+Capture saved in Pictures › Kyse Captures	截图已保存到 图片 › Kyse 截图
+Couldn't save the capture	无法保存截图
+{text} px copied	已复制 {text} px
+Crop pinned. Double-click brings the original window	裁剪已固定。双击可返回原窗口
+Cleaning mode finished	清洁模式已结束
+{name}: {level}% battery left	{name}：剩余电量 {level}%
+Image, {} × {}	图片，{} × {}
+Accessory	配件
+no project	无项目
+Audio device	音频设备
+With headphones on	戴上耳机时
+Wired or Bluetooth, when they're the audio output	有线或蓝牙耳机，作为音频输出时
+With a full-screen game or video	全屏游戏或视频时
+While it covers the whole screen	占满整个屏幕期间
+At night	夜晚
+From {from} to {to}	{from} 到 {to}
+During work hours	工作时间
+With two screens	使用两个屏幕时
+When you connect the second one	连接第二个屏幕时
+With a USB drive connected	连接 U 盘时
+Also an external disk	也包括外接硬盘
+When you come back after 10 minutes away	离开 10 分钟后返回时
+As soon as you touch the mouse or keyboard	一碰鼠标或键盘就触发
+After 10 minutes without touching the PC	10 分钟未操作电脑后
+Until you come back	直到你回来
+With the battery below 20%	电量低于 20% 时
+Without the charger	未接充电器时
+With the charger plugged in	接通充电器时
+On the “{name}” network	连接“{name}”网络时
+Connected now	当前已连接
+With {name} open	打开 {name} 时
+It's open now	当前已打开
+With “{name}” connected	连接“{name}”时
+Connected now|USB device	当前已连接
+Do not disturb while it lasts	期间请勿打扰
+Mute the sound	静音
+Goes back to how it was at the end	结束后恢复原样
+Keep the PC awake	保持电脑唤醒
+No transparency or animations	无透明效果和动画
+So the PC runs more smoothly while it lasts	让电脑在此期间更流畅
+Hide the island	隐藏灵动岛
+Hide the Dock	隐藏 Dock
+Normal taskbar	普通任务栏
+No transparency while it lasts	期间不透明
+Volume at 30%	音量 30%
+Once, at the start	一次，在开始时
+Volume at 60%	音量 60%
+Open {name}	打开 {name}
+Change the pattern to continue	更改模式以继续
+Enter: rename	Enter：重命名
+Enter: rename all {n}	Enter：重命名全部 {n} 个
+The extension doesn't change; to go back, apply another pattern	扩展名不变；要还原，请应用另一个模式
+Before: {old}	原名：{old}
+No changes	没有更改
+Couldn't rename: {e}	无法重命名：{e}
+{} already exists	{} 已存在
+{} in {} min	{}，{} 分钟后
+Starts: {}	开始：{}
+Now, until {}	现在，到 {}
+Today {range}	今天 {range}
+Tomorrow {range}	明天 {range}
+Mon	周一
+Tue	周二
+Wed	周三
+Thu	周四
+Fri	周五
+Sat	周六
+Sun	周日
+Meeting	会议
+Kyse Captures	Kyse 截图
+create {}	创建 {}
+empty capture	空截图
+Capture {:04}-{:02}-{:02} {:02}.{:02}.{:02}	截图 {:04}-{:02}-{:02} {:02}.{:02}.{:02}
+save {}	保存 {}
+Cleaning mode: keyboard and mouse locked.\n{left} s left. To leave early, hold down both Ctrl keys.	清洁模式：键盘和鼠标已锁定。\n剩余 {left} 秒。要提前退出，请同时按住两个 Ctrl 键。
+Kyse configuration	Kyse 配置
+All files	所有文件
+write {path}	写入 {path}
+read {path}	读取 {path}
+Reset {APP_NAME}	重置 {APP_NAME}
+Crop	裁剪
+Crop of {text}	{text} 的裁剪
+The window is no longer open	该窗口已关闭
+The area isn't over the active window	该区域不在当前窗口上
+the file is too large	文件太大
+I can't find the function “{name}”	找不到功能“{name}”
+“{name}” calls itself	“{name}”调用了自身
+couldn't read the file	无法读取文件
+write {id}	写入 {id}
+My function	我的功能
+Import a function	导入功能
+Kyse functions	Kyse 功能
+\nShortcut: {}.	\n快捷键：{}。
+\nIt uses other functions you'll also need: {}.	\n它使用了你也需要的其他功能：{}。
+\n\nIt will be able to do anything on your PC that you can: import it only if you trust who made it. This is its code:\n\n	\n\n它可以在你的电脑上做你能做的任何事：仅在信任作者时导入。这是它的代码：\n\n
+\n\n(It doesn't fit: it has {} lines. Look at the file before accepting.)	\n\n（无法完整显示：共 {} 行。接受前请查看文件。）
+\n\nImport it?	\n\n要导入吗？
+{}: done, no result	{}：完成，无结果
+{}: copied	{}：已复制
+couldn't open it	无法打开
+There's no text in the clipboard	剪贴板中没有文本
+couldn't prepare the script ({e})	无法准备脚本（{e}）
+I can't find {}: is it installed?	找不到 {}：是否已安装？
+it was taking more than {} s, so I stopped it	运行超过 {} 秒，已停止
+the script failed	脚本失败
 {h} h	{h} 小时
 {h} h {m} min	{h} 小时 {m} 分钟
-la copia de administrador no dejó resultado	管理员副本没有返回结果
-Archivos temporales	临时文件
-Papelera de reciclaje	回收站
-Caché de Google Chrome	Google Chrome 缓存
-Caché de Microsoft Edge	Microsoft Edge 缓存
-Caché de Brave	Brave 缓存
-Caché de Firefox	Firefox 缓存
-Caché de sombreadores	着色器缓存
-Caché de miniaturas	缩略图缓存
-Informes de errores	错误报告
-Temporales de Windows	Windows 临时文件
-Descargas de Windows Update	Windows 更新下载
-Optimización de distribución	传递优化
-Volcados de memoria del sistema	系统内存转储
-Componentes de Windows antiguos	旧的 Windows 组件
-Los de tu usuario que llevan más de un día	你的用户超过一天的临时文件
-Lo que ya borraste. Después no se puede recuperar	你已删除的内容。之后无法恢复
-Imágenes y código de webs guardados. No toca historial, cookies ni contraseñas	保存的网站图片和代码。不影响历史、Cookie 和密码
-Imágenes y código de webs guardados. No toca historial ni contraseñas	保存的网站图片和代码。不影响历史和密码
-De DirectX y la tarjeta gráfica; los juegos los rehacen la primera vez	来自 DirectX 和显卡；游戏首次运行时会重新生成
-Las vistas previas del Explorador; las que esté usando se saltan	文件资源管理器的缩略图；正在使用的会跳过
-Volcados e informes de apps que se cerraron solas	崩溃应用的转储和报告
-Temporales de Windows y de instaladores, de más de un día	Windows 和安装程序超过一天的临时文件
-Actualizaciones ya instaladas; Windows baja otra vez lo que le falte	已安装的更新；Windows 会重新下载所需内容
-Trozos de actualizaciones para compartir con otros PC	用于与其他电脑共享的更新片段
-Informes de pantallazos azules y errores de Windows	蓝屏和 Windows 错误报告
-Versiones viejas de actualizaciones (DISM). Tarda unos minutos	旧版更新（DISM）。需要几分钟
-Unidad extraíble	可移动驱动器
-Disco local	本地磁盘
-Windows no contestó. Prueba otra vez en un momento.	Windows 没有响应。请稍后再试。
-Bien	良好
-Con avisos	有警告
-Mal: copia tus archivos	较差：请备份文件
-Disco duro	机械硬盘
-Disco	磁盘
-{kind} {} de {}	{kind} {}，{}
-, gastado un {w} %	，损耗 {w}%
-, a {t} °C	，{t} °C
-, {h} horas encendido	，通电 {h} 小时
-, sin errores de lectura	，无读取错误
-, {e} errores de lectura	，{e} 个读取错误
-Le caben {} Wh de los {} Wh que traía	可容纳 {} Wh，原始为 {} Wh
-; {c} ciclos de carga	；{c} 次充电循环
-{pct} % de capacidad	{pct}% 容量
-Temperatura	温度
-Temperatura, zona {}	温度，区域 {}
-Muy alta: revisa que no tenga el aire tapado	过高：请检查通风口是否被堵住
-Lo que mide la placa base	主板测得的数值
+the administrator copy left no result	管理员副本没有返回结果
+Temporary files	临时文件
+Recycle bin	回收站
+Google Chrome cache	Google Chrome 缓存
+Microsoft Edge cache	Microsoft Edge 缓存
+Brave cache	Brave 缓存
+Firefox cache	Firefox 缓存
+Shader cache	着色器缓存
+Thumbnail cache	缩略图缓存
+Error reports	错误报告
+Windows temporary files	Windows 临时文件
+Windows Update downloads	Windows 更新下载
+Delivery Optimization	传递优化
+System memory dumps	系统内存转储
+Old Windows components	旧的 Windows 组件
+Your user's, more than a day old	你的用户超过一天的临时文件
+What you already deleted. It can't be recovered afterwards	你已删除的内容。之后无法恢复
+Saved website images and code. Doesn't touch history, cookies or passwords	保存的网站图片和代码。不影响历史、Cookie 和密码
+Saved website images and code. Doesn't touch history or passwords	保存的网站图片和代码。不影响历史和密码
+From DirectX and the graphics card; games rebuild them the first time	来自 DirectX 和显卡；游戏首次运行时会重新生成
+File Explorer previews; the ones in use are skipped	文件资源管理器的缩略图；正在使用的会跳过
+Dumps and reports from apps that crashed	崩溃应用的转储和报告
+Windows and installer temporary files, more than a day old	Windows 和安装程序超过一天的临时文件
+Updates already installed; Windows downloads again whatever it needs	已安装的更新；Windows 会重新下载所需内容
+Pieces of updates to share with other PCs	用于与其他电脑共享的更新片段
+Reports of blue screens and Windows errors	蓝屏和 Windows 错误报告
+Old versions of updates (DISM). Takes a few minutes	旧版更新（DISM）。需要几分钟
+Removable drive	可移动驱动器
+Local disk	本地磁盘
+Windows didn't answer. Try again in a moment.	Windows 没有响应。请稍后再试。
+Good	良好
+With warnings	有警告
+Bad: back up your files	较差：请备份文件
+Hard drive	机械硬盘
+Disk	磁盘
+{kind} {}, {}	{kind} {}，{}
+, {w}% worn	，损耗 {w}%
+, at {t} °C	，{t} °C
+, on for {h} hours	，通电 {h} 小时
+, no read errors	，无读取错误
+, {e} read errors	，{e} 个读取错误
+Holds {} Wh of the {} Wh it came with	可容纳 {} Wh，原始为 {} Wh
+; {c} charge cycles	；{c} 次充电循环
+{pct}% capacity	{pct}% 容量
+Temperature	温度
+Temperature, zone {}	温度，区域 {}
+Very high: check that its air vents aren't blocked	过高：请检查通风口是否被堵住
+What the motherboard measures	主板测得的数值
 {c:.0} °C	{c:.0} °C
-No se pudo abrir PowerShell: {e}	无法打开 PowerShell：{e}
-En Documentos, Descargas, Imágenes, Vídeos, Música y Escritorio	在文档、下载、图片、视频、音乐和桌面中
-Búsqueda parada.	搜索已停止。
-Kyse no manda a la Papelera archivos de Windows ni de programas.	Kyse 不会将 Windows 或程序的文件移到回收站。
-Leyendo el desgaste y la temperatura de los discos…	正在读取磁盘损耗和温度…
-No se leyó: hace falta dar permiso.	未读取：需要授予权限。
-No se pudo: {e}	未成功：{e}
-Quitando los restos…	正在移除残留…
-Análisis parado.	分析已停止。
-Creando el punto de restauración…	正在创建还原点…
-Punto de restauración creado.	还原点已创建。
-Windows no hizo el punto de restauración (solo deja uno al día).	Windows 未创建还原点（每天只允许一个）。
-No se hizo: hace falta dar permiso.	未执行：需要授予权限。
-Liberados {}.	已释放 {}。
-Hecho.	完成。
- {} archivos en uso se dejaron.	 保留了 {} 个正在使用的文件。
-«{}» no se mandó a la Papelera.	“{}”未能移到回收站。
-«{}» está en la Papelera ({}).	“{}”已在回收站（{}）。
-1 app puesta al día.	已更新 1 个应用。
-{d} apps puestas al día.	已更新 {d} 个应用。
-No se pudieron actualizar: {f}. Puede que estén abiertas: ciérralas y vuelve a probar.	无法更新：{f} 个。它们可能已打开：请关闭后重试。
-{d} actualizadas; {f} no se pudieron (quizá estaban abiertas).	已更新 {d} 个；{f} 个失败（可能已打开）。
-En {}	位于 {}
-«{name}» no se mandó a la Papelera.	“{name}”未能移到回收站。
-«{name}» está en la Papelera.	“{name}”已在回收站。
-Este PC no da el desgaste ni la temperatura de sus discos.	此电脑不提供磁盘损耗和温度信息。
-Restos quitados ({removed}). Las carpetas están en la Papelera.	残留已移除（{removed}）。文件夹在回收站中。
-Se quitaron {removed}; {f} no se pudieron (quizá estaban en uso o dijiste que no).	已移除 {removed} 项；{f} 项失败（可能正在使用或你拒绝了）。
-{} carpetas sin permiso no se cuentan (son de Windows u otros usuarios).	{} 个无权限的文件夹未计入（属于 Windows 或其他用户）。
-Nada analizado	尚未分析
-Buscando repetidos… {} archivos vistos	正在查找重复项… 已查看 {} 个文件
-{}, versión {}	{}，版本 {}
-Versión {}	版本 {}
-Preguntando a Windows…	正在向 Windows 查询…
-Leyendo las apps instaladas…	正在读取已安装的应用…
-Desinstalando…	正在卸载…
-Desinstalando {}…	正在卸载 {}…
-{} sigue instalada. Si cancelaste el desinstalador, no pasa nada.	{} 仍然安装着。如果是你取消了卸载，没关系。
-Actualizando…	正在更新…
-Actualizando {}…	正在更新 {}…
-Actualizando {} de {total}: {}…	正在更新 {}/{total}：{}…
-Actualizada a {}	已更新到 {}
-No se pudo actualizar	无法更新
-Limpiando…	正在清理…
-{} está abierto: ciérralo para limpiarlo.	{} 已打开：请关闭后再清理。
-Lo de Windows no se limpió: hace falta dar permiso.	Windows 部分未清理：需要授予权限。
-Lo de Windows no se limpió: {e}	Windows 部分未清理：{e}
-Kyse no manda a la Papelera carpetas de Windows ni de programas.	Kyse 不会将 Windows 或程序的文件夹移到回收站。
-Encendiendo {}…	正在开启 {}…
-Apagando {}…	正在关闭 {}…
-No se cambió: hace falta dar permiso.	未更改：需要授予权限。
-No se pudo cambiar {}.	无法更改 {}。
-Aplicando «{}»…	正在应用“{}”…
-Deshaciendo «{}»…	正在撤销“{}”…
-«{}» no se pudo cambiar del todo.	“{}”未能完全更改。
-«{}» aplicado. Apágalo para dejarlo como antes.	“{}”已应用。关闭即可恢复原样。
-«{}» quedó como estaba.	“{}”已恢复原样。
-La app	该应用
-«Finalizar tarea» en la barra de tareas	任务栏中的“结束任务”
-Clic derecho en una app de la barra para cerrarla aunque no responda	右键点击任务栏中的应用即可关闭，即使它没有响应
-Sin apps en segundo plano	无后台应用
-Las apps de la Tienda no siguen funcionando cuando las cierras	关闭后，应用商店的应用不再继续运行
-Efectos visuales al mínimo	最少视觉效果
-Sin sombras, fundidos ni animaciones de menús y ventanas. Las de Kyse siguen	菜单和窗口没有阴影、淡入淡出和动画。Kyse 的保留
-Plan de alto rendimiento	高性能电源计划
-El procesador baja menos de velocidad. En un portátil gasta más batería	处理器降速更少。笔记本会更耗电
-Sin anuncios ni sugerencias	无广告和建议
-Quita apps sugeridas, consejos de Inicio y el identificador de publicidad	移除推荐应用、“开始”提示和广告 ID
-Menos telemetría	减少遥测
-Windows manda a Microsoft lo mínimo y no guarda tu historial de actividad	Windows 只向 Microsoft 发送最少数据，不保存活动历史
-Sin compartir actualizaciones	不共享更新
-Windows Update no sube trozos de actualizaciones a otros PC por internet	Windows 更新不会通过互联网向其他电脑上传更新片段
-Quitar la hibernación	移除休眠
-Libera hiberfil.sys (varios GB del disco). Se pierde el inicio rápido	释放 hiberfil.sys（数 GB）。将失去快速启动
-No se desinstaló: hace falta dar permiso.	未卸载：需要授予权限。
-No se pudo abrir el desinstalador: {}	无法打开卸载程序：{}
-winget no está instalado (viene con el Instalador de aplicación de la Tienda)	未安装 winget（随应用商店的“应用安装程序”提供）
-{details}      {} de {}	{details}      {} / {}
-1 elemento	1 项
-{n} elementos	{n} 项
-modificado el {date}	修改于 {date}
+Couldn't open PowerShell: {e}	无法打开 PowerShell：{e}
+In Documents, Downloads, Pictures, Videos, Music and Desktop	在文档、下载、图片、视频、音乐和桌面中
+Search stopped.	搜索已停止。
+Kyse doesn't move Windows or program files to the recycle bin.	Kyse 不会将 Windows 或程序的文件移到回收站。
+Reading disk wear and temperature…	正在读取磁盘损耗和温度…
+Not read: permission is needed.	未读取：需要授予权限。
+It didn't work: {e}	未成功：{e}
+Removing the leftovers…	正在移除残留…
+Analysis stopped.	分析已停止。
+Creating the restore point…	正在创建还原点…
+Restore point created.	还原点已创建。
+Windows didn't create the restore point (it only allows one per day).	Windows 未创建还原点（每天只允许一个）。
+Not done: permission is needed.	未执行：需要授予权限。
+Freed {}.	已释放 {}。
+Done.	完成。
+ {} files in use were left alone.	 保留了 {} 个正在使用的文件。
+“{}” wasn't moved to the recycle bin.	“{}”未能移到回收站。
+“{}” is in the recycle bin ({}).	“{}”已在回收站（{}）。
+1 app updated.	已更新 1 个应用。
+{d} apps updated.	已更新 {d} 个应用。
+Couldn't be updated: {f}. They may be open: close them and try again.	无法更新：{f} 个。它们可能已打开：请关闭后重试。
+{d} updated; {f} couldn't be (maybe they were open).	已更新 {d} 个；{f} 个失败（可能已打开）。
+In {}	位于 {}
+“{name}” wasn't moved to the recycle bin.	“{name}”未能移到回收站。
+“{name}” is in the recycle bin.	“{name}”已在回收站。
+This PC doesn't report its disks' wear or temperature.	此电脑不提供磁盘损耗和温度信息。
+Leftovers removed ({removed}). The folders are in the recycle bin.	残留已移除（{removed}）。文件夹在回收站中。
+{removed} removed; {f} couldn't be (maybe they were in use or you said no).	已移除 {removed} 项；{f} 项失败（可能正在使用或你拒绝了）。
+{} folders without permission aren't counted (they belong to Windows or other users).	{} 个无权限的文件夹未计入（属于 Windows 或其他用户）。
+Nothing analyzed	尚未分析
+Looking for repeats… {} files seen	正在查找重复项… 已查看 {} 个文件
+{}, version {}	{}，版本 {}
+Version {}	版本 {}
+Asking Windows…	正在向 Windows 查询…
+Reading the installed apps…	正在读取已安装的应用…
+Uninstalling…	正在卸载…
+Uninstalling {}…	正在卸载 {}…
+{} is still installed. If you canceled the uninstaller, that's fine.	{} 仍然安装着。如果是你取消了卸载，没关系。
+Updating…	正在更新…
+Updating {}…	正在更新 {}…
+Updating {} of {total}: {}…	正在更新 {}/{total}：{}…
+Updated to {}	已更新到 {}
+Couldn't be updated	无法更新
+Cleaning…	正在清理…
+{} is open: close it to clean it.	{} 已打开：请关闭后再清理。
+The Windows part wasn't cleaned: permission is needed.	Windows 部分未清理：需要授予权限。
+The Windows part wasn't cleaned: {e}	Windows 部分未清理：{e}
+Kyse doesn't move Windows or program folders to the recycle bin.	Kyse 不会将 Windows 或程序的文件夹移到回收站。
+Turning on {}…	正在开启 {}…
+Turning off {}…	正在关闭 {}…
+Not changed: permission is needed.	未更改：需要授予权限。
+Couldn't change {}.	无法更改 {}。
+Applying “{}”…	正在应用“{}”…
+Undoing “{}”…	正在撤销“{}”…
+“{}” couldn't be changed completely.	“{}”未能完全更改。
+“{}” applied. Turn it off to leave it as before.	“{}”已应用。关闭即可恢复原样。
+“{}” is back to how it was.	“{}”已恢复原样。
+The app	该应用
+“End task” in the taskbar	任务栏中的“结束任务”
+Right-click an app in the taskbar to close it even if it isn't responding	右键点击任务栏中的应用即可关闭，即使它没有响应
+No background apps	无后台应用
+Store apps don't keep running when you close them	关闭后，应用商店的应用不再继续运行
+Minimal visual effects	最少视觉效果
+No shadows, fades or animations in menus and windows. Kyse's stay	菜单和窗口没有阴影、淡入淡出和动画。Kyse 的保留
+High performance plan	高性能电源计划
+The processor slows down less. Uses more battery on a laptop	处理器降速更少。笔记本会更耗电
+No ads or suggestions	无广告和建议
+Removes suggested apps, Start tips and the advertising ID	移除推荐应用、“开始”提示和广告 ID
+Less telemetry	减少遥测
+Windows sends Microsoft the minimum and doesn't keep your activity history	Windows 只向 Microsoft 发送最少数据，不保存活动历史
+Don't share updates	不共享更新
+Windows Update doesn't upload pieces of updates to other PCs over the internet	Windows 更新不会通过互联网向其他电脑上传更新片段
+Remove hibernation	移除休眠
+Frees hiberfil.sys (several GB of disk). You lose fast startup	释放 hiberfil.sys（数 GB）。将失去快速启动
+Not uninstalled: permission is needed.	未卸载：需要授予权限。
+Couldn't open the uninstaller: {}	无法打开卸载程序：{}
+winget isn't installed (it comes with App Installer from the Store)	未安装 winget（随应用商店的“应用安装程序”提供）
+{details}      {} of {}	{details}      {} / {}
+1 item	1 项
+{n} items	{n} 项
+modified {date}	修改于 {date}
 {bytes} bytes	{bytes} 字节
-← → cambiar   Intro abrir   Esc cerrar	← → 切换   Enter 打开   Esc 关闭
-Intro abrir   Esc cerrar	Enter 打开   Esc 关闭
-El archivo está vacío	文件为空
-No hay vista previa para este archivo	此文件没有预览
-La ventana	该窗口
-Ventana	窗口
-la ventana	该窗口
-Bloc de notas	记事本
-No pude capturar la pantalla	无法截取屏幕
-No pude abrir la pantalla congelada	无法打开冻结的屏幕
-Arrastra para elegir la zona. Esc cancela.	拖动以选择区域。Esc 取消。
-Haz clic para copiar el color. Esc cancela.	点击以复制颜色。Esc 取消。
-Señala un hueco o arrastra una zona; el clic copia la medida. Esc cancela.	指向间隙或拖出区域；点击复制尺寸。Esc 取消。
-Marca la parte de la ventana que quieres fijar. Esc cancela.	框选要固定的窗口部分。Esc 取消。
-Arrastra para elegir la zona de la captura. Esc cancela.	拖动以选择截图区域。Esc 取消。
-Marca la zona que quieres vigilar. Esc cancela.	框选要监视的区域。Esc 取消。
-No pude capturar la zona	无法截取该区域
-Elige archivos (las carpetas no se pueden pasar)	请选择文件（无法发送文件夹）
-{count} archivos	{count} 个文件
-Escanéalo con la cámara del móvil (misma wifi)	用手机相机扫描（同一 Wi-Fi）
-No encontrado	未找到
-Archivos desde el PC	来自电脑的文件
-Toca uno para descargarlo.	点按即可下载。
-Abrir el enlace	打开链接
-Escribir un correo	写电子邮件
-Copiar el resultado	复制结果
-Buscar en la web	搜索网页
-Traducir	翻译
-Al {}, con Google Traductor	译为{}，使用 Google 翻译
-Preguntar a Claude	询问 Claude
-Se abre claude.ai con el texto escrito	打开已填好文本的 claude.ai
-MAYÚSCULAS	大写
-Cambia el texto seleccionado	更改选中的文本
-minúsculas	小写
-Tipo Título	首字母大写
-En una sola línea	合并为一行
-Copiar sin formato	无格式复制
-Queda en el portapapeles	保留在剪贴板中
-1 palabra, {chars} caracteres	1 个单词，{chars} 个字符
-{words} palabras, {chars} caracteres	{words} 个单词，{chars} 个字符
-Del texto seleccionado	选中文本的统计
-español	西班牙语
-inglés	英语
-portugués	葡萄牙语
-francés	法语
-alemán	德语
-italiano	意大利语
-catalán	加泰罗尼亚语
-ruso	俄语
-chino	中文
-japonés	日语
-idioma de Windows	Windows 语言
-{r} copiado	已复制 {r}
-Copiado sin formato	已无格式复制
-Cambió hace un momento	刚刚变化
-Cambió hace 1 min	1 分钟前变化
-Cambió hace {m} min	{m} 分钟前变化
-Con la salida de audio «{name}»	音频输出为“{name}”时
-Con la batería por debajo del {n} %	电量低于 {n}% 时
-Con una sola pantalla	只有一个屏幕时
-Con {n} pantallas	有 {n} 个屏幕时
-Tras un minuto sin tocar el PC	1 分钟未操作电脑后
-Tras {n} minutos sin tocar el PC	{n} 分钟未操作电脑后
-Al volver tras un minuto fuera	离开 1 分钟后返回时
-Al volver tras {n} minutos fuera	离开 {n} 分钟后返回时
-modo concentración	专注模式
-sin el Dock	无 Dock
-sin la isla	无灵动岛
-barra de tareas normal	普通任务栏
-sin transparencias ni animaciones	无透明效果和动画
-sin sonido	静音
-PC despierto	电脑保持唤醒
-modo claro	浅色模式
-modo oscuro	深色模式
-perfil «{name}»	“{name}”模式
-abrir {what}	打开 {what}
-avisar «{text}»	提示“{text}”
-volumen al {v} %	音量 {v}%
-tu función «{id}»	你的功能“{id}”
-ventanas como en «{name}»	窗口布局“{name}”
+← → change   Enter open   Esc close	← → 切换   Enter 打开   Esc 关闭
+Enter open   Esc close	Enter 打开   Esc 关闭
+The file is empty	文件为空
+There's no preview for this file	此文件没有预览
+The window	该窗口
+Window	窗口
+the window	该窗口
+Notepad	记事本
+Couldn't capture the screen	无法截取屏幕
+Couldn't open the frozen screen	无法打开冻结的屏幕
+Drag to choose the area. Esc cancels.	拖动以选择区域。Esc 取消。
+Click to copy the color. Esc cancels.	点击以复制颜色。Esc 取消。
+Point at a gap or drag an area; a click copies the size. Esc cancels.	指向间隙或拖出区域；点击复制尺寸。Esc 取消。
+Mark the part of the window you want to pin. Esc cancels.	框选要固定的窗口部分。Esc 取消。
+Drag to choose the capture area. Esc cancels.	拖动以选择截图区域。Esc 取消。
+Mark the area you want to watch. Esc cancels.	框选要监视的区域。Esc 取消。
+Couldn't capture the area	无法截取该区域
+Choose files (folders can't be sent)	请选择文件（无法发送文件夹）
+{count} files	{count} 个文件
+Scan it with your phone's camera (same Wi-Fi)	用手机相机扫描（同一 Wi-Fi）
+Not found	未找到
+Files from the PC	来自电脑的文件
+Tap one to download it.	点按即可下载。
+Open the link	打开链接
+Write an email	写电子邮件
+Copy the result	复制结果
+Search the web	搜索网页
+Translate	翻译
+To {}, with Google Translate	译为{}，使用 Google 翻译
+Ask Claude	询问 Claude
+Opens claude.ai with the text already typed	打开已填好文本的 claude.ai
+UPPERCASE	大写
+Changes the selected text	更改选中的文本
+lowercase	小写
+Title Case	首字母大写
+On a single line	合并为一行
+Copy without formatting	无格式复制
+Stays in the clipboard	保留在剪贴板中
+1 word, {chars} characters	1 个单词，{chars} 个字符
+{words} words, {chars} characters	{words} 个单词，{chars} 个字符
+From the selected text	选中文本的统计
+Spanish	西班牙语
+English	英语
+Portuguese	葡萄牙语
+French	法语
+German	德语
+Italian	意大利语
+Catalan	加泰罗尼亚语
+Russian	俄语
+Chinese	中文
+Japanese	日语
+the Windows language	Windows 语言
+{r} copied	已复制 {r}
+Copied without formatting	已无格式复制
+Changed a moment ago	刚刚变化
+Changed 1 min ago	1 分钟前变化
+Changed {m} min ago	{m} 分钟前变化
+With the audio output “{name}”	音频输出为“{name}”时
+With the battery below {n}%	电量低于 {n}% 时
+With a single screen	只有一个屏幕时
+With {n} screens	有 {n} 个屏幕时
+After a minute without touching the PC	1 分钟未操作电脑后
+After {n} minutes without touching the PC	{n} 分钟未操作电脑后
+When you come back after a minute away	离开 1 分钟后返回时
+When you come back after {n} minutes away	离开 {n} 分钟后返回时
+focus mode	专注模式
+no Dock	无 Dock
+no island	无灵动岛
+normal taskbar	普通任务栏
+no transparency or animations	无透明效果和动画
+no sound	静音
+PC awake	电脑保持唤醒
+light mode	浅色模式
+dark mode	深色模式
+“{name}” profile	“{name}”模式
+open {what}	打开 {what}
+say “{text}”	提示“{text}”
+volume at {v}%	音量 {v}%
+your function “{id}”	你的功能“{id}”
+windows as in “{name}”	窗口布局“{name}”
 , 	、
-Escribe cómo quieres que se llamen	输入想要的名称
-Algún archivo se quedaría sin nombre	有文件会没有名称
-Un nombre no puede llevar \\ / : * ? " < > |	名称不能包含 \\ / : * ? " < > |
-Dos archivos se llamarían «{}»	两个文件会同名“{}”
-Ya hay algo que se llama «{name}»	已存在名为“{name}”的项目
-«script» está vacío	“script”为空
-no dice qué hacer: pon «open», «text», «script» o «function»	没有说明要做什么：请使用“open”、“text”、“script”或“function”
-solo puede llevar uno: «open», «text», «script» o «function»; para hacer varios, usa [[steps]]	只能有一个：“open”、“text”、“script”或“function”；要执行多个，请使用 [[steps]]
-«language» solo vale con «script»	“language”只能与“script”一起使用
-le falta el nombre («name»)	缺少名称（“name”）
-lo que hace va dentro de los [[steps]] o fuera, no en los dos sitios	操作应写在 [[steps]] 内或外，不能两处都写
-tiene demasiados pasos: caben {max}	步骤太多：最多 {max} 个
-paso {n}: {err}	步骤 {n}：{err}
-el icono «{code}» no es un código de Segoe Fluent Icons, como E721	图标“{code}”不是 Segoe Fluent Icons 代码（如 E721）
-Abre {name}	打开 {name}
-Escribe un texto	输入文本
-Ejecuta código de {language}	运行 {language} 代码
-Hace «{name}»	执行“{name}”
-pide demasiados datos: caben {max}	询问的数据太多：最多 {max} 个
-«{name}» no vale como nombre en «ask»: usa letras sin tilde, números y _	“{name}”不能用作“ask”中的名称：请使用英文字母、数字和 _
-«{name}» ya está cogido: usa otro nombre en «ask»	“{name}”已被使用：请在“ask”中换一个名称
-«open» está vacío	“open”为空
-los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»	{text} 这样的字段只能用在链接中，如 https://…；要传给程序，请使用“script”
-{text} tiene que ir detrás de la dirección: https://web.com/{text}	{text} 必须放在地址之后：https://web.com/{text}
-no conozco «{quoted}»	无法识别“{quoted}”
-le falta «{quoted}»	缺少“{quoted}”
-«{quoted}» está dos veces	“{quoted}”出现了两次
-«{quoted}» no es una opción válida	“{quoted}”不是有效选项
-no se entiende (¿faltan comillas?)	无法理解（缺少引号？）
-línea {line}: {what}	第 {line} 行：{what}
-Pestañas	标签页
-Pestaña nueva	新建标签页
-Cerrar pestaña	关闭标签页
-Volver a abrir la cerrada	重新打开关闭的标签页
-Pestaña siguiente	下一个标签页
-Ir a esa pestaña	转到该标签页
-Última pestaña	最后一个标签页
-Página	页面
-Ir a la barra de direcciones	转到地址栏
-Buscar en la página	在页面中查找
-Recargar	重新加载
-Guardar en favoritos	添加到收藏夹
-Tamaño normal	正常大小
-Ventana nueva	新建窗口
-Ventana privada	隐私窗口
-Historial	历史记录
-Herramientas de desarrollo	开发者工具
-Moverse	导航
-Carpeta de arriba	上级文件夹
-Escribir una ruta	输入路径
-Carpeta nueva	新建文件夹
-Propiedades	属性
-Copiar como ruta	复制为路径
-Borrar sin papelera	不经回收站删除
-Deshacer	撤销
-Vista	查看
-Panel de vista previa	预览窗格
-Detalles	详细信息
-Pantalla completa	全屏
-Abrir archivo	打开文件
-Paleta de comandos	命令面板
-Barra lateral	侧边栏
-Editar	编辑
-Siguiente coincidencia	下一个匹配项
-Mover la línea	移动行
-Duplicar la línea	复制行
-Borrar la línea	删除行
-Comentar	注释
-Dar formato	设置格式
-Código	代码
-Ir a la definición	转到定义
-Referencias	引用
-Arreglos rápidos	快速修复
-Buscar en todo	全局搜索
-Texto	文本
-Negrita	粗体
-Cursiva	斜体
-Subrayado	下划线
-Pegar solo el texto	仅粘贴文本
-Mayúsculas y minúsculas	更改大小写
-Documento	文档
-Guardar	保存
-Guardar como	另存为
-Reemplazar	替换
-Imprimir	打印
-Deshacer / rehacer	撤销 / 重做
-Celdas	单元格
-Editar la celda	编辑单元格
-Salto de línea en la celda	单元格内换行
-Fecha de hoy	今天的日期
-Formato de celdas	设置单元格格式
-Autosuma	自动求和
-Fijar la referencia ($)	锁定引用 ($)
-Hasta el final de los datos	到数据末尾
-Celda A1	单元格 A1
-Hoja siguiente	下一个工作表
-Columna entera	整列
-Fila entera	整行
-Datos	数据
-Filtros	筛选
-Convertir en tabla	转换为表格
-Relleno rápido	快速填充
-Dividir el panel	拆分窗格
-Copiar	复制
-Tamaño del texto	文字大小
-Ir a la línea	转到行
-Fecha y hora	日期和时间
-Buscar o saltar a un chat	查找或跳转到聊天
-Chat anterior o siguiente	上一个或下一个聊天
-Salto de línea	换行
-Marcar como leído	标记为已读
-Reproducir o pausar	播放或暂停
-Anterior	上一首
-Aleatorio	随机播放
-Repetir	重复
-Captura de una zona	截取区域
-Emojis y símbolos	表情和符号
-Ver el escritorio	查看桌面
-Colocar la ventana	贴靠窗口
-Ventana a la otra pantalla	将窗口移到另一屏幕
-Escritorio virtual	虚拟桌面
-el Explorador	文件资源管理器
-el Bloc de notas	记事本
-flechas	方向键
-rueda	滚轮
-Pegar en mayúsculas	粘贴为大写
-Pegar en minúsculas	粘贴为小写
-Pegar en una línea	粘贴为一行
-Fijar la ventana encima	窗口置顶
-Recortar y fijar una ventana	裁剪并固定窗口
-Resaltar los clics	突出显示点击
-Distribuciones de ventanas	窗口布局
-Falta la tecla	缺少按键
-Usa también Ctrl, Alt o Win	还需使用 Ctrl、Alt 或 Win
-Windows usa casi todas las de Win + una tecla: añade Alt, Ctrl o Shift	Windows 几乎占用了所有 Win + 键：请加上 Alt、Ctrl 或 Shift
-Las apps la usan para sus funciones (copiar, guardar…)	应用用它实现自己的功能（复制、保存…）
-Windows la reserva	Windows 保留了它
-;fecha	;date
-;hora	;time
-;gracias	;thanks
-Ahora suena	正在播放
-Artista	艺术家
-Alt+Q cierra la app, como en Mac	Alt+Q 退出应用，与 Mac 一样
-Panel rápido	快速面板
+Type how you want them to be named	输入想要的名称
+A file would be left without a name	有文件会没有名称
+A name can't contain \\ / : * ? " < > |	名称不能包含 \\ / : * ? " < > |
+Two files would be named “{}”	两个文件会同名“{}”
+There's already something named “{name}”	已存在名为“{name}”的项目
+“script” is empty	“script”为空
+it doesn't say what to do: use “open”, “text”, “script” or “function”	没有说明要做什么：请使用“open”、“text”、“script”或“function”
+it can only have one: “open”, “text”, “script” or “function”; to do several, use [[steps]]	只能有一个：“open”、“text”、“script”或“function”；要执行多个，请使用 [[steps]]
+“language” only works with “script”	“language”只能与“script”一起使用
+its name is missing (“name”)	缺少名称（“name”）
+what it does goes inside [[steps]] or outside, not in both places	操作应写在 [[steps]] 内或外，不能两处都写
+it has too many steps: the maximum is {max}	步骤太多：最多 {max} 个
+step {n}: {err}	步骤 {n}：{err}
+the icon “{code}” isn't a Segoe Fluent Icons code, like E721	图标“{code}”不是 Segoe Fluent Icons 代码（如 E721）
+Opens {name}	打开 {name}
+Types a text	输入文本
+Runs {language} code	运行 {language} 代码
+Does “{name}”	执行“{name}”
+it asks for too many values: the maximum is {max}	询问的数据太多：最多 {max} 个
+“{name}” isn't a valid name in “ask”: use plain letters, numbers and _	“{name}”不能用作“ask”中的名称：请使用英文字母、数字和 _
+“{name}” is already taken: use another name in “ask”	“{name}”已被使用：请在“ask”中换一个名称
+“open” is empty	“open”为空
+placeholders like {text} can only be used in links, like https://…; to pass them to a program, use “script”	{text} 这样的字段只能用在链接中，如 https://…；要传给程序，请使用“script”
+{text} has to go after the address: https://web.com/{text}	{text} 必须放在地址之后：https://web.com/{text}
+I don't know “{quoted}”	无法识别“{quoted}”
+“{quoted}” is missing	缺少“{quoted}”
+“{quoted}” appears twice	“{quoted}”出现了两次
+“{quoted}” isn't a valid option	“{quoted}”不是有效选项
+it can't be understood (missing quotes?)	无法理解（缺少引号？）
+line {line}: {what}	第 {line} 行：{what}
+Tabs	标签页
+New tab	新建标签页
+Close tab	关闭标签页
+Reopen the closed one	重新打开关闭的标签页
+Next tab	下一个标签页
+Go to that tab	转到该标签页
+Last tab	最后一个标签页
+Page	页面
+Go to the address bar	转到地址栏
+Find on page	在页面中查找
+Reload	重新加载
+Add to favorites	添加到收藏夹
+Normal size	正常大小
+New window	新建窗口
+Private window	隐私窗口
+History	历史记录
+Developer tools	开发者工具
+Move around	导航
+Parent folder	上级文件夹
+Type a path	输入路径
+New folder	新建文件夹
+Properties	属性
+Copy as path	复制为路径
+Delete without recycle bin	不经回收站删除
+Undo	撤销
+View	查看
+Preview pane	预览窗格
+Details	详细信息
+Full screen	全屏
+Open file	打开文件
+Command palette	命令面板
+Sidebar	侧边栏
+Edit	编辑
+Next match	下一个匹配项
+Move the line	移动行
+Duplicate the line	复制行
+Delete the line	删除行
+Comment	注释
+Format	设置格式
+Code	代码
+Go to definition	转到定义
+References	引用
+Quick fixes	快速修复
+Search everywhere	全局搜索
+Text	文本
+Bold	粗体
+Italic	斜体
+Underline	下划线
+Paste text only	仅粘贴文本
+Change case	更改大小写
+Document	文档
+Save	保存
+Save as	另存为
+Replace	替换
+Print	打印
+Undo / redo	撤销 / 重做
+Cells	单元格
+Edit the cell	编辑单元格
+Line break in the cell	单元格内换行
+Today's date	今天的日期
+Format cells	设置单元格格式
+AutoSum	自动求和
+Lock the reference ($)	锁定引用 ($)
+To the end of the data	到数据末尾
+Cell A1	单元格 A1
+Next sheet	下一个工作表
+Whole column	整列
+Whole row	整行
+Data	数据
+Filters	筛选
+Convert to table	转换为表格
+Flash fill	快速填充
+Split the pane	拆分窗格
+Copy	复制
+Text size	文字大小
+Go to line	转到行
+Date and time	日期和时间
+Find or jump to a chat	查找或跳转到聊天
+Previous or next chat	上一个或下一个聊天
+Line break	换行
+Mark as read	标记为已读
+Play or pause	播放或暂停
+Previous	上一首
+Shuffle	随机播放
+Repeat	重复
+Capture an area	截取区域
+Emoji and symbols	表情和符号
+See the desktop	查看桌面
+Snap the window	贴靠窗口
+Window to the other screen	将窗口移到另一屏幕
+Virtual desktop	虚拟桌面
+File Explorer|in a sentence	文件资源管理器
+Notepad|in a sentence	记事本
+arrows	方向键
+wheel	滚轮
+Paste in uppercase	粘贴为大写
+Paste in lowercase	粘贴为小写
+Paste on one line	粘贴为一行
+Pin the window on top	窗口置顶
+Crop and pin a window	裁剪并固定窗口
+Highlight clicks|shortcut	突出显示点击
+Window layouts	窗口布局
+The key is missing	缺少按键
+Also use Ctrl, Alt or Win	还需使用 Ctrl、Alt 或 Win
+Windows uses almost all the Win + key ones: add Alt, Ctrl or Shift	Windows 几乎占用了所有 Win + 键：请加上 Alt、Ctrl 或 Shift
+Apps use it for their own features (copy, save…)	应用用它实现自己的功能（复制、保存…）
+Windows reserves it	Windows 保留了它
+;date	;date
+;time	;time
+;thanks	;thanks
+Now playing	正在播放
+Artist	艺术家
+Alt+Q quits the app, like on a Mac	Alt+Q 退出应用，与 Mac 一样
+Quick panel	快速面板
 General	常规
-Compara el contenido. Nada se borra sin preguntar	比较内容。删除前都会询问
-Al llegar al 80 % y al 95 % del límite de Claude Code o de Codex	达到 Claude Code 或 Codex 限额的 80% 和 95% 时
-Alt + número	Alt + 数字
+Compares the content. Nothing is deleted without asking	比较内容。删除前都会询问
+At 80% and 95% of the Claude Code or Codex limit	达到 Claude Code 或 Codex 限额的 80% 和 95% 时
+Alt + number	Alt + 数字
 App	应用
-Arrastra para elegir la zona que se queda flotando. Esc cancela.	拖动选择要悬浮的区域。Esc 取消。
-Avisar cuando queda poco	快用完时提醒
-Añade una línea de estado a tu Claude Code que le cuenta a Kyse cuánto queda	给你的 Claude Code 添加状态行，告诉 Kyse 还剩多少
-Bajar el brillo	降低亮度
-Botones laterales	侧键
-Botones laterales del ratón	鼠标侧键
-Botón de adelante	前进键
-Botón de atrás	后退键
-Brillo al {v} %	亮度设为 {v}%
-Brillo del monitor al 100 %	显示器亮度设为 100%
-Brillo del monitor al 30 %	显示器亮度设为 30%
-Brillo del monitor al 60 %	显示器亮度设为 60%
-Brillo, contraste o entrada…	亮度、对比度或输入源…
-Brillo, contraste y entrada	亮度、对比度和输入源
-Brillo, contraste y entrada de los monitores externos, desde el teclado	用键盘调节外接显示器的亮度、对比度和输入源
-Busca unos auriculares…	查找耳机…
-Buscar apps	查找应用
-Buscar archivos	查找文件
-Canción anterior	上一首
-Canción siguiente	下一首
-Captura fijada	已固定的截图
-Cerrar la pestaña	关闭标签页
-Claude Code quedó como estaba	Claude Code 已恢复原样
-Con Everything si está abierto; si no, con el índice de Windows	Everything 打开时用它，否则用 Windows 索引
-Con un número, va a ese escritorio; con Mayús además, lleva la ventana	加数字切换到该桌面；再加 Shift 则带上窗口
-Conectados: elige para soltarlos	已连接：选择即可断开
-Conectando {name}…	正在连接 {name}…
-Conectar auriculares Bluetooth	连接蓝牙耳机
-Contraste al {v} %	对比度设为 {v}%
-Control del monitor	显示器控制
-Conéctalos o desconéctalos con un atajo, sin abrir Configuración	用快捷键连接或断开，无需打开设置
-Copiar códigos con un clic	一键复制验证码
-Código copiado	验证码已复制
-Del móvil	来自手机
-Desconectar Claude Code	断开 Claude Code
-El de más cerca de la muñeca	靠近手腕的那个
-El de más lejos	较远的那个
-El monitor no deja cambiar eso (DDC/CI)	显示器不允许更改此项 (DDC/CI)
-Elegir fotos o archivos	选择照片或文件
-Elige en una lista lo que quieres cambiar de cada monitor	从列表中选择要更改每台显示器的哪些设置
-Elige para conectarlos	选择即可连接
-Entrada {code}	输入源 {code}
-Enviado	已发送
-Enviar al PC	发送到电脑
-Esa ventana está en todos los escritorios	该窗口已显示在所有桌面上
-Escanéalo con la cámara del móvil (misma wifi) y elige qué enviar	用手机相机扫描（同一 Wi-Fi），然后选择要发送的内容
-Escritorios virtuales	虚拟桌面
-Esta versión de Windows no deja cambiar de escritorio	此版本的 Windows 不允许切换桌面
-Esta versión de Windows no deja mover ventanas de escritorio	此版本的 Windows 不允许在桌面间移动窗口
-Fijar una captura	固定截图
-Guardar en Capturas de Kyse	保存到“Kyse 截图”
-Intro: conectar o desconectar   Esc: cerrar	Enter：连接或断开   Esc：关闭
-Kyse deja la línea de estado de Claude Code como estaba	Kyse 会把 Claude Code 的状态行恢复原样
-La configuración de Claude Code tiene algo que no entiendo: no la toqué	Claude Code 的设置中有无法识别的内容：未做更改
-Las de Windows, con los códigos listos para copiar	Windows 的通知，验证码可直接复制
-Las del menú Inicio, también en el buscador	“开始”菜单中的应用也能搜到
-Listo: los límites llegan con tu próximo mensaje en Claude Code	完成：你在 Claude Code 发送下一条消息后就会显示限额
-Llegan a la carpeta Descargas del PC.	文件会保存到电脑的“下载”文件夹。
-Llegó del móvil: {name}	已从手机收到：{name}
-Llevar la ventana al escritorio anterior	将窗口移到上一个桌面
-Llevar la ventana al escritorio siguiente	将窗口移到下一个桌面
-Lo de siempre	保持默认
-Mando de PlayStation	PlayStation 手柄
-Mando de Xbox	Xbox 手柄
-Mando de Xbox {}	Xbox 手柄 {}
+Drag to choose the area that stays floating. Esc cancels.	拖动选择要悬浮的区域。Esc 取消。
+Warn when running low	快用完时提醒
+Adds a status line to your Claude Code that tells Kyse how much is left	给你的 Claude Code 添加状态行，告诉 Kyse 还剩多少
+Lower the brightness	降低亮度
+Side buttons	侧键
+Mouse side buttons	鼠标侧键
+Forward button	前进键
+Back button	后退键
+Brightness to {v}%	亮度设为 {v}%
+Monitor brightness to 100%	显示器亮度设为 100%
+Monitor brightness to 30%	显示器亮度设为 30%
+Monitor brightness to 60%	显示器亮度设为 60%
+Brightness, contrast or input…	亮度、对比度或输入源…
+Brightness, contrast and input	亮度、对比度和输入源
+Brightness, contrast and input of external monitors, from the keyboard	用键盘调节外接显示器的亮度、对比度和输入源
+Find headphones…	查找耳机…
+Find apps	查找应用
+Find files	查找文件
+Previous track	上一首
+Next track	下一首
+Pinned capture	已固定的截图
+Close the tab	关闭标签页
+Claude Code is back to how it was	Claude Code 已恢复原样
+With Everything if it is open; otherwise, with the Windows index	Everything 打开时用它，否则用 Windows 索引
+With a number, go to that desktop; add Shift to take the window along	加数字切换到该桌面；再加 Shift 则带上窗口
+Connected: choose to disconnect	已连接：选择即可断开
+Connecting {name}…	正在连接 {name}…
+Connect Bluetooth headphones	连接蓝牙耳机
+Contrast to {v}%	对比度设为 {v}%
+Monitor control	显示器控制
+Connect or disconnect them with a shortcut, without opening Settings	用快捷键连接或断开，无需打开设置
+Copy codes with a click	一键复制验证码
+Code copied	验证码已复制
+From phone	来自手机
+Disconnect Claude Code	断开 Claude Code
+The one closest to your wrist	靠近手腕的那个
+The farther one	较远的那个
+The monitor does not allow changing that (DDC/CI)	显示器不允许更改此项 (DDC/CI)
+Choose photos or files	选择照片或文件
+Choose from a list what to change on each monitor	从列表中选择要更改每台显示器的哪些设置
+Choose to connect	选择即可连接
+Input {code}	输入源 {code}
+Sent	已发送
+Send to the PC	发送到电脑
+That window is on all desktops	该窗口已显示在所有桌面上
+Scan it with your phone camera (same Wi-Fi) and choose what to send	用手机相机扫描（同一 Wi-Fi），然后选择要发送的内容
+Virtual desktops	虚拟桌面
+This version of Windows does not allow switching desktops	此版本的 Windows 不允许切换桌面
+This version of Windows does not allow moving windows between desktops	此版本的 Windows 不允许在桌面间移动窗口
+Pin a capture	固定截图
+Save to Kyse Captures	保存到“Kyse 截图”
+Enter: connect or disconnect   Esc: close	Enter：连接或断开   Esc：关闭
+Kyse puts the Claude Code status line back as it was	Kyse 会把 Claude Code 的状态行恢复原样
+The Claude Code settings have something I do not understand: I left them alone	Claude Code 的设置中有无法识别的内容：未做更改
+The Windows ones, with codes ready to copy	Windows 的通知，验证码可直接复制
+The Start menu ones, in the launcher too	“开始”菜单中的应用也能搜到
+Done: the limits arrive with your next message in Claude Code	完成：你在 Claude Code 发送下一条消息后就会显示限额
+They arrive in the PC's Downloads folder.	文件会保存到电脑的“下载”文件夹。
+Arrived from the phone: {name}	已从手机收到：{name}
+Move the window to the previous desktop	将窗口移到上一个桌面
+Move the window to the next desktop	将窗口移到下一个桌面
+As usual	保持默认
+PlayStation controller	PlayStation 手柄
+Xbox controller	Xbox 手柄
+Xbox controller {}	Xbox 手柄 {}
 Monitor	显示器
-Monitor a {name}	显示器切换到 {name}
-Monitor a {}	显示器切换到 {}
+Monitor to {name}	显示器切换到 {name}
+Monitor to {}	显示器切换到 {}
 Monitor {}	显示器 {}
-Ningún monitor deja cambiar el brillo ni la entrada (DDC/CI)	没有显示器支持更改亮度或输入源 (DDC/CI)
-No encuentro Claude Code en este PC	在此电脑上找不到 Claude Code
-No hay auriculares emparejados con este PC	此电脑没有配对的耳机
-No hay ninguna ventana delante	前台没有窗口
-No hay otro escritorio a la derecha. Win+Ctrl+D crea uno	右侧没有其他桌面。按 Win+Ctrl+D 新建
-No hay otro escritorio a la izquierda	左侧没有其他桌面
-No llegó	未送达
-No pude abrirlo	无法打开
-No pude conectar {name}: ¿están encendidos y cerca?	无法连接 {name}：它是否已开机并在附近？
-No pude fijar la captura	无法固定截图
-No pude guardar la configuración de Claude Code	无法保存 Claude Code 的设置
-No pude leer la configuración de Claude Code	无法读取 Claude Code 的设置
-No pude soltar {name}	无法断开 {name}
-Notificaciones de Windows	Windows 通知
-Notificaciones en la isla	灵动岛通知
-Otra app usa teclas de los escritorios: elige otras en Ajustes › Windows	其他应用占用了桌面快捷键：请在“设置 › Windows”中换一组
-Pasar a {}	切换到 {}
-Preguntando a los monitores…	正在查询显示器…
-Que atrás y adelante hagan otra cosa: copiar, pausar, capturar…	让后退和前进做别的事：复制、暂停、截图…
-Recibir del móvil	从手机接收
-Sale un QR: el móvil elige fotos o archivos y llegan a Descargas	显示二维码：在手机上选择照片或文件，会保存到“下载”
-Si el aviso trae un código de verificación, tócalo en la isla	如果通知中有验证码，在灵动岛上点击它即可
-Solo hay un escritorio. Win+Ctrl+D crea otro	只有一个桌面。按 Win+Ctrl+D 新建
-Solo hay {count} escritorios. Win+Ctrl+D crea otro	只有 {count} 个桌面。按 Win+Ctrl+D 新建
-Soltando {name}…	正在断开 {name}…
-Subir el brillo	提高亮度
-Tamaño original	原始大小
-También en la isla: de quién son y qué dicen. No salen de este PC	也显示在灵动岛上：来自谁、内容是什么。不会离开此电脑
-Teclas	按键
-Todos los monitores	所有显示器
-Un aviso cuando un ratón, unos auriculares o un mando baja del límite	鼠标、耳机或手柄电量低于限制时提醒
-Una app, un archivo, una cuenta o qué hacer…	应用、文件、算式或要做的事…
-Una zona de la pantalla se queda flotando encima de todo	屏幕的一块区域悬浮在最上层
-Ve a cualquier escritorio o llévate la ventana, con el teclado	用键盘切换到任意桌面，或带上窗口
-Ver los límites de Claude Code	显示 Claude Code 限额
-Win + Ctrl + Alt + número	Win + Ctrl + Alt + 数字
-Windows no deja ver las notificaciones: Configuración › Privacidad › Notificaciones	Windows 不允许读取通知：设置 › 隐私 › 通知
-brillo al {v} %	亮度设为 {v}%
-contraste al {v} %	对比度设为 {v}%
-hasta {}	至 {}
-monitor a {}	显示器切换到 {}
-monitor «{name}» a {input}	显示器“{name}”切换到 {input}
-semana	每周
-{name}, ahora al {now} %	{name}，当前 {now}%
-{name}: conectados	{name}：已连接
-{name}: desconectados	{name}：已断开
+No monitor allows changing brightness or input (DDC/CI)	没有显示器支持更改亮度或输入源 (DDC/CI)
+I cannot find Claude Code on this PC	在此电脑上找不到 Claude Code
+No headphones are paired with this PC	此电脑没有配对的耳机
+There is no window in front	前台没有窗口
+There is no other desktop to the right. Win+Ctrl+D creates one	右侧没有其他桌面。按 Win+Ctrl+D 新建
+There is no other desktop to the left	左侧没有其他桌面
+It did not arrive	未送达
+I could not open it	无法打开
+I could not connect {name}: is it on and nearby?	无法连接 {name}：它是否已开机并在附近？
+I could not pin the capture	无法固定截图
+I could not save the Claude Code settings	无法保存 Claude Code 的设置
+I could not read the Claude Code settings	无法读取 Claude Code 的设置
+I could not disconnect {name}	无法断开 {name}
+Windows notifications	Windows 通知
+Notifications on the island	灵动岛通知
+Another app uses the desktop keys: choose others in Settings › Windows	其他应用占用了桌面快捷键：请在“设置 › Windows”中换一组
+Switch to {}	切换到 {}
+Asking the monitors…	正在查询显示器…
+Make back and forward do something else: copy, pause, capture…	让后退和前进做别的事：复制、暂停、截图…
+Receive from phone	从手机接收
+A QR code appears: pick photos or files on the phone and they arrive in Downloads	显示二维码：在手机上选择照片或文件，会保存到“下载”
+If the notification has a verification code, click it on the island	如果通知中有验证码，在灵动岛上点击它即可
+There is only one desktop. Win+Ctrl+D creates another	只有一个桌面。按 Win+Ctrl+D 新建
+There are only {count} desktops. Win+Ctrl+D creates another	只有 {count} 个桌面。按 Win+Ctrl+D 新建
+Disconnecting {name}…	正在断开 {name}…
+Raise the brightness	提高亮度
+Original size	原始大小
+On the island too: who they are from and what they say. They never leave this PC	也显示在灵动岛上：来自谁、内容是什么。不会离开此电脑
+Keys	按键
+All monitors	所有显示器
+An alert when a mouse, headphones or a controller drops below the limit	鼠标、耳机或手柄电量低于限制时提醒
+An app, a file, a sum or what to do…	应用、文件、算式或要做的事…
+An area of the screen stays floating on top of everything	屏幕的一块区域悬浮在最上层
+Go to any desktop or take the window along, from the keyboard	用键盘切换到任意桌面，或带上窗口
+Show Claude Code limits	显示 Claude Code 限额
+Win + Ctrl + Alt + number	Win + Ctrl + Alt + 数字
+Windows does not allow reading notifications: Settings › Privacy › Notifications	Windows 不允许读取通知：设置 › 隐私 › 通知
+brightness to {v}%	亮度设为 {v}%
+contrast to {v}%	对比度设为 {v}%
+until {}	至 {}
+monitor to {}	显示器切换到 {}
+monitor “{name}” to {input}	显示器“{name}”切换到 {input}
+week	每周
+{name}, now at {now}%	{name}，当前 {now}%
+{name}: connected	{name}：已连接
+{name}: disconnected	{name}：已断开
 {} d	{} 天
-{}: llevas el {} %, {}	{}：已用 {}%，{}
-{}conecta o desconecta los que ya emparejaste	{}连接或断开已配对的耳机
-{}lleva la ventana al siguiente; con un número, vas a cualquiera	{}将窗口移到下一个；加数字可去任意桌面
-{}marca una zona y se queda flotando: la rueda la agranda y un doble clic la cierra	{}框选区域即可悬浮：滚轮放大，双击关闭
-{}sube el brillo de todos. Hace falta que el monitor admita DDC/CI	{}提高所有显示器亮度。显示器需支持 DDC/CI
-Supr	Del
-Re Pág	PgUp
-Av Pág	PgDn
-La fecha	日期
-Cuánto trabaja el procesador	处理器的使用率
-Cuánto trabaja la tarjeta gráfica	显卡的使用率
-Cuánta está ocupada	已占用多少
-Bajada de red	网络下载
-Subida de red	网络上传
-Solo en portátiles	仅限笔记本电脑
-Batería de accesorios	配件电量
-La más baja de tus auriculares, ratón o mando	耳机、鼠标或手柄中最低的电量
-Límite de IA	AI 限额
-El que tengas más gastado, de Claude Code o Codex	Claude Code 或 Codex 中用得最多的限额
-Tokens de hoy	今日令牌
-Los de Claude Code y Codex, sumados	Claude Code 与 Codex 合计
-Altavoces	扬声器
-Auriculares	耳机
-Fotos	照片
-Título de la canción	歌曲标题
-La línea que suena	正在唱的这一句
-Lo último que copiaste	你最近复制的内容
-Botones de reproducción	播放按钮
-Límites	用量限制
-Sesiones	会话
-Pestaña {}	“{}”标签页
-Página {} de {}	第 {} 页，共 {} 页
-Atajos siguientes	后面的快捷键
-Atajos anteriores	前面的快捷键
-Isla abierta	展开的灵动岛
-Escondido	已隐藏
-Nada. Arrastra aquí lo que no quieras ver.	没有。把不想看到的拖到这里。
-Nada que mostrar en esta pestaña	此标签页没有可显示的内容
-Elegir qué sale en el panel rápido	选择快速面板显示的内容
-Elegir qué sale en la isla abierta	选择展开的灵动岛显示的内容
-personalizar editar menú rápido expandida ordenar mover esconder ocultar mostrar pestañas botones	自定义 编辑 快捷菜单 展开 排序 移动 隐藏 显示 标签页 按钮
-Qué sale en el panel rápido y en qué orden. Se cambia sobre el propio panel.	快速面板显示什么、按什么顺序。直接在面板上修改。
-Qué pestañas y elementos salen al abrir la isla con un clic, y en qué orden.	点击展开灵动岛时显示哪些标签页和内容，以及顺序。
-Restablecer el panel rápido	重置快速面板
-Restablecer la isla abierta	重置展开的灵动岛
-Todo a la vista y en el orden de fábrica	全部显示，并恢复默认顺序
-Arrastra para cambiar el orden. La × esconde y un clic en lo escondido lo trae de vuelta. Con el teclado: Espacio esconde o enseña, y Ctrl con las flechas mueve.	拖动可更改顺序。点 × 隐藏，点击已隐藏的项目可恢复。键盘操作：空格键隐藏或显示，Ctrl 加方向键移动。
-Espacio lo esconde o lo enseña; Ctrl con las flechas lo mueve	空格键隐藏或显示；Ctrl 加方向键移动
-La función de esta pestaña está apagada o sin configurar, así que sale vacía.	此标签页的功能已关闭或尚未设置，因此显示为空。
-La función de esta pestaña no está instalada, así que aquí no hace nada. Se instala en Ajustes › Funciones.	此标签页的功能未安装，因此在这里不起作用。可在“设置 › 功能”中安装。
-La isla está apagada: los cambios se verán cuando la enciendas.	灵动岛已关闭：开启后即可看到更改。
-Sin pestañas, el panel se queda en estos botones.	没有标签页时，面板只剩这些按钮。
-Sin pestañas, un clic en la isla no la abre.	没有标签页时，点击灵动岛不会展开。
-Usar la Dynamic Island	使用灵动岛
-Lo que suena y los avisos, arriba en la pantalla. Es opcional	在屏幕顶部显示正在播放的内容和提醒。可选
-Avisos en una píldora pequeña	用小胶囊显示提醒
-El volumen o la batería, un momento y se van	音量或电量，显示片刻后消失
-Elegir función por función	逐个选择功能
-{n} de {total} elegidas. Lo que no elijas no se carga ni gasta	已选 {n} / {total}。未选择的不会加载，也不消耗资源
-Haz clic en un atajo para cambiarlo. Los Ajustes están en el icono de Kyse, junto al reloj: ábrelos con doble clic.	点击快捷键即可更改。双击时钟旁的 Kyse 图标可打开设置。
-Apps que se abren al iniciar y ajustes que aligeran Windows	开机启动的应用和让 Windows 更轻快的设置
-Automatización	场景与规则
-Borra temporales, cachés y lo que hay en la papelera	清除临时文件、缓存和回收站内容
-Buscador, procesos, notas, temporizador, utilidades de pantalla, monitor y acciones rápidas.	搜索、进程、笔记、计时器、屏幕工具、监视器和快速操作。
-El idioma, cuándo arranca Kyse y cómo ponerlo en pausa.	语言、Kyse 何时启动以及如何暂停。
-Encuentra archivos repetidos, aunque tengan otro nombre	查找重复文件，即使名称不同
-Isla	灵动岛
-Pone al día las apps instaladas, con winget	使用 winget 更新已安装的应用
-Que el PC no se suspenda, modo claro de día y oscuro de noche, y el brillo de los monitores.	保持电脑唤醒、白天浅色夜间深色，以及显示器亮度。
-Quita apps y lo que dejan olvidado	卸载应用并清理其残留
-Todos los ajustes vuelven a los de fábrica, atajos incluidos, y quedan solo las funciones de la lista «Esenciales». Antes puedes exportarlos para guardar una copia.\n\n¿Restablecer?	所有设置将恢复默认，包括快捷键，并且只保留“基础”列表中的功能。你可以先导出以保留副本。\n\n要重置吗？
-Un mapa de lo que más ocupa	占用空间最多的内容一目了然
-, ayer	，昨天
-, mañana	，明天
-1 imagen: sale una copia al lado	1 张图片：副本存放在旁边
-{count} imágenes: salen copias al lado	{count} 张图片：副本存放在旁边
-Reducir a {} píxeles	缩小到 {} 像素
-Ahora en {place}{}	{place} 当前时间{}
-Aquí, cuando en {place} son las {there}{}	{place} 为 {there} 时本地时间{}
-Archivos de vuelta en Descargas: {done}	已移回“下载”的文件：{done}
-Archivos ordenados: {done}. Con el mismo atajo se deshace	已整理文件：{done}。用同一快捷键可撤销
-Aún no hay nada: vuelve en un rato	暂无数据，请稍后再来
-Borrar lo apuntado	删除记录
-Cierra las ventanas del Explorador que muestren {name}	请关闭显示 {name} 的资源管理器窗口
-Comprimidos	压缩文件
-Convertir a JPG	转换为 JPG
-Convertir a PNG	转换为 PNG
-Convertir imágenes	转换图片
-Convertir monedas	货币换算
-Convirtiendo…	正在转换…
-Cuentas, medidas y horas	计算、单位和时间
-Cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC	今天和本周各程序的使用时长。仅保存在本机
-{}cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC	{}今天和本周各程序的使用时长。仅保存在本机
-Deshacer la última vez	撤销上一次
-Disco USB ({letter}:)	U 盘 ({letter}:)
-Documentos	文档
-Imágenes	图片
-Instaladores	安装程序
-Vídeos	视频
-En 20 min sacar la pizza, a las 18 llamar a Ana…	20分钟后 拿披萨，18点 给安娜打电话…
-En total	总计
-Esc: cerrar	Esc：关闭
-Escribe 100 usd en euros. Descarga el cambio del día de exchangerate-api.com	输入 100 usd 到 eur。从 exchangerate-api.com 下载当日汇率
-Escribe 15 % de 80, 10 mi en km o la hora en Tokio	输入 15 % * 80、10 mi 到 km 或 东京时间
-Escribe cuándo y qué: en 20 min sacar la pizza	输入时间和内容：20分钟后 拿披萨
-Escribe en el buscador «en 20 min sacar la pizza» y Kyse te avisa	在搜索中输入“20分钟后 拿披萨”，Kyse 会提醒你
-Escribe en el buscador «en 20 min sacar la pizza». {}muestra los pendientes	在搜索中输入“20分钟后 拿披萨”。{}显示待办提醒
-Expulsa un disco USB y, si no se deja, dice qué programa lo usa	弹出 U 盘；若无法弹出，会显示占用它的程序
-Expulsar USB	弹出 USB
-Expulsar	弹出
-{}expulsa el disco y, si no se deja, dice qué programa lo está usando	{}弹出 U 盘；若无法弹出，会显示占用它的程序
-Hoy {}, en 7 días {}	今天 {}，7 天 {}
-Imagen lista, al lado de la original	图片已完成，在原图旁边
-{done} imágenes listas, al lado de las originales	{done} 张图片已完成，在原图旁边
-{done} listas, {n} no se pudieron convertir	{done} 张完成，{n} 张无法转换
-Intro: guardar el nuevo   Supr: borrar   Esc: cerrar	Enter：保存新提醒   Del：删除   Esc：关闭
-Lleva cada archivo suelto a la carpeta de su tipo, y se puede deshacer	将散落的文件移到对应类型的文件夹，可撤销
-{}cada archivo suelto a la carpeta de su tipo; se ve antes y se puede deshacer	{}将散落的文件移到对应类型的文件夹；可先预览，也可撤销
-Movidos: {done}. Sin mover, por estar en uso: {failed}	已移动：{done}。因被占用未移动：{failed}
-Nada pendiente: escribe cuándo y qué, como en 20 min sacar la pizza	暂无提醒：输入时间和内容，例如 20分钟后 拿披萨
-Nada que ordenar: lo de la última hora se queda donde está	没有可整理的文件：最近一小时的文件保持不动
-No encuentro la carpeta Descargas	找不到“下载”文件夹
-No hay discos USB conectados	没有连接 U 盘
-Ordenar Descargas	整理下载文件夹
-Ordenar todo	全部整理
-Para abrir HEIC, instala «Extensiones de imagen HEIF» de la Microsoft Store	要打开 HEIC，请从 Microsoft Store 安装“HEIF 图像扩展”
-Pasa a JPG o PNG, o reduce, las imágenes seleccionadas en el Explorador	将资源管理器中选中的图片转换为 JPG 或 PNG，或缩小
-{}con imágenes seleccionadas en el Explorador: a JPG, a PNG o más pequeñas, sin tocar las originales	{}在资源管理器中选中图片：转为 JPG、PNG 或缩小，不改动原图
-Qué disco USB expulsar…	要弹出哪个 U 盘…
-Qué hacer con las imágenes…	如何处理图片…
-Qué ordenar en Descargas…	整理“下载”中的哪些内容…
-Recordar	提醒
-Recordar: {what}	提醒：{what}
-Recordatorio	提醒
-Recordatorios	提醒
-Se guarda 30 días, solo en este PC	保存 30 天，仅在本机
-Selecciona imágenes en el Explorador	请在资源管理器中选择图片
-Solo {}: {}	仅{}：{}
-Te aviso: {}	将提醒你：{}
-Tiempo por app	应用使用时长
-Usando {name} (PID {})	正在使用 {name} (PID {})
-Windows no deja expulsar {name} todavía	Windows 暂时无法弹出 {name}
-Ya eran así: no hizo falta cambiar nada	已经是这样，无需更改
-Ya puedes desenchufar {name}	现在可以拔出 {name}
-{asked}. Intro lo copia	{asked}。按 Enter 复制
-{name} está en uso	{name} 正在使用
-{n} archivos	{n} 个文件
-{} a su carpeta; lo de la última hora se queda	{}移到对应文件夹；最近一小时的保留
-{} de vuelta a Descargas	{}移回“下载”
+{}: {}% used, {}	{}：已用 {}%，{}
+{}connect or disconnect the ones already paired	{}连接或断开已配对的耳机
+{}takes the window to the next one; with a number, go to any	{}将窗口移到下一个；加数字可去任意桌面
+{}mark an area and it stays floating: the wheel enlarges it and a double click closes it	{}框选区域即可悬浮：滚轮放大，双击关闭
+{}raises the brightness of all of them. The monitor must support DDC/CI	{}提高所有显示器亮度。显示器需支持 DDC/CI
+Del	Del
+PgUp	PgUp
+PgDn	PgDn
+The date	日期
+How busy the processor is	处理器的使用率
+How busy the graphics card is	显卡的使用率
+How much is in use	已占用多少
+Network download	网络下载
+Network upload	网络上传
+Laptops only	仅限笔记本电脑
+Accessory battery	配件电量
+The lowest of your headphones, mouse or controller	耳机、鼠标或手柄中最低的电量
+AI limit	AI 限额
+Whichever is most used, from Claude Code or Codex	Claude Code 或 Codex 中用得最多的限额
+Today’s tokens	今日令牌
+Claude Code and Codex combined	Claude Code 与 Codex 合计
+Speakers	扬声器
+Headphones	耳机
+Photos	照片
+Song title	歌曲标题
+The line being sung	正在唱的这一句
+The last thing you copied	你最近复制的内容
+Playback buttons	播放按钮
+Limits	用量限制
+Sessions	会话
+{} tab	“{}”标签页
+Page {} of {}	第 {} 页，共 {} 页
+Next shortcuts	后面的快捷键
+Previous shortcuts	前面的快捷键
+Open island	展开的灵动岛
+Hidden	已隐藏
+Nothing. Drag here whatever you don't want to see.	没有。把不想看到的拖到这里。
+Nothing to show in this tab	此标签页没有可显示的内容
+Choose what the quick panel shows	选择快速面板显示的内容
+Choose what the open island shows	选择展开的灵动岛显示的内容
+customize edit quick menu expanded sort reorder move hide show tabs buttons	自定义 编辑 快捷菜单 展开 排序 移动 隐藏 显示 标签页 按钮
+What the quick panel shows and in what order. You change it on the panel itself.	快速面板显示什么、按什么顺序。直接在面板上修改。
+Which tabs and items appear when you click the island open, and in what order.	点击展开灵动岛时显示哪些标签页和内容，以及顺序。
+Reset the quick panel	重置快速面板
+Reset the open island	重置展开的灵动岛
+Everything visible and in the default order	全部显示，并恢复默认顺序
+Drag to change the order. The × hides, and clicking a hidden item brings it back. With the keyboard: Space hides or shows, and Ctrl with the arrows moves.	拖动可更改顺序。点 × 隐藏，点击已隐藏的项目可恢复。键盘操作：空格键隐藏或显示，Ctrl 加方向键移动。
+Space hides or shows it; Ctrl with the arrows moves it	空格键隐藏或显示；Ctrl 加方向键移动
+This tab's feature is off or not set up, so it appears empty.	此标签页的功能已关闭或尚未设置，因此显示为空。
+This tab's feature isn't installed, so it does nothing here. Install it in Settings › Features.	此标签页的功能未安装，因此在这里不起作用。可在“设置 › 功能”中安装。
+The island is off: you'll see the changes when you turn it on.	灵动岛已关闭：开启后即可看到更改。
+Without tabs, the panel is just these buttons.	没有标签页时，面板只剩这些按钮。
+Without tabs, clicking the island doesn't open it.	没有标签页时，点击灵动岛不会展开。
+Use the Dynamic Island	使用灵动岛
+What's playing and alerts, at the top of the screen. It's optional	在屏幕顶部显示正在播放的内容和提醒。可选
+Alerts in a small pill	用小胶囊显示提醒
+Volume or battery, for a moment and then gone	音量或电量，显示片刻后消失
+Choose feature by feature	逐个选择功能
+{n} of {total} chosen. What you don't choose isn't loaded and uses nothing	已选 {n} / {total}。未选择的不会加载，也不消耗资源
+Click a shortcut to change it. Settings live in the Kyse icon next to the clock: double-click to open them.	点击快捷键即可更改。双击时钟旁的 Kyse 图标可打开设置。
+Apps that open at startup and tweaks that lighten Windows	开机启动的应用和让 Windows 更轻快的设置
+Automation	场景与规则
+Clears temporary files, caches and the Recycle Bin	清除临时文件、缓存和回收站内容
+Search, processes, notes, timer, screen tools, monitor and quick actions.	搜索、进程、笔记、计时器、屏幕工具、监视器和快速操作。
+The language, when Kyse starts and how to pause it.	语言、Kyse 何时启动以及如何暂停。
+Finds repeated files, even under another name	查找重复文件，即使名称不同
+Island	灵动岛
+Brings installed apps up to date, with winget	使用 winget 更新已安装的应用
+Keep the PC awake, light mode by day and dark by night, and monitor brightness.	保持电脑唤醒、白天浅色夜间深色，以及显示器亮度。
+Removes apps and what they leave behind	卸载应用并清理其残留
+All settings go back to default, including shortcuts, and only the features in the “Essentials” list stay installed. You can export them first to keep a copy.\n\nReset?	所有设置将恢复默认，包括快捷键，并且只保留“基础”列表中的功能。你可以先导出以保留副本。\n\n要重置吗？
+A map of what takes up the most space	占用空间最多的内容一目了然
+, yesterday	，昨天
+, tomorrow	，明天
+1 image: a copy is saved next to it	1 张图片：副本存放在旁边
+{count} images: copies are saved next to them	{count} 张图片：副本存放在旁边
+Shrink to {} pixels	缩小到 {} 像素
+Now in {place}{}	{place} 当前时间{}
+Here, when it is {there} in {place}{}	{place} 为 {there} 时本地时间{}
+Files back in Downloads: {done}	已移回“下载”的文件：{done}
+Files tidied: {done}. Undo with the same shortcut	已整理文件：{done}。用同一快捷键可撤销
+Nothing yet: come back in a while	暂无数据，请稍后再来
+Delete the history	删除记录
+Close the File Explorer windows showing {name}	请关闭显示 {name} 的资源管理器窗口
+Compressed	压缩文件
+Convert to JPG	转换为 JPG
+Convert to PNG	转换为 PNG
+Convert images	转换图片
+Convert currencies	货币换算
+Converting…	正在转换…
+Math, units and times	计算、单位和时间
+How long you used each program today and this week. Stays on this PC	今天和本周各程序的使用时长。仅保存在本机
+{}how long you used each program today and this week. Stays on this PC	{}今天和本周各程序的使用时长。仅保存在本机
+Undo the last time	撤销上一次
+USB drive ({letter}:)	U 盘 ({letter}:)
+Documents	文档
+Pictures	图片
+Installers	安装程序
+Videos	视频
+In 20 min take the pizza out, at 18 call Ana…	20分钟后 拿披萨，18点 给安娜打电话…
+In total	总计
+Esc: close	Esc：关闭
+Type 100 usd in euros. Downloads the day’s rates from exchangerate-api.com	输入 100 usd 到 eur。从 exchangerate-api.com 下载当日汇率
+Type 15 % of 80, 10 mi in km or time in Tokyo	输入 15 % * 80、10 mi 到 km 或 东京时间
+Type when and what: in 20 min take the pizza out	输入时间和内容：20分钟后 拿披萨
+Type “in 20 min take the pizza out” in the finder and Kyse reminds you	在搜索中输入“20分钟后 拿披萨”，Kyse 会提醒你
+Type “in 20 min take the pizza out” in the finder. {}shows the pending ones	在搜索中输入“20分钟后 拿披萨”。{}显示待办提醒
+Ejects a USB drive and, if it won’t go, says which program is using it	弹出 U 盘；若无法弹出，会显示占用它的程序
+Eject USB	弹出 USB
+Eject	弹出
+{}ejects the drive and, if it won’t go, says which program is using it	{}弹出 U 盘；若无法弹出，会显示占用它的程序
+Today {}, in 7 days {}	今天 {}，7 天 {}
+Image ready, next to the original	图片已完成，在原图旁边
+{done} images ready, next to the originals	{done} 张图片已完成，在原图旁边
+{done} ready, {n} could not be converted	{done} 张完成，{n} 张无法转换
+Enter: save the new one   Del: delete   Esc: close	Enter：保存新提醒   Del：删除   Esc：关闭
+Moves each loose file to the folder for its type, and you can undo it	将散落的文件移到对应类型的文件夹，可撤销
+{}each loose file goes to the folder for its type; you see it first and can undo it	{}将散落的文件移到对应类型的文件夹；可先预览，也可撤销
+Moved: {done}. Not moved because they are in use: {failed}	已移动：{done}。因被占用未移动：{failed}
+Nothing pending: type when and what, like in 20 min take the pizza out	暂无提醒：输入时间和内容，例如 20分钟后 拿披萨
+Nothing to tidy: files from the last hour stay where they are	没有可整理的文件：最近一小时的文件保持不动
+Can’t find the Downloads folder	找不到“下载”文件夹
+No USB drives connected	没有连接 U 盘
+Tidy Downloads	整理下载文件夹
+Tidy everything	全部整理
+To open HEIC, install “HEIF Image Extensions” from the Microsoft Store	要打开 HEIC，请从 Microsoft Store 安装“HEIF 图像扩展”
+Turns the images selected in File Explorer into JPG or PNG, or shrinks them	将资源管理器中选中的图片转换为 JPG 或 PNG，或缩小
+{}with images selected in File Explorer: to JPG, PNG or smaller, originals untouched	{}在资源管理器中选中图片：转为 JPG、PNG 或缩小，不改动原图
+Which USB drive to eject…	要弹出哪个 U 盘…
+What to do with the images…	如何处理图片…
+What to tidy in Downloads…	整理“下载”中的哪些内容…
+Remind me	提醒
+Remind me: {what}	提醒：{what}
+Reminder	提醒
+Reminders	提醒
+Kept for 30 days, only on this PC	保存 30 天，仅在本机
+Select images in File Explorer	请在资源管理器中选择图片
+Only {}: {}	仅{}：{}
+I’ll remind you: {}	将提醒你：{}
+Time per app	应用使用时长
+Using {name} (PID {})	正在使用 {name} (PID {})
+Windows won’t let {name} go yet	Windows 暂时无法弹出 {name}
+Already like that: nothing to change	已经是这样，无需更改
+You can unplug {name} now	现在可以拔出 {name}
+{asked}. Enter copies it	{asked}。按 Enter 复制
+{name} is in use	{name} 正在使用
+{n} files	{n} 个文件
+{} to their folder; the last hour stays	{}移到对应文件夹；最近一小时的保留
+{} back to Downloads	{}移回“下载”
 {} h {} min	{} 小时 {} 分钟
-{} {}, según exchangerate-api.com. Intro lo copia	{} {}，数据来自 exchangerate-api.com。按 Enter 复制
-{}\n\n¿Te lo recuerdo otra vez en 10 minutos?	{}\n\n10 分钟后再次提醒？
-«{}» borrado	已删除“{}”
-¿Borrar el tiempo apuntado de todos los programas? No se puede deshacer.	删除所有程序的时长记录？此操作无法撤销。
+{} {}, from exchangerate-api.com. Enter copies it	{} {}，数据来自 exchangerate-api.com。按 Enter 复制
+{}\n\nRemind you again in 10 minutes?	{}\n\n10 分钟后再次提醒？
+“{}” deleted|reminder	已删除“{}”
+Delete the recorded time of every program? This can’t be undone.	删除所有程序的时长记录？此操作无法撤销。
 Buenos Aires	布宜诺斯艾利斯
 Montevideo	蒙得维的亚
 Santiago	圣地亚哥
@@ -1716,199 +1716,202 @@ Lima	利马
 Bogotá	波哥大
 Quito	基多
 Caracas	加拉加斯
-Ciudad de México	墨西哥城
-Nueva York	纽约
+Mexico City	墨西哥城
+New York	纽约
 Toronto	多伦多
 Chicago	芝加哥
 Denver	丹佛
-Los Ángeles	洛杉矶
-Londres	伦敦
-Lisboa	里斯本
+Los Angeles	洛杉矶
+London	伦敦
+Lisbon	里斯本
 Madrid	马德里
-París	巴黎
-Roma	罗马
-Berlín	柏林
-Ámsterdam	阿姆斯特丹
-Zúrich	苏黎世
-Atenas	雅典
-Kiev	基辅
-Estambul	伊斯坦布尔
-Moscú	莫斯科
-El Cairo	开罗
+Paris	巴黎
+Rome	罗马
+Berlin	柏林
+Amsterdam	阿姆斯特丹
+Zurich	苏黎世
+Athens	雅典
+Kyiv	基辅
+Istanbul	伊斯坦布尔
+Moscow	莫斯科
+Cairo	开罗
 Tel Aviv	特拉维夫
-Dubái	迪拜
+Dubai	迪拜
 Delhi	德里
 Bangkok	曼谷
-Singapur	新加坡
-Pekín	北京
+Singapore	新加坡
+Beijing	北京
 Hong Kong	香港
-Seúl	首尔
-Tokio	东京
-Sídney	悉尼
+Seoul	首尔
+Tokyo	东京
+Sydney	悉尼
 Auckland	奥克兰
-siempre visible arriba encima adelante chincheta sujetar anclar	置顶 固定 窗口 总在最前
-miniatura trozo parte ventana flotante pip video en vivo recorte	裁剪 缩略图 画中画 悬浮窗口
-salir terminar matar mac cmd q alt q cerrar programa ventana	退出 关闭 程序 应用 结束
-dividir pantalla organizar acomodar mosaico columnas snap fancyzones mitad partir	分屏 布局 网格 窗口 排列 分栏
-monitor pantalla recolocar posicion recordar volver acomodar desconectar suspender	记住 窗口 位置 显示器 恢复
-espacios trabajo mover ventana cambiar escritorio spaces	虚拟桌面 工作区 切换 移动窗口
-mouse botones extra remapear asignar x1 x2 atras adelante gaming	鼠标 侧键 按键 映射 后退 前进
-cascos audifonos parlantes emparejar airpods inalambrico sonido vincular	耳机 蓝牙 无线 连接 配对 airpods
-brillo contraste pantalla externa ddc hdmi displayport entrada subir bajar oscurecer luz	亮度 对比度 外接 屏幕 hdmi 输入
-captura pantalla pantallazo flotante referencia pegar imagen encima screenshot snipaste	截图 贴图 悬浮 参考 置顶
-avisos mensajes whatsapp correo codigo verificacion sms otp alertas dos pasos	通知 消息 提醒 验证码 邮件 微信
-abreviaturas plantillas frases atajos autocompletar texto rapido firma reemplazo escribir	文本替换 缩写 模板 短语 签名
-mouse aceleracion precision doble clic rebote teclas repetidas foco gaming raton	鼠标 加速 精度 双击 键盘 焦点
-tildes enie dieresis simbolos caracteres especiales euro idiomas letras	重音 特殊字符 符号 字母
-puntero cursor perdido ubicar localizar mouse donde esta	鼠标 指针 光标 找不到 定位
-presentacion grabar tutorial mouse circulo mostrar clic demo ensenar	高亮 点击 演示 录屏 教程 鼠标
-sin formato plano pegar copiar portapapeles limpio word	粘贴 纯文本 无格式 剪贴板
-mayusculas minusculas transformar convertir texto saltos linea unir pegar	大写 小写 转换 文本 合并行 粘贴
-url link privacidad rastreo utm seguimiento limpiar enlace compartir	链接 网址 隐私 跟踪 清理 分享
-copiado copiar pegar anteriores ditto lista guardado	剪贴板 历史 复制 粘贴 记录
-arrastrar soltar bandeja dejar temporal dropover guardar mover archivos	文件架 拖放 暂存 文件 中转
-quick look previsualizar ver archivo mac espacio pdf imagen foto rapido	快速预览 查看 文件 空格 图片
-mute microfono callar llamada reunion zoom teams discord meet voz	静音 麦克风 会议 通话 语音
-parlantes cascos auriculares sonido dispositivo altavoz cambiar salida volumen	音频 输出 扬声器 耳机 声音 切换
-automatico conectar auriculares cascos parlantes sonido usb hdmi	自动 音频 设备 插入 耳机 声音
-cafeina insomnio no dormir duerma suspender pantalla encendida bloquear reposo apagar energia	防止睡眠 保持唤醒 不休眠 屏幕常亮 咖啡因
-dark mode noche claro apariencia atardecer amanecer horario vista color	深色模式 浅色 主题 夜间 日落
-spotlight launcher lanzador abrir programas buscar archivos calculadora comandos raycast powertoys monedas unidades hora	搜索 启动器 打开程序 文件 计算器 命令
-administrador tareas matar colgado congelado no responde terminar cerrar programa memoria	任务管理器 结束进程 卡死 无响应 内存
-bloc apuntes anotar sticky post it papel escribir recordar borrador	便签 笔记 备忘 记录 便利贴
-bloqueado en uso borrar eliminar no se puede mover desbloquear unlocker carpeta	文件占用 锁定 无法删除 解锁 文件夹
-alarma aviso recordar despertador tarea pendiente pizza olvidar hora agenda	提醒 闹钟 任务 待办 定时
-foto fotos jpg jpeg png webp heic achicar comprimir redimensionar tamano peso cambiar formato	照片 压缩 缩放 格式 jpg png webp heic
-organizar carpeta limpiar desorden acomodar clasificar archivos bajados	整理 文件夹 分类 下载 归类
-pendrive memoria flash disco externo desconectar quitar seguro extraer sacar	优盘 移动硬盘 安全移除 拔出
-uso pantalla screen time estadisticas productividad horas cuanto programa control	屏幕时间 使用统计 时长 效率
-pantallazo screenshot recorte imprimir pantalla printscreen foto imagen	截图 截屏 屏幕 图片 区域
-traducir buscar google seleccion calcular claude ia popclip definicion contar palabras	翻译 搜索 选中文本 计算 字数
-mover ventana cambiar tamano redimensionar linux arrastrar facil alt	移动窗口 调整大小 拖动 alt
-alternar alt tab cambiar ventana misma aplicacion mac cmd siguiente	切换 同一应用 窗口 alt tab
-teclas combinaciones ayuda guia cheat sheet teclado aprender hotkeys	快捷键 速查 键盘 帮助
-celular telefono enviar archivos compartir qr wifi android iphone airdrop fotos transferir recibir	手机 发送 文件 分享 二维码 传输 照片
-renombrar masivo lote varios archivos nombres numerar fotos	批量 重命名 多个文件 编号
-reglas automatico cuando entonces ifttt atajos macro programar disparador	规则 自动 当 触发 宏
-cuentagotas gotero hex rgb hsl diseno codigo color pantalla tono	取色器 吸管 hex rgb 颜色 设计
-medir pixeles distancia tamano ancho alto diseno	测量 像素 距离 尺寸 宽度
-ocr reconocer leer imagen extraer foto video texto	文字识别 ocr 提取 图片文字
-vaciar basura papelera reciclaje ocultar iconos tema oscuro botones	清空回收站 隐藏图标 主题 按钮
-limpiar teclado raton pantalla bloquear teclas trapo polvo	清洁 键盘 鼠标 屏幕 锁定
-cpu ram gpu uso procesador temperatura velocidad red internet recursos rendimiento	cpu 内存 显卡 使用率 网速 资源
-cronometro alarma cuenta regresiva pomodoro estudiar concentracion minutos descanso	倒计时 番茄钟 学习 专注 分钟
-isla notch iphone mac musica spotify volumen reloj reproductor bateria	灵动岛 刘海 音乐 音量 时钟 电池
-bajar archivo navegador chrome terminar notificacion progreso	下载 文件 浏览器 完成 通知
-agenda reunion evento cita google outlook ical horario zoom meet	日历 会议 日程 事件 google outlook
-karaoke cancion musica spotify cantar letras verso	歌词 卡拉ok 歌曲 音乐
-esquina borde gesto mac bloquear mostrar escritorio raton rincon	触发角 屏幕角 边缘 手势 锁定
-translucenttb transparencia vidrio cristal color blur personalizar inicio acrilico	透明 任务栏 玻璃 模糊 颜色
-mac barra aplicaciones iconos lanzador favoritos zoom inferior rocketdock	程序坞 应用栏 图标 收藏 启动
-basura temporales cache liberar espacio ccleaner borrar residuos papelera disco lleno	垃圾 临时文件 缓存 释放空间 清理
-almacenamiento lleno treesize windirstat carpetas grandes pesadas ocupa analizar	存储 磁盘已满 大文件 分析 占用
-lento acelerar optimizar rapido arranque inicio boot fps juegos aligerar	卡顿 加速 优化 开机启动 游戏
-actualizar nueva version winget programas update al dia instalar	更新 升级 新版本 软件
-repetidos copias iguales fotos archivos dobles liberar espacio	重复文件 副本 相同 照片
-temperatura smart disco duro ssd vida util desgaste bateria diagnostico falla calor	温度 硬盘 ssd 寿命 电池 诊断
-eliminar borrar programas quitar restos revo residuos aplicaciones	卸载 删除 程序 残留 软件
-extensiones plugins scripts powershell personalizar crear importar guion	扩展 插件 脚本 自定义 创建 导入
-modos trabajo juego clase estudio noche concentracion cambiar configuracion	模式 工作 游戏 学习 夜间 切换设置
-Coinciden	匹配
-Relacionadas	相关
-Prueba con otra palabra, como «captura», «sonido» o «batería»	换个词试试，例如“截图”、“声音”或“电池”
-Buscar una función	搜索功能
-También por palabras parecidas	也可用相近的词
-Buscar una función: captura, sonido, batería…	搜索功能：截图、声音、电池…
-Kyse oscuro	Kyse 深色
-Kyse claro	Kyse 浅色
-El del tema	主题自带
-Es la única copia que queda: no se manda a la Papelera.	这是仅剩的一份，不会移到回收站。
-Abrir una app o un enlace	打开应用或链接
-Ctrl derecho	右 Ctrl
-Tecla de menú	菜单键
-Tecla Copilot	Copilot 键
-teclado remapear cambiar asignar boton ia inteligencia artificial ctrl derecho f23 microsoft tecla	键盘 重新映射 更改 分配 按键 ai 人工智能 右ctrl f23 微软
-Que abra el buscador, una app o un enlace, o que vuelva a ser Ctrl derecho	让它打开搜索、应用或链接，或变回右 Ctrl
-Algunos teclados la sueltan al momento: ahí no se puede mantener pulsada	有些键盘会立即松开它，因此无法按住
-La de los teclados nuevos, junto a las flechas	新键盘上方向键旁边的那个键
-Qué abre la tecla Copilot	Copilot 键打开的内容
-Pulsa para elegir otra app o escribir un enlace	点击选择其他应用或输入链接
-Aún nada: elige una app o escribe un enlace	尚未设置：选择应用或输入链接
-Ahora abre {}.	现在打开 {}。
-Una app, o escribe un enlace o una ruta…	应用，或输入链接或路径…
-La tecla Copilot abrirá esto   Intro: elegir   Esc: cancelar	Copilot 键将打开它   Enter：选择   Esc：取消
-Abrir:	打开：
-Un enlace, un programa, un archivo o una carpeta	链接、程序、文件或文件夹
-No pude abrir {}	无法打开 {}
-La tecla Copilot abre {name}	Copilot 键打开 {name}
-Ir a la página	转到该页面
-Inspirada en Vorssaint	灵感来自 Vorssaint
-Una app solo para Mac, de otro autor. Pulsa para verla en GitHub	其他作者开发的应用，仅适用于 Mac。点击在 GitHub 上查看
-Automática	自动
-Al principio	开头
-En el centro	居中
-Junto al reloj	时钟旁边
-Donde lo soltaste	你放下的位置
-Posición del botón	按钮位置
-También puedes arrastrarlo por la barra	也可以在任务栏上拖动它
-Avisarme	通知我
-Instalarlas solas	自动安装
-No buscarlas	不检查
-Versiones nuevas de Kyse	Kyse 的新版本
-Instalar la versión nueva	安装新版本
-La descarga de GitHub y vuelve a abrir Kyse	从 GitHub 下载并重新打开 Kyse
-Volver a abrir Kyse	重新打开 Kyse
-Para empezar a usar la versión nueva	开始使用新版本
-Buscar ahora	立即检查
-Pregunta a GitHub si hay una versión nueva	向 GitHub 查询是否有新版本
-Tienes la última versión.	你已是最新版本。
-Hay una versión nueva: {version}.	有新版本：{version}。
-Descargando la versión {version}…	正在下载版本 {version}…
-La versión {version} está lista.	版本 {version} 已就绪。
-No pude preguntar a GitHub. Prueba más tarde.	无法连接 GitHub，请稍后再试。
-No pude instalar la versión {version}: sigue la de ahora. El registro dice por qué.	无法安装版本 {version}，仍使用当前版本。原因见日志。
-Se pregunta a GitHub una vez al día, sin enviar nada tuyo	每天向 GitHub 查询一次，不发送你的任何信息
-Kyse se actualizó a la versión {version}	Kyse 已更新到版本 {version}
-Hay una versión nueva de Kyse, la {version}: está en Ajustes › Acerca de	Kyse 有新版本 {version}：见设置 › 关于
-Kyse {version} está instalada: se usará la próxima vez que se abra	Kyse {version} 已安装：下次打开时生效
-Buscando…	正在检查…
-Instalar Kyse	安装 Kyse
-Instalando Kyse…	正在安装 Kyse…
-Kyse está listo	Kyse 已就绪
-No se pudo instalar	无法安装
-Actualizar Kyse	更新 Kyse
-Actualizando Kyse…	正在更新 Kyse…
-Kyse está al día	Kyse 已是最新版本
-Quitar Kyse	移除 Kyse
-Quitando Kyse…	正在移除 Kyse…
-Kyse ya no está	Kyse 已移除
-No se pudo quitar	无法移除
-Una isla, un Dock, un buscador y muchas herramientas más para tu escritorio.	灵动岛、Dock、快速搜索，以及更多桌面工具。
-Lo encuentras en el menú Inicio y, mientras está abierto, junto al reloj.	可在“开始”菜单中找到；运行时会显示在时钟旁。
-Si Kyse está abierto, se cierra un momento. Tus ajustes se quedan como están.	如果 Kyse 正在运行，会短暂关闭。你的设置保持不变。
-Tus ajustes están como los dejaste.	你的设置保持原样。
-Kyse se cierra y sus archivos se borran de este PC.	Kyse 将关闭，其文件会从这台电脑中删除。
-Gracias por haberlo probado.	感谢你的试用。
-Son unos segundos.	只需几秒钟。
-Cambiar	更改
-Icono en el escritorio	桌面图标
-En el menú Inicio aparece siempre	“开始”菜单中始终会有
-Borrar también mis ajustes	同时删除我的设置
-Con las notas y lo que fijaste del portapapeles	包括笔记和固定的剪贴板内容
-Hay cambios en Ajustes › Rendimiento que se quedan en Windows. Si no los quieres, apágalos antes de quitar Kyse.	“设置 › 性能”中的部分更改会保留在 Windows 中。如不需要，请先关闭它们再移除 Kyse。
-Versión {version}. No pide permisos de administrador.	版本 {version}。无需管理员权限。
-Probar otra vez	重试
-Abrir Kyse	打开 Kyse
-Cambiar la carpeta	更改文件夹
-Carpeta	文件夹
-Elige dónde instalar Kyse	选择 Kyse 的安装位置
-Esa carpeta no vale. Elige otra.	这个文件夹不可用。请选择其他文件夹。
-No se pudo escribir en la carpeta. Mira si queda espacio en el disco o elige otra.	无法写入该文件夹。请检查磁盘空间或选择其他文件夹。
-Windows no dejó apuntar Kyse en Aplicaciones instaladas.	Windows 不允许将 Kyse 添加到“已安装的应用”。
-Otro programa está usando los archivos de Kyse. Ciérralo y prueba otra vez.	其他程序正在使用 Kyse 的文件。请关闭该程序后重试。
-Kyse sigue abierto. Ciérralo desde su icono, junto al reloj, y prueba otra vez.	Kyse 仍在运行。请从时钟旁的图标关闭它，然后重试。
-Quitar de la lista	从列表中移除
-Quitando de la lista…	正在从列表中移除…
-Ya no está en el disco: solo queda en la lista	磁盘上已不存在，仅保留在列表中
-No se pudo quitar {} de la lista.	无法从列表中移除 {}。
-{} sigue en la lista: hace falta dar permiso.	{} 仍在列表中：需要授予权限。
+always on top pin window stay above float	置顶 固定 窗口 总在最前
+crop window thumbnail pip picture in picture live part floating	裁剪 缩略图 画中画 悬浮窗口
+quit close exit app program mac alt q kill	退出 关闭 程序 应用 结束
+snap tile layout split screen fancyzones columns grid arrange windows	分屏 布局 网格 窗口 排列 分栏
+remember window positions monitor dock undock restore layout sleep	记住 窗口 位置 显示器 恢复
+workspaces spaces switch desktop move window	虚拟桌面 工作区 切换 移动窗口
+mouse extra side buttons remap assign x1 x2 back forward	鼠标 侧键 按键 映射 后退 前进
+headphones earbuds airpods pair wireless connect speaker headset	耳机 蓝牙 无线 连接 配对 airpods
+brightness contrast external display ddc hdmi displayport input dim screen	亮度 对比度 外接 屏幕 hdmi 输入
+pin screenshot float image reference snipaste on top	截图 贴图 悬浮 参考 置顶
+notifications messages alerts whatsapp mail verification code otp 2fa	通知 消息 提醒 验证码 邮件 微信
+snippets text expander abbreviation template autotext signature replace typing	文本替换 缩写 模板 短语 签名
+mouse acceleration precision double click chatter debounce focus follows keyboard	鼠标 加速 精度 双击 键盘 焦点
+accents diacritics special characters symbols umlaut tilde euro letters	重音 特殊字符 符号 字母
+find mouse pointer cursor lost locate spotlight	鼠标 指针 光标 找不到 定位
+highlight clicks presentation recording tutorial mouse demo screencast	高亮 点击 演示 录屏 教程 鼠标
+paste plain text without formatting clipboard unformatted	粘贴 纯文本 无格式 剪贴板
+uppercase lowercase case convert transform join lines paste	大写 小写 转换 文本 合并行 粘贴
+url link privacy tracking utm clean share strip	链接 网址 隐私 跟踪 清理 分享
+clipboard history copied previous paste manager ditto	剪贴板 历史 复制 粘贴 记录
+file shelf drag drop tray temporary dropover hold move files	文件架 拖放 暂存 文件 中转
+quick look preview file space mac pdf image	快速预览 查看 文件 空格 图片
+mute microphone mic call meeting zoom teams discord voice	静音 麦克风 会议 通话 语音
+audio output speakers headphones sound device switch change	音频 输出 扬声器 耳机 声音 切换
+automatic audio device plugged headphones speakers sound new default	自动 音频 设备 插入 耳机 声音
+caffeine keep awake prevent sleep screen on insomnia no suspend power	防止睡眠 保持唤醒 不休眠 屏幕常亮 咖啡因
+dark mode light theme night sunset sunrise schedule appearance	深色模式 浅色 主题 夜间 日落
+spotlight launcher search open apps files calculator command palette raycast currency units	搜索 启动器 打开程序 文件 计算器 命令
+task manager kill frozen hung not responding end process memory	任务管理器 结束进程 卡死 无响应 内存
+notes sticky note scratchpad write memo jot	便签 笔记 备忘 记录 便利贴
+locked file in use cannot delete unlock folder who uses unlocker	文件占用 锁定 无法删除 解锁 文件夹
+reminder alarm alert remember task todo later time	提醒 闹钟 任务 待办 定时
+photo resize compress jpg jpeg png webp heic format shrink picture	照片 压缩 缩放 格式 jpg png webp heic
+organize folder clean mess sort files declutter	整理 文件夹 分类 下载 归类
+safely remove flash drive pendrive external disk unplug eject	优盘 移动硬盘 安全移除 拔出
+screen time usage statistics productivity hours tracking	屏幕时间 使用统计 时长 效率
+screenshot snip print screen printscreen grab image region	截图 截屏 屏幕 图片 区域
+translate search google selection calculate popclip ai count words	翻译 搜索 选中文本 计算 字数
+move resize window alt drag linux anywhere altsnap	移动窗口 调整大小 拖动 alt
+switch cycle windows same app alt tab mac next	切换 同一应用 窗口 alt tab
+cheat sheet keyboard shortcuts hotkeys help guide keys	快捷键 速查 键盘 帮助
+phone send files share qr wifi android iphone airdrop transfer photos receive	手机 发送 文件 分享 二维码 传输 照片
+batch rename mass multiple files names number photos	批量 重命名 多个文件 编号
+rules automatic when then ifttt trigger macro schedule	规则 自动 当 触发 宏
+eyedropper hex rgb hsl design color code picker	取色器 吸管 hex rgb 颜色 设计
+measure pixels distance size width height design ruler	测量 像素 距离 尺寸 宽度
+ocr recognize read extract text image video	文字识别 ocr 提取 图片文字
+empty trash recycle bin hide desktop icons theme toggle buttons	清空回收站 隐藏图标 主题 按钮
+clean keyboard mouse screen lock keys wipe dust	清洁 键盘 鼠标 屏幕 锁定
+cpu ram gpu usage network speed resources stats performance	cpu 内存 显卡 使用率 网速 资源
+countdown stopwatch alarm pomodoro study focus minutes break	倒计时 番茄钟 学习 专注 分钟
+notch iphone mac music player spotify volume clock battery media	灵动岛 刘海 音乐 音量 时钟 电池
+browser file finished notification progress chrome	下载 文件 浏览器 完成 通知
+agenda meeting event appointment google outlook ical schedule	日历 会议 日程 事件 google outlook
+lyrics karaoke song music spotify sing words	歌词 卡拉ok 歌曲 音乐
+hot corners edge gesture mac lock show desktop mouse	触发角 屏幕角 边缘 手势 锁定
+translucenttb transparent glass blur acrylic color customize	透明 任务栏 玻璃 模糊 颜色
+mac app launcher icons favorites bar magnification rocketdock	程序坞 应用栏 图标 收藏 启动
+junk temp files cache free space ccleaner delete trash disk full	垃圾 临时文件 缓存 释放空间 清理
+storage full treesize windirstat large folders big files analyze	存储 磁盘已满 大文件 分析 占用
+slow speed up optimize fast startup boot fps games tweak	卡顿 加速 优化 开机启动 游戏
+update upgrade new version winget programs install	更新 升级 新版本 软件
+duplicate files copies same photos free space identical	重复文件 副本 相同 照片
+temperature smart hard drive ssd lifespan wear battery diagnostics heat	温度 硬盘 ssd 寿命 电池 诊断
+uninstall remove delete programs leftovers revo apps	卸载 删除 程序 残留 软件
+extensions plugins scripts powershell custom create import	扩展 插件 脚本 自定义 创建 导入
+modes work gaming study night focus switch settings presets	模式 工作 游戏 学习 夜间 切换设置
+Matches	匹配
+Related	相关
+Try another word, such as “screenshot”, “sound” or “battery”	换个词试试，例如“截图”、“声音”或“电池”
+Search features	搜索功能
+Also by similar words	也可用相近的词
+Search features: screenshot, sound, battery…	搜索功能：截图、声音、电池…
+Kyse dark	Kyse 深色
+Kyse light	Kyse 浅色
+The theme's own	主题自带
+This is the only copy left, so it stays out of the Recycle Bin.	这是仅剩的一份，不会移到回收站。
+Open an app or a link	打开应用或链接
+Right Ctrl	右 Ctrl
+Menu key	菜单键
+Copilot key	Copilot 键
+keyboard remap change assign button ai artificial intelligence right ctrl f23 microsoft	键盘 重新映射 更改 分配 按键 ai 人工智能 右ctrl f23 微软
+Make it open the search, an app or a link, or be right Ctrl again	让它打开搜索、应用或链接，或变回右 Ctrl
+Some keyboards release it at once, so it can't be held down there	有些键盘会立即松开它，因此无法按住
+The one on newer keyboards, next to the arrows	新键盘上方向键旁边的那个键
+What the Copilot key opens	Copilot 键打开的内容
+Click to pick another app or type a link	点击选择其他应用或输入链接
+Nothing yet: pick an app or type a link	尚未设置：选择应用或输入链接
+It now opens {}.	现在打开 {}。
+An app, or type a link or a path…	应用，或输入链接或路径…
+The Copilot key will open this   Enter: choose   Esc: cancel	Copilot 键将打开它   Enter：选择   Esc：取消
+Open:	打开：
+A link, a program, a file or a folder	链接、程序、文件或文件夹
+Couldn't open {}	无法打开 {}
+The Copilot key opens {name}	Copilot 键打开 {name}
+Go to the page	转到该页面
+Inspired by Vorssaint	灵感来自 Vorssaint
+An app only for Mac, by someone else. Click to see it on GitHub	其他作者开发的应用，仅适用于 Mac。点击在 GitHub 上查看
+Automatic	自动
+At the start	开头
+In the center	居中
+Next to the clock	时钟旁边
+Where you dropped it	你放下的位置
+Button position	按钮位置
+You can also drag it along the taskbar	也可以在任务栏上拖动它
+Notify me	通知我
+Install by itself	自动安装
+Never check	不检查
+New versions of Kyse	Kyse 的新版本
+Install the new version	安装新版本
+Downloads it from GitHub and reopens Kyse	从 GitHub 下载并重新打开 Kyse
+Reopen Kyse	重新打开 Kyse
+To start using the new version	开始使用新版本
+Check now	立即检查
+Asks GitHub if there is a new version	向 GitHub 查询是否有新版本
+You have the latest version.	你已是最新版本。
+There is a new version: {version}.	有新版本：{version}。
+Downloading version {version}…	正在下载版本 {version}…
+Version {version} is ready.	版本 {version} 已就绪。
+Couldn't ask GitHub. Try again later.	无法连接 GitHub，请稍后再试。
+Couldn't install version {version}: the current one stays. The log says why.	无法安装版本 {version}，仍使用当前版本。原因见日志。
+GitHub is asked once a day, without sending anything of yours	每天向 GitHub 查询一次，不发送你的任何信息
+Kyse was updated to version {version}	Kyse 已更新到版本 {version}
+There is a new version of Kyse, {version}: see Settings › About	Kyse 有新版本 {version}：见设置 › 关于
+Kyse {version} is installed: it will be used next time it opens	Kyse {version} 已安装：下次打开时生效
+Checking…	正在检查…
+Install Kyse	安装 Kyse
+Installing Kyse…	正在安装 Kyse…
+Kyse is ready	Kyse 已就绪
+Couldn't install	无法安装
+Update Kyse	更新 Kyse
+Updating Kyse…	正在更新 Kyse…
+Kyse is up to date	Kyse 已是最新版本
+Remove Kyse	移除 Kyse
+Removing Kyse…	正在移除 Kyse…
+Kyse is gone	Kyse 已移除
+Couldn't remove it	无法移除
+An island, a Dock, a launcher and many more tools for your desktop.	灵动岛、Dock、快速搜索，以及更多桌面工具。
+Find it in the Start menu and, while it's open, next to the clock.	可在“开始”菜单中找到；运行时会显示在时钟旁。
+If Kyse is open, it closes for a moment. Your settings stay as they are.	如果 Kyse 正在运行，会短暂关闭。你的设置保持不变。
+Your settings are just as you left them.	你的设置保持原样。
+Kyse closes and its files are deleted from this PC.	Kyse 将关闭，其文件会从这台电脑中删除。
+Thanks for giving it a try.	感谢你的试用。
+It only takes a few seconds.	只需几秒钟。
+Change	更改
+Desktop icon	桌面图标
+It's always in the Start menu	“开始”菜单中始终会有
+Delete my settings too	同时删除我的设置
+With your notes and pinned clipboard items	包括笔记和固定的剪贴板内容
+Some changes from Settings › Performance stay in Windows. If you don't want them, turn them off before removing Kyse.	“设置 › 性能”中的部分更改会保留在 Windows 中。如不需要，请先关闭它们再移除 Kyse。
+Version {version}. No administrator rights needed.	版本 {version}。无需管理员权限。
+Try again	重试
+Open Kyse	打开 Kyse
+Change the folder	更改文件夹
+Folder	文件夹
+Choose where to install Kyse	选择 Kyse 的安装位置
+That folder won't work. Choose another one.	这个文件夹不可用。请选择其他文件夹。
+Couldn't write to the folder. Check that the disk has free space or choose another one.	无法写入该文件夹。请检查磁盘空间或选择其他文件夹。
+Windows didn't allow adding Kyse to Installed apps.	Windows 不允许将 Kyse 添加到“已安装的应用”。
+Another program is using Kyse's files. Close it and try again.	其他程序正在使用 Kyse 的文件。请关闭该程序后重试。
+Kyse is still open. Close it from its icon next to the clock and try again.	Kyse 仍在运行。请从时钟旁的图标关闭它，然后重试。
+Remove from list	从列表中移除
+Removing from the list…	正在从列表中移除…
+No longer on the disk: only the list entry is left	磁盘上已不存在，仅保留在列表中
+Couldn't remove {} from the list.	无法从列表中移除 {}。
+{} is still on the list: permission is needed.	{} 仍在列表中：需要授予权限。
+I can't find the Downloads folder	找不到“下载”文件夹
+I can't find your home network	找不到家庭网络
+I couldn't start sharing	无法开始共享

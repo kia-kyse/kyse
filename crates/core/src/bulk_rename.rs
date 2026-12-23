@@ -44,26 +44,26 @@ pub fn preview(items: &[(&str, bool)], pattern: &str) -> Vec<String> {
 /// with that name is already in the folder.
 pub fn problem(old: &[&str], new: &[String], exists: impl Fn(&str) -> bool) -> Option<String> {
     if old.iter().zip(new).all(|(a, b)| *a == b) {
-        return Some(t!("Escribe cómo quieres que se llamen").into());
+        return Some(t!("Type how you want them to be named").into());
     }
     for name in new {
         if name.trim().is_empty() || name.starts_with('.') && name.len() <= 1 {
-            return Some(t!("Algún archivo se quedaría sin nombre").into());
+            return Some(t!("A file would be left without a name").into());
         }
         if name.contains(INVALID) {
-            return Some(t!("Un nombre no puede llevar \\ / : * ? \" < > |").into());
+            return Some(t!("A name can't contain \\ / : * ? \" < > |").into());
         }
     }
     let lower: Vec<String> = new.iter().map(|n| n.to_lowercase()).collect();
     for (i, name) in lower.iter().enumerate() {
         if lower[..i].contains(name) {
-            return Some(tf!("Dos archivos se llamarían «{}»", new[i]));
+            return Some(tf!("Two files would be named “{}”", new[i]));
         }
     }
     let old_lower: Vec<String> = old.iter().map(|n| n.to_lowercase()).collect();
     for (name, low) in new.iter().zip(&lower) {
         if !old_lower.contains(low) && exists(name) {
-            return Some(tf!("Ya hay algo que se llama «{name}»"));
+            return Some(tf!("There's already something named “{name}”"));
         }
     }
     None
@@ -134,23 +134,23 @@ mod tests {
     #[test]
     fn plain_text_numbers_several_files() {
         let f = files(&["IMG_1.jpg", "IMG_2.JPG"]);
-        assert_eq!(preview(&f, "Playa"), ["Playa 1.jpg", "Playa 2.JPG"]);
-        assert_eq!(preview(&f[..1], "Playa"), ["Playa.jpg"]);
+        assert_eq!(preview(&f, "Beach"), ["Beach 1.jpg", "Beach 2.JPG"]);
+        assert_eq!(preview(&f[..1], "Beach"), ["Beach.jpg"]);
     }
 
     #[test]
     fn placeholders_and_padding() {
         let f = files(&["a.txt", "b.txt"]);
-        assert_eq!(preview(&f, "viaje *"), ["viaje a.txt", "viaje b.txt"]);
-        assert_eq!(preview(&f, "foto ##"), ["foto 01.txt", "foto 02.txt"]);
+        assert_eq!(preview(&f, "trip *"), ["trip a.txt", "trip b.txt"]);
+        assert_eq!(preview(&f, "photo ##"), ["photo 01.txt", "photo 02.txt"]);
         assert_eq!(preview(&f, "#-*"), ["1-a.txt", "2-b.txt"]);
     }
 
     #[test]
     fn replace_ignores_case_and_keeps_extension() {
-        let f = files(&["IMG_001.jpg", "notas img.img"]);
-        assert_eq!(preview(&f, "img>Playa"), ["Playa_001.jpg", "notas Playa.img"]);
-        assert_eq!(preview(&f, "_>"), ["IMG001.jpg", "notas img.img"]);
+        let f = files(&["IMG_001.jpg", "notes img.img"]);
+        assert_eq!(preview(&f, "img>Beach"), ["Beach_001.jpg", "notes Beach.img"]);
+        assert_eq!(preview(&f, "_>"), ["IMG001.jpg", "notes img.img"]);
     }
 
     #[test]
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn trailing_spaces_and_dots_are_trimmed() {
-        assert_eq!(preview(&files(&["a.txt"]), "nuevo. "), ["nuevo.txt"]);
+        assert_eq!(preview(&files(&["a.txt"]), "new. "), ["new.txt"]);
     }
 
     #[test]
@@ -175,9 +175,9 @@ mod tests {
         let old = ["a.txt", "b.txt"];
         let none = |_: &str| false;
         assert!(problem(&old, &["a.txt".into(), "b.txt".into()], none).is_some());
-        assert!(problem(&old, &["x.txt".into(), "X.TXT".into()], none).unwrap().contains("Dos archivos"));
+        assert!(problem(&old, &["x.txt".into(), "X.TXT".into()], none).unwrap().contains("Two files"));
         assert!(problem(&old, &["x?.txt".into(), "y.txt".into()], none).is_some());
-        assert!(problem(&old, &["c.txt".into(), "d.txt".into()], |n| n == "d.txt").unwrap().contains("Ya hay"));
+        assert!(problem(&old, &["c.txt".into(), "d.txt".into()], |n| n == "d.txt").unwrap().contains("There's already"));
         // Swapping names among themselves is allowed.
         assert_eq!(problem(&old, &["b.txt".into(), "a.txt".into()], |_| true), None);
     }

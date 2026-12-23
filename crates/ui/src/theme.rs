@@ -411,7 +411,7 @@ mod tests {
             let Some(c) = theme.colors() else { continue };
             for accent in AccentColor::ALL {
                 let p = Palette::themed(&c, accent.rgb(c.dark).map(hex));
-                for (name, fg, bg) in [("énfasis", p.accent, p.surface), ("énfasis", p.accent, p.layer), ("peligro", p.danger, p.surface), ("sobre el énfasis", p.on_accent, p.accent)] {
+                for (name, fg, bg) in [("accent", p.accent, p.surface), ("accent", p.accent, p.layer), ("danger", p.danger, p.surface), ("on the accent", p.on_accent, p.accent)] {
                     let found = contrast(fg, bg);
                     assert!(found >= 4.5, "{theme:?} {accent:?}: {name} {found:.2}");
                 }

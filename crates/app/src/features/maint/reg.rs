@@ -150,7 +150,7 @@ pub fn set(root: Root, key: &str, name: &str, value: &Value) -> bool {
     };
     let result = unsafe { RegSetKeyValueW(root.hkey(), &k, &n, kind.0, Some(bytes.as_ptr().cast()), bytes.len() as u32) };
     if result.is_err() {
-        tracing::warn!("registro: no pude escribir {}\\{key}\\{name}: {result:?}", root.key());
+        tracing::warn!("registry: couldn't write {}\\{key}\\{name}: {result:?}", root.key());
     }
     result.is_ok()
 }
@@ -263,7 +263,7 @@ mod tests {
     fn values_encode_and_decode() {
         for v in [
             Value::Dword(7),
-            Value::Sz("C:\\Archivos\\a\tb".into()),
+            Value::Sz("C:\\Files\\a\tb".into()),
             Value::ExpandSz("%TEMP%\\x".into()),
             Value::Binary(vec![3, 0, 0, 0, 255]),
         ] {
@@ -274,11 +274,11 @@ mod tests {
 
     #[test]
     fn user_keys_round_trip() {
-        let key = "Software\\Kyse\\PruebaRegistro";
+        let key = "Software\\Kyse\\RegistryTest";
         assert!(set(Root::User, key, "n", &Value::Dword(5)));
         assert_eq!(get_dword(Root::User, key, "n"), Some(5));
-        assert!(set(Root::User, key, "s", &Value::Sz("hola".into())));
-        assert!(values(Root::User, key).iter().any(|(n, v)| n == "s" && *v == Value::Sz("hola".into())));
+        assert!(set(Root::User, key, "s", &Value::Sz("hello".into())));
+        assert!(values(Root::User, key).iter().any(|(n, v)| n == "s" && *v == Value::Sz("hello".into())));
         assert!(restore(Root::User, key, "n", None));
         assert_eq!(get(Root::User, key, "n"), None);
         assert!(delete(Root::User, key, "s"));

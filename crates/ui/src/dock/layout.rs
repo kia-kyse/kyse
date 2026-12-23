@@ -197,9 +197,9 @@ mod tests {
         let (lefts, _) = rest(&slots, &p);
         let c = lefts[3] + p.base / 2.0;
         let placed = layout(&slots, &p, Some(c), 1.0);
-        assert!((placed[3].1 - p.max).abs() < 0.01, "el de debajo llega al máximo");
+        assert!((placed[3].1 - p.max).abs() < 0.01, "the one under the mouse reaches the maximum");
         assert!(placed[2].1 > placed[1].1 && placed[1].1 > placed[0].1);
-        assert!((placed[2].1 - placed[4].1).abs() < 0.01, "simétrico");
+        assert!((placed[2].1 - placed[4].1).abs() < 0.01, "symmetrical");
         // Without magnification (or halfway in) it doesn't grow / grows less.
         assert_eq!(layout(&slots, &p, None, 1.0)[3].1, p.base);
         assert!(layout(&slots, &p, Some(c), 0.5)[3].1 < p.max);

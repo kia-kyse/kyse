@@ -8,7 +8,7 @@ crates/
 ├─ taskbar/  # kyse_taskbar.dll: gets into Explorer through XAML diagnostics
 │            # and changes the taskbar background (xaml.rs); message in look.rs
 ├─ setup/    # Kyse-Setup.exe: carries the compressed app, leaves it in Temp and opens it
-│            # with --instalar; build.rs packs the files in KYSE_ARCHIVOS
+│            # with --instalar; build.rs packs the files in KYSE_FILES
 ├─ ui/       # floating interface: layered Win32 windows + Direct2D/DirectWrite
 │  ├─ lib.rs       coordinator: a single animation loop, messages, events to the app
 │  ├─ island.rs    Dynamic Island and its 4 anchors

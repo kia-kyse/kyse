@@ -52,7 +52,7 @@ pub fn get_up_to(url: &str, timeout: Duration, max: usize) -> Result<(u32, Vec<u
         dwSchemeLength: u32::MAX,
         ..Default::default()
     };
-    unsafe { WinHttpCrackUrl(&wide, 0, &mut parts) }.map_err(|e| anyhow!("dirección no válida: {e}"))?;
+    unsafe { WinHttpCrackUrl(&wide, 0, &mut parts) }.map_err(|e| anyhow!("invalid address: {e}"))?;
     let slice = |p: windows::core::PWSTR, len: u32| -> String {
         if p.is_null() || len == 0 {
             String::new()
@@ -64,16 +64,16 @@ pub fn get_up_to(url: &str, timeout: Duration, max: usize) -> Result<(u32, Vec<u
     let path = slice(parts.lpszUrlPath, parts.dwUrlPathLength) + &slice(parts.lpszExtraInfo, parts.dwExtraInfoLength);
     let secure = slice(parts.lpszScheme, parts.dwSchemeLength).eq_ignore_ascii_case("https");
     if host.is_empty() {
-        bail!("dirección sin servidor");
+        bail!("address without a server");
     }
     let ms = timeout.as_millis().min(i32::MAX as u128) as i32;
     unsafe {
         let session = handle(WinHttpOpen(w!("Kyse/0.1"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0), "WinHttpOpen")?;
         let _ = WinHttpSetTimeouts(session.0, ms, ms, ms, ms);
-        let connect = handle(WinHttpConnect(session.0, &HSTRING::from(host.as_str()), parts.nPort, 0), "conectar")?;
+        let connect = handle(WinHttpConnect(session.0, &HSTRING::from(host.as_str()), parts.nPort, 0), "connect")?;
         let flags = if secure { WINHTTP_FLAG_SECURE } else { WINHTTP_OPEN_REQUEST_FLAGS(0) };
         let path = HSTRING::from(if path.is_empty() { "/" } else { path.as_str() });
-        let request = handle(WinHttpOpenRequest(connect.0, w!("GET"), &path, PCWSTR::null(), PCWSTR::null(), std::ptr::null(), flags), "petición")?;
+        let request = handle(WinHttpOpenRequest(connect.0, w!("GET"), &path, PCWSTR::null(), PCWSTR::null(), std::ptr::null(), flags), "request")?;
         WinHttpSendRequest(request.0, None, None, 0, 0, 0)?;
         WinHttpReceiveResponse(request.0, std::ptr::null_mut())?;
         let mut status = 0u32;

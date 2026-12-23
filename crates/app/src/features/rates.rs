@@ -79,13 +79,13 @@ impl Rates {
         self.tried = Some(Instant::now());
         let body = match kyse_ui::http::get(URL, Duration::from_secs(4)) {
             Ok((200, body)) => String::from_utf8_lossy(&body).into_owned(),
-            Ok((status, _)) => return tracing::info!("cambio de monedas: HTTP {status}"),
-            Err(err) => return tracing::info!("cambio de monedas: {err:#}"),
+            Ok((status, _)) => return tracing::info!("currency exchange: HTTP {status}"),
+            Err(err) => return tracing::info!("currency exchange: {err:#}"),
         };
-        let Some(table) = parse(&body) else { return tracing::warn!("cambio de monedas: respuesta que no se entiende") };
+        let Some(table) = parse(&body) else { return tracing::warn!("currency exchange: unreadable answer") };
         (self.at, self.table) = (now_utc(), table);
         if let Err(err) = kyse_core::paths::write_atomic(&file(), format!("{}\n{body}", self.at)) {
-            tracing::warn!("guardar el cambio: {err}");
+            tracing::warn!("save the exchange rates: {err}");
         }
     }
 }

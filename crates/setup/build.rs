@@ -1,10 +1,10 @@
-//! Puts the already built files in the `KYSE_ARCHIVOS` folder inside the
+//! Puts the already built files in the `KYSE_FILES` folder inside the
 //! installer, compressed with what Windows brings (LZMS). Without that variable
 //! (when building or testing the whole project) it makes an empty installer,
 //! which says so.
 
-#[path = "../../assets/recursos.rs"]
-mod recursos;
+#[path = "../../assets/resources.rs"]
+mod resources;
 
 use std::path::Path;
 
@@ -24,20 +24,20 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../assets");
-    println!("cargo:rerun-if-env-changed=KYSE_ARCHIVOS");
+    println!("cargo:rerun-if-env-changed=KYSE_FILES");
     let out = std::env::var("OUT_DIR").unwrap();
     let out = Path::new(&out);
-    let packed = match std::env::var_os("KYSE_ARCHIVOS") {
+    let packed = match std::env::var_os("KYSE_FILES") {
         Some(folder) => {
             println!("cargo:rerun-if-changed={}", Path::new(&folder).display());
             compress(&bundle(Path::new(&folder)))
         }
         None => Vec::new(),
     };
-    std::fs::write(out.join("archivos.lzms"), packed).expect("guardar los archivos");
+    std::fs::write(out.join("files.lzms"), packed).expect("save the files");
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         let res = out.join("setup.res");
-        std::fs::write(&res, recursos::resources("Kyse Setup", "Kyse-Setup.exe", Some(MANIFEST))).expect("escribir los recursos");
+        std::fs::write(&res, resources::resources("Kyse Setup", "Kyse-Setup.exe", Some(MANIFEST))).expect("write the resources");
         println!("cargo:rustc-link-arg-bins=/MANIFEST:NO");
         println!("cargo:rustc-link-arg-bins={}", res.display());
     }
@@ -45,13 +45,13 @@ fn main() {
 
 /// One after another: length of the name, name, size and content.
 fn bundle(folder: &Path) -> Vec<u8> {
-    let mut files: Vec<_> = std::fs::read_dir(folder).expect("KYSE_ARCHIVOS").flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
+    let mut files: Vec<_> = std::fs::read_dir(folder).expect("KYSE_FILES").flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
     files.sort();
-    assert!(files.iter().any(|f| f.ends_with("kyse.exe")), "en KYSE_ARCHIVOS falta kyse.exe");
+    assert!(files.iter().any(|f| f.ends_with("kyse.exe")), "kyse.exe is missing in KYSE_FILES");
     let mut all = Vec::new();
     for file in files {
-        let name = file.file_name().unwrap().to_str().expect("nombre").to_string();
-        let data = std::fs::read(&file).expect("leer");
+        let name = file.file_name().unwrap().to_str().expect("name").to_string();
+        let data = std::fs::read(&file).expect("read the file");
         all.extend((name.len() as u32).to_le_bytes());
         all.extend(name.as_bytes());
         all.extend((data.len() as u32).to_le_bytes());

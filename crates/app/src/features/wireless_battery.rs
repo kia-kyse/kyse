@@ -168,7 +168,7 @@ fn xbox() -> Vec<(String, u8)> {
                 return None;
             }
             let level = [5, 30, 65, 100][usize::from(info.BatteryLevel.0).min(3)];
-            Some((if i == 0 { t!("Mando de Xbox").into() } else { tf!("Mando de Xbox {}", i + 1) }, level))
+            Some((if i == 0 { t!("Xbox controller").into() } else { tf!("Xbox controller {}", i + 1) }, level))
         })
         .collect()
 }
@@ -180,7 +180,7 @@ fn playstation(path: &str) -> Option<(String, u8)> {
     }
     let mut report = vec![0u8; usize::from(device.input_len).max(78)];
     device.read(&mut report, PATIENCE)?;
-    playstation_level(&report, path.contains("0ce6") || path.contains("0df2")).map(|level| (t!("Mando de PlayStation").into(), level))
+    playstation_level(&report, path.contains("0ce6") || path.contains("0df2")).map(|level| (t!("PlayStation controller").into(), level))
 }
 
 /// Where the battery is in each report; the simple Bluetooth mode doesn't have
@@ -333,7 +333,7 @@ mod tests {
         assert_eq!(level(Meter::Unified, &[0, 2, 0]), Some(20));
         assert_eq!(level(Meter::Unified, &[0, 0, 0]), None);
         assert_eq!(level(Meter::Status, &[50, 30, 0]), Some(50));
-        assert_eq!(level(Meter::Status, &[0, 0, 0]), None, "cargando: no lo sabe");
+        assert_eq!(level(Meter::Status, &[0, 0, 0]), None, "charging: it doesn't know");
         assert_eq!(level(Meter::Voltage, &4180u16.to_be_bytes()), Some(100));
         assert_eq!(level(Meter::Voltage, &3400u16.to_be_bytes()), Some(0));
         assert_eq!(level(Meter::Voltage, &[0, 0]), None);
@@ -349,7 +349,7 @@ mod tests {
         report[0] = 0x11;
         assert_eq!(playstation_level(&report, false), Some(65));
         report[0] = 0x01;
-        assert_eq!(playstation_level(&report, true), None, "el modo sencillo no la trae");
+        assert_eq!(playstation_level(&report, true), None, "the simple mode doesn't have it");
     }
 
     #[test]
@@ -364,7 +364,7 @@ mod tests {
     fn reading_this_pc_ends() {
         let start = Instant::now();
         let levels = Reader::default().read();
-        println!("{} aparatos en {:?}", levels.len(), start.elapsed());
+        println!("{} devices in {:?}", levels.len(), start.elapsed());
         assert!(levels.iter().all(|(n, l)| !n.is_empty() && *l <= 100));
         assert!(start.elapsed() < Duration::from_secs(20));
     }

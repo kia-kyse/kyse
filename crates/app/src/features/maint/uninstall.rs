@@ -131,7 +131,7 @@ impl App {
     /// Removes the entry of an app that is gone, after saving it in `backup_dir`.
     /// The ones for the whole PC ask for administrator permission.
     pub fn forget(&self, backup_dir: &Path) -> Result<(), String> {
-        let failed = || tf!("No se pudo quitar {} de la lista.", self.name);
+        let failed = || tf!("Couldn't remove {} from the list.", self.name);
         // It may have come back since the list was read (an external drive).
         if !self.gone() {
             return Err(failed());
@@ -148,8 +148,8 @@ impl App {
             }
             Root::Machine => match super::admin::run(&[format!("forget\t{}", self.key)]) {
                 Ok(_) => {}
-                Err(super::admin::Error::Cancelled) => return Err(tf!("{} sigue en la lista: hace falta dar permiso.", self.name)),
-                Err(super::admin::Error::Failed(e)) => tracing::warn!("no pude quitar la entrada: {e}"),
+                Err(super::admin::Error::Cancelled) => return Err(tf!("{} is still on the list: permission is needed.", self.name)),
+                Err(super::admin::Error::Failed(e)) => tracing::warn!("couldn't remove the entry: {e}"),
             },
         }
         if self.installed() { Err(failed()) } else { Ok(()) }
@@ -173,7 +173,7 @@ impl App {
             ..Default::default()
         };
         if let Err(err) = unsafe { ShellExecuteExW(&mut info) } {
-            return Err(if err.code() == ERROR_CANCELLED.to_hresult() { t!("No se desinstaló: hace falta dar permiso.").into() } else { tf!("No se pudo abrir el desinstalador: {}", err.message()) });
+            return Err(if err.code() == ERROR_CANCELLED.to_hresult() { t!("Not uninstalled: permission is needed.").into() } else { tf!("Couldn't open the uninstaller: {}", err.message()) });
         }
         if !info.hProcess.is_invalid() {
             unsafe {
@@ -480,12 +480,12 @@ mod tests {
         assert_eq!(icon_place(r#""C:\Apps\a, b.exe",-3"#), Some((r"C:\Apps\a, b.exe".into(), -3)));
         assert_eq!(icon_place(r"C:\Apps\a.ico"), Some((r"C:\Apps\a.ico".into(), 0)));
         assert_eq!(icon_place(" "), None);
-        let named = IconSource::Named("Cosa".into());
+        let named = IconSource::Named("Thing".into());
         // The installer's goes first; the uninstaller's, last.
-        let own = icon_sources("Cosa", Some(r"C:\Cosa\cosa.exe,1"), None, None, r"C:\Cosa\unins000.exe /S");
-        assert_eq!(*own, [IconSource::Inside(r"C:\Cosa\cosa.exe".into(), 1), named.clone(), IconSource::File(r"C:\Cosa\unins000.exe".into())]);
-        let generic = icon_sources("Cosa", Some(r"C:\Cosa\unins000.exe"), None, Some(Path::new(r"C:\Cosa")), "MsiExec.exe /X{1}");
-        assert_eq!(*generic, [named, IconSource::Folder(r"C:\Cosa".into(), "Cosa".into()), IconSource::Inside(r"C:\Cosa\unins000.exe".into(), 0)]);
+        let own = icon_sources("Thing", Some(r"C:\Thing\thing.exe,1"), None, None, r"C:\Thing\unins000.exe /S");
+        assert_eq!(*own, [IconSource::Inside(r"C:\Thing\thing.exe".into(), 1), named.clone(), IconSource::File(r"C:\Thing\unins000.exe".into())]);
+        let generic = icon_sources("Thing", Some(r"C:\Thing\unins000.exe"), None, Some(Path::new(r"C:\Thing")), "MsiExec.exe /X{1}");
+        assert_eq!(*generic, [named, IconSource::Folder(r"C:\Thing".into(), "Thing".into()), IconSource::Inside(r"C:\Thing\unins000.exe".into(), 0)]);
     }
 
     #[test]
@@ -499,19 +499,19 @@ mod tests {
     fn only_apps_that_left_the_disk_are_gone() {
         let here = std::env::current_exe().unwrap();
         let folder = here.parent().unwrap();
-        let lost = folder.join("no-existe").join("unins000.exe");
+        let lost = folder.join("does-not-exist").join("unins000.exe");
         assert!(is_gone(&lost.to_string_lossy(), None));
         assert!(is_gone(&lost.to_string_lossy(), lost.parent()));
         assert!(!is_gone(&here.to_string_lossy(), None));
         // The uninstaller is missing, but the app isn't.
         assert!(!is_gone(&lost.to_string_lossy(), Some(folder)));
-        assert!(!is_gone(&folder.join("no-existe.exe").to_string_lossy(), None));
+        assert!(!is_gone(&folder.join("does-not-exist.exe").to_string_lossy(), None));
         // When in doubt, it is still there.
-        for odd in ["msiexec.exe", "", r"C:\no-existe\quitar.bat /x", "%ProgramFiles%\\a.exe", r"\\no-hay-tal-pc\x\a.exe"] {
+        for odd in ["msiexec.exe", "", r"C:\does-not-exist\remove.bat /x", "%ProgramFiles%\\a.exe", r"\\no-such-pc\x\a.exe"] {
             assert!(!is_gone(odd, None), "{odd}");
         }
         if let Some(free) = ('D'..='Z').rev().find(|d| !Path::new(&format!(r"{d}:\")).exists()) {
-            assert!(!is_gone(&format!(r"{free}:\App\unins000.exe"), None), "disco sin conectar");
+            assert!(!is_gone(&format!(r"{free}:\App\unins000.exe"), None), "drive not connected");
         }
     }
 
@@ -519,14 +519,14 @@ mod tests {
     #[test]
     #[ignore]
     fn a_lost_entry_is_saved_and_removed() {
-        let sub = format!("KysePrueba{}", std::process::id());
+        let sub = format!("KyseTest{}", std::process::id());
         let key = format!(r"{}\{sub}", KEYS[2].1);
-        for (name, value) in [("DisplayName", sub.as_str()), ("UninstallString", r"C:\no-existe-kyse\unins000.exe")] {
+        for (name, value) in [("DisplayName", sub.as_str()), ("UninstallString", r"C:\does-not-exist-kyse\unins000.exe")] {
             assert!(super::super::clean::run_hidden("reg.exe", &["add", &format!(r"HKCU\{key}"), "/v", name, "/d", value, "/f"]));
         }
         let apps = list();
         for app in apps.iter().filter(|a| a.lost) {
-            println!("no está: {} | {} | {:?}", app.name, app.command, app.location);
+            println!("missing: {} | {} | {:?}", app.name, app.command, app.location);
         }
         let app = apps.into_iter().find(|a| a.name == sub).unwrap();
         assert!(app.lost);
@@ -539,9 +539,9 @@ mod tests {
 
     #[test]
     fn only_entries_of_the_list_can_be_forgotten() {
-        assert_eq!(entry_of_list(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Cosa"), Some("Cosa"));
+        assert_eq!(entry_of_list(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Thing"), Some("Thing"));
         assert_eq!(entry_of_list(r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{1}"), Some("{1}"));
-        for other in [r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\a\b", r"SOFTWARE\Cosa", ""] {
+        for other in [r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\a\b", r"SOFTWARE\Thing", ""] {
             assert_eq!(entry_of_list(other), None, "{other}");
         }
     }

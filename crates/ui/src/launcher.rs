@@ -188,10 +188,10 @@ impl Launcher {
     /// and what the dot means.
     fn update_tooltip(&mut self) {
         let text = match (self.keep_awake, &self.awake_left) {
-            _ if self.paused => t!("Kyse en pausa\nAbre el panel para reanudarlo").to_string(),
-            (false, _) => t!("Ajustes de Kyse").to_string(),
-            (true, None) => t!("Ajustes de Kyse\nMantener despierto: activado").to_string(),
-            (true, Some(left)) => tf!("Ajustes de Kyse\nMantener despierto: quedan {left}"),
+            _ if self.paused => t!("Kyse is paused\nOpen the panel to resume it").to_string(),
+            (false, _) => t!("Kyse Settings").to_string(),
+            (true, None) => t!("Kyse Settings\nKeep awake: on").to_string(),
+            (true, Some(left)) => tf!("Kyse Settings\nKeep awake: {left} left"),
         };
         let zone = windows::Win32::Foundation::RECT { left: 0, top: 0, right: self.surface.width, bottom: self.surface.height };
         if let Some(tips) = &mut self.tips {
@@ -341,13 +341,13 @@ impl Launcher {
             }
         });
         if let Err(err) = result {
-            tracing::warn!("no pude dibujar el botón: {err:#}");
+            tracing::warn!("couldn't draw the button: {err:#}");
             return;
         }
         let start = self.start_px() - self.scale.round() as i32;
         let pos = if self.vertical { POINT { x: self.bar_left, y: start } } else { POINT { x: start, y: self.top } };
         if let Err(err) = self.surface.present(self.hwnd, pos, self.alpha) {
-            tracing::warn!("UpdateLayeredWindow (botón) falló: {err:#}");
+            tracing::warn!("UpdateLayeredWindow (button) failed: {err:#}");
             return;
         }
         if !self.window_visible {
@@ -448,7 +448,7 @@ mod tests {
         let mut gfx = Gfx::new(96.0).unwrap();
         let surface = Surface::new(40, 40).unwrap();
         gfx.frame(&surface, |p| p.fill_round_rect(rect(0.0, 0.0, 40.0, 40.0), 0.0, FILL_HOVER, CLICKABLE)).unwrap();
-        assert!(surface.pixels().chunks(4).all(|p| p[3] > 0), "Windows deja pasar los clics");
+        assert!(surface.pixels().chunks(4).all(|p| p[3] > 0), "Windows lets the clicks through");
         // And it can't be seen.
         assert!(surface.pixels().chunks(4).all(|p| p[3] < 5));
     }

@@ -51,9 +51,9 @@ fn snapshot(dir: &Path) -> Option<HashMap<String, u64>> {
 
 /// Sends the name of each file that finishes downloading.
 pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
-    let spawned = std::thread::Builder::new().name("descargas".into()).spawn(move || {
+    let spawned = std::thread::Builder::new().name("downloads".into()).spawn(move || {
         let Some(dir) = downloads_dir() else {
-            tracing::warn!("no encontré la carpeta Descargas");
+            tracing::warn!("couldn't find the Downloads folder");
             return;
         };
         let mut known: HashSet<String> = HashSet::new();
@@ -97,7 +97,7 @@ pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<Atomi
         }
     });
     if let Err(err) = spawned {
-        tracing::warn!("sin avisos de descargas: {err}");
+        tracing::warn!("no download alerts: {err}");
     }
 }
 
@@ -110,8 +110,8 @@ mod tests {
         assert!(ignored("video.mp4.crdownload"));
         assert!(ignored("setup.exe.part"));
         assert!(ignored("desktop.ini"));
-        assert!(ignored("~$informe.docx"));
-        assert!(!ignored("informe.pdf"));
-        assert!(!ignored("foto.JPG"));
+        assert!(ignored("~$report.docx"));
+        assert!(!ignored("report.pdf"));
+        assert!(!ignored("photo.JPG"));
     }
 }

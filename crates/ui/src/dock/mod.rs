@@ -542,7 +542,7 @@ impl Dock {
         if self.entries.len() != self.placed_count {
             if let Some(geo) = self.geo {
                 if let Err(err) = self.place(&geo) {
-                    tracing::warn!("no pude recolocar el Dock: {err:#}");
+                    tracing::warn!("couldn't place the Dock again: {err:#}");
                 }
             }
         }
@@ -868,7 +868,7 @@ impl Dock {
         }
         let result = gfx.frame_region(&self.surface, dirty, |p| draw(p, &scene));
         if let Err(err) = result {
-            tracing::warn!("no pude dibujar el Dock: {err:#}");
+            tracing::warn!("couldn't draw the Dock: {err:#}");
             return;
         }
         // When hiding, it slides toward its edge.
@@ -887,7 +887,7 @@ impl Dock {
         };
         if let Err(err) = presented {
             self.full_redraw = true;
-            tracing::warn!("UpdateLayeredWindow (Dock) falló: {err:#}");
+            tracing::warn!("UpdateLayeredWindow (Dock) failed: {err:#}");
             return;
         }
         if !self.window_visible {
@@ -1402,26 +1402,26 @@ pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
         if spec.can_open {
             if spec.running > 0 {
-                add(MenuChoice::NewWindow, t!("Nueva ventana"));
+                add(MenuChoice::NewWindow, t!("New window|Dock menu"));
             } else {
-                add(MenuChoice::Open, t!("Abrir"));
+                add(MenuChoice::Open, t!("Open"));
             }
         }
         if spec.pinned {
-            add(MenuChoice::Unpin, t!("Quitar del Dock"));
+            add(MenuChoice::Unpin, t!("Remove from Dock"));
         } else if spec.can_open {
-            add(MenuChoice::Pin, t!("Fijar en el Dock"));
+            add(MenuChoice::Pin, t!("Pin to Dock"));
         }
         if spec.file.is_some() {
-            add(MenuChoice::ShowInExplorer, t!("Mostrar en el Explorador"));
+            add(MenuChoice::ShowInExplorer, t!("Show in File Explorer"));
         }
         if spec.running > 0 {
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-            let text = if spec.running == 1 { t!("Cerrar la ventana").to_string() } else { tf!("Cerrar las {} ventanas", spec.running) };
+            let text = if spec.running == 1 { t!("Close window").to_string() } else { tf!("Close all {} windows", spec.running) };
             add(MenuChoice::Close, &text);
         }
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        add(MenuChoice::Settings, t!("Ajustes del Dock…"));
+        add(MenuChoice::Settings, t!("Dock settings…"));
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         // Without this the menu doesn't close when clicking outside.

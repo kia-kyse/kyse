@@ -127,7 +127,7 @@ pub enum Event {
 
 /// `enabled` can be switched on and off while it runs.
 pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'static) {
-    let _ = std::thread::Builder::new().name("notificaciones".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("notifications".into()).spawn(move || {
         let mut seen: Option<HashSet<u32>> = None;
         let mut denied = false;
         let mut failures = 0;
@@ -155,12 +155,12 @@ pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'st
                 }
                 Err(err) if err.code() != E_ACCESSDENIED && failures < PATIENCE => {
                     if failures == 0 {
-                        tracing::info!("notificaciones de Windows: {err}; se vuelve a probar");
+                        tracing::info!("Windows notifications: {err}; trying again");
                     }
                     failures += 1;
                 }
                 Err(err) => {
-                    tracing::warn!("notificaciones de Windows: {err}");
+                    tracing::warn!("Windows notifications: {err}");
                     denied = true;
                     if !send(Event::Denied) {
                         return;
@@ -207,10 +207,10 @@ mod tests {
 
     #[test]
     fn a_line_says_who_and_what() {
-        let line = |title: &str, body: &str| Toast { app: "Correo".into(), id: String::new(), title: title.into(), body: body.into() }.line();
-        assert_eq!(line("Ana", "¿Venís\n hoy?"), "Ana: ¿Venís hoy?");
-        assert_eq!(line("Copia lista", ""), "Correo: Copia lista");
-        assert_eq!(line("", "Copia lista"), "Correo: Copia lista");
+        let line = |title: &str, body: &str| Toast { app: "Mail".into(), id: String::new(), title: title.into(), body: body.into() }.line();
+        assert_eq!(line("Ana", "Coming\n today?"), "Ana: Coming today?");
+        assert_eq!(line("Backup ready", ""), "Mail: Backup ready");
+        assert_eq!(line("", "Backup ready"), "Mail: Backup ready");
     }
 
     #[test]
@@ -244,7 +244,7 @@ mod tests {
     #[test]
     fn the_first_look_only_learns() {
         let status = UserNotificationListener::Current().and_then(|l| l.GetAccessStatus());
-        println!("permiso: {status:?}");
+        println!("permission: {status:?}");
         let allowed = status.is_ok_and(|s| s == UserNotificationListenerAccessStatus::Allowed);
         if allowed {
             let mut seen = None;

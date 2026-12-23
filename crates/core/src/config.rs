@@ -7,6 +7,13 @@ use crate::arrange::{self, Arrangement};
 use crate::i18n::Language;
 use crate::paths;
 
+/// Only the language of a `config.toml`.
+#[derive(Deserialize)]
+struct Spoken {
+    #[serde(default = "Language::before")]
+    language: Language,
+}
+
 /// Full configuration. Each field has a default value, so an incomplete
 /// `config.toml` (or one from an earlier version) still loads.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -131,9 +138,9 @@ impl DesktopKeys {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::WinCtrlAlt => t!("Win + Ctrl + Alt + número"),
-            Self::Alt => t!("Alt + número"),
-            Self::None => t!("Ninguna"),
+            Self::WinCtrlAlt => t!("Win + Ctrl + Alt + number"),
+            Self::Alt => t!("Alt + number"),
+            Self::None => t!("None"),
         }
     }
 
@@ -191,20 +198,20 @@ impl ButtonAction {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Normal => t!("Lo de siempre"),
-            Self::Copy => t!("Copiar"),
-            Self::Paste => t!("Pegar"),
-            Self::PastePlain => t!("Pegar como texto plano"),
-            Self::ClipboardHistory => t!("Portapapeles"),
-            Self::PlayPause => t!("Reproducir o pausar"),
-            Self::NextTrack => t!("Canción siguiente"),
-            Self::PreviousTrack => t!("Canción anterior"),
-            Self::MuteMic => t!("Silenciar el micrófono"),
-            Self::TaskView => t!("Vista de tareas"),
-            Self::Desktop => t!("Mostrar el escritorio"),
-            Self::Capture => t!("Captura rápida"),
-            Self::CommandBar => t!("Buscador rápido"),
-            Self::CloseTab => t!("Cerrar la pestaña"),
+            Self::Normal => t!("As usual"),
+            Self::Copy => t!("Copy"),
+            Self::Paste => t!("Paste"),
+            Self::PastePlain => t!("Paste as plain text"),
+            Self::ClipboardHistory => t!("Clipboard"),
+            Self::PlayPause => t!("Play or pause"),
+            Self::NextTrack => t!("Next track"),
+            Self::PreviousTrack => t!("Previous track"),
+            Self::MuteMic => t!("Mute the microphone"),
+            Self::TaskView => t!("Task view"),
+            Self::Desktop => t!("Show the desktop"),
+            Self::Capture => t!("Quick capture"),
+            Self::CommandBar => t!("Quick search"),
+            Self::CloseTab => t!("Close the tab"),
         }
     }
 }
@@ -258,22 +265,22 @@ impl CopilotKey {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Normal => t!("Lo de siempre"),
-            Self::CommandBar => t!("Buscador rápido"),
-            Self::Open => t!("Abrir una app o un enlace"),
-            Self::RightCtrl => t!("Ctrl derecho"),
-            Self::ContextMenu => t!("Tecla de menú"),
-            Self::ClipboardHistory => t!("Portapapeles"),
-            Self::PastePlain => t!("Pegar como texto plano"),
-            Self::Capture => t!("Captura rápida"),
-            Self::CopyText => t!("Copiar texto de la pantalla"),
-            Self::Notes => t!("Nota rápida"),
-            Self::MuteMic => t!("Silenciar el micrófono"),
-            Self::PlayPause => t!("Reproducir o pausar"),
-            Self::NextTrack => t!("Canción siguiente"),
-            Self::TaskView => t!("Vista de tareas"),
-            Self::Desktop => t!("Mostrar el escritorio"),
-            Self::Nothing => t!("Nada"),
+            Self::Normal => t!("As usual"),
+            Self::CommandBar => t!("Quick search"),
+            Self::Open => t!("Open an app or a link"),
+            Self::RightCtrl => t!("Right Ctrl"),
+            Self::ContextMenu => t!("Menu key"),
+            Self::ClipboardHistory => t!("Clipboard"),
+            Self::PastePlain => t!("Paste as plain text"),
+            Self::Capture => t!("Quick capture"),
+            Self::CopyText => t!("Copy text from the screen"),
+            Self::Notes => t!("Quick note"),
+            Self::MuteMic => t!("Mute the microphone"),
+            Self::PlayPause => t!("Play or pause"),
+            Self::NextTrack => t!("Next track"),
+            Self::TaskView => t!("Task view"),
+            Self::Desktop => t!("Show the desktop"),
+            Self::Nothing => t!("Nothing"),
         }
     }
 }
@@ -334,9 +341,9 @@ impl ProfilesConfig {
             actions: actions.iter().map(|a| a.to_string()).collect(),
         };
         vec![
-            profile(n!("Trabajo"), ProfileIcon::Work, &["focus", "keep_awake"]),
-            profile(n!("Juego"), ProfileIcon::Game, &["focus", "no_dock", "no_island", "normal_taskbar", "light_effects"]),
-            profile(n!("Clase"), ProfileIcon::Study, &["focus", "mute", "keep_awake"]),
+            profile(n!("Work"), ProfileIcon::Work, &["focus", "keep_awake"]),
+            profile(n!("Gaming"), ProfileIcon::Game, &["focus", "no_dock", "no_island", "normal_taskbar", "light_effects"]),
+            profile(n!("Class"), ProfileIcon::Study, &["focus", "mute", "keep_awake"]),
         ]
     }
 
@@ -346,7 +353,7 @@ impl ProfilesConfig {
 
     /// A name no other one has: "Profile", "Profile 2"…
     pub fn free_name(&self, base: &str) -> String {
-        let base = if base.trim().is_empty() { t!("Perfil") } else { base.trim() };
+        let base = if base.trim().is_empty() { t!("Profile") } else { base.trim() };
         (1..).map(|n| if n == 1 { base.to_string() } else { format!("{base} {n}") }).find(|n| self.find(n).is_none()).unwrap_or_default()
     }
 }
@@ -512,9 +519,9 @@ impl DockPosition {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Bottom => t!("Abajo"),
-            Self::Left => t!("A la izquierda"),
-            Self::Right => t!("A la derecha"),
+            Self::Bottom => t!("Bottom"),
+            Self::Left => t!("Left|side of the screen"),
+            Self::Right => t!("Right|side of the screen"),
         }
     }
 }
@@ -537,9 +544,9 @@ impl DockHide {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Never => t!("Nunca"),
-            Self::Overlap => t!("Cuando una ventana lo tapa"),
-            Self::Always => t!("Siempre, al apartar el ratón"),
+            Self::Never => t!("Never"),
+            Self::Overlap => t!("When a window covers it"),
+            Self::Always => t!("Always, when mouse leaves"),
         }
     }
 }
@@ -584,12 +591,12 @@ impl ZoneLayout {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Columns2 => t!("Dos columnas"),
-            Self::Columns3 => t!("Tres columnas"),
-            Self::Priority => t!("Columna central ancha"),
-            Self::MainAndStack => t!("Una grande y dos apiladas"),
-            Self::Grid => t!("Cuatro cuartos"),
-            Self::Rows2 => t!("Dos filas"),
+            Self::Columns2 => t!("Two columns"),
+            Self::Columns3 => t!("Three columns"),
+            Self::Priority => t!("Wide center column"),
+            Self::MainAndStack => t!("One large and two stacked"),
+            Self::Grid => t!("Four quarters"),
+            Self::Rows2 => t!("Two rows"),
         }
     }
 
@@ -620,8 +627,8 @@ impl PeekKey {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Space => t!("Espacio"),
-            Self::CtrlSpace => t!("Ctrl+Espacio"),
+            Self::Space => t!("Space"),
+            Self::CtrlSpace => t!("Ctrl+Space"),
         }
     }
 }
@@ -690,12 +697,12 @@ impl UiTheme {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::System => t!("Como Windows"),
-            Self::Light => t!("Claro"),
-            Self::Dark => t!("Oscuro"),
-            Self::KyseDark => t!("Kyse oscuro"),
-            Self::KyseLight => t!("Kyse claro"),
-            Self::Black => t!("Negro"),
+            Self::System => t!("Same as Windows"),
+            Self::Light => t!("Light"),
+            Self::Dark => t!("Dark"),
+            Self::KyseDark => t!("Kyse dark"),
+            Self::KyseLight => t!("Kyse light"),
+            Self::Black => t!("Black"),
             Self::CatppuccinMocha => "Catppuccin Mocha",
             Self::CatppuccinLatte => "Catppuccin Latte",
             Self::Dracula => "Dracula",
@@ -767,14 +774,14 @@ impl AccentColor {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Windows => t!("Como Windows"),
-            Self::Blue => t!("Azul"),
-            Self::Teal => t!("Turquesa"),
-            Self::Green => t!("Verde"),
-            Self::Orange => t!("Naranja"),
-            Self::Red => t!("Rojo"),
-            Self::Pink => t!("Rosa"),
-            Self::Purple => t!("Morado"),
+            Self::Windows => t!("Same as Windows"),
+            Self::Blue => t!("Blue"),
+            Self::Teal => t!("Turquoise"),
+            Self::Green => t!("Green"),
+            Self::Orange => t!("Orange"),
+            Self::Red => t!("Red"),
+            Self::Pink => t!("Pink"),
+            Self::Purple => t!("Purple"),
         }
     }
 
@@ -841,7 +848,7 @@ fn sample_snippets(language: Language) -> Vec<Snippet> {
     let word = |text| crate::i18n::tr_in(language, text);
     let snippet = |trigger: &'static str, text: &str| Snippet { trigger: word(trigger).into(), text: text.into() };
     let (date, time) = if language == Language::Spanish { ("{fecha}", "{hora}") } else { ("{date}", "{time}") };
-    vec![snippet(n!(";fecha"), date), snippet(n!(";hora"), time), snippet(n!(";gracias"), word(n!("¡Muchas gracias!")))]
+    vec![snippet(n!(";date"), date), snippet(n!(";time"), time), snippet(n!(";thanks"), word(n!("Thank you very much!")))]
 }
 
 /// Mouse and keyboard.
@@ -1243,13 +1250,13 @@ impl CornerAction {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::None => t!("Nada"),
-            Self::TaskView => t!("Vista de tareas"),
-            Self::Desktop => t!("Mostrar el escritorio"),
-            Self::StartMenu => t!("Menú Inicio"),
-            Self::Notifications => t!("Notificaciones"),
-            Self::Lock => t!("Bloquear el PC"),
-            Self::DisplayOff => t!("Apagar la pantalla"),
+            Self::None => t!("Nothing"),
+            Self::TaskView => t!("Task view"),
+            Self::Desktop => t!("Show the desktop"),
+            Self::StartMenu => t!("Start menu"),
+            Self::Notifications => t!("Notifications"),
+            Self::Lock => t!("Lock the PC"),
+            Self::DisplayOff => t!("Turn off the screen"),
         }
     }
 
@@ -1273,10 +1280,10 @@ impl Corner {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::TopLeft => t!("Arriba a la izquierda"),
-            Self::TopRight => t!("Arriba a la derecha"),
-            Self::BottomLeft => t!("Abajo a la izquierda"),
-            Self::BottomRight => t!("Abajo a la derecha"),
+            Self::TopLeft => t!("Top left"),
+            Self::TopRight => t!("Top right"),
+            Self::BottomLeft => t!("Bottom left"),
+            Self::BottomRight => t!("Bottom right"),
         }
     }
 }
@@ -1363,7 +1370,7 @@ pub const AWAKE_DURATIONS: [u32; 5] = [0, 30, 60, 120, 240];
 /// `"Until I turn it off"`, `"30 min"`, `"1 h"`…
 pub fn awake_duration_label(minutes: u32) -> String {
     match minutes {
-        0 => t!("Hasta desactivarlo").into(),
+        0 => t!("Until I turn it off").into(),
         m if m % 60 == 0 => tf!("{} h", m / 60),
         m => tf!("{m} min"),
     }
@@ -1399,20 +1406,20 @@ impl IslandPosition {
     /// Short text for segmented controls.
     pub fn short_label(self) -> &'static str {
         match self {
-            Self::TopLeft => t!("Izquierda"),
-            Self::TopCenter => t!("Centro"),
-            Self::TopRight => t!("Derecha"),
-            Self::TaskbarLeft => t!("Barra"),
+            Self::TopLeft => t!("Left"),
+            Self::TopCenter => t!("Center"),
+            Self::TopRight => t!("Right"),
+            Self::TaskbarLeft => t!("Taskbar|island position"),
         }
     }
 
     /// Full text for menus.
     pub fn label(self) -> &'static str {
         match self {
-            Self::TopLeft => t!("Arriba a la izquierda"),
-            Self::TopCenter => t!("Arriba al centro"),
-            Self::TopRight => t!("Arriba a la derecha"),
-            Self::TaskbarLeft => t!("En la barra de tareas (izquierda)"),
+            Self::TopLeft => t!("Top left"),
+            Self::TopCenter => t!("Top center"),
+            Self::TopRight => t!("Top right"),
+            Self::TaskbarLeft => t!("In the taskbar (left)"),
         }
     }
 }
@@ -1560,9 +1567,9 @@ impl BarStyle {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Clear => t!("Transparente"),
-            Self::Tint => t!("De un color"),
-            Self::Acrylic => t!("Cristal esmerilado"),
+            Self::Clear => t!("Clear"),
+            Self::Tint => t!("A color"),
+            Self::Acrylic => t!("Frosted glass"),
         }
     }
 }
@@ -1584,10 +1591,10 @@ impl PillPosition {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Left => t!("Arriba a la izquierda"),
-            Self::Center => t!("Arriba al centro"),
-            Self::Right => t!("Arriba a la derecha"),
-            Self::Bottom => t!("Abajo al centro"),
+            Self::Left => t!("Top left"),
+            Self::Center => t!("Top center"),
+            Self::Right => t!("Top right"),
+            Self::Bottom => t!("Bottom center"),
         }
     }
 
@@ -1625,9 +1632,9 @@ impl SelfUpdate {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Notify => t!("Avisarme"),
-            Self::Auto => t!("Instalarlas solas"),
-            Self::Off => t!("No buscarlas"),
+            Self::Notify => t!("Notify me"),
+            Self::Auto => t!("Install by itself"),
+            Self::Off => t!("Never check"),
         }
     }
 }
@@ -1652,11 +1659,11 @@ impl LauncherPlace {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Auto => t!("Automática"),
-            Self::Start => t!("Al principio"),
-            Self::Center => t!("En el centro"),
-            Self::Tray => t!("Junto al reloj"),
-            Self::Custom => t!("Donde lo soltaste"),
+            Self::Auto => t!("Automatic"),
+            Self::Start => t!("At the start"),
+            Self::Center => t!("In the center"),
+            Self::Tray => t!("Next to the clock"),
+            Self::Custom => t!("Where you dropped it"),
         }
     }
 }
@@ -1677,8 +1684,8 @@ impl LauncherSide {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Left => t!("A la izquierda de la isla"),
-            Self::Right => t!("A la derecha de la isla"),
+            Self::Left => t!("Left of the island"),
+            Self::Right => t!("Right of the island"),
         }
     }
 }
@@ -1709,14 +1716,14 @@ impl LauncherIcon {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Kyse => t!("Logo de Kyse"),
-            Self::Gear => t!("Rueda"),
-            Self::Grid => t!("Cuadrícula"),
-            Self::Bolt => t!("Rayo"),
-            Self::Star => t!("Estrella"),
-            Self::Heart => t!("Corazón"),
-            Self::Home => t!("Casa"),
-            Self::Dots => t!("Tres puntos"),
+            Self::Kyse => t!("Kyse logo"),
+            Self::Gear => t!("Gear"),
+            Self::Grid => t!("Grid"),
+            Self::Bolt => t!("Bolt"),
+            Self::Star => t!("Star"),
+            Self::Heart => t!("Heart"),
+            Self::Home => t!("Home"),
+            Self::Dots => t!("Three dots"),
             Self::Robot => t!("Robot"),
         }
     }
@@ -1771,16 +1778,16 @@ impl LauncherColor {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::White => t!("Blanco"),
-            Self::Accent => t!("Color de énfasis de Windows"),
-            Self::Blue => t!("Azul"),
-            Self::Green => t!("Verde"),
-            Self::Orange => t!("Naranja"),
-            Self::Pink => t!("Rosa"),
-            Self::Purple => t!("Morado"),
-            Self::Red => t!("Rojo"),
-            Self::Yellow => t!("Amarillo"),
-            Self::Black => t!("Negro"),
+            Self::White => t!("White"),
+            Self::Accent => t!("Windows accent color"),
+            Self::Blue => t!("Blue"),
+            Self::Green => t!("Green"),
+            Self::Orange => t!("Orange"),
+            Self::Pink => t!("Pink"),
+            Self::Purple => t!("Purple"),
+            Self::Red => t!("Red"),
+            Self::Yellow => t!("Yellow"),
+            Self::Black => t!("Black"),
         }
     }
 
@@ -1968,8 +1975,8 @@ impl IslandOpen {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Hover => t!("Vista previa al pasar el ratón"),
-            Self::Click => t!("Solo con un clic"),
+            Self::Hover => t!("Preview on hover"),
+            Self::Click => t!("Only with a click"),
         }
     }
 }
@@ -1990,8 +1997,8 @@ impl IslandDisplay {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Main => t!("La principal"),
-            Self::Pointer => t!("La que tiene el ratón"),
+            Self::Main => t!("The main one"),
+            Self::Pointer => t!("The one with the mouse"),
         }
     }
 }
@@ -2016,14 +2023,14 @@ impl IslandPage {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Music => t!("Música"),
-            Self::Calendar => t!("Calendario"),
-            Self::System => t!("Sistema"),
-            Self::Timer => t!("Temporizador"),
-            Self::Files => t!("Estante"),
-            Self::Clipboard => t!("Portapapeles"),
-            Self::Agents => t!("Agentes de IA"),
-            Self::Watch => t!("Vigilar"),
+            Self::Music => t!("Music"),
+            Self::Calendar => t!("Calendar"),
+            Self::System => t!("System"),
+            Self::Timer => t!("Timer"),
+            Self::Files => t!("Shelf"),
+            Self::Clipboard => t!("Clipboard"),
+            Self::Agents => t!("AI agents"),
+            Self::Watch => t!("Watch"),
         }
     }
 
@@ -2276,6 +2283,10 @@ impl Config {
     /// (and keeps a copy of the broken file next to it, `config.broken.toml`).
     pub fn load() -> Self {
         let path = paths::config_file();
+        // What the file lacks is filled in in its own language.
+        if let Some(Spoken { language }) = fs::read_to_string(&path).ok().and_then(|text| toml::from_str(&text).ok()) {
+            crate::i18n::set_language(language);
+        }
         let cfg = Self::load_from(&path);
         crate::i18n::set_language(cfg.language);
         cfg
@@ -2284,7 +2295,7 @@ impl Config {
     /// Reads the file again with the app running. If it can't be read or is badly
     /// written it is an error, and the caller goes on with what it had.
     pub fn reread() -> anyhow::Result<Self> {
-        let cfg = Self::parse(&fs::read_to_string(paths::config_file()).context("leer la configuración")?)?;
+        let cfg = Self::parse(&fs::read_to_string(paths::config_file()).context("read the configuration")?)?;
         crate::i18n::set_language(cfg.language);
         Ok(cfg)
     }
@@ -2294,21 +2305,21 @@ impl Config {
             Ok(text) => match toml::from_str::<Self>(&text) {
                 Ok(cfg) => cfg.modernized(),
                 Err(err) => {
-                    tracing::warn!("config inválida en {}: {err}; uso valores por defecto", path.display());
+                    tracing::warn!("invalid config in {}: {err}; using the defaults", path.display());
                     keep_broken(path);
                     Self::default()
                 }
             },
             // It is there but can't be read: this isn't the first start.
             Err(err) if err.kind() != std::io::ErrorKind::NotFound => {
-                tracing::warn!("no pude leer {}: {err}; uso valores por defecto", path.display());
+                tracing::warn!("couldn't read {}: {err}; using the defaults", path.display());
                 keep_broken(path);
                 Self::default()
             }
             Err(_) => {
                 let cfg = Self::first();
                 if let Err(err) = cfg.save() {
-                    tracing::warn!("no pude crear {}: {err:#}", path.display());
+                    tracing::warn!("couldn't create {}: {err:#}", path.display());
                 }
                 cfg
             }
@@ -2323,11 +2334,11 @@ impl Config {
     /// Reads a configuration (exported or written by hand). Whatever is missing
     /// takes the default value; a file that is empty or isn't TOML is an error.
     pub fn parse(text: &str) -> anyhow::Result<Self> {
-        let table: toml::Table = toml::from_str(text).context("no es un archivo TOML")?;
+        let table: toml::Table = toml::from_str(text).context("it isn't a TOML file")?;
         if table.is_empty() {
-            anyhow::bail!(t!("el archivo está vacío"));
+            anyhow::bail!(t!("the file is empty"));
         }
-        toml::from_str(text).map(Self::modernized).context("no es una configuración de Kyse")
+        toml::from_str(text).map(Self::modernized).context("it isn't a Kyse configuration")
     }
 
     /// Moves what earlier versions saved to its new place.
@@ -2347,9 +2358,9 @@ impl Config {
     /// Saves atomically (writes a temporary file and renames it).
     pub fn save(&self) -> anyhow::Result<()> {
         let path = paths::config_file();
-        fs::create_dir_all(paths::config_dir()).context("crear carpeta de configuración")?;
+        fs::create_dir_all(paths::config_dir()).context("create the configuration folder")?;
         let text = toml::to_string_pretty(self)?;
-        paths::write_atomic(&path, text).context("escribir la configuración")
+        paths::write_atomic(&path, text).context("write the configuration")
     }
 }
 
@@ -2358,8 +2369,8 @@ impl Config {
 fn keep_broken(path: &std::path::Path) {
     let copy = path.with_extension("broken.toml");
     match fs::copy(path, &copy) {
-        Ok(_) => tracing::warn!("copia del archivo original en {}", copy.display()),
-        Err(err) => tracing::warn!("no pude copiar {}: {err}", path.display()),
+        Ok(_) => tracing::warn!("copy of the original file in {}", copy.display()),
+        Err(err) => tracing::warn!("couldn't copy {}: {err}", path.display()),
     }
 }
 
@@ -2377,7 +2388,7 @@ mod tests {
             fs::write(&path, bytes).unwrap();
             assert_eq!(Config::load_from(&path), Config::default());
             assert_eq!(fs::read(dir.join("config.broken.toml")).unwrap(), bytes);
-            assert_eq!(fs::read(&path).unwrap(), bytes, "leer no cambia el archivo");
+            assert_eq!(fs::read(&path).unwrap(), bytes, "reading doesn't change the file");
         }
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -2398,21 +2409,21 @@ mod tests {
         cfg.island.show_media = false;
         assert_eq!(Config::parse(&cfg.to_toml().unwrap()).unwrap(), cfg);
         assert!(Config::parse("").is_err());
-        assert!(Config::parse("hola, esto no es toml").is_err());
+        assert!(Config::parse("hello, this isn't toml").is_err());
     }
 
     #[test]
     fn renaming_a_profile_follows_it_everywhere() {
         let mut c = Config::default();
-        c.profiles.active = "Juego".into();
-        c.automations.rules[0].actions = vec!["profile:juego".into(), "mute".into()];
-        c.rename_profile(1, "Partida");
-        assert_eq!((c.profiles.active.as_str(), c.profiles.list[1].name.as_str()), ("Partida", "Partida"));
-        assert_eq!(c.automations.rules[0].actions, ["profile:Partida", "mute"]);
+        c.profiles.active = "Gaming".into();
+        c.automations.rules[0].actions = vec!["profile:gaming".into(), "mute".into()];
+        c.rename_profile(1, "Match");
+        assert_eq!((c.profiles.active.as_str(), c.profiles.list[1].name.as_str()), ("Match", "Match"));
+        assert_eq!(c.automations.rules[0].actions, ["profile:Match", "mute"]);
         // With one changed they are no longer the default ones: the language doesn't
         // touch them.
-        c.set_language(Language::English);
-        assert_eq!((c.language, c.profiles.list[0].name.as_str()), (Language::English, "Trabajo"));
+        c.set_language(Language::Spanish);
+        assert_eq!((c.language, c.profiles.list[0].name.as_str()), (Language::Spanish, "Work"));
     }
 
     #[test]
@@ -2508,7 +2519,7 @@ mod tests {
     fn cycles_wrap_around() {
         assert_eq!(cycle_awake_duration(0, true), 30);
         assert_eq!(cycle_awake_duration(0, false), 240);
-        assert_eq!(cycle_awake_duration(7, true), 30, "un valor raro vuelve al principio");
+        assert_eq!(cycle_awake_duration(7, true), 30, "an odd value goes back to the first one");
         assert_eq!(CornerAction::DisplayOff.cycle(true), CornerAction::None);
         assert_eq!(awake_duration_label(90), "90 min");
         assert_eq!(awake_duration_label(120), "2 h");

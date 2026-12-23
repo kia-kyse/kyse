@@ -64,7 +64,7 @@ impl Agents {
         }
         let (files, result, busy) = (self.files.clone(), self.result.clone(), self.busy.clone());
         std::thread::Builder::new()
-            .name("agentes".into())
+            .name("agents".into())
             .spawn(move || {
                 let view = scan(&mut files.lock().unwrap(), now);
                 *result.lock().unwrap() = Some(view);
@@ -119,7 +119,7 @@ fn scan(files: &mut HashMap<PathBuf, FileState>, now: i64) -> AgentsView {
         .filter(|f| f.tokens > 0)
         .map(|f| {
             let modified = f.modified.unwrap_or(SystemTime::UNIX_EPOCH);
-            let project = if f.project.is_empty() { t!("sin proyecto").to_string() } else { f.project.clone() };
+            let project = if f.project.is_empty() { t!("no project").to_string() } else { f.project.clone() };
             (modified, AgentSession { tool: f.tool.to_string(), project, active: modified >= recent, tokens: f.tokens })
         })
         .collect();
@@ -139,11 +139,11 @@ fn scan(files: &mut HashMap<PathBuf, FileState>, now: i64) -> AgentsView {
 
 fn limit(tool: &str, minutes: u32, used: f64, resets_at: i64, now: i64) -> AgentLimit {
     let window = match minutes {
-        10_080 => t!("semana").to_string(),
+        10_080 => t!("week").to_string(),
         m if m % 1440 == 0 => tf!("{} d", m / 1440),
         m => tf!("{} h", (m + 30) / 60),
     };
-    AgentLimit { label: format!("{tool} · {window}"), used: used.clamp(0.0, 100.0) as f32, resets_at, resets: tf!("hasta {}", calendar::day_clock(resets_at, now)) }
+    AgentLimit { label: format!("{tool} · {window}"), used: used.clamp(0.0, 100.0) as f32, resets_at, resets: tf!("until {}", calendar::day_clock(resets_at, now)) }
 }
 
 /// The limits that just went over 80 % or 95 %, once per window.
@@ -323,7 +323,7 @@ mod tests {
     #[test]
     fn claude_lines_are_counted_once() {
         let mut st = FileState::default();
-        let line = r#"{"cwd":"C:\\Proyectos\\Kyse","timestamp":"2026-12-20T10:00:00.000Z","message":{"id":"msg_1","model":"claude-sonnet-5-5","usage":{"input_tokens":100,"cache_creation_input_tokens":50,"cache_read_input_tokens":1000,"output_tokens":20}}}"#;
+        let line = r#"{"cwd":"C:\\Projects\\Kyse","timestamp":"2026-12-20T10:00:00.000Z","message":{"id":"msg_1","model":"claude-sonnet-5-5","usage":{"input_tokens":100,"cache_creation_input_tokens":50,"cache_read_input_tokens":1000,"output_tokens":20}}}"#;
         claude_line(&mut st, line, "2026-12-20T03:00:00");
         claude_line(&mut st, line, "2026-12-20T03:00:00");
         assert_eq!(st.tokens, 170);
@@ -346,7 +346,7 @@ mod tests {
         codex_line(&mut st, r#"{"timestamp":"2025-02-01T16:00:00Z","payload":{"rate_limits":{"primary":{"used_percent":12.5,"window_minutes":300,"resets_in_seconds":60},"secondary":{"used_percent":40,"window_minutes":10080,"resets_at":1738500000}}}}"#);
         assert_eq!(st.limits, [(300, 12.5, 1_738_425_660), (10_080, 40.0, 1_738_500_000)]);
         codex_line(&mut st, r#"{"payload":{"rate_limits":null}}"#);
-        assert_eq!(st.limits.len(), 2, "sin datos: valen los de antes");
+        assert_eq!(st.limits.len(), 2, "no data: the previous ones count");
     }
 
     #[test]
@@ -357,6 +357,6 @@ mod tests {
             crossed(&l, &mut warned).len()
         };
         assert_eq!([at(50.0, 9000), at(81.0, 9000), at(85.0, 9010), at(96.0, 9000), at(99.0, 9000)], [0, 1, 0, 1, 0]);
-        assert_eq!([at(10.0, 27_000), at(97.0, 27_000)], [0, 1], "ventana nueva");
+        assert_eq!([at(10.0, 27_000), at(97.0, 27_000)], [0, 1], "new window");
     }
 }

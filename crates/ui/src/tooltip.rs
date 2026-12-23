@@ -45,7 +45,7 @@ impl Tooltips {
                 Some(Self { tip, owner, tools: Vec::new() })
             }
             Err(err) => {
-                tracing::warn!("no pude crear los tooltips: {err}");
+                tracing::warn!("couldn't create the tooltips: {err}");
                 None
             }
         }

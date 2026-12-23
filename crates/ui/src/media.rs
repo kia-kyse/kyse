@@ -203,7 +203,7 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
             last_attempt = Instant::now();
             manager = Manager::RequestAsync().and_then(|op| op.get()).ok();
             if manager.is_none() {
-                tracing::warn!("no pude obtener el gestor de sesiones multimedia");
+                tracing::warn!("couldn't get the media session manager");
             }
         }
         let Some(mgr) = &manager else { continue };
@@ -215,7 +215,7 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
         }
         if let (Some(cmd), Some((session, _))) = (cmd, &chosen) {
             if let Err(err) = execute(session, cmd) {
-                tracing::debug!("comando multimedia {cmd:?} falló: {err}");
+                tracing::debug!("media command {cmd:?} failed: {err}");
             }
         }
 
@@ -379,7 +379,7 @@ fn decode_art(reference: &IRandomAccessStreamReference) -> Option<Art> {
     match result {
         Ok(art) => art,
         Err(err) => {
-            tracing::debug!("no pude decodificar la carátula: {err}");
+            tracing::debug!("couldn't decode the cover art: {err}");
             None
         }
     }
@@ -395,7 +395,7 @@ fn pretty_app_name(aumid: &str) -> String {
         "msedge" => "Edge".into(),
         "chrome" => "Chrome".into(),
         "firefox" => "Firefox".into(),
-        "zunemusic" => t!("Reproductor multimedia").into(),
+        "zunemusic" => t!("Media player").into(),
         _ => s.to_string(),
     }
 }
@@ -407,7 +407,7 @@ mod tests {
     #[test]
     fn sources() {
         assert_eq!(classify("Spotify.exe", "", None), Source::Spotify);
-        assert_eq!(classify("Chrome", "Un álbum", Some(1.0)), Source::YouTubeMusic);
+        assert_eq!(classify("Chrome", "An album", Some(1.0)), Source::YouTubeMusic);
         assert_eq!(classify("Chrome", "", Some(16.0 / 9.0)), Source::YouTube);
         assert_eq!(classify("MSEdge", "", Some(1.0)), Source::Web);
         assert_eq!(classify("Chrome._crx_cinhimbnkkaeohfgghhklpknlkffjgod", "", None), Source::YouTubeMusic);
@@ -420,7 +420,7 @@ mod tests {
         assert_eq!(pretty_app_name("MSEdge"), "Edge");
         assert_eq!(
             pretty_app_name("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"),
-            "Reproductor multimedia"
+            "Media player"
         );
     }
 }

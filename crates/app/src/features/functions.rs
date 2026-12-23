@@ -59,7 +59,7 @@ impl Library {
             .iter()
             .filter_map(|(path, _, size)| {
                 let id = path.file_stem()?.to_str()?.to_string();
-                let function = if *size > MAX_FILE { Err(t!("el archivo es demasiado grande").into()) } else { read(path) };
+                let function = if *size > MAX_FILE { Err(t!("the file is too large").into()) } else { read(path) };
                 Some(Loaded { id, function })
             })
             .collect();
@@ -80,7 +80,7 @@ impl Library {
 
     /// The function with everything it uses, or what it is missing.
     pub fn prepare(&self, id: &str) -> Result<Ready, String> {
-        let function = self.get(id).ok_or_else(|| tf!("no encuentro la función «{name}»", name = id))?.clone();
+        let function = self.get(id).ok_or_else(|| tf!("I can't find the function “{name}”", name = id))?.clone();
         let mut ready = Ready { ask: function.ask.clone(), parts: HashMap::new(), function };
         let mut path = vec![ready.function.name.clone()];
         self.collect(&ready.function.clone(), &mut ready, &mut path)?;
@@ -89,9 +89,9 @@ impl Library {
 
     fn collect(&self, f: &Function, ready: &mut Ready, path: &mut Vec<String>) -> Result<(), String> {
         for name in f.uses() {
-            let part = self.named(name).ok_or_else(|| tf!("no encuentro la función «{name}»"))?;
+            let part = self.named(name).ok_or_else(|| tf!("I can't find the function “{name}”"))?;
             if path.contains(&part.name) {
-                return Err(tf!("«{name}» se llama a sí misma", name = part.name));
+                return Err(tf!("“{name}” calls itself", name = part.name));
             }
             for ask in &part.ask {
                 if !ready.ask.iter().any(|a| a.eq_ignore_ascii_case(ask)) {
@@ -117,7 +117,7 @@ pub struct Ready {
 }
 
 fn read(path: &Path) -> Result<Function, String> {
-    let text = std::fs::read_to_string(path).map_err(|_| t!("no pude leer el archivo").to_string())?;
+    let text = std::fs::read_to_string(path).map_err(|_| t!("couldn't read the file").to_string())?;
     Function::parse(&text)
 }
 
@@ -127,15 +127,15 @@ fn free_id(stem: &str) -> String {
 }
 
 fn add(stem: &str, text: &str) -> Result<String> {
-    std::fs::create_dir_all(dir()).context("crear la carpeta de funciones")?;
+    std::fs::create_dir_all(dir()).context("create the functions folder")?;
     let id = free_id(stem);
-    std::fs::write(path_of(&id), text).with_context(|| tf!("escribir {id}"))?;
+    std::fs::write(path_of(&id), text).with_context(|| tf!("write {id}"))?;
     Ok(id)
 }
 
 /// Creates one from the template and opens it for editing.
 pub fn create() -> Result<String> {
-    let id = add(&file_stem(t!("Mi función")), template())?;
+    let id = add(&file_stem(t!("My function")), template())?;
     edit(&id);
     Ok(id)
 }
@@ -159,15 +159,15 @@ pub fn add_examples() -> Result<usize> {
 /// Asks for a file, shows what it does and, if accepted, copies it to the
 /// folder. `Ok(None)` if canceled.
 pub fn import() -> Result<Option<(String, String)>> {
-    let Some(path) = super::config_io::pick_file(t!("Importar una función"), &super::config_io::filter(&[(t!("Funciones de Kyse"), "*.kyse;*.toml"), (t!("Todos los archivos"), "*.*")])) else {
+    let Some(path) = super::config_io::pick_file(t!("Import a function"), &super::config_io::filter(&[(t!("Kyse functions"), "*.kyse;*.toml"), (t!("All files"), "*.*")])) else {
         return Ok(None);
     };
     if std::fs::metadata(&path)?.len() > MAX_FILE {
-        bail!(t!("el archivo es demasiado grande"));
+        bail!(t!("the file is too large"));
     }
-    let text = std::fs::read_to_string(&path).context("no pude leer el archivo")?;
+    let text = std::fs::read_to_string(&path).context(t!("couldn't read the file"))?;
     let function = Function::parse(&text).map_err(anyhow::Error::msg)?;
-    if !super::config_io::confirm(t!("Importar una función"), &question(&function), !function.code().is_empty()) {
+    if !super::config_io::confirm(t!("Import a function"), &question(&function), !function.code().is_empty()) {
         return Ok(None);
     }
     let id = add(&file_stem(&function.name), &text)?;
@@ -179,34 +179,34 @@ pub fn import() -> Result<Option<(String, String)>> {
 fn question(f: &Function) -> String {
     let mut text = format!("«{}»\n{}\n\n{}.", f.name, f.description, f.summary());
     if !f.hotkey.is_empty() {
-        text.push_str(&tf!("\nAtajo: {}.", kyse_core::text::pretty_hotkey(&f.hotkey)));
+        text.push_str(&tf!("\nShortcut: {}.", kyse_core::text::pretty_hotkey(&f.hotkey)));
     }
     let uses: Vec<String> = f.uses().map(|name| format!("«{name}»")).collect();
     if !uses.is_empty() {
-        text.push_str(&tf!("\nUsa otras funciones, que también tendrás que tener: {}.", uses.join(", ")));
+        text.push_str(&tf!("\nIt uses other functions you'll also need: {}.", uses.join(", ")));
     }
     let code: Vec<&str> = f.code().into_iter().map(|(_, code)| code.trim()).collect();
     if !code.is_empty() {
         const MAX_LINES: usize = 25;
         let code = code.join("\n\n");
         let lines: Vec<String> = code.lines().map(|l| l.chars().take(140).collect()).collect();
-        text.push_str(t!("\n\nPodrá hacer en tu PC lo mismo que tú: impórtala solo si te fías de quien la hizo. Este es su código:\n\n"));
+        text.push_str(t!("\n\nIt will be able to do anything on your PC that you can: import it only if you trust who made it. This is its code:\n\n"));
         text.push_str(&lines[..lines.len().min(MAX_LINES)].join("\n"));
         if lines.len() > MAX_LINES || code.lines().any(|l| l.chars().count() > 140) {
-            text.push_str(&tf!("\n\n(No cabe entero: son {} líneas. Mira el archivo antes de aceptar.)", lines.len()));
+            text.push_str(&tf!("\n\n(It doesn't fit: it has {} lines. Look at the file before accepting.)", lines.len()));
         }
     }
-    text.push_str(t!("\n\n¿Importarla?"));
+    text.push_str(t!("\n\nImport it?"));
     text
 }
 
 /// Saves a copy to share it. `Ok(false)` if canceled.
 pub fn export(id: &str) -> Result<bool> {
-    let filter = &super::config_io::filter(&[(t!("Funciones de Kyse"), "*.kyse")]);
-    let Some(target) = super::config_io::pick_save(t!("Compartir la función"), filter, &format!("{id}.{EXTENSION}"), EXTENSION) else {
+    let filter = &super::config_io::filter(&[(t!("Kyse functions"), "*.kyse")]);
+    let Some(target) = super::config_io::pick_save(t!("Share the function"), filter, &format!("{id}.{EXTENSION}"), EXTENSION) else {
         return Ok(false);
     };
-    std::fs::copy(path_of(id), target).context("guardar la copia")?;
+    std::fs::copy(path_of(id), target).context("save the copy")?;
     Ok(true)
 }
 
@@ -241,14 +241,14 @@ pub fn run(ready: &Ready, input: String, asked: Vec<(String, String)>) -> Outcom
     let empty = result.trim().is_empty();
     match f.output {
         Output::None => Outcome::Quiet,
-        _ if empty => Outcome::Notice(tf!("{}: hecho, sin resultado", f.name)),
+        _ if empty => Outcome::Notice(tf!("{}: done, no result", f.name)),
         Output::Paste => {
             super::text_actions::replace_selection(result);
             Outcome::Quiet
         }
         Output::Copy => {
             super::text_actions::set_clipboard(&result);
-            Outcome::Notice(tf!("{}: copiado", f.name))
+            Outcome::Notice(tf!("{}: copied", f.name))
         }
         Output::Notify => {
             let one: String = result.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -267,13 +267,13 @@ fn run_steps(f: &Function, mut values: Values, parts: &HashMap<String, Function>
                 let filled = values.fill_link(target);
                 let target = if filled == *target { super::text_actions::expand_env(target) } else { filled };
                 if !crate::platform::open(&target, None) {
-                    return Err(t!("no pude abrirlo").into());
+                    return Err(t!("couldn't open it").into());
                 }
             }
             Step::Text(template) => values.text = values.fill_text(template),
             Step::Script(language, code) => values.text = run_script(*language, code, &values, TIMEOUT)?,
             Step::Function(name) => {
-                let part = parts.get(name).ok_or_else(|| tf!("no encuentro la función «{name}»"))?;
+                let part = parts.get(name).ok_or_else(|| tf!("I can't find the function “{name}”"))?;
                 values.text = run_steps(part, Values { original: values.text.clone(), ..values.clone() }, parts)?;
             }
         }
@@ -285,16 +285,16 @@ fn run_steps(f: &Function, mut values: Values, parts: &HashMap<String, Function>
 pub fn gather(input: Input) -> Result<String, &'static str> {
     match input {
         Input::None | Input::Ask => Ok(String::new()),
-        Input::Selection => super::text_actions::grab_selection().ok_or(t!("Selecciona texto primero")),
+        Input::Selection => super::text_actions::grab_selection().ok_or(t!("Select some text first")),
         Input::Clipboard => arboard::Clipboard::new()
             .and_then(|mut c| c.get_text())
             .ok()
             .filter(|t| !t.trim().is_empty())
-            .ok_or(t!("No hay texto en el portapapeles")),
+            .ok_or(t!("There's no text in the clipboard")),
         Input::Files => {
             let paths = super::explorer::selection();
             if paths.is_empty() {
-                return Err(t!("Selecciona archivos en el Explorador"));
+                return Err(t!("Select files in File Explorer"));
             }
             Ok(paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n"))
         }
@@ -347,7 +347,7 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
         for (i, (_, value)) in vars.iter().enumerate() {
             std::fs::write(temp.0.join(format!("{i}.txt")), value)?;
         }
-        let script = temp.0.join(format!("guion.{extension}"));
+        let script = temp.0.join(format!("script.{extension}"));
         let mut file = std::fs::File::create(&script)?;
         if language == Language::Powershell {
             file.write_all(&[0xEF, 0xBB, 0xBF])?; // without the mark, PowerShell 5 reads it as ANSI
@@ -356,14 +356,14 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
         file.write_all(code.as_bytes())?;
         Ok(script)
     };
-    let script = write().map_err(|e| tf!("no pude preparar el guion ({e})"))?;
+    let script = write().map_err(|e| tf!("couldn't prepare the script ({e})"))?;
     let mut command = Command::new(program);
     command.args(args).arg(&script).env("KYSE_DATA", &temp.0).creation_flags(CREATE_NO_WINDOW);
     command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     if let Some(home) = std::env::var_os("USERPROFILE") {
         command.current_dir(home);
     }
-    let mut child = command.spawn().map_err(|_| tf!("no encuentro {}: ¿está instalado?", language.label()))?;
+    let mut child = command.spawn().map_err(|_| tf!("I can't find {}: is it installed?", language.label()))?;
     let out = drain(child.stdout.take());
     let err = drain(child.stderr.take());
     let start = Instant::now();
@@ -374,7 +374,7 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
             _ => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(tf!("tardaba más de {} s y lo paré", timeout.as_secs()));
+                return Err(tf!("it was taking more than {} s, so I stopped it", timeout.as_secs()));
             }
         }
     };
@@ -383,11 +383,11 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
     let read = |rx: mpsc::Receiver<String>| rx.recv_timeout(Duration::from_secs(2)).unwrap_or_default();
     let (out, err) = (read(out), read(err));
     if !status.success() {
-        tracing::warn!("guion de {}: {status}\n{err}", language.label());
+        tracing::warn!("script of {}: {status}\n{err}", language.label());
         // Python ends with the error; PowerShell starts with it.
         let mut lines = err.lines().map(str::trim).filter(|l| !l.is_empty());
         let line = if language == Language::Python { lines.next_back() } else { lines.next() };
-        return Err(line.map_or_else(|| t!("el guion falló").into(), |l| l.chars().take(120).collect()));
+        return Err(line.map_or_else(|| t!("the script failed").into(), |l| l.chars().take(120).collect()));
     }
     let end = out.trim_end_matches(['\r', '\n']).len();
     Ok(out[..end].to_string())
@@ -423,30 +423,30 @@ mod tests {
     #[test]
     fn scripts_get_the_text_as_text() {
         // Quotes, dollars and accents: none of that may be executed or lost.
-        let input = "ñandú \"; Write-Output $(1+1) '`\nlínea 2";
+        let input = "ñandú \"; Write-Output $(1+1) '`\nline 2";
         let mut values = text(input);
-        values.asked = vec![("cliente".into(), "$(1+1) \"Ñu\"".into())];
-        let out = run_script(Language::Powershell, "$texto + '|' + $text + '|' + $cliente", &values, TIMEOUT).unwrap();
+        values.asked = vec![("client".into(), "$(1+1) \"Ñu\"".into())];
+        let out = run_script(Language::Powershell, "$texto + '|' + $text + '|' + $client", &values, TIMEOUT).unwrap();
         assert_eq!(out.replace("\r\n", "\n"), format!("{input}|{input}|$(1+1) \"Ñu\""));
         let example = Function::parse(examples()[2].1).unwrap();
         let (language, code) = example.code()[0];
-        assert_eq!(run_script(language, code, &text("pera\nárbol\n\npera\nbarco"), TIMEOUT).unwrap().replace("\r\n", "\n"), "árbol\nbarco\npera");
+        assert_eq!(run_script(language, code, &text("pear\néclair\n\npear\nboat"), TIMEOUT).unwrap().replace("\r\n", "\n"), "boat\néclair\npear");
     }
 
     #[test]
     fn scripts_fail_and_time_out_with_a_reason() {
-        let err = run_script(Language::Powershell, "throw 'se rompió'", &text(""), TIMEOUT).unwrap_err();
-        assert!(err.contains("se rompió"), "{err}");
+        let err = run_script(Language::Powershell, "throw 'it broke'", &text(""), TIMEOUT).unwrap_err();
+        assert!(err.contains("it broke"), "{err}");
         let start = Instant::now();
         let err = run_script(Language::Powershell, "Start-Sleep 30", &text(""), Duration::from_secs(1)).unwrap_err();
-        assert!(err.contains("lo paré") && start.elapsed() < Duration::from_secs(10), "{err}");
+        assert!(err.contains("I stopped it") && start.elapsed() < Duration::from_secs(10), "{err}");
     }
 
     #[test]
     fn steps_pass_their_result_on() {
         let lib = library(&[
-            ("a", "name='A'\nask=['who']\n[[steps]]\ntext='{text}!'\n[[steps]]\nfunction='Doble'\n[[steps]]\ntext='{who}: {text} ({original})'"),
-            ("b", "name='Doble'\nask=['day', 'Who']\ntext='{text}{text}{day}{original}'"),
+            ("a", "name='A'\nask=['who']\n[[steps]]\ntext='{text}!'\n[[steps]]\nfunction='Double'\n[[steps]]\ntext='{who}: {text} ({original})'"),
+            ("b", "name='Double'\nask=['day', 'Who']\ntext='{text}{text}{day}{original}'"),
         ]);
         let ready = lib.prepare("a").unwrap();
         assert_eq!(ready.ask, ["who", "day"]);
@@ -456,22 +456,22 @@ mod tests {
 
     #[test]
     fn functions_cannot_call_themselves() {
-        let lib = library(&[("a", "name='A'\nfunction='b'"), ("b", "name='B'\nfunction='a'"), ("c", "name='C'\nfunction='nada'")]);
-        assert!(lib.prepare("a").unwrap_err().contains("se llama a sí misma"));
-        assert!(lib.prepare("c").unwrap_err().contains("«nada»"));
+        let lib = library(&[("a", "name='A'\nfunction='b'"), ("b", "name='B'\nfunction='a'"), ("c", "name='C'\nfunction='nothing'")]);
+        assert!(lib.prepare("a").unwrap_err().contains("calls itself"));
+        assert!(lib.prepare("c").unwrap_err().contains("“nothing”"));
     }
 
     #[test]
     fn importing_a_script_shows_its_code() {
         let script = Function::parse(examples()[2].1).unwrap();
         let text = question(&script);
-        assert!(text.contains("Sort-Object -Unique") && text.contains("solo si te fías"));
-        assert!(!question(&Function::parse(examples()[0].1).unwrap()).contains("te fías"));
+        assert!(text.contains("Sort-Object -Unique") && text.contains("only if you trust"));
+        assert!(!question(&Function::parse(examples()[0].1).unwrap()).contains("you trust"));
         let long = Function::parse(&format!("nombre='x'\nguion='''{}'''", "a\n".repeat(60))).unwrap();
-        assert!(question(&long).contains("No cabe entero"));
+        assert!(question(&long).contains("It doesn't fit:"));
         // The code of every step, not only the first one's.
-        let two = Function::parse("name='x'\n[[steps]]\nscript='uno'\n[[steps]]\nscript='dos'\n[[steps]]\nfunction='otra'").unwrap();
+        let two = Function::parse("name='x'\n[[steps]]\nscript='one'\n[[steps]]\nscript='two'\n[[steps]]\nfunction='another'").unwrap();
         let text = question(&two);
-        assert!(text.contains("uno") && text.contains("dos") && text.contains("«otra»"));
+        assert!(text.contains("one") && text.contains("two") && text.contains("«another»"));
     }
 }

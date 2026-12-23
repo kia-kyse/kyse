@@ -179,7 +179,7 @@ pub fn start(mode: Mode, tx: Sender<Picked>, main_thread: u32, wake: u32) {
         let screen = GetDC(None);
         let Some(bright) = Image::new(screen, w, h) else {
             ReleaseDC(None, screen);
-            return fail(&tx, t!("No pude capturar la pantalla"));
+            return fail(&tx, t!("Couldn't capture the screen"));
         };
         let _ = BitBlt(bright.dc, 0, 0, w, h, screen, r.left, r.top, SRCCOPY);
         let dark = if zones { Image::new(screen, w, h) } else { None };
@@ -199,7 +199,7 @@ pub fn start(mode: Mode, tx: Sender<Picked>, main_thread: u32, wake: u32) {
             SelectObject(back_dc, back_old);
             let _ = DeleteObject(back_bitmap);
             let _ = DeleteDC(back_dc);
-            return fail(&tx, t!("No pude abrir la pantalla congelada"));
+            return fail(&tx, t!("Couldn't open the frozen screen"));
         };
         STATE.with(|s| {
             *s.borrow_mut() = Some(State {
@@ -484,13 +484,13 @@ unsafe fn measure_label(s: &State, dc: HDC, near: POINT, text: &str) {
 
 fn hint(mode: Mode) -> &'static str {
     match mode {
-        Mode::Text => t!("Arrastra para elegir la zona. Esc cancela."),
-        Mode::Color => t!("Haz clic para copiar el color. Esc cancela."),
-        Mode::Ruler => t!("Señala un hueco o arrastra una zona; el clic copia la medida. Esc cancela."),
-        Mode::Crop { .. } => t!("Marca la parte de la ventana que quieres fijar. Esc cancela."),
-        Mode::Capture => t!("Arrastra para elegir la zona de la captura. Esc cancela."),
-        Mode::Pin => t!("Arrastra para elegir la zona que se queda flotando. Esc cancela."),
-        Mode::Watch => t!("Marca la zona que quieres vigilar. Esc cancela."),
+        Mode::Text => t!("Drag to choose the area. Esc cancels."),
+        Mode::Color => t!("Click to copy the color. Esc cancels."),
+        Mode::Ruler => t!("Point at a gap or drag an area; a click copies the size. Esc cancels."),
+        Mode::Crop { .. } => t!("Mark the part of the window you want to pin. Esc cancels."),
+        Mode::Capture => t!("Drag to choose the capture area. Esc cancels."),
+        Mode::Pin => t!("Drag to choose the area that stays floating. Esc cancels."),
+        Mode::Watch => t!("Mark the area you want to watch. Esc cancels."),
     }
 }
 
@@ -600,7 +600,7 @@ pub fn grab_text(r: RECT) -> Result<String> {
         let image = Image::new(screen, w, h);
         let Some(image) = image else {
             ReleaseDC(None, screen);
-            return Err(anyhow!(t!("No pude capturar la zona")));
+            return Err(anyhow!(t!("Couldn't capture the area")));
         };
         let _ = BitBlt(image.dc, 0, 0, w, h, screen, r.left, r.top, SRCCOPY);
         ReleaseDC(None, screen);
@@ -621,7 +621,7 @@ fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
     let engine = OcrEngine::TryCreateFromUserProfileLanguages()
         .ok()
         .filter(|e| e.RecognizerLanguage().is_ok())
-        .context("Windows no tiene el reconocimiento de texto de tu idioma")?;
+        .context("Windows doesn't have text recognition for your language")?;
     // Small letters are read better at double size; without going over the maximum.
     let max = OcrEngine::MaxImageDimension().unwrap_or(2600).max(1);
     let mut factor = if w.max(h) * 2 <= max { 2.0 } else { 1.0 };

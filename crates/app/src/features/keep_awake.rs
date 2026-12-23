@@ -22,7 +22,7 @@ pub fn apply(enabled: bool, keep_display_on: bool) {
     }
     let previous = unsafe { SetThreadExecutionState(flags) };
     if previous.0 == 0 {
-        tracing::warn!("SetThreadExecutionState falló");
+        tracing::warn!("SetThreadExecutionState failed");
     }
 }
 

@@ -183,31 +183,31 @@ pub fn run(plan: Plan, jobs: Jobs) -> Result<Option<(Choices, bool)>> {
 
 fn heading(kind: Kind, step: &Step) -> &'static str {
     match (kind, step) {
-        (Kind::Install, Step::Ready) => t!("Instalar Kyse"),
-        (Kind::Install, Step::Working) => t!("Instalando Kyse…"),
-        (Kind::Install, Step::Done) => t!("Kyse está listo"),
-        (Kind::Install, Step::Failed(_)) => t!("No se pudo instalar"),
-        (Kind::Update, Step::Ready) => t!("Actualizar Kyse"),
-        (Kind::Update, Step::Working) => t!("Actualizando Kyse…"),
-        (Kind::Update, Step::Done) => t!("Kyse está al día"),
-        (Kind::Update, Step::Failed(_)) => t!("No se pudo actualizar"),
-        (Kind::Uninstall, Step::Ready) => t!("Quitar Kyse"),
-        (Kind::Uninstall, Step::Working) => t!("Quitando Kyse…"),
-        (Kind::Uninstall, Step::Done) => t!("Kyse ya no está"),
-        (Kind::Uninstall, Step::Failed(_)) => t!("No se pudo quitar"),
+        (Kind::Install, Step::Ready) => t!("Install Kyse"),
+        (Kind::Install, Step::Working) => t!("Installing Kyse…"),
+        (Kind::Install, Step::Done) => t!("Kyse is ready"),
+        (Kind::Install, Step::Failed(_)) => t!("Couldn't install"),
+        (Kind::Update, Step::Ready) => t!("Update Kyse"),
+        (Kind::Update, Step::Working) => t!("Updating Kyse…"),
+        (Kind::Update, Step::Done) => t!("Kyse is up to date"),
+        (Kind::Update, Step::Failed(_)) => t!("Couldn't be updated"),
+        (Kind::Uninstall, Step::Ready) => t!("Remove Kyse"),
+        (Kind::Uninstall, Step::Working) => t!("Removing Kyse…"),
+        (Kind::Uninstall, Step::Done) => t!("Kyse is gone"),
+        (Kind::Uninstall, Step::Failed(_)) => t!("Couldn't remove it"),
     }
 }
 
 fn explanation(plan: &Plan, step: &Step) -> String {
     match (plan.kind, step) {
         (_, Step::Failed(why)) => why.clone(),
-        (Kind::Install, Step::Ready) => t!("Una isla, un Dock, un buscador y muchas herramientas más para tu escritorio.").into(),
-        (Kind::Install, Step::Done) => t!("Lo encuentras en el menú Inicio y, mientras está abierto, junto al reloj.").into(),
-        (Kind::Update, Step::Ready) => t!("Si Kyse está abierto, se cierra un momento. Tus ajustes se quedan como están.").into(),
-        (Kind::Update, Step::Done) => t!("Tus ajustes están como los dejaste.").into(),
-        (Kind::Uninstall, Step::Ready) => t!("Kyse se cierra y sus archivos se borran de este PC.").into(),
-        (Kind::Uninstall, Step::Done) => t!("Gracias por haberlo probado.").into(),
-        (_, Step::Working) => t!("Son unos segundos.").into(),
+        (Kind::Install, Step::Ready) => t!("An island, a Dock, a launcher and many more tools for your desktop.").into(),
+        (Kind::Install, Step::Done) => t!("Find it in the Start menu and, while it's open, next to the clock.").into(),
+        (Kind::Update, Step::Ready) => t!("If Kyse is open, it closes for a moment. Your settings stay as they are.").into(),
+        (Kind::Update, Step::Done) => t!("Your settings are just as you left them.").into(),
+        (Kind::Uninstall, Step::Ready) => t!("Kyse closes and its files are deleted from this PC.").into(),
+        (Kind::Uninstall, Step::Done) => t!("Thanks for giving it a try.").into(),
+        (_, Step::Working) => t!("It only takes a few seconds.").into(),
     }
 }
 
@@ -275,15 +275,15 @@ impl Setup {
                     out.push(El::Card(rect(LEFT, y, RIGHT, y + rows * 60.0)));
                 }
                 if kind == Kind::Install {
-                    let change = widgets::button_width(t!("Cambiar"), 0.0) - 20.0;
+                    let change = widgets::button_width(t!("Change"), 0.0) - 20.0;
                     let row = rect(LEFT, y, RIGHT, y + 60.0);
                     out.push(El::Folder { row, button: rect(RIGHT - 12.0 - change, y + 15.0, RIGHT - 12.0, y + 45.0) });
                     y += 60.0;
                 }
                 let option = match kind {
-                    Kind::Install => Some((glyph::DESKTOP_ICONS, t!("Icono en el escritorio"), t!("En el menú Inicio aparece siempre"))),
+                    Kind::Install => Some((glyph::DESKTOP_ICONS, t!("Desktop icon"), t!("It's always in the Start menu"))),
                     Kind::Update => None,
-                    Kind::Uninstall => Some((glyph::DELETE, t!("Borrar también mis ajustes"), t!("Con las notas y lo que fijaste del portapapeles"))),
+                    Kind::Uninstall => Some((glyph::DELETE, t!("Delete my settings too"), t!("With your notes and pinned clipboard items"))),
                 };
                 if let Some((icon, label, sub)) = option {
                     let row = rect(LEFT, y, RIGHT, y + 60.0);
@@ -292,12 +292,12 @@ impl Setup {
                 }
                 let note = match kind {
                     Kind::Uninstall if self.plan.tweaks_left => {
-                        t!("Hay cambios en Ajustes › Rendimiento que se quedan en Windows. Si no los quieres, apágalos antes de quitar Kyse.").into()
+                        t!("Some changes from Settings › Performance stay in Windows. If you don't want them, turn them off before removing Kyse.").into()
                     }
                     Kind::Uninstall => String::new(),
                     _ => {
                         let version = self.plan.version;
-                        tf!("Versión {version}. No pide permisos de administrador.")
+                        tf!("Version {version}. No administrator rights needed.")
                     }
                 };
                 if !note.is_empty() {
@@ -313,12 +313,12 @@ impl Setup {
 
     fn primary(&self) -> &'static str {
         match (&self.step, self.plan.kind) {
-            (Step::Failed(_), _) => t!("Probar otra vez"),
-            (Step::Done, Kind::Uninstall) => t!("Cerrar"),
-            (Step::Done, _) => t!("Abrir Kyse"),
-            (_, Kind::Install) => t!("Instalar"),
-            (_, Kind::Update) => t!("Actualizar"),
-            (_, Kind::Uninstall) => t!("Quitar"),
+            (Step::Failed(_), _) => t!("Try again"),
+            (Step::Done, Kind::Uninstall) => t!("Close"),
+            (Step::Done, _) => t!("Open Kyse"),
+            (_, Kind::Install) => t!("Install"),
+            (_, Kind::Update) => t!("Update"),
+            (_, Kind::Uninstall) => t!("Remove"),
         }
     }
 
@@ -426,7 +426,7 @@ impl Setup {
             }
         });
         if let Err(err) = result {
-            tracing::warn!("no pude dibujar el instalador: {err:#}");
+            tracing::warn!("couldn't draw the installer: {err:#}");
         }
         self.dirty = false;
         self.describe(&elements);
@@ -446,11 +446,11 @@ impl Setup {
                 El::Text(r, text) | El::Note(r, text) => push(text, "", Role::Text, *r, None),
                 El::Folder { button, .. } => {
                     let folder = self.plan.choices.folder.display().to_string();
-                    push(t!("Cambiar la carpeta"), &folder, Role::Button, *button, Some(Hit::Folder));
+                    push(t!("Change the folder"), &folder, Role::Button, *button, Some(Hit::Folder));
                 }
                 El::Option { row, label, sub, .. } => push(label, sub, Role::Toggle(self.option_on()), *row, Some(Hit::Option)),
                 El::Primary(r, label) => push(label, "", Role::Button, *r, Some(Hit::Primary)),
-                El::Close(r) => push(t!("Cerrar"), "", Role::Button, *r, Some(Hit::Close)),
+                El::Close(r) => push(t!("Close"), "", Role::Button, *r, Some(Hit::Close)),
                 El::Card(_) | El::Progress(_) => {}
             }
         }
@@ -602,13 +602,13 @@ fn draw(p: &Painter, pal: &Palette, el: &El, plan: &Plan, hover: Option<Hit>, fo
             let folder = plan.choices.folder.display().to_string();
             let right = button.left - 12.0;
             let cy = (row.top + row.bottom) / 2.0;
-            p.text(t!("Carpeta"), Font::Label, rect(row.left + 48.0, cy - 20.0, right, cy + 1.0), Align::Left, pal.text, 1.0);
+            p.text(t!("Folder"), Font::Label, rect(row.left + 48.0, cy - 20.0, right, cy + 1.0), Align::Left, pal.text, 1.0);
             let shown = shorten(&folder, |s| p.measure(Font::Caption, s) <= right - row.left - 48.0);
             p.text(&shown, Font::Caption, rect(row.left + 48.0, cy + 2.0, right, cy + 20.0), Align::Left, pal.text_secondary, 1.0);
             let fill = if hover == Some(Hit::Folder) { pal.control_strong } else { pal.control };
             p.fill_round_rect(*button, size::RADIUS_CONTROL, fill, 1.0);
             p.stroke_round_rect(crate::gfx::inflate(*button, -0.5), size::RADIUS_CONTROL - 0.5, pal.stroke, 1.0, 1.0);
-            p.text(t!("Cambiar"), Font::Body, *button, Align::Center, pal.text, 1.0);
+            p.text(t!("Change"), Font::Body, *button, Align::Center, pal.text, 1.0);
             if focused(Hit::Folder) {
                 widgets::focus_ring(p, pal, *button);
             }
@@ -795,7 +795,7 @@ mod tests {
     const KINDS: [Kind; 3] = [Kind::Install, Kind::Update, Kind::Uninstall];
 
     fn steps() -> [Step; 4] {
-        [Step::Ready, Step::Working, Step::Done, Step::Failed(t!("Esa carpeta no vale. Elige otra.").into())]
+        [Step::Ready, Step::Working, Step::Done, Step::Failed(t!("That folder won't work. Choose another one.").into())]
     }
 
     #[test]
@@ -807,8 +807,8 @@ mod tests {
         assert_eq!(s.step, Step::Ready);
         s.press(Hit::Primary);
         assert_eq!(s.step, Step::Working);
-        assert!(matches!(s.press(Hit::Close), After::Nothing), "a medias no se cierra");
-        assert!(matches!(s.press(Hit::Primary), After::Nothing), "ni empieza dos veces");
+        assert!(matches!(s.press(Hit::Close), After::Nothing), "halfway it doesn't close");
+        assert!(matches!(s.press(Hit::Primary), After::Nothing), "nor does it start twice");
         let result = s.done.take().unwrap().recv().unwrap();
         assert_eq!(result, Ok(()));
         s.go(Step::Done);
@@ -828,7 +828,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "cambia el idioma de todo el proceso: `-- --ignored every_language`"]
+    #[ignore = "it changes the language of the whole process: `-- --ignored every_language`"]
     fn every_language_fits_the_setup() {
         let mut problems = Vec::new();
         for language in kyse_core::Language::ALL {
@@ -840,7 +840,7 @@ mod tests {
                     let mut below: f32 = 0.0;
                     let mut wide = |font: Font, text: &str, width: f32| {
                         if crate::gfx::width(font, text) > width {
-                            problems.push(format!("{language:?} {kind:?}: «{text}»"));
+                            problems.push(format!("{language:?} {kind:?}: “{text}”"));
                         }
                     };
                     for el in s.elements() {
@@ -856,7 +856,7 @@ mod tests {
                             El::Text(r, _) => below = below.max(r.bottom),
                             El::Primary(r, text) => {
                                 wide(Font::Body, text, r.right - r.left - 20.0);
-                                assert!(below <= r.top, "{language:?} {kind:?}: algo tapa el botón ({below})");
+                                assert!(below <= r.top, "{language:?} {kind:?}: something covers the button ({below})");
                             }
                             _ => {}
                         }
@@ -864,19 +864,19 @@ mod tests {
                 }
             }
         }
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        kyse_core::i18n::set_language(kyse_core::Language::English);
         assert!(problems.is_empty(), "{problems:#?}");
     }
 
     /// `cargo test -p kyse-ui --lib photos_of_the_setup -- --ignored`: in
-    /// target/fotos.
+    /// target/photos.
     #[test]
     #[ignore]
     fn photos_of_the_setup() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
-        for (theme, look) in [(UiTheme::KyseDark, "oscuro"), (UiTheme::KyseLight, "claro")] {
+        kyse_core::i18n::set_language(kyse_core::Language::English);
+        for (theme, look) in [(UiTheme::KyseDark, "dark"), (UiTheme::KyseLight, "light")] {
             for kind in KINDS {
                 for (i, step) in steps().into_iter().enumerate() {
                     let mut s = setup(kind);
@@ -886,7 +886,7 @@ mod tests {
                     s.knob = f32::from(s.option_on());
                     s.blades = s.blade_targets().map(Spring::new);
                     s.render();
-                    s.surface.save(&dir.join(format!("instalador-{kind:?}-{i}-{look}.bmp")));
+                    s.surface.save(&dir.join(format!("installer-{kind:?}-{i}-{look}.bmp")));
                 }
             }
         }
@@ -898,16 +898,16 @@ mod tests {
             let t = i as f32 * 20.0;
             s.blades = [Spring::new(t), Spring::new(t)];
             s.render();
-            s.surface.save(&dir.join(format!("instalador-navaja-{i}.bmp")));
+            s.surface.save(&dir.join(format!("installer-knife-{i}.bmp")));
         }
     }
 
-    /// The installer for the README: in target/fotos (`photo_for_the_readme --
+    /// The installer for the README: in target/photos (`photo_for_the_readme --
     /// --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn setup_photo_for_the_readme() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         for (language, name) in [(kyse_core::Language::Spanish, "es"), (kyse_core::Language::English, "en")] {
             kyse_core::i18n::set_language(language);
@@ -915,7 +915,7 @@ mod tests {
             s.resize(2.0).unwrap();
             s.knob = 1.0;
             s.render();
-            s.surface.save(&dir.join(format!("readme-instalador-{name}.bmp")));
+            s.surface.save(&dir.join(format!("readme-installer-{name}.bmp")));
         }
     }
 

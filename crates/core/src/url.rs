@@ -93,18 +93,18 @@ mod tests {
     #[test]
     fn a_site_is_not_another_that_ends_the_same() {
         assert_eq!(clean_url("https://x.com/a/status/1?s=20&t=abc").as_deref(), Some("https://x.com/a/status/1"));
-        assert_eq!(clean_url("https://www.netflix.com/watch/1?t=90"), None, "ahí es el minuto");
+        assert_eq!(clean_url("https://www.netflix.com/watch/1?t=90"), None, "there it is the minute");
         assert_eq!(clean_url("https://www.dropbox.com/a?s=1"), None);
         assert_eq!(clean_url("https://www.amazon.com.mx/dp/B0?psc=1").as_deref(), Some("https://www.amazon.com.mx/dp/B0"));
-        assert_eq!(clean_url("https://www.instagram.com/p/a/?img_index=3"), None, "es la foto que se ve");
+        assert_eq!(clean_url("https://www.instagram.com/p/a/?img_index=3"), None, "it is the photo being shown");
     }
 
     #[test]
     fn leaves_clean_links_and_text_alone() {
         assert_eq!(clean_url("https://example.com/a?id=7"), None);
         assert_eq!(clean_url("https://example.com/"), None);
-        assert_eq!(clean_url("hola utm_source=x"), None);
-        assert_eq!(clean_url("https://a.com/?q=1 https://b.com/?utm_source=x"), None, "dos enlaces: no es un enlace");
+        assert_eq!(clean_url("hello utm_source=x"), None);
+        assert_eq!(clean_url("https://a.com/?q=1 https://b.com/?utm_source=x"), None, "two links: it isn't a link");
         // "si" is only tracking on certain websites.
         assert_eq!(clean_url("https://example.com/?si=1"), None);
     }

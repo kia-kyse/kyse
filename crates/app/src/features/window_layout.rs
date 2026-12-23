@@ -57,7 +57,7 @@ impl Layouts {
     pub fn tick(&mut self, auto: bool) -> Option<usize> {
         let key = screens_key();
         if key != self.current {
-            tracing::info!("pantallas: {} → {key}", self.current);
+            tracing::info!("displays: {} → {key}", self.current);
             if let Some(windows) = self.known.get(&self.current) {
                 self.frozen.insert(self.current.clone(), windows.clone());
             }
@@ -242,7 +242,7 @@ pub fn load_named() -> Vec<Named> {
 pub fn save_named(list: &[Named]) {
     let path = layouts_file();
     if let Err(err) = kyse_core::paths::write_atomic(&path, format_named(list)) {
-        tracing::warn!("no pude guardar las distribuciones: {err}");
+        tracing::warn!("couldn't save the layouts: {err}");
     }
 }
 
@@ -396,7 +396,7 @@ mod tests {
     #[test]
     fn named_layouts_round_trip() {
         let list = vec![Named {
-            name: "Trabajo".into(),
+            name: "Work".into(),
             windows: vec![NamedWindow { exe: r"C:\Apps\code.exe".into(), title: "main.rs — Kyse\tx".into(), show: 3, rect: RECT { left: -8, top: 0, right: 960, bottom: 1040 } }],
         }];
         let back = parse_named(&format_named(&list));
@@ -409,11 +409,11 @@ mod tests {
     #[test]
     fn windows_match_by_title_first() {
         let s = |e: &str, t: &str| (e.to_string(), t.to_string());
-        let saved = [s("a.exe", "Uno"), s("a.exe", "Dos"), s("b.exe", "X")];
-        let open = [s("A.EXE", "Dos"), s("a.exe", "Tres"), s("c.exe", "X")];
+        let saved = [s("a.exe", "One"), s("a.exe", "Two"), s("b.exe", "X")];
+        let open = [s("A.EXE", "Two"), s("a.exe", "Three"), s("c.exe", "X")];
         assert_eq!(match_windows(&saved, &open), vec![Some(1), Some(0), None]);
         // Updated: another folder, the same program.
-        let saved = [s(r"C:\D\app-1\Discord.exe", "Amigos"), s(r"C:\X\otra.exe", "Y")];
+        let saved = [s(r"C:\D\app-1\Discord.exe", "Friends"), s(r"C:\X\other.exe", "Y")];
         assert_eq!(match_windows(&saved, &[s(r"C:\D\app-2\discord.exe", "General")]), vec![Some(0), None]);
     }
 

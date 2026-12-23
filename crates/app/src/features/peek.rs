@@ -151,7 +151,7 @@ unsafe fn create() -> Option<HWND> {
     let w = ((ww as f32 * 0.72).min(1200.0 * s)) as i32;
     let h = ((wh as f32 * 0.82).min(860.0 * s)) as i32;
     let (x, y) = (work.left + (ww - w) / 2, work.top + (wh - h) / 2);
-    let hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, class, &HSTRING::from(t!("Vista previa")), WS_POPUP, x, y, w, h, None, None, instance, None).ok()?;
+    let hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, class, &HSTRING::from(t!("Preview")), WS_POPUP, x, y, w, h, None, None, instance, None).ok()?;
     let dark = BOOL::from(true);
     let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark as *const BOOL as *const _, 4);
     let corner = DWMWCP_ROUND;
@@ -177,7 +177,7 @@ unsafe fn load_current() {
     let title = path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned());
     let mut details = describe(&path);
     if position.1 > 1 {
-        details = tf!("{details}      {} de {}", position.0 + 1, position.1);
+        details = tf!("{details}      {} of {}", position.0 + 1, position.1);
     }
     PEEK.with(|p| {
         if let Some(peek) = p.borrow_mut().as_mut() {
@@ -263,13 +263,13 @@ fn describe(path: &Path) -> String {
         if meta.is_dir() {
             if let Ok(entries) = std::fs::read_dir(path) {
                 let n = entries.count();
-                parts.push(if n == 1 { t!("1 elemento").into() } else { tf!("{n} elementos") });
+                parts.push(if n == 1 { t!("1 item").into() } else { tf!("{n} items") });
             }
         } else {
             parts.push(pretty_size(meta.len()));
         }
         if let Some(date) = meta.modified().ok().and_then(local_date) {
-            parts.push(tf!("modificado el {date}"));
+            parts.push(tf!("modified {date}"));
         }
     }
     parts.join(", ")
@@ -395,16 +395,16 @@ unsafe fn paint(hwnd: HWND) {
         let mid = header_h / 2;
         text(mem, &peek.title, RECT { left: pad, top: (8.0 * s) as i32, right: w - pad - hint_w, bottom: mid + (2.0 * s) as i32 }, title_font, TEXT, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
         text(mem, &peek.details, RECT { left: pad, top: mid, right: w - pad - hint_w, bottom: header_h - (8.0 * s) as i32 }, small_font, TEXT_SECONDARY, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-        let hint = if peek.paths.len() > 1 { t!("← → cambiar   Intro abrir   Esc cerrar") } else { t!("Intro abrir   Esc cerrar") };
+        let hint = if peek.paths.len() > 1 { t!("← → change   Enter open   Esc close") } else { t!("Enter open   Esc close") };
         text(mem, hint, RECT { left: w - pad - hint_w, top: 0, right: w - pad, bottom: header_h }, small_font, TEXT_SECONDARY, DT_RIGHT | DT_SINGLELINE | DT_VCENTER);
         let body = RECT { left: pad, top: header_h + pad, right: w - pad, bottom: h - pad };
         match &peek.content {
             Content::Image(bitmap) => draw_bitmap(mem, *bitmap, body),
             Content::Text(t) if t.trim().is_empty() => {
-                text(mem, t!("El archivo está vacío"), body, small_font, TEXT_SECONDARY, DT_LEFT | DT_WORDBREAK);
+                text(mem, t!("The file is empty"), body, small_font, TEXT_SECONDARY, DT_LEFT | DT_WORDBREAK);
             }
             Content::Text(t) => text(mem, t, body, mono_font, TEXT, DT_LEFT | DT_WORDBREAK | DT_EXPANDTABS | DT_EDITCONTROL),
-            Content::Nothing => text(mem, t!("No hay vista previa para este archivo"), body, small_font, TEXT_SECONDARY, DT_LEFT | DT_WORDBREAK),
+            Content::Nothing => text(mem, t!("There's no preview for this file"), body, small_font, TEXT_SECONDARY, DT_LEFT | DT_WORDBREAK),
         }
     });
     for f in [title_font, small_font, mono_font] {
@@ -480,15 +480,15 @@ mod tests {
 
     #[test]
     fn reads_text_in_any_encoding() {
-        assert_eq!(decode_text(b"\xEF\xBB\xBFhola\r\nmundo"), "hola\nmundo");
+        assert_eq!(decode_text(b"\xEF\xBB\xBFhello\r\nworld"), "hello\nworld");
         assert_eq!(decode_text(&[0xFF, 0xFE, b'o', 0, b'k', 0]), "ok");
         assert_eq!(decode_text(&[0xFE, 0xFF, 0, b'o', 0, b'k']), "ok");
-        assert_eq!(decode_text("año ñ".as_bytes().split_last().unwrap().1), "año ", "cortado a mitad de una letra");
+        assert_eq!(decode_text("año ñ".as_bytes().split_last().unwrap().1), "año ", "cut in the middle of a letter");
         // An old .txt: not one letter lost (which encoding it is depends on Windows).
         assert!(!decode_text(b"a\xF1o 1").contains('\u{fffd}'));
-        assert!(is_text(Path::new("C:/a/notas.MD")));
+        assert!(is_text(Path::new("C:/a/notes.MD")));
         assert!(is_text(Path::new("C:/a/.gitignore")));
-        assert!(!is_text(Path::new("C:/a/foto.jpg")));
+        assert!(!is_text(Path::new("C:/a/photo.jpg")));
     }
 
     #[test]
@@ -500,7 +500,7 @@ mod tests {
     #[test]
     fn sizes_read_like_explorer() {
         assert_eq!(pretty_size(512), "512 bytes");
-        assert_eq!(pretty_size(2_500_000), "2,4 MB");
+        assert_eq!(pretty_size(2_500_000), "2.4 MB");
         assert_eq!(pretty_size(50 * 1024), "50 KB");
     }
 }

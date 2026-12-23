@@ -220,34 +220,34 @@ pub fn step(cfg: &Config, slot: Slot, forward: bool) -> Option<Edit> {
 fn part_name(part: IslandPart) -> String {
     use IslandPart as P;
     match part {
-        P::Track => t!("Lo que suena").into(),
-        P::Transport => t!("Botones de reproducción").into(),
-        P::Volume => t!("Volumen").into(),
-        P::Output => t!("Salida de audio").into(),
-        P::Lyrics => t!("Letra sincronizada").into(),
+        P::Track => t!("What's playing").into(),
+        P::Transport => t!("Playback buttons").into(),
+        P::Volume => t!("Volume").into(),
+        P::Output => t!("Audio output").into(),
+        P::Lyrics => t!("Synced lyrics").into(),
         P::Cpu => "CPU".into(),
         P::Gpu => "GPU".into(),
-        P::Memory => t!("Memoria").into(),
-        P::Battery => t!("Batería").into(),
-        P::Download => t!("Bajada").into(),
-        P::Upload => t!("Subida").into(),
-        P::Accessories => t!("Batería de accesorios").into(),
+        P::Memory => t!("Memory").into(),
+        P::Battery => t!("Battery").into(),
+        P::Download => t!("Download").into(),
+        P::Upload => t!("Upload").into(),
+        P::Accessories => t!("Accessory battery").into(),
         P::Timer5 | P::Timer15 | P::Timer25 | P::Timer45 | P::Pomodoro => island_open::timer_label(part),
-        P::Phone => t!("Al móvil").into(),
-        P::Clear => t!("Vaciar").into(),
-        P::AgentsToday => t!("Tokens de hoy").into(),
-        P::AgentsLimits => t!("Límites").into(),
-        P::AgentsSessions => t!("Sesiones").into(),
+        P::Phone => t!("To phone").into(),
+        P::Clear => t!("Empty").into(),
+        P::AgentsToday => t!("Today’s tokens").into(),
+        P::AgentsLimits => t!("Limits").into(),
+        P::AgentsSessions => t!("Sessions").into(),
     }
 }
 
 /// Name and icon. The island's items say which tab they belong to.
 fn describe(cfg: &Config, slot: Slot) -> (String, char) {
     match slot {
-        Slot::Tab(tab) => (tf!("Pestaña {}", tab.label()), tab.icon()),
+        Slot::Tab(tab) => (tf!("{} tab", tab.label()), tab.icon()),
         Slot::Row(id) => panel::row_info(cfg, id).map_or((String::new(), glyph::SETTINGS), |(_, name, icon)| (name, icon)),
         Slot::Quick(action) => (action.description().into(), action.icon()),
-        Slot::Page(page) => (tf!("Pestaña {}", page.label()), island_open::page_glyph(page)),
+        Slot::Page(page) => (tf!("{} tab", page.label()), island_open::page_glyph(page)),
         Slot::Part(part) => (format!("{} · {}", part.page().label(), part_name(part)), island_open::page_glyph(part.page())),
     }
 }
@@ -259,23 +259,23 @@ pub fn name(cfg: &Config, slot: Slot) -> String {
 /// For the Settings search: title and other words.
 pub fn search_text(kind: Kind) -> (&'static str, &'static str) {
     let title = match kind {
-        Kind::Panel => t!("Elegir qué sale en el panel rápido"),
-        Kind::Island => t!("Elegir qué sale en la isla abierta"),
+        Kind::Panel => t!("Choose what the quick panel shows"),
+        Kind::Island => t!("Choose what the open island shows"),
     };
-    (title, t!("personalizar editar menú rápido expandida ordenar mover esconder ocultar mostrar pestañas botones"))
+    (title, t!("customize edit quick menu expanded sort reorder move hide show tabs buttons"))
 }
 
 fn hint() -> &'static str {
-    t!("Arrastra para cambiar el orden. La × esconde y un clic en lo escondido lo trae de vuelta. Con el teclado: Espacio esconde o enseña, y Ctrl con las flechas mueve.")
+    t!("Drag to change the order. The × hides, and clicking a hidden item brings it back. With the keyboard: Space hides or shows, and Ctrl with the arrows moves.")
 }
 
 /// What has to be known to understand the preview.
 fn note(cfg: &Config, kind: Kind, state: &State) -> Option<&'static str> {
     if kind == Kind::Panel {
-        return panel::shown_tabs(cfg).is_empty().then(|| t!("Sin pestañas, el panel se queda en estos botones."));
+        return panel::shown_tabs(cfg).is_empty().then(|| t!("Without tabs, the panel is just these buttons."));
     }
     if cfg.island.pages.is_empty() {
-        return Some(t!("Sin pestañas, un clic en la isla no la abre."));
+        return Some(t!("Without tabs, clicking the island doesn't open it."));
     }
     let (module, on) = match state.page(cfg) {
         IslandPage::Music => (Module::Island, cfg.island.show_media),
@@ -286,11 +286,11 @@ fn note(cfg: &Config, kind: Kind, state: &State) -> Option<&'static str> {
         IslandPage::System | IslandPage::Agents | IslandPage::Watch => (Module::Island, true),
     };
     if !cfg.installed(module) {
-        Some(t!("La función de esta pestaña no está instalada, así que aquí no hace nada. Se instala en Ajustes › Funciones."))
+        Some(t!("This tab's feature isn't installed, so it does nothing here. Install it in Settings › Features."))
     } else if !on {
-        Some(t!("La función de esta pestaña está apagada o sin configurar, así que sale vacía."))
+        Some(t!("This tab's feature is off or not set up, so it appears empty."))
     } else if !cfg.island.enabled {
-        Some(t!("La isla está apagada: los cambios se verán cuando la enciendas."))
+        Some(t!("The island is off: you'll see the changes when you turn it on."))
     } else {
         None
     }
@@ -328,34 +328,34 @@ fn sample(cfg: &Config, page: IslandPage) -> OpenView {
         page,
         parts: island.shown_parts(page),
         music: island.show_media.then(|| MusicView {
-            title: t!("Título de la canción").into(),
-            artist: t!("Artista").into(),
+            title: t!("Song title").into(),
+            artist: t!("Artist").into(),
             app: "Spotify".into(),
             playing: true,
             has_art: true,
             sample: true,
             position: 72_000,
             duration: 214_000,
-            lyrics: island.lyrics.then(|| ["♪".into(), t!("La línea que suena").into(), "♪".into()]),
+            lyrics: island.lyrics.then(|| ["♪".into(), t!("The line being sung").into(), "♪".into()]),
         }),
-        volume: Some((0.6, false, t!("Altavoces").into())),
+        volume: Some((0.6, false, t!("Speakers").into())),
         events: if calendar_ready(cfg) {
-            vec![EventView { title: t!("Reunión").into(), when: "10:00–10:30".into(), now: false }]
+            vec![EventView { title: t!("Meeting").into(), when: "10:00–10:30".into(), now: false }]
         } else {
             Vec::new()
         },
         calendar_ready: calendar_ready(cfg),
         stats: Some(stats()),
         timer: None,
-        shelf: if island.shelf { vec![(true, t!("Fotos").into()), (false, "Kyse.pdf".into())] } else { Vec::new() },
-        clips: if cfg.clipboard.history { vec![clip(1, "https://kyse.app"), clip(2, t!("Lo último que copiaste"))] } else { Vec::new() },
+        shelf: if island.shelf { vec![(true, t!("Photos").into()), (false, "Kyse.pdf".into())] } else { Vec::new() },
+        clips: if cfg.clipboard.history { vec![clip(1, "https://kyse.app"), clip(2, t!("The last thing you copied"))] } else { Vec::new() },
         agents: Some(AgentsView {
             limits: vec![limit("Claude Code · 5 h", 24.0, "16:30"), limit("Codex · 5 h", 61.0, "18:05")],
             today_tokens: 2_500_000,
             today_cost: 12.5,
             sessions: vec![AgentSession { tool: "Claude Code".into(), project: "Kyse".into(), active: true, tokens: 1_250_000 }],
         }),
-        accessories: vec![(t!("Auriculares").into(), 80)],
+        accessories: vec![(t!("Headphones").into(), 80)],
         watch: None,
     }
 }
@@ -557,9 +557,9 @@ pub fn draw(p: &Painter, cfg: &Config, pal: &Palette, kind: Kind, state: &State,
     let border = if dropping { pal.accent } else { pal.stroke };
     p.stroke_round_rect(inflate(s.tray, -0.5), size::RADIUS_CONTROL - 0.5, border, 1.0, 1.0);
     let line = |top: f32, h: f32| rect(s.tray.left + 12.0, top, s.tray.right - 12.0, top + h);
-    p.text(t!("Escondido"), Font::Body, line(s.tray.top + 6.0, 24.0), Align::Left, pal.text, 1.0);
+    p.text(t!("Hidden"), Font::Body, line(s.tray.top + 6.0, 24.0), Align::Left, pal.text, 1.0);
     if s.slots.iter().all(|slot| slot.shown) {
-        let text = t!("Nada. Arrastra aquí lo que no quieras ver.");
+        let text = t!("Nothing. Drag here whatever you don't want to see.");
         p.text(text, Font::Caption, line(s.tray.top + 34.0, CHIP_H), Align::Left, pal.text_tertiary, 1.0);
     }
 }
@@ -644,7 +644,7 @@ mod tests {
             apply(&mut cfg, Edit::Toggle(slot));
             assert_eq!(at(&cfg, kind, &state, slot).map(|a| a.1), Some(false), "{slot:?}");
             apply(&mut cfg, Edit::Toggle(slot));
-            assert_eq!(cfg, Config::default(), "{slot:?}: como estaba");
+            assert_eq!(cfg, Config::default(), "{slot:?}: as it was");
         }
     }
 
@@ -670,7 +670,7 @@ mod tests {
         let drop = drop_at(&cfg, &s, slot, (general.left + 2.0, center(general).1)).unwrap();
         apply(&mut cfg, drop.edit);
         assert_eq!(panel::shown_tabs(&cfg)[0], Tab::Tools);
-        assert_eq!(drop_at(&cfg, &s, slot, (-500.0, 0.0)), None, "fuera no hace nada");
+        assert_eq!(drop_at(&cfg, &s, slot, (-500.0, 0.0)), None, "outside it does nothing");
         apply(&mut cfg, Edit::Reset(Kind::Panel));
         assert_eq!(cfg, Config::default());
     }
@@ -683,7 +683,7 @@ mod tests {
         let edit = step(&cfg, Slot::Page(IslandPage::Music), true).unwrap();
         apply(&mut cfg, edit);
         assert_eq!(cfg.island.pages[..2], [IslandPage::System, IslandPage::Music]);
-        assert_eq!(step(&cfg, Slot::Page(IslandPage::System), false), None, "ya es la primera");
+        assert_eq!(step(&cfg, Slot::Page(IslandPage::System), false), None, "it is the first one already");
         let edit = step(&cfg, Slot::Part(IslandPart::Memory), false).unwrap();
         apply(&mut cfg, edit);
         assert_eq!(cfg.island.shown_parts(IslandPage::System)[..3], [IslandPart::Cpu, IslandPart::Memory, IslandPart::Gpu]);
@@ -697,7 +697,7 @@ mod tests {
         apply(&mut cfg, step(&Config::default(), Slot::Tab(Tab::Alerts), false).unwrap());
         cfg.set_installed(Module::Island, false);
         let state = State::default();
-        assert_eq!(at(&cfg, Kind::Panel, &state, Slot::Tab(Tab::Alerts)), None, "ni en la vista previa ni en la bandeja");
+        assert_eq!(at(&cfg, Kind::Panel, &state, Slot::Tab(Tab::Alerts)), None, "neither in the preview nor in the tray");
         // With nothing anywhere it doesn't fail either.
         for tab in panel::shown_tabs(&cfg) {
             apply(&mut cfg, Edit::Toggle(Slot::Tab(tab)));
@@ -710,6 +710,6 @@ mod tests {
         cfg.panel.tabs.hidden.clear();
         cfg.set_installed(Module::Island, true);
         let tabs = panel::shown_tabs(&cfg);
-        assert_eq!(tabs[1..3], [Tab::Alerts, Tab::Island], "al reinstalarla vuelve a su sitio");
+        assert_eq!(tabs[1..3], [Tab::Alerts, Tab::Island], "when installed again it goes back to its place");
     }
 }

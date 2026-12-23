@@ -253,7 +253,7 @@ trait IntoInterface {
 impl IntoInterface for Element {
     fn into_interface<I: Interface>(self) -> I {
         let unknown: IUnknown = self.into();
-        unknown.cast().expect("Element implementa la interfaz")
+        unknown.cast().expect("Element implements the interface")
     }
 }
 

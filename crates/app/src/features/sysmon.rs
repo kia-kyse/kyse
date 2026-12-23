@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn cpu_utility_counter_opens_and_reads() {
-        let counter = CpuUtility::open().expect("el contador existe en Windows 10 y 11");
+        let counter = CpuUtility::open().expect("the counter exists on Windows 10 and 11");
         std::thread::sleep(std::time::Duration::from_millis(300));
         assert!((0.0..=100.0).contains(&counter.sample()));
         let mut mon = SysMon::default();
@@ -226,7 +226,7 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(300));
         let start = Instant::now();
         let stats = mon.sample(true);
-        println!("{stats:?} en {:?}", start.elapsed());
+        println!("{stats:?} in {:?}", start.elapsed());
         assert!(stats.cpu > 0.0 && stats.memory > 1.0, "{} {}", stats.cpu, stats.memory);
         assert!(stats.gpu.is_none_or(|g| (0.0..=100.0).contains(&g)));
         assert_eq!(mon.sample(false).gpu, None);

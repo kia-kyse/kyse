@@ -160,13 +160,13 @@ impl StepFile {
             (Some(target), None, None, None) => Step::Open(check_target(target.trim(), ask)?),
             (None, Some(text), None, None) => Step::Text(text),
             (None, None, Some(code), None) if !code.trim().is_empty() => Step::Script(self.language.unwrap_or_default(), code),
-            (None, None, Some(_), None) => return Err(t!("«script» está vacío").into()),
+            (None, None, Some(_), None) => return Err(t!("“script” is empty").into()),
             (None, None, None, Some(name)) if !name.trim().is_empty() => Step::Function(name.trim().to_string()),
-            (None, None, None, _) => return Err(t!("no dice qué hacer: pon «open», «text», «script» o «function»").into()),
-            _ => return Err(t!("solo puede llevar uno: «open», «text», «script» o «function»; para hacer varios, usa [[steps]]").into()),
+            (None, None, None, _) => return Err(t!("it doesn't say what to do: use “open”, “text”, “script” or “function”").into()),
+            _ => return Err(t!("it can only have one: “open”, “text”, “script” or “function”; to do several, use [[steps]]").into()),
         };
         if self.language.is_some() && !matches!(step, Step::Script(..)) {
-            return Err(t!("«language» solo vale con «script»").into());
+            return Err(t!("“language” only works with “script”").into());
         }
         Ok(step)
     }
@@ -182,16 +182,16 @@ impl Function {
         let file: File = toml::from_str(text.trim_start_matches('\u{FEFF}')).map_err(|err| explain(&err, text))?;
         let name = one_line(&file.name, 60);
         if name.is_empty() {
-            return Err(t!("le falta el nombre («name»)").into());
+            return Err(t!("its name is missing (“name”)").into());
         }
         let ask = check_ask(file.ask)?;
         let only = StepFile { open: file.open, text: file.text, script: file.script, language: file.language, function: file.function };
         let steps = match (file.steps.is_empty(), only.is_empty()) {
             (true, _) => vec![only.read(&ask)?],
-            (false, false) => return Err(t!("lo que hace va dentro de los [[steps]] o fuera, no en los dos sitios").into()),
-            (false, true) if file.steps.len() > MAX_STEPS => return Err(tf!("tiene demasiados pasos: caben {max}", max = MAX_STEPS)),
+            (false, false) => return Err(t!("what it does goes inside [[steps]] or outside, not in both places").into()),
+            (false, true) if file.steps.len() > MAX_STEPS => return Err(tf!("it has too many steps: the maximum is {max}", max = MAX_STEPS)),
             (false, true) => {
-                let read = |(i, step): (usize, StepFile)| step.read(&ask).map_err(|err| tf!("paso {n}: {err}", n = i + 1));
+                let read = |(i, step): (usize, StepFile)| step.read(&ask).map_err(|err| tf!("step {n}: {err}", n = i + 1));
                 file.steps.into_iter().enumerate().map(read).collect::<Result<_, _>>()?
             }
         };
@@ -202,7 +202,7 @@ impl Function {
                     .ok()
                     .filter(|c| (0xE000..=0xF8FF).contains(c))
                     .and_then(char::from_u32)
-                    .ok_or_else(|| tf!("el icono «{code}» no es un código de Segoe Fluent Icons, como E721"))?,
+                    .ok_or_else(|| tf!("the icon “{code}” isn't a Segoe Fluent Icons code, like E721"))?,
             ),
         };
         let output = file.output.unwrap_or(match (steps.last(), file.input) {
@@ -236,10 +236,10 @@ impl Function {
 impl Step {
     fn summary(&self) -> String {
         match self {
-            Step::Open(target) => tf!("Abre {name}", name = one_line(target, 80)),
-            Step::Text(_) => t!("Escribe un texto").into(),
-            Step::Script(language, _) => tf!("Ejecuta código de {language}", language = language.label()),
-            Step::Function(name) => tf!("Hace «{name}»"),
+            Step::Open(target) => tf!("Opens {name}", name = one_line(target, 80)),
+            Step::Text(_) => t!("Types a text").into(),
+            Step::Script(language, _) => tf!("Runs {language} code", language = language.label()),
+            Step::Function(name) => tf!("Does “{name}”"),
         }
     }
 }
@@ -255,17 +255,17 @@ protected psitem public pwd pid raise require return self static super switch sy
 /// `_`.
 fn check_ask(names: Vec<String>) -> Result<Vec<String>, String> {
     if names.len() > MAX_ASK {
-        return Err(tf!("pide demasiados datos: caben {max}", max = MAX_ASK));
+        return Err(tf!("it asks for too many values: the maximum is {max}", max = MAX_ASK));
     }
     let mut out: Vec<String> = Vec::new();
     for name in names {
         let name = name.trim().to_string();
         let letters = name.starts_with(|c: char| c.is_ascii_alphabetic()) && name.len() <= 30 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
         if !letters {
-            return Err(tf!("«{name}» no vale como nombre en «ask»: usa letras sin tilde, números y _"));
+            return Err(tf!("“{name}” isn't a valid name in “ask”: use plain letters, numbers and _"));
         }
         if TAKEN.contains(&format!(" {} ", name.to_lowercase())) || out.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
-            return Err(tf!("«{name}» ya está cogido: usa otro nombre en «ask»"));
+            return Err(tf!("“{name}” is already taken: use another name in “ask”"));
         }
         out.push(name);
     }
@@ -276,7 +276,7 @@ fn check_ask(names: Vec<String>) -> Result<Vec<String>, String> {
 /// options of its own: they are only allowed in links, where they are encoded.
 fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
     if target.is_empty() {
-        return Err(t!("«open» está vacío").into());
+        return Err(t!("“open” is empty").into());
     }
     let known = |name: &str| ["text", "texto", "original", "date", "fecha", "time", "hora"].contains(&name) || ask.iter().any(|a| a == name);
     let hole = target.match_indices('{').map(|(i, _)| i).find(|&i| target[i + 1..].split_once('}').is_some_and(|(name, _)| known(name)));
@@ -285,12 +285,12 @@ fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
         let scheme = fixed.split_once(':').map(|(s, _)| s).unwrap_or_default();
         let link = scheme.len() > 1 && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c));
         if !link {
-            return Err(t!("los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»").into());
+            return Err(t!("placeholders like {text} can only be used in links, like https://…; to pass them to a program, use “script”").into());
         }
         let web = scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https");
         // Without this, the text would choose which website to go to.
         if web && !fixed.split_once("://").is_some_and(|(_, rest)| rest.contains(['/', '?', '#'])) {
-            return Err(t!("{text} tiene que ir detrás de la dirección: https://web.com/{text}").into());
+            return Err(t!("{text} has to go after the address: https://web.com/{text}").into());
         }
     }
     Ok(target.to_string())
@@ -364,18 +364,18 @@ fn explain(err: &toml::de::Error, text: &str) -> String {
     let message = err.message();
     let quoted = message.split('`').nth(1).unwrap_or_default();
     let what = if message.starts_with("unknown field") {
-        tf!("no conozco «{quoted}»")
+        tf!("I don't know “{quoted}”")
     } else if message.starts_with("missing field") {
-        return tf!("le falta «{quoted}»");
+        return tf!("“{quoted}” is missing");
     } else if message.starts_with("duplicate field") {
-        tf!("«{quoted}» está dos veces")
+        tf!("“{quoted}” appears twice")
     } else if message.starts_with("unknown variant") {
-        tf!("«{quoted}» no es una opción válida")
+        tf!("“{quoted}” isn't a valid option")
     } else {
-        t!("no se entiende (¿faltan comillas?)").into()
+        t!("it can't be understood (missing quotes?)").into()
     };
     match line {
-        Some(line) => tf!("línea {line}: {what}"),
+        Some(line) => tf!("line {line}: {what}"),
         None => what,
     }
 }
@@ -643,18 +643,18 @@ mod tests {
     #[test]
     fn errors_say_what_is_wrong() {
         let err = |t: &str| Function::parse(t).unwrap_err();
-        assert_eq!(err("text = \"a\""), "le falta «name»");
-        assert!(err("name = \"a\"").starts_with("no dice qué hacer"));
-        assert_eq!(err("name = \"a\"\nopne = \"x\""), "línea 2: no conozco «opne»");
-        assert!(err("name = \"a\"\ntext = \"x\"\noutput = \"fly\"").contains("«fly» no es una opción"));
-        assert!(err("name = a").starts_with("línea 1"));
-        assert!(err("name = \"a\"\ntext = \"x\"\nopen = \"y\"").contains("solo puede llevar uno"));
-        assert!(err("name = \"a\"\ntext = \"x\"\nicon = \"zz\"").contains("icono"));
+        assert_eq!(err("text = \"a\""), "“name” is missing");
+        assert!(err("name = \"a\"").starts_with("it doesn't say what to do"));
+        assert_eq!(err("name = \"a\"\nopne = \"x\""), "line 2: I don't know “opne”");
+        assert!(err("name = \"a\"\ntext = \"x\"\noutput = \"fly\"").contains("“fly” isn't"));
+        assert!(err("name = a").starts_with("line 1"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nopen = \"y\"").contains("it can only have one"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nicon = \"zz\"").contains("icon"));
         assert!(err("name = \"a\"\ntext = \"x\"\n[[steps]]\ntext = \"y\"").contains("[[steps]]"));
-        assert!(err("name = \"a\"\n[[steps]]\ntext = \"y\"\n[[steps]]").starts_with("paso 2: no dice"));
-        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"class\"]").contains("cogido"));
-        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a\", \"A\"]").contains("cogido"));
-        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a; rm\"]").contains("no vale"));
+        assert!(err("name = \"a\"\n[[steps]]\ntext = \"y\"\n[[steps]]").starts_with("step 2: it doesn't"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"class\"]").contains("taken"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a\", \"A\"]").contains("taken"));
+        assert!(err("name = \"a\"\ntext = \"x\"\nask = [\"a; rm\"]").contains("isn't a valid name"));
     }
 
     #[test]

@@ -21,7 +21,7 @@ pub fn empty_recycle_bin() {
     std::thread::spawn(|| unsafe {
         if let Err(err) = SHEmptyRecycleBinW(None, None, 0) {
             // The Recycle Bin is empty or the user said no.
-            tracing::debug!("vaciar la papelera: {err}");
+            tracing::debug!("empty the Recycle Bin: {err}");
         }
     });
 }

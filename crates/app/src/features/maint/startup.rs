@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn hashes_are_left_out_of_names() {
         assert_eq!(tidy("GoogleChromeAutoLaunch_25E33C63BD062C6C398F517D2EA1CFAF"), "GoogleChromeAutoLaunch");
-        assert_eq!(tidy("Mi_app"), "Mi_app");
+        assert_eq!(tidy("My_app"), "My_app");
         assert_eq!(tidy("app_1234"), "app_1234");
     }
 
@@ -147,9 +147,9 @@ mod tests {
         assert_eq!(approved_bytes(true)[0], 2);
         let off = approved_bytes(false);
         assert_eq!(off[0], 3);
-        assert!(off[4..].iter().any(|b| *b != 0), "lleva la hora");
-        let key = r"Software\Kyse\PruebaInicio";
-        assert!(enabled(Root::User, key, "x"), "sin marca, encendida");
+        assert!(off[4..].iter().any(|b| *b != 0), "it has the time");
+        let key = r"Software\Kyse\StartupTest";
+        assert!(enabled(Root::User, key, "x"), "without a mark, on");
         assert!(set_enabled(Root::User, key, "x", false));
         assert!(!enabled(Root::User, key, "x"));
         assert!(set_enabled(Root::User, key, "x", true));

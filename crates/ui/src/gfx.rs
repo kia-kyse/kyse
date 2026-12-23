@@ -523,7 +523,7 @@ impl Gfx {
         self.art = match created {
             Ok(brush) => Some((art.id, brush, art.width as f32, art.height as f32)),
             Err(err) => {
-                tracing::debug!("no pude subir la carátula: {err}");
+                tracing::debug!("couldn't upload the cover art: {err}");
                 None
             }
         };
@@ -547,7 +547,7 @@ impl Gfx {
         if let Err(err) = result {
             // D2DERR_RECREATE_TARGET or another failure: recreate and go on in the next
             // frame.
-            tracing::debug!("EndDraw falló ({err}); recreo el render target");
+            tracing::debug!("EndDraw failed ({err}); recreating the render target");
             self.reset(self.dpi)?;
         }
         Ok(())
@@ -577,7 +577,7 @@ impl Gfx {
             self.target.EndDraw(None, None)
         };
         if let Err(err) = result {
-            tracing::debug!("EndDraw falló ({err}); recreo el render target");
+            tracing::debug!("EndDraw failed ({err}); recreating the render target");
             self.reset(self.dpi)?;
         }
         Ok(())

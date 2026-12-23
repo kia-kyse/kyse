@@ -53,7 +53,7 @@ pub fn spawn(tx: Sender<Vec<(String, u8)>>, main_thread: u32, wake: u32, enabled
         }
     });
     if let Err(err) = spawned {
-        tracing::warn!("no pude lanzar el hilo de batería: {err}");
+        tracing::warn!("couldn't start the battery thread: {err}");
     }
 }
 
@@ -79,7 +79,7 @@ pub fn levels() -> Vec<(String, u8)> {
             }
             let name = string_prop(devices, &data, &FRIENDLY_NAME)
                 .or_else(|| string_prop(devices, &data, &DEVICE_NAME))
-                .unwrap_or_else(|| t!("Accesorio").into());
+                .unwrap_or_else(|| t!("Accessory").into());
             let name = SUFFIXES.iter().fold(name, |n, s| n.strip_suffix(s).map(str::to_string).unwrap_or(n));
             // One device has several nodes: one per name.
             if !found.iter().any(|(n, _)| *n == name) {

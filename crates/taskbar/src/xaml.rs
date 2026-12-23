@@ -269,7 +269,7 @@ unsafe fn same(text: *const u16, expected: &str) -> bool {
 unsafe fn dump(relation: &ParentChildRelation, element: &VisualElement) {
     use std::io::Write;
     let text = |p: *const u16| if p.is_null() { String::new() } else { PCWSTR(p).to_string().unwrap_or_default() };
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(std::env::temp_dir().join("kyse-arbol.txt")) {
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(std::env::temp_dir().join("kyse-tree.txt")) {
         let _ = writeln!(f, "{:x} < {:x} {} [{}]", element.handle, relation.parent, text(element.kind), text(element.name));
     }
 }

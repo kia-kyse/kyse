@@ -42,7 +42,7 @@ jobs:
       - name: Installer
         shell: pwsh
         run: |
-          $env:KYSE_ARCHIVOS = (Resolve-Path Kyse).Path
+          $env:KYSE_FILES = (Resolve-Path Kyse).Path
           cargo +stable build --release -p kyse-setup --locked
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item target/release/kyse-setup.exe "dist/Kyse-Setup-$env:ARCH.exe"

@@ -70,7 +70,7 @@ impl Shell {
         let mut raw = std::ptr::null_mut();
         manager.current(&mut raw).ok()?;
         let now = guid(&own::<IDesktop>(raw)?);
-        let current = desktops.iter().position(|d| guid(d) == now).context("escritorio actual desconocido")?;
+        let current = desktops.iter().position(|d| guid(d) == now).context("unknown current desktop")?;
         Ok(Self { manager, views, desktops, current })
     }
 
@@ -86,7 +86,7 @@ impl Shell {
         let mut can = 0;
         self.manager.can_move(view.as_raw(), &mut can).ok()?;
         if can == 0 {
-            bail!(t!("Esa ventana está en todos los escritorios"));
+            bail!(t!("That window is on all desktops"));
         }
         self.manager.move_view(view.as_raw(), self.desktops[to].as_raw()).ok()?;
         Ok(())
@@ -95,7 +95,7 @@ impl Shell {
 
 unsafe fn own<T: Interface>(raw: *mut core::ffi::c_void) -> Result<T> {
     if raw.is_null() {
-        bail!("el Explorador no devolvió nada");
+        bail!("Explorer returned nothing");
     }
     Ok(T::from_raw(raw))
 }
@@ -110,12 +110,12 @@ unsafe fn guid(desktop: &IDesktop) -> GUID {
 fn resolve(target: Target, current: usize, count: usize) -> Result<usize> {
     match target {
         Target::Left if current > 0 => Ok(current - 1),
-        Target::Left => bail!(t!("No hay otro escritorio a la izquierda")),
+        Target::Left => bail!(t!("There is no other desktop to the left")),
         Target::Right if current + 1 < count => Ok(current + 1),
-        Target::Right => bail!(t!("No hay otro escritorio a la derecha. Win+Ctrl+D crea uno")),
+        Target::Right => bail!(t!("There is no other desktop to the right. Win+Ctrl+D creates one")),
         Target::Number(n) if n < count => Ok(n),
-        Target::Number(_) if count == 1 => bail!(t!("Solo hay un escritorio. Win+Ctrl+D crea otro")),
-        Target::Number(_) => bail!(tf!("Solo hay {count} escritorios. Win+Ctrl+D crea otro")),
+        Target::Number(_) if count == 1 => bail!(t!("There is only one desktop. Win+Ctrl+D creates another")),
+        Target::Number(_) => bail!(tf!("There are only {count} desktops. Win+Ctrl+D creates another")),
     }
 }
 
@@ -130,8 +130,8 @@ pub fn go(target: Target) -> Result<()> {
                 }
             }
             Err(err) => {
-                tracing::info!("escritorios virtuales sin el Explorador: {err:#}");
-                let (current, count) = from_registry().context(t!("Esta versión de Windows no deja cambiar de escritorio"))?;
+                tracing::info!("virtual desktops without Explorer: {err:#}");
+                let (current, count) = from_registry().context(t!("This version of Windows does not allow switching desktops"))?;
                 walk(current, resolve(target, current, count)?);
             }
         }
@@ -144,11 +144,11 @@ pub fn carry(target: Target) -> Result<()> {
     unsafe {
         let window = GetAncestor(GetForegroundWindow(), GA_ROOTOWNER);
         if window.is_invalid() || super::quit_app::is_shell(window) {
-            bail!(t!("No hay ninguna ventana delante"));
+            bail!(t!("There is no window in front"));
         }
         let shell = Shell::open().map_err(|err| {
-            tracing::info!("mover de escritorio: {err:#}");
-            anyhow::anyhow!(t!("Esta versión de Windows no deja mover ventanas de escritorio"))
+            tracing::info!("move to another desktop: {err:#}");
+            anyhow::anyhow!(t!("This version of Windows does not allow moving windows between desktops"))
         })?;
         let to = resolve(target, shell.current, shell.desktops.len())?;
         if to != shell.current {
@@ -207,11 +207,11 @@ mod tests {
     fn asks_this_windows() {
         unsafe {
             let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
-            println!("registro: {:?}", from_registry());
+            println!("registry: {:?}", from_registry());
             let shell = Shell::open().unwrap();
             let mut count = 0;
             shell.manager.count(&mut count).ok().unwrap();
-            println!("COM: actual {} de {} ({count})", shell.current, shell.desktops.len());
+            println!("COM: current {} of {} ({count})", shell.current, shell.desktops.len());
             assert_eq!(count as usize, shell.desktops.len());
             // With a single desktop since always, Windows doesn't write it in the registry.
             if let Some(noted) = from_registry() {
@@ -222,7 +222,7 @@ mod tests {
             for (i, desktop) in shell.desktops.iter().enumerate() {
                 let mut raw = std::ptr::null_mut();
                 let ok = shell.manager.adjacent(desktop.as_raw(), 4, &mut raw).is_ok() && !raw.is_null();
-                println!("vecino de {i}: {ok}");
+                println!("neighbor of {i}: {ok}");
                 if ok {
                     assert_eq!(guid(&own::<IDesktop>(raw).unwrap()), guid(&shell.desktops[i + 1]));
                 }
@@ -230,10 +230,10 @@ mod tests {
             let window = GetForegroundWindow();
             let mut raw = std::ptr::null_mut();
             let hr = shell.views.of_window(window, &mut raw);
-            println!("vista de la ventana: {hr:?}");
+            println!("view of the window: {hr:?}");
             if let Ok(view) = own::<IUnknown>(raw) {
                 let mut can = 0;
-                println!("se puede mover: {:?} {can}", shell.manager.can_move(view.as_raw(), &mut can));
+                println!("can be moved: {:?} {can}", shell.manager.can_move(view.as_raw(), &mut can));
             }
         }
     }

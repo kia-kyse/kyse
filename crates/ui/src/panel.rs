@@ -842,21 +842,21 @@ pub enum Slider {
 impl Slider {
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Slider::IslandRoundness => t!("Redondeo de las esquinas"),
-            Slider::DockSize => t!("Tamaño de los iconos"),
-            Slider::DockMagnification => t!("Ampliación"),
-            Slider::DockOpacity => t!("Opacidad del fondo"),
-            Slider::BarOpacity => t!("Intensidad del color"),
+            Slider::IslandRoundness => t!("Corner rounding"),
+            Slider::DockSize => t!("Icon size"),
+            Slider::DockMagnification => t!("Magnification"),
+            Slider::DockOpacity => t!("Background opacity"),
+            Slider::BarOpacity => t!("Color strength"),
         }
     }
 
     pub(crate) fn sub(self) -> &'static str {
         match self {
-            Slider::IslandRoundness => t!("De píldora a casi cuadrada. La isla cambia mientras arrastras"),
-            Slider::DockSize => t!("En reposo. Si no caben, se encogen solos"),
-            Slider::DockMagnification => t!("Cuánto crecen bajo el ratón. Al 0 %, nada"),
-            Slider::DockOpacity => t!("Del todo transparente a sólido"),
-            Slider::BarOpacity => t!("Al 0 % casi no se nota; al 100 %, color sólido"),
+            Slider::IslandRoundness => t!("From pill to almost square. The island changes as you drag"),
+            Slider::DockSize => t!("At rest. If they don't fit, they shrink by themselves"),
+            Slider::DockMagnification => t!("How much they grow under the mouse. At 0%, not at all"),
+            Slider::DockOpacity => t!("From fully transparent to solid"),
+            Slider::BarOpacity => t!("At 0% you barely notice it; at 100%, solid color"),
         }
     }
 
@@ -947,7 +947,7 @@ mod slider_tests {
         assert_eq!(s.at(0.52), 50);
         assert_eq!(s.at(-3.0), 0);
         let mut c = Config::default();
-        assert_eq!(s.get(&c), 100, "de fábrica, píldora");
+        assert_eq!(s.get(&c), 100, "by default, a pill");
         assert_eq!(s.stepped(&c, true), 100);
         assert_eq!(s.stepped(&c, false), 95);
         s.set(&mut c, 400);
@@ -962,17 +962,17 @@ mod slider_tests {
 impl Num {
     fn label(self) -> &'static str {
         match self {
-            Num::NoticeSeconds => t!("Duración de los avisos"),
-            Num::VolumeStep => t!("Paso de volumen de la rueda"),
-            Num::BatteryThreshold => t!("Avisar por debajo de"),
-            Num::CornerDelay => t!("Espera en la esquina"),
-            Num::QuitHold => t!("Cuánto mantener"),
-            Num::FocusDelay => t!("Espera antes de activar"),
-            Num::ClickFilter => t!("Ignorar clics más seguidos que"),
-            Num::KeyFilter => t!("Ignorar repeticiones más seguidas que"),
-            Num::HistorySize => t!("Cuántos guarda"),
-            Num::ZoneGap => t!("Separación entre zonas"),
-            Num::RemindMinutes => t!("Avisar"),
+            Num::NoticeSeconds => t!("Alert duration"),
+            Num::VolumeStep => t!("Scroll wheel volume step"),
+            Num::BatteryThreshold => t!("Alert below"),
+            Num::CornerDelay => t!("Wait in the corner"),
+            Num::QuitHold => t!("How long to hold"),
+            Num::FocusDelay => t!("Wait before activating"),
+            Num::ClickFilter => t!("Ignore clicks closer than"),
+            Num::KeyFilter => t!("Ignore repeats closer than"),
+            Num::HistorySize => t!("How many it keeps"),
+            Num::ZoneGap => t!("Gap between zones"),
+            Num::RemindMinutes => t!("Remind me|before a meeting"),
         }
     }
 
@@ -996,7 +996,7 @@ impl Num {
         match self {
             Num::NoticeSeconds => tf!("{v} s"),
             Num::VolumeStep | Num::BatteryThreshold => percent(v),
-            Num::CornerDelay if v == 0 => t!("Ninguna").into(),
+            Num::CornerDelay if v == 0 => t!("None").into(),
             Num::CornerDelay | Num::QuitHold | Num::FocusDelay | Num::ClickFilter | Num::KeyFilter => {
                 if v >= 1000 && v.is_multiple_of(1000) {
                     tf!("{} s", v / 1000)
@@ -1006,11 +1006,11 @@ impl Num {
                     tf!("{v} ms")
                 }
             }
-            Num::HistorySize => tf!("{v} elementos"),
-            Num::ZoneGap if v == 0 => t!("Ninguna").into(),
+            Num::HistorySize => tf!("{v} items"),
+            Num::ZoneGap if v == 0 => t!("None").into(),
             Num::ZoneGap => format!("{v} px"),
-            Num::RemindMinutes if v == 0 => t!("Al empezar").into(),
-            Num::RemindMinutes => tf!("{v} min antes"),
+            Num::RemindMinutes if v == 0 => t!("When it starts").into(),
+            Num::RemindMinutes => tf!("{v} min before"),
         }
     }
 
@@ -1074,35 +1074,35 @@ impl Num {
 impl Choice {
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Choice::AwakeFor => t!("Duración"),
+            Choice::AwakeFor => t!("Duration"),
             Choice::Corner(corner) => corner.label(),
-            Choice::ThemeMode => t!("Cuándo cambia"),
-            Choice::TimerFor => t!("Cuenta atrás de"),
-            Choice::CleaningFor => t!("Duración de la limpieza"),
-            Choice::LauncherIcon => t!("Icono"),
-            Choice::LauncherPlace => t!("Posición del botón"),
-            Choice::LauncherSide => t!("Con la isla en la barra"),
-            Choice::PillPosition => t!("Posición de la píldora"),
-            Choice::IslandOpen => t!("Cómo se abre"),
-            Choice::IslandDisplay => t!("Pantalla"),
-            Choice::DockPosition => t!("Posición en la pantalla"),
-            Choice::DockHide => t!("Ocultar solo"),
-            Choice::UiTheme => t!("Modo"),
-            Choice::Accent => t!("Color de énfasis"),
-            Choice::LauncherColor => t!("Color del icono"),
-            Choice::ColorFormat => t!("Formato del color"),
-            Choice::ZoneLayout => t!("Zonas"),
-            Choice::PeekKey => t!("Tecla"),
-            Choice::BarStyle => t!("Aspecto"),
+            Choice::ThemeMode => t!("When it changes"),
+            Choice::TimerFor => t!("Timer duration"),
+            Choice::CleaningFor => t!("Cleaning duration"),
+            Choice::LauncherIcon => t!("Icon"),
+            Choice::LauncherPlace => t!("Button position"),
+            Choice::LauncherSide => t!("With the island in the taskbar"),
+            Choice::PillPosition => t!("Pill position"),
+            Choice::IslandOpen => t!("How it opens"),
+            Choice::IslandDisplay => t!("Screen"),
+            Choice::DockPosition => t!("Position on the screen"),
+            Choice::DockHide => t!("Auto-hide"),
+            Choice::UiTheme => t!("Mode"),
+            Choice::Accent => t!("Accent color"),
+            Choice::LauncherColor => t!("Icon color"),
+            Choice::ColorFormat => t!("Color format"),
+            Choice::ZoneLayout => t!("Zones"),
+            Choice::PeekKey => t!("Key"),
+            Choice::BarStyle => t!("Look"),
             Choice::BarColor => t!("Color"),
-            Choice::BarScreen => t!("Pantalla"),
-            Choice::Language => t!("Idioma"),
-            Choice::Profile => t!("Perfil"),
-            Choice::MouseButton(false) => t!("Botón de atrás"),
-            Choice::MouseButton(true) => t!("Botón de adelante"),
-            Choice::CopilotKey => t!("Tecla Copilot"),
-            Choice::SelfUpdate => t!("Versiones nuevas de Kyse"),
-            Choice::DesktopKeys => t!("Teclas"),
+            Choice::BarScreen => t!("Screen"),
+            Choice::Language => t!("Language"),
+            Choice::Profile => t!("Profile"),
+            Choice::MouseButton(false) => t!("Back button"),
+            Choice::MouseButton(true) => t!("Forward button"),
+            Choice::CopilotKey => t!("Copilot key"),
+            Choice::SelfUpdate => t!("New versions of Kyse"),
+            Choice::DesktopKeys => t!("Keys"),
             Choice::Num(n) => n.label(),
         }
     }
@@ -1112,7 +1112,7 @@ impl Choice {
             Choice::AwakeFor => AWAKE_DURATIONS.iter().map(|&m| awake_duration_label(m)).collect(),
             Choice::Corner(_) => CornerAction::ALL.iter().map(|a| a.label().to_string()).collect(),
             Choice::ThemeMode => {
-                vec![t!("Con el sol").into(), tf!("A las {} y {}", c.auto_theme.light_at, c.auto_theme.dark_at)]
+                vec![t!("With the sun").into(), tf!("At {} and {}", c.auto_theme.light_at, c.auto_theme.dark_at)]
             }
             Choice::TimerFor => TIMER_PRESETS.iter().map(|&m| timer_label(m, &c.timer)).collect(),
             Choice::CleaningFor => CLEANING_DURATIONS.iter().map(|&s| cleaning_label(s)).collect(),
@@ -1129,7 +1129,7 @@ impl Choice {
                 .iter()
                 .map(|a| match a {
                     // A color theme brings its own.
-                    AccentColor::Windows if c.appearance.theme.colors().is_some() => t!("El del tema").to_string(),
+                    AccentColor::Windows if c.appearance.theme.colors().is_some() => t!("The theme's own").to_string(),
                     a => a.label().to_string(),
                 })
                 .collect(),
@@ -1141,10 +1141,10 @@ impl Choice {
             Choice::BarColor => LauncherColor::ALL.iter().map(|c| c.label().to_string()).collect(),
             Choice::Language => Language::ALL.iter().map(|l| l.label().to_string()).collect(),
             Choice::BarScreen => {
-                let name = |(i, (_, name)): (usize, (String, String))| if name.is_empty() { tf!("Pantalla {}", i + 1) } else { format!("{}: {name}", i + 1) };
-                std::iter::once(t!("Todas").to_string()).chain(bar_screens(c).into_iter().enumerate().map(name)).collect()
+                let name = |(i, (_, name)): (usize, (String, String))| if name.is_empty() { tf!("Screen {}", i + 1) } else { format!("{}: {name}", i + 1) };
+                std::iter::once(t!("All").to_string()).chain(bar_screens(c).into_iter().enumerate().map(name)).collect()
             }
-            Choice::Profile => std::iter::once(t!("Ninguno").to_string()).chain(c.profiles.list.iter().map(|p| p.name.clone())).collect(),
+            Choice::Profile => std::iter::once(t!("None|profile").to_string()).chain(c.profiles.list.iter().map(|p| p.name.clone())).collect(),
             Choice::SelfUpdate => SelfUpdate::ALL.iter().map(|a| a.label().to_string()).collect(),
             Choice::CopilotKey => CopilotKey::ALL.iter().map(|a| a.label().to_string()).collect(),
             Choice::MouseButton(_) => ButtonAction::ALL.iter().map(|a| a.label().to_string()).collect(),
@@ -1343,12 +1343,12 @@ impl Tab {
         match self {
             Tab::General => t!("General"),
             Tab::Island => "Dynamic Island",
-            Tab::Alerts => t!("Avisos en la isla"),
-            Tab::Shortcuts => t!("Atajos de teclado"),
-            Tab::Input => t!("Ratón y teclado"),
-            Tab::Desktop => t!("Escritorio"),
-            Tab::Tools => t!("Herramientas"),
-            Tab::Utilities => t!("Utilidades"),
+            Tab::Alerts => t!("Alerts in the island"),
+            Tab::Shortcuts => t!("Keyboard shortcuts"),
+            Tab::Input => t!("Mouse and keyboard"),
+            Tab::Desktop => t!("Desktop"),
+            Tab::Tools => t!("Tools"),
+            Tab::Utilities => t!("Utilities"),
         }
     }
 
@@ -1475,8 +1475,8 @@ pub(crate) fn row_info(cfg: &Config, id: &str) -> Option<(Tab, String, char)> {
                 });
                 (choice.label().to_string(), own)
             }
-            Row::Stats => (t!("Monitor del sistema").to_string(), glyph::DIAGNOSTIC),
-            Row::Actions => (t!("Acciones rápidas").to_string(), glyph::SPARKLE),
+            Row::Stats => (t!("System monitor").to_string(), glyph::DIAGNOSTIC),
+            Row::Actions => (t!("Quick actions").to_string(), glyph::SPARKLE),
             Row::Pinned(_) => return None,
         };
         Some((tab, label, icon))
@@ -1488,71 +1488,71 @@ fn all_tab_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     match tab {
         Tab::General => vec![
             Row::Choice { choice: Choice::Profile, icon: Some(glyph::PROFILE) },
-            t(Field::KeepAwake, glyph::COFFEE, t!("Mantener despierto"), Some(t!("Evita que el PC se suspenda"))),
+            t(Field::KeepAwake, glyph::COFFEE, t!("Keep awake"), Some(t!("Stops the PC from going to sleep"))),
             Row::Choice { choice: Choice::AwakeFor, icon: Some(glyph::CLOCK) },
-            t(Field::KeepDisplay, glyph::DISPLAY, t!("Pantalla siempre encendida"), None),
-            t(Field::Timer, glyph::STOPWATCH, t!("Temporizador"), Some(t!("La cuenta atrás se ve en la isla"))),
+            t(Field::KeepDisplay, glyph::DISPLAY, t!("Screen always on"), None),
+            t(Field::Timer, glyph::STOPWATCH, t!("Timer"), Some(t!("The countdown shows in the island"))),
             Row::Choice { choice: Choice::TimerFor, icon: None },
-            t(Field::Autostart, glyph::POWER, t!("Iniciar con Windows"), None),
+            t(Field::Autostart, glyph::POWER, t!("Start with Windows"), None),
         ],
         Tab::Island => vec![
-            t(Field::IslandEnabled, glyph::EYE, t!("Mostrar la isla"), Some(t!("Lo que suena, avisos y el reloj"))),
-            t(Field::IslandMedia, glyph::MUSIC, t!("Lo que suena"), None),
-            t(Field::IslandMusicBars, glyph::EQUALIZER, t!("Barras al ritmo de la música"), None),
-            t(Field::IslandScroll, glyph::UP_DOWN, t!("Rueda: volumen y brillo"), None),
-            t(Field::IslandShelf, glyph::BOOKSHELF, t!("Estante de archivos"), None),
-            t(Field::IslandHideIdle, glyph::EYE_OFF, t!("Ocultar cuando no hay nada"), None),
-            t(Field::IslandFullscreen, glyph::FULLSCREEN, t!("Ocultar en pantalla completa"), None),
+            t(Field::IslandEnabled, glyph::EYE, t!("Show the island"), Some(t!("What's playing, alerts and the clock"))),
+            t(Field::IslandMedia, glyph::MUSIC, t!("What's playing"), None),
+            t(Field::IslandMusicBars, glyph::EQUALIZER, t!("Bars that follow the music"), None),
+            t(Field::IslandScroll, glyph::UP_DOWN, t!("Scroll: volume and brightness"), None),
+            t(Field::IslandShelf, glyph::BOOKSHELF, t!("File shelf"), None),
+            t(Field::IslandHideIdle, glyph::EYE_OFF, t!("Hide when there's nothing"), None),
+            t(Field::IslandFullscreen, glyph::FULLSCREEN, t!("Hide in full screen"), None),
         ],
         Tab::Alerts => vec![
-            t(Field::IslandVolume, glyph::VOLUME, t!("Volumen"), None),
-            t(Field::IslandLockKeys, glyph::CAPS_LOCK, t!("Bloq Mayús y Bloq Num"), None),
-            t(Field::IslandPrivacy, glyph::MICROPHONE, t!("Micrófono y cámara en uso"), None),
-            t(Field::IslandDevices, glyph::HEADPHONES, t!("Auriculares Bluetooth"), None),
-            t(Field::IslandBattery, glyph::BATTERY_LOW, t!("Batería baja de accesorios"), None),
-            t(Field::Downloads, glyph::DOWNLOAD, t!("Descargas"), None),
-            t(Field::NoticePill, glyph::BELL, t!("Sin la isla: píldora de avisos"), None),
+            t(Field::IslandVolume, glyph::VOLUME, t!("Volume"), None),
+            t(Field::IslandLockKeys, glyph::CAPS_LOCK, t!("Caps Lock and Num Lock"), None),
+            t(Field::IslandPrivacy, glyph::MICROPHONE, t!("Microphone and camera in use"), None),
+            t(Field::IslandDevices, glyph::HEADPHONES, t!("Bluetooth headphones"), None),
+            t(Field::IslandBattery, glyph::BATTERY_LOW, t!("Low accessory battery"), None),
+            t(Field::Downloads, glyph::DOWNLOAD, t!("Downloads"), None),
+            t(Field::NoticePill, glyph::BELL, t!("Without the island: alert pill"), None),
         ],
         Tab::Shortcuts => vec![
-            t(Field::PastePlain, glyph::PASTE, t!("Pegar como texto plano"), Some(&pretty_hotkey(&cfg.paste_plain.hotkey))),
-            t(Field::TextTools, glyph::TEXT_SIZE, t!("Pegar transformado"), Some(t!("Mayúsculas, minúsculas, una línea"))),
-            t(Field::QuitApp, glyph::CLOSE, t!("Cerrar la app activa"), Some(&pretty_hotkey(&cfg.quit_app.hotkey))),
-            t(Field::PinWindow, glyph::PIN, t!("Fijar ventana encima"), Some(&pretty_hotkey(&cfg.pin_window.hotkey))),
-            t(Field::MuteMic, glyph::MIC_OFF, t!("Silenciar el micrófono"), Some(&pretty_hotkey(&cfg.audio.mute_mic_hotkey))),
-            t(Field::SwitchOutput, glyph::SPEAKERS, t!("Cambiar la salida de audio"), Some(&pretty_hotkey(&cfg.audio.switch_output_hotkey))),
-            t(Field::FollowOutput, glyph::HEADPHONES, t!("Pasar a los auriculares al conectarlos"), None),
-            t(Field::CopyText, glyph::SCAN, t!("Copiar texto de la pantalla"), Some(&pretty_hotkey(&cfg.tools.copy_text_hotkey))),
+            t(Field::PastePlain, glyph::PASTE, t!("Paste as plain text"), Some(&pretty_hotkey(&cfg.paste_plain.hotkey))),
+            t(Field::TextTools, glyph::TEXT_SIZE, t!("Paste transformed"), Some(t!("Uppercase, lowercase, single line"))),
+            t(Field::QuitApp, glyph::CLOSE, t!("Close the active app"), Some(&pretty_hotkey(&cfg.quit_app.hotkey))),
+            t(Field::PinWindow, glyph::PIN, t!("Pin window on top"), Some(&pretty_hotkey(&cfg.pin_window.hotkey))),
+            t(Field::MuteMic, glyph::MIC_OFF, t!("Mute the microphone"), Some(&pretty_hotkey(&cfg.audio.mute_mic_hotkey))),
+            t(Field::SwitchOutput, glyph::SPEAKERS, t!("Switch audio output"), Some(&pretty_hotkey(&cfg.audio.switch_output_hotkey))),
+            t(Field::FollowOutput, glyph::HEADPHONES, t!("Use headphones when connected"), None),
+            t(Field::CopyText, glyph::SCAN, t!("Copy text from the screen"), Some(&pretty_hotkey(&cfg.tools.copy_text_hotkey))),
         ],
         Tab::Input => vec![
-            t(Field::Snippets, glyph::CARET, t!("Expansión de texto"), cfg.input.snippets.first().map(|s| tf!("Escribe {} y se cambia", s.trigger)).as_deref()),
-            t(Field::NoAcceleration, glyph::MOUSE, t!("Ratón sin aceleración"), None),
-            t(Field::FocusFollowsMouse, glyph::POINTER, t!("El foco sigue al ratón"), None),
-            t(Field::ClickFilter, glyph::FILTER, t!("Filtro de clics fantasma"), None),
-            t(Field::KeyFilter, glyph::KEYBOARD, t!("Filtro de pulsaciones"), None),
-            t(Field::QuitHold, glyph::TIMER, t!("Mantener para cerrar apps"), None),
-            t(Field::CleanUrls, glyph::LINK, t!("Limpiar enlaces copiados"), None),
+            t(Field::Snippets, glyph::CARET, t!("Text expansion"), cfg.input.snippets.first().map(|s| tf!("Type {} and it's replaced", s.trigger)).as_deref()),
+            t(Field::NoAcceleration, glyph::MOUSE, t!("Mouse without acceleration"), None),
+            t(Field::FocusFollowsMouse, glyph::POINTER, t!("Focus follows the mouse"), None),
+            t(Field::ClickFilter, glyph::FILTER, t!("Phantom click filter"), None),
+            t(Field::KeyFilter, glyph::KEYBOARD, t!("Keystroke filter"), None),
+            t(Field::QuitHold, glyph::TIMER, t!("Hold to close apps"), None),
+            t(Field::CleanUrls, glyph::LINK, t!("Clean copied links"), None),
         ],
         Tab::Desktop => {
-            let mut rows = vec![t(Field::HotCorners, glyph::CORNER, t!("Esquinas activas"), Some(t!("Deja el ratón en una esquina")))];
+            let mut rows = vec![t(Field::HotCorners, glyph::CORNER, t!("Hot corners"), Some(t!("Rest the mouse in a corner")))];
             rows.extend(Corner::ALL.map(|corner| Row::Choice { choice: Choice::Corner(corner), icon: None }));
-            rows.push(t(Field::BarLook, glyph::TASKBAR, t!("Barra de tareas transparente"), None));
-            rows.push(t(Field::AutoTheme, glyph::THEME, t!("Modo oscuro automático"), None));
+            rows.push(t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), None));
+            rows.push(t(Field::AutoTheme, glyph::THEME, t!("Automatic dark mode"), None));
             rows.push(Row::Choice { choice: Choice::ThemeMode, icon: None });
             rows
         }
         Tab::Utilities => vec![
-            t(Field::ColorPicker, glyph::EYEDROPPER, t!("Selector de color"), Some(&pretty_hotkey(&cfg.tools.color_picker_hotkey))),
-            t(Field::ScreenRuler, glyph::RULER, t!("Regla de pantalla"), Some(&pretty_hotkey(&cfg.tools.screen_ruler_hotkey))),
-            t(Field::CropLock, glyph::CROP, t!("Recortar y fijar ventana"), Some(&pretty_hotkey(&cfg.tools.crop_lock_hotkey))),
-            t(Field::QuickAccent, glyph::ACCENT, t!("Acentos rápidos"), Some(t!("Mantén una letra y pulsa Espacio"))),
-            t(Field::FindMouse, glyph::LOCATE, t!("Encontrar el ratón"), Some(t!("Pulsa Ctrl dos veces"))),
-            t(Field::MouseHighlighter, glyph::HIGHLIGHT, t!("Resaltar clics"), Some(&pretty_hotkey(&cfg.input.mouse_highlighter_hotkey))),
+            t(Field::ColorPicker, glyph::EYEDROPPER, t!("Color picker"), Some(&pretty_hotkey(&cfg.tools.color_picker_hotkey))),
+            t(Field::ScreenRuler, glyph::RULER, t!("Screen ruler"), Some(&pretty_hotkey(&cfg.tools.screen_ruler_hotkey))),
+            t(Field::CropLock, glyph::CROP, t!("Crop and pin window"), Some(&pretty_hotkey(&cfg.tools.crop_lock_hotkey))),
+            t(Field::QuickAccent, glyph::ACCENT, t!("Quick accents"), Some(t!("Hold a letter and press Space"))),
+            t(Field::FindMouse, glyph::LOCATE, t!("Find the mouse"), Some(t!("Press Ctrl twice"))),
+            t(Field::MouseHighlighter, glyph::HIGHLIGHT, t!("Highlight clicks"), Some(&pretty_hotkey(&cfg.input.mouse_highlighter_hotkey))),
         ],
         Tab::Tools => vec![
             Row::Stats,
             Row::Actions,
-            t(Field::MonitorPanel, glyph::DIAGNOSTIC, t!("Monitor del sistema"), None),
-            t(Field::QuickActions, glyph::SPARKLE, t!("Acciones rápidas"), None),
+            t(Field::MonitorPanel, glyph::DIAGNOSTIC, t!("System monitor"), None),
+            t(Field::QuickActions, glyph::SPARKLE, t!("Quick actions"), None),
             Row::Choice { choice: Choice::CleaningFor, icon: Some(glyph::LOCK) },
         ],
     }
@@ -1594,11 +1594,11 @@ impl QuickAction {
 
     pub fn label(self) -> &'static str {
         match self {
-            QuickAction::Theme => t!("Tema"),
-            QuickAction::EmptyBin => t!("Papelera"),
-            QuickAction::DesktopIcons => t!("Iconos"),
-            QuickAction::CopyText => t!("Texto"),
-            QuickAction::Cleaning => t!("Limpiar"),
+            QuickAction::Theme => t!("Theme"),
+            QuickAction::EmptyBin => t!("Recycle bin|button"),
+            QuickAction::DesktopIcons => t!("Icons"),
+            QuickAction::CopyText => t!("Text"),
+            QuickAction::Cleaning => t!("Clean"),
         }
     }
 
@@ -1616,11 +1616,11 @@ impl QuickAction {
     /// Full name (screen reader, search).
     pub fn description(self) -> &'static str {
         match self {
-            QuickAction::Theme => t!("Cambiar entre modo claro y oscuro"),
-            QuickAction::EmptyBin => t!("Vaciar la papelera"),
-            QuickAction::DesktopIcons => t!("Mostrar u ocultar los iconos del escritorio"),
-            QuickAction::CopyText => t!("Copiar texto de la pantalla"),
-            QuickAction::Cleaning => t!("Modo limpieza: bloquea teclado y ratón"),
+            QuickAction::Theme => t!("Switch between light and dark mode"),
+            QuickAction::EmptyBin => t!("Empty the recycle bin"),
+            QuickAction::DesktopIcons => t!("Show or hide the desktop icons"),
+            QuickAction::CopyText => t!("Copy text from the screen"),
+            QuickAction::Cleaning => t!("Cleaning mode: locks keyboard and mouse"),
         }
     }
 }
@@ -1657,12 +1657,12 @@ impl SystemStats {
     pub fn columns(&self) -> Vec<(&'static str, String)> {
         let mut cols = vec![
             ("CPU", percent(self.cpu.round() as u32)),
-            (t!("Memoria"), percent(self.memory.round() as u32)),
-            (t!("Bajada"), rate_label(self.down)),
-            (t!("Subida"), rate_label(self.up)),
+            (t!("Memory"), percent(self.memory.round() as u32)),
+            (t!("Download"), rate_label(self.down)),
+            (t!("Upload"), rate_label(self.up)),
         ];
         if let Some((level, charging)) = self.battery {
-            cols.push((if charging { t!("Cargando") } else { t!("Batería") }, percent(level)));
+            cols.push((if charging { t!("Charging") } else { t!("Battery") }, percent(level)));
         }
         cols
     }
@@ -1962,12 +1962,12 @@ fn walk(cfg: &Config, lay: &Layout, f: &mut dyn FnMut(El)) -> f32 {
     f(El::Footer(footer));
     // "Settings" takes the width; "Pause" and "Quit" stay discreet, without red.
     let (top, bottom) = (y + 12.0, y + 12.0 + 36.0);
-    let (icon, label) = if paused() { (glyph::PLAY, t!("Reanudar")) } else { (glyph::PAUSE, t!("Pausar")) };
-    let split = x1 - 12.0 - widgets::button_width(t!("Salir"), QUIT_W);
+    let (icon, label) = if paused() { (glyph::PLAY, t!("Resume")) } else { (glyph::PAUSE, t!("Pause")) };
+    let split = x1 - 12.0 - widgets::button_width(t!("Exit"), QUIT_W);
     let pause = split - 8.0 - widgets::button_width(label, QUIT_W) - 8.0;
-    f(El::Button { rect: rect(x0 + 12.0, top, pause - 8.0, bottom), action: Action::OpenSettings, icon: glyph::SETTINGS, label: t!("Ajustes") });
+    f(El::Button { rect: rect(x0 + 12.0, top, pause - 8.0, bottom), action: Action::OpenSettings, icon: glyph::SETTINGS, label: t!("Settings") });
     f(El::Button { rect: rect(pause, top, split - 8.0, bottom), action: Action::TogglePause, icon, label });
-    f(El::Button { rect: rect(split, top, x1 - 12.0, bottom), action: Action::Quit, icon: glyph::POWER, label: t!("Salir") });
+    f(El::Button { rect: rect(split, top, x1 - 12.0, bottom), action: Action::Quit, icon: glyph::POWER, label: t!("Exit") });
     y + FOOTER
 }
 
@@ -2285,13 +2285,13 @@ impl Panel {
         };
         let lay = self.layout();
         if let Err(err) = gfx.frame_zoomed(&self.surface, self.zoom, |p| draw(p, cfg, pal, &ui, &lay)) {
-            tracing::warn!("no pude dibujar el panel: {err:#}");
+            tracing::warn!("couldn't draw the panel: {err:#}");
             return;
         }
         let slide = |axis: f32| (self.slide.value * self.scale * axis).round() as i32;
         let pos = POINT { x: self.pos.x + slide(self.direction.0), y: self.pos.y + slide(self.direction.1) };
         if let Err(err) = self.surface.present(self.hwnd, pos, self.alpha) {
-            tracing::warn!("UpdateLayeredWindow (panel) falló: {err:#}");
+            tracing::warn!("UpdateLayeredWindow (panel) failed: {err:#}");
             return;
         }
         if !self.window_visible {
@@ -2568,9 +2568,9 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &UiState, lay: &Layout) {
                 let cy = (r.top + r.bottom) / 2.0;
                 let icon_r = rect(r.left + 12.0, cy - 10.0, r.left + 32.0, cy + 10.0);
                 p.text(&glyph::PIN.to_string(), Font::Icon, icon_r, Align::Center, pal.accent, 1.0);
-                let label = if *count == 1 { t!("1 ventana fijada").to_string() } else { tf!("{count} ventanas fijadas") };
+                let label = if *count == 1 { t!("1 pinned window").to_string() } else { tf!("{count} pinned windows") };
                 p.text(&label, Font::Label, rect(r.left + 44.0, r.top, button.left - 8.0, r.bottom), Align::Left, pal.text, 1.0);
-                widgets::button(p, pal, *button, glyph::UNPIN, t!("Soltar"), ui.hover == Some(Action::Unpin(None)));
+                widgets::button(p, pal, *button, glyph::UNPIN, t!("Unpin"), ui.hover == Some(Action::Unpin(None)));
             }
             El::Tab { rect: r, tab, selected } => {
                 if *selected {
@@ -2660,30 +2660,30 @@ mod tests {
                 for row in tab_rows(&cfg, tab) {
                     match row {
                         Row::Toggle { label, sub, .. } => {
-                            if w(Font::Label, label) > 244.0 { bad.push(format!("{lang:?} P-TITULO {} {label}", w(Font::Label, label))); }
+                            if w(Font::Label, label) > 244.0 { bad.push(format!("{lang:?} P-TITLE {} {label}", w(Font::Label, label))); }
                             if let Some(sub) = sub { if w(Font::Caption, &sub) > 244.0 { bad.push(format!("{lang:?} P-SUB {} {sub}", w(Font::Caption, &sub))); } }
                         }
                         Row::Choice { choice, .. } => {
                             if w(Font::Label, choice.label()) > 352.0 - 60.0 - choice_width(choice, &cfg) { bad.push(format!("{lang:?} P-CHOICE {} {}", w(Font::Label, choice.label()), choice.label())); }
-                            for o in choice.options(&cfg) { if w(Font::Body, &o) > choice_width(choice, &cfg) - 40.0 { bad.push(format!("{lang:?} P-OPCION {} {o}", w(Font::Body, &o))); } }
+                            for o in choice.options(&cfg) { if w(Font::Body, &o) > choice_width(choice, &cfg) - 40.0 { bad.push(format!("{lang:?} P-OPTION {} {o}", w(Font::Body, &o))); } }
                         }
                         _ => {}
                     }
                 }
             }
-            walk(&cfg, &Layout::new(0, Tab::General), &mut |el| if let El::Button { rect: r, label, .. } = el { if w(Font::Body, label) + 32.0 > r.right - r.left { bad.push(format!("{lang:?} P-BOTON {label} {}", r.right - r.left)); } });
+            walk(&cfg, &Layout::new(0, Tab::General), &mut |el| if let El::Button { rect: r, label, .. } = el { if w(Font::Body, label) + 32.0 > r.right - r.left { bad.push(format!("{lang:?} P-BUTTON {label} {}", r.right - r.left)); } });
             for q in QuickAction::ALL { if w(Font::Caption, q.label()) > 64.0 { bad.push(format!("{lang:?} P-QUICK {} {}", w(Font::Caption, q.label()), q.label())); } }
         }
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        kyse_core::i18n::set_language(kyse_core::Language::English);
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
-    /// The pictures of the panel in the README, with made-up data: in target/fotos
+    /// The pictures of the panel in the README, with made-up data: in target/photos
     /// (`photo_for_the_readme -- --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn panel_photo_for_the_readme() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut cfg = Config::default();
         cfg.removed.clear();
@@ -2737,8 +2737,8 @@ mod tests {
                 El::Button { action, .. } => buttons.push(action),
                 _ => {}
             }));
-            assert_eq!(tabs.iter().map(|t| t.1).collect::<Vec<_>>(), Tab::ALL, "{tab:?}: siempre todas las pestañas");
-            assert_eq!(tabs.iter().filter(|t| t.2).map(|t| t.1).collect::<Vec<_>>(), [tab], "una sola marcada");
+            assert_eq!(tabs.iter().map(|t| t.1).collect::<Vec<_>>(), Tab::ALL, "{tab:?}: always all the tabs");
+            assert_eq!(tabs.iter().filter(|t| t.2).map(|t| t.1).collect::<Vec<_>>(), [tab], "only one marked");
             assert_eq!(buttons, [Action::OpenSettings, Action::TogglePause, Action::Quit]);
             for (r, t, _) in tabs {
                 let (x, y) = center(r);
@@ -2752,13 +2752,13 @@ mod tests {
         }
         // The row of tabs doesn't move: they all measure the same.
         assert!(heights.windows(2).all(|h| h[0] == h[1]), "{heights:?}");
-        assert!(heights[0] < 600.0, "panel razonable: {}", heights[0]);
+        assert!(heights[0] < 600.0, "reasonable panel: {}", heights[0]);
         // Each switch appears in a single tab.
         let mut sorted = seen.clone();
         sorted.sort_by_key(|f| *f as usize);
         sorted.dedup();
-        assert_eq!(sorted.len(), seen.len(), "sin repetidos");
-        assert!(seen.len() >= 35, "casi todo está en el panel: {}", seen.len());
+        assert_eq!(sorted.len(), seen.len(), "no repeats");
+        assert!(seen.len() >= 35, "almost everything is in the panel: {}", seen.len());
 
         // Tools: monitor and quick actions, which can be removed.
         let tools = Layout::new(0, Tab::Tools);
@@ -2782,7 +2782,7 @@ mod tests {
                 let Some((_, label, icon)) = row_info(&cfg, row.id()) else { continue };
                 // The monitor appears twice: its view and its switch.
                 if let Some(other) = seen.insert(icon, label.clone()).filter(|other| *other != label) {
-                    panic!("{tab:?}: «{other}» y «{label}» llevan el mismo icono ({:X})", icon as u32);
+                    panic!("{tab:?}: “{other}” and “{label}” have the same icon ({:X})", icon as u32);
                 }
             }
         }
@@ -2808,14 +2808,14 @@ mod tests {
         cfg.panel.tabs.toggle("alerts");
         let tabs = shown_tabs(&cfg);
         assert_eq!((tabs.len(), tabs[0], tabs[1]), (7, Tab::Tools, Tab::General));
-        assert_eq!(Tab::Tools.step(&cfg, false), Tab::Utilities, "las flechas siguen el orden nuevo");
+        assert_eq!(Tab::Tools.step(&cfg, false), Tab::Utilities, "the arrows follow the new order");
         // Rows: start with Windows at the top, without profiles.
         let ids = row_ids(&cfg, Tab::General);
         cfg.panel.rows.move_next_to(&ids, |id| id, "autostart", "keep_awake", false);
         cfg.panel.rows.toggle("profile");
         assert_eq!(focus_order(&cfg, &lay(0))[7], Action::Toggle(Field::Autostart));
         assert_eq!(hidden_rows(&cfg), [(Tab::General, "profile")]);
-        assert!(toggle_commands(&cfg).iter().any(|c| c.0 == Field::Autostart), "el buscador no cambia");
+        assert!(toggle_commands(&cfg).iter().any(|c| c.0 == Field::Autostart), "the launcher doesn't change");
         // Buttons: only two, and with none the row doesn't appear.
         for action in [QuickAction::Theme, QuickAction::CopyText, QuickAction::Cleaning] {
             cfg.panel.actions.toggle(action.id());
@@ -2848,7 +2848,7 @@ mod tests {
             }
         });
         let (x, y) = center(target.unwrap());
-        assert_eq!(panel.on_click(x, y, &cfg), None, "cambiar de pestaña no es un cambio de ajustes");
+        assert_eq!(panel.on_click(x, y, &cfg), None, "switching tabs isn't a change of settings");
         assert_eq!(panel.tab, Tab::Desktop);
         // ← → on a tab go through the group.
         panel.focus = Some(Action::Tab(Tab::Desktop));
@@ -2857,7 +2857,7 @@ mod tests {
         assert_eq!(panel.on_key(Key::Right, &cfg), None);
         assert_eq!(panel.tab, Tab::Utilities);
         assert_eq!(panel.on_key(Key::Right, &cfg), None);
-        assert_eq!(panel.tab, Tab::General, "da la vuelta");
+        assert_eq!(panel.tab, Tab::General, "it wraps around");
     }
 
     #[test]
@@ -2869,11 +2869,11 @@ mod tests {
             n
         };
         assert!(count(0).is_none());
-        let (n, button) = count(2).expect("fila de ventanas fijadas");
+        let (n, button) = count(2).expect("row of pinned windows");
         assert_eq!(n, 2);
         let (x, y) = center(button);
         assert_eq!(hit_test(&cfg, &lay(2), x, y), Some(Action::Unpin(None)));
-        assert!(walk(&cfg, &lay(2), &mut |_| {}) > walk(&cfg, &lay(0), &mut |_| {}), "el panel crece con la fila");
+        assert!(walk(&cfg, &lay(2), &mut |_| {}) > walk(&cfg, &lay(0), &mut |_| {}), "the panel grows with the row");
         // What it lays out is what there was when opening.
         let mut panel = Panel::new(HWND::default()).unwrap();
         panel.set_pinned(3);
@@ -2887,11 +2887,11 @@ mod tests {
         let cfg = Config::default();
         let mut panel = Panel::new(HWND::default()).unwrap();
         panel.open = true;
-        assert_eq!(panel.on_key(Key::Activate, &cfg), None, "el primer Intro solo enfoca");
-        assert_eq!(panel.focus, Some(Action::Tab(Tab::General)), "empieza en las pestañas");
+        assert_eq!(panel.on_key(Key::Activate, &cfg), None, "the first Enter only focuses");
+        assert_eq!(panel.focus, Some(Action::Tab(Tab::General)), "it starts on the tabs");
         panel.focus = Some(Action::Tab(*Tab::ALL.last().unwrap()));
         assert_eq!(panel.on_key(Key::Next, &cfg), None);
-        assert_eq!(panel.focus, Some(Action::Open(Choice::Profile)), "Tab salta de las pestañas a la primera fila");
+        assert_eq!(panel.focus, Some(Action::Open(Choice::Profile)), "Tab jumps from the tabs to the first row");
         assert_eq!(panel.on_key(Key::Next, &cfg), None);
         assert_eq!(panel.focus, Some(Action::Toggle(Field::KeepAwake)));
         assert_eq!(panel.on_key(Key::Activate, &cfg), Some(Action::Toggle(Field::KeepAwake)));
@@ -2900,7 +2900,7 @@ mod tests {
         assert_eq!(panel.on_key(Key::Right, &cfg), Some(Action::Step(Choice::AwakeFor, true)));
         panel.focus = Some(Action::Tab(Tab::General));
         assert_eq!(panel.on_key(Key::Previous, &cfg), None);
-        assert_eq!(panel.focus, Some(Action::Quit), "Mayús+Tab desde el primero va al último");
+        assert_eq!(panel.focus, Some(Action::Quit), "Shift+Tab from the first goes to the last");
         assert_eq!(panel.on_key(Key::Previous, &cfg), None);
         assert_eq!(panel.focus, Some(Action::TogglePause));
     }
@@ -2914,7 +2914,7 @@ mod tests {
         // focus order.
         assert!(order.contains(&Action::Open(Choice::AwakeFor)));
         assert_eq!(order.first(), Some(&Action::Tab(Tab::General)));
-        assert!(!order.contains(&Action::Toggle(Field::KeepDisplay)), "depende de mantener despierto");
+        assert!(!order.contains(&Action::Toggle(Field::KeepDisplay)), "it depends on keep awake");
         assert_eq!(order.last(), Some(&Action::Quit));
     }
 
@@ -2926,7 +2926,7 @@ mod tests {
         // Keyboard: Enter opens, ↓ goes down, Enter chooses.
         panel.focus = Some(Action::Open(Choice::AwakeFor));
         assert_eq!(panel.on_key(Key::Activate, &cfg), None);
-        assert_eq!(panel.menu.map(|m| m.highlight), Some(Some(0)), "resalta la opción actual");
+        assert_eq!(panel.menu.map(|m| m.highlight), Some(Some(0)), "it highlights the current option");
         assert_eq!(panel.on_key(Key::Next, &cfg), None);
         assert_eq!(panel.on_key(Key::Activate, &cfg), Some(Action::Choose(Choice::AwakeFor, 1)));
         assert!(panel.menu.is_none());
@@ -2943,7 +2943,7 @@ mod tests {
         let (menu, options) = menu_layout(&cfg, &lay, Choice::AwakeFor).unwrap();
         assert_eq!(options.len(), AWAKE_DURATIONS.len());
         let bottom = walk(&cfg, &lay, &mut |_| {});
-        assert!(menu.top >= lay.top && menu.bottom <= bottom - FOOTER, "el menú cabe: {menu:?}");
+        assert!(menu.top >= lay.top && menu.bottom <= bottom - FOOTER, "the menu fits: {menu:?}");
         let mut row = None;
         walk(&cfg, &lay, &mut |el| {
             if let El::Choice { rect, choice: Choice::AwakeFor, .. } = el {
@@ -2965,11 +2965,11 @@ mod tests {
         let mut cfg = Config::default();
         Choice::AwakeFor.step(&mut cfg, false);
         assert_eq!(Choice::AwakeFor.value(&cfg), "4 h");
-        assert!(!Choice::Corner(Corner::TopLeft).enabled(&cfg), "sin esquinas activas, sus filas se apagan");
+        assert!(!Choice::Corner(Corner::TopLeft).enabled(&cfg), "without hot corners, their rows are disabled");
         Choice::Corner(Corner::TopLeft).step(&mut cfg, true);
-        assert_eq!(Choice::Corner(Corner::TopLeft).value(&cfg), "Mostrar el escritorio");
-        assert_eq!(Choice::ThemeMode.value(&cfg), "Con el sol");
+        assert_eq!(Choice::Corner(Corner::TopLeft).value(&cfg), "Show the desktop");
+        assert_eq!(Choice::ThemeMode.value(&cfg), "With the sun");
         Choice::ThemeMode.choose(&mut cfg, 1);
-        assert_eq!(Choice::ThemeMode.value(&cfg), "A las 07:00 y 20:00");
+        assert_eq!(Choice::ThemeMode.value(&cfg), "At 07:00 and 20:00");
     }
 }

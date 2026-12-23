@@ -84,7 +84,7 @@ pub fn create_settings(wndproc: WNDPROC, dark: bool) -> Result<HWND> {
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
             class,
-            &HSTRING::from(tf!("Ajustes de {APP_NAME}")),
+            &HSTRING::from(tf!("{APP_NAME} Settings")),
             WS_OVERLAPPEDWINDOW,
             CW_USEDEFAULT,
             CW_USEDEFAULT,

@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(p("через 10 минут чай"), after(600, "чай"));
         assert_eq!(p("20分钟后 关火"), after(1200, "关火"));
         assert_eq!(p("20分後にお茶"), after(1200, "にお茶"));
-        assert_eq!(p("en 20 min"), None, "falta qué");
+        assert_eq!(p("en 20 min"), None, "the what is missing");
         assert_eq!(p("en 20 metros girar"), None);
         assert_eq!(p("en 9999 horas nada"), None);
         assert_eq!(p("informe en 20 min"), None);

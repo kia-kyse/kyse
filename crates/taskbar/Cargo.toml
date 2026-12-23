@@ -29,7 +29,7 @@ features = [
 ]
 
 [features]
-# For debugging: writes the elements it sees to %TEMP%\kyse-arbol.txt.
+# For debugging: writes the elements it sees to %TEMP%\kyse-tree.txt.
 dump = []
 
 [lints]

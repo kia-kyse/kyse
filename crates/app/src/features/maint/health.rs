@@ -54,7 +54,7 @@ pub fn read() -> Result<Report, String> {
     let mut report = Report::default();
     report.apply(&lines);
     if report.disks.is_empty() && report.battery.is_none() {
-        return Err(t!("Windows no contestó. Prueba otra vez en un momento.").into());
+        return Err(t!("Windows didn't answer. Try again in a moment.").into());
     }
     Ok(report)
 }
@@ -113,31 +113,31 @@ impl Report {
         let mut rows = Vec::new();
         for d in &self.disks {
             let (value, mut warn) = match d.health.as_str() {
-                "Healthy" => (t!("Bien").to_string(), false),
-                "Warning" => (t!("Con avisos").to_string(), true),
-                "Unhealthy" => (t!("Mal: copia tus archivos").to_string(), true),
+                "Healthy" => (t!("Good").to_string(), false),
+                "Warning" => (t!("With warnings").to_string(), true),
+                "Unhealthy" => (t!("Bad: back up your files").to_string(), true),
                 other => (other.to_string(), false),
             };
             let kind = match d.media.as_str() {
                 "SSD" => "SSD",
-                "HDD" => t!("Disco duro"),
-                _ => t!("Disco"),
+                "HDD" => t!("Hard drive"),
+                _ => t!("Disk"),
             };
-            let mut sub = tf!("{kind} {} de {}", d.bus, fmt_bytes(d.size));
+            let mut sub = tf!("{kind} {}, {}", d.bus, fmt_bytes(d.size));
             if let Some(w) = d.wear {
-                sub.push_str(&tf!(", gastado un {w} %"));
+                sub.push_str(&tf!(", {w}% worn"));
                 warn |= w >= 80;
             }
             if let Some(t) = d.temp {
-                sub.push_str(&tf!(", a {t} °C"));
+                sub.push_str(&tf!(", at {t} °C"));
             }
             if let Some(h) = d.hours.filter(|&h| h > 0) {
-                sub.push_str(&tf!(", {h} horas encendido"));
+                sub.push_str(&tf!(", on for {h} hours"));
             }
             match d.errors {
-                Some(0) => sub.push_str(t!(", sin errores de lectura")),
+                Some(0) => sub.push_str(t!(", no read errors")),
                 Some(e) => {
-                    sub.push_str(&tf!(", {e} errores de lectura"));
+                    sub.push_str(&tf!(", {e} read errors"));
                     warn = true;
                 }
                 None => {}
@@ -146,16 +146,16 @@ impl Report {
         }
         if let Some((design, full, cycles)) = self.battery {
             let pct = (full as f64 / design as f64 * 100.0).round().min(100.0) as u32;
-            let mut sub = tf!("Le caben {} Wh de los {} Wh que traía", kyse_core::i18n::decimal(full as f64 / 1000.0, 1), kyse_core::i18n::decimal(design as f64 / 1000.0, 1));
+            let mut sub = tf!("Holds {} Wh of the {} Wh it came with", kyse_core::i18n::decimal(full as f64 / 1000.0, 1), kyse_core::i18n::decimal(design as f64 / 1000.0, 1));
             if let Some(c) = cycles {
-                sub.push_str(&tf!("; {c} ciclos de carga"));
+                sub.push_str(&tf!("; {c} charge cycles"));
             }
-            rows.push(HealthRow { icon: glyph::BATTERY_FULL, label: t!("Batería").into(), value: tf!("{pct} % de capacidad"), sub, warn: pct < 70 });
+            rows.push(HealthRow { icon: glyph::BATTERY_FULL, label: t!("Battery").into(), value: tf!("{pct}% capacity"), sub, warn: pct < 70 });
         }
         for (i, c) in self.thermal.iter().enumerate() {
-            let label = if self.thermal.len() == 1 { t!("Temperatura").to_string() } else { tf!("Temperatura, zona {}", i + 1) };
+            let label = if self.thermal.len() == 1 { t!("Temperature").to_string() } else { tf!("Temperature, zone {}", i + 1) };
             let hot = *c >= 90.0;
-            let sub = if hot { t!("Muy alta: revisa que no tenga el aire tapado").into() } else { t!("Lo que mide la placa base").into() };
+            let sub = if hot { t!("Very high: check that its air vents aren't blocked").into() } else { t!("What the motherboard measures").into() };
             rows.push(HealthRow { icon: if hot { glyph::WARNING } else { glyph::SPEED }, label, value: tf!("{c:.0} °C"), sub, warn: hot });
         }
         rows
@@ -170,7 +170,7 @@ fn powershell(script: &str) -> Result<Vec<String>, String> {
         .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &encode(script)])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .map_err(|e| tf!("No se pudo abrir PowerShell: {e}"))?;
+        .map_err(|e| tf!("Couldn't open PowerShell: {e}"))?;
     Ok(String::from_utf8_lossy(&out.stdout).lines().map(str::to_string).filter(|l| !l.trim().is_empty()).collect())
 }
 
@@ -217,9 +217,9 @@ mod tests {
         r.apply(&lines);
         let rows = r.rows();
         assert_eq!(rows.len(), 3);
-        assert_eq!(rows[0].value, "Bien");
-        assert!(rows[0].sub.contains("gastado un 3 %") && rows[0].sub.contains("41 °C"));
-        assert_eq!(rows[1].value, "80 % de capacidad");
+        assert_eq!(rows[0].value, "Good");
+        assert!(rows[0].sub.contains("3% worn") && rows[0].sub.contains("41 °C"));
+        assert_eq!(rows[1].value, "80% capacity");
         assert_eq!(rows[2].value, "40 °C");
         assert!(r.detailed);
     }

@@ -299,6 +299,6 @@ mod tests {
         }
         let cfg = ZonesConfig { enabled: true, layout: ZoneLayout::Columns2, gap: 10, ..Default::default() };
         let z = layout(work, &cfg, 1.0);
-        assert_eq!(z[1].left - z[0].right, 10, "separación entre columnas");
+        assert_eq!(z[1].left - z[0].right, 10, "gap between columns");
     }
 }

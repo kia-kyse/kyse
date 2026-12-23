@@ -74,7 +74,7 @@ pub fn list() -> Vec<Drive> {
     for letter in super::usb::disk_letters() {
         let Some(number) = number_of(&HSTRING::from(format!(r"\\.\{letter}:"))) else { continue };
         let name = match label(letter) {
-            l if l.is_empty() => tf!("Disco USB ({letter}:)"),
+            l if l.is_empty() => tf!("USB drive ({letter}:)"),
             l => format!("{l} ({letter}:)"),
         };
         match drives.iter_mut().find(|d| d.number == number) {
@@ -132,7 +132,7 @@ pub fn eject(drive: &Drive) -> Outcome {
         if result == CR_SUCCESS && veto == PNP_VETO_TYPE::default() {
             return Outcome::Done;
         }
-        tracing::info!("expulsar {}: intento {attempt}, {result:?}, veto {veto:?}", drive.name);
+        tracing::info!("eject {}: attempt {attempt}, {result:?}, veto {veto:?}", drive.name);
         // An antivirus or the index usually lets go of it right away.
         std::thread::sleep(Duration::from_millis(600));
     }

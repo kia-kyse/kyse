@@ -48,23 +48,23 @@ mod tests {
         assert_eq!(parse_hhmm("07:30"), Some(450));
         assert_eq!(parse_hhmm(" 20:00 "), Some(1200));
         assert_eq!(parse_hhmm("24:00"), None);
-        assert_eq!(parse_hhmm("siete"), None);
+        assert_eq!(parse_hhmm("seven"), None);
     }
 
     #[test]
     fn madrid_summer_solstice() {
         // June 21 in Madrid (UTC+2): sunrise ~06:45 and sunset ~21:48.
         let (rise, set) = sunrise_sunset(172, 40.4168, -3.7038, 120).unwrap();
-        assert!((rise - 405.0).abs() < 5.0, "amanecer {rise}");
-        assert!((set - 1308.0).abs() < 5.0, "atardecer {set}");
+        assert!((rise - 405.0).abs() < 5.0, "sunrise {rise}");
+        assert!((set - 1308.0).abs() < 5.0, "sunset {set}");
     }
 
     #[test]
     fn buenos_aires_winter() {
         // June 21 in Buenos Aires (UTC−3): ~08:00 and ~17:50.
         let (rise, set) = sunrise_sunset(172, -34.6037, -58.3816, -180).unwrap();
-        assert!((rise - 481.0).abs() < 6.0, "amanecer {rise}");
-        assert!((set - 1070.0).abs() < 6.0, "atardecer {set}");
+        assert!((rise - 481.0).abs() < 6.0, "sunrise {rise}");
+        assert!((set - 1070.0).abs() < 6.0, "sunset {set}");
     }
 
     #[test]
@@ -76,7 +76,7 @@ mod tests {
     fn light_window_wraps_midnight() {
         assert!(is_light(12 * 60, 7 * 60, 20 * 60));
         assert!(!is_light(21 * 60, 7 * 60, 20 * 60));
-        assert!(is_light(23 * 60, 22 * 60, 6 * 60), "turno de noche");
+        assert!(is_light(23 * 60, 22 * 60, 6 * 60), "night shift");
         assert!(!is_light(12 * 60, 22 * 60, 6 * 60));
     }
 }

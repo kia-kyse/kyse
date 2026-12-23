@@ -112,12 +112,12 @@ impl Page {
     /// are pages of installable features: each one goes away when everything in it
     /// is removed.
     const GROUPS: [(&'static str, &'static [Page]); 7] = [
-        (n!("Esenciales"), &[Page::General, Page::Appearance, Page::QuickPanel, Page::Features, Page::Shortcuts]),
-        (n!("Isla"), &[Page::Island, Page::OpenIsland, Page::Pill]),
-        (n!("Escritorio"), &[Page::Dock, Page::Bar, Page::Desktop, Page::Windows, Page::Power]),
-        (n!("Utilidades"), &[Page::Tools, Page::Clipboard, Page::Input, Page::Sound]),
-        (n!("Automatización"), &[Page::Profiles, Page::Automations, Page::Functions]),
-        (n!("Mantenimiento"), &[Page::Clean, Page::Disk, Page::Performance, Page::Updates, Page::Duplicates, Page::Health, Page::Uninstall]),
+        (n!("Essentials"), &[Page::General, Page::Appearance, Page::QuickPanel, Page::Features, Page::Shortcuts]),
+        (n!("Island"), &[Page::Island, Page::OpenIsland, Page::Pill]),
+        (n!("Desktop"), &[Page::Dock, Page::Bar, Page::Desktop, Page::Windows, Page::Power]),
+        (n!("Utilities"), &[Page::Tools, Page::Clipboard, Page::Input, Page::Sound]),
+        (n!("Automation"), &[Page::Profiles, Page::Automations, Page::Functions]),
+        (n!("Maintenance"), &[Page::Clean, Page::Disk, Page::Performance, Page::Updates, Page::Duplicates, Page::Health, Page::Uninstall]),
         // What is opened once in a while, at the very bottom.
         (APP_NAME, &[Page::Advanced, Page::About]),
     ];
@@ -156,68 +156,68 @@ impl Page {
     fn title(self) -> &'static str {
         match self {
             Page::General => t!("General"),
-            Page::Appearance => t!("Apariencia"),
-            Page::Features => t!("Funciones"),
-            Page::Shortcuts => t!("Atajos de teclado"),
-            Page::Windows => t!("Ventanas"),
-            Page::Input => t!("Ratón y teclado"),
-            Page::Clipboard => t!("Portapapeles y archivos"),
-            Page::Sound => t!("Sonido"),
-            Page::Tools => t!("Herramientas"),
+            Page::Appearance => t!("Appearance"),
+            Page::Features => t!("Features"),
+            Page::Shortcuts => t!("Keyboard shortcuts"),
+            Page::Windows => t!("Windows|app windows"),
+            Page::Input => t!("Mouse and keyboard"),
+            Page::Clipboard => t!("Clipboard and files"),
+            Page::Sound => t!("Sound"),
+            Page::Tools => t!("Tools"),
             Page::Island => "Dynamic Island",
-            Page::Pill => t!("Píldora de avisos"),
+            Page::Pill => t!("Alert pill"),
             Page::Dock => "Dock",
-            Page::Power => t!("Energía y pantalla"),
-            Page::Desktop => t!("Esquinas activas"),
-            Page::Bar => t!("Barra de tareas"),
-            Page::Advanced => t!("Avanzado"),
-            Page::About => t!("Acerca de"),
-            Page::Clean => t!("Limpieza"),
-            Page::Disk => t!("Espacio en disco"),
-            Page::Performance => t!("Rendimiento"),
-            Page::Updates => t!("Actualizaciones"),
-            Page::Duplicates => t!("Duplicados"),
-            Page::Health => t!("Salud del PC"),
-            Page::Uninstall => t!("Desinstalar"),
-            Page::Automations => t!("Automatizaciones"),
-            Page::Functions => t!("Funciones propias"),
-            Page::Profiles => t!("Perfiles"),
-            Page::QuickPanel => t!("Panel rápido"),
-            Page::OpenIsland => t!("Isla abierta"),
+            Page::Power => t!("Power and screen"),
+            Page::Desktop => t!("Hot corners"),
+            Page::Bar => t!("Taskbar"),
+            Page::Advanced => t!("Advanced"),
+            Page::About => t!("About"),
+            Page::Clean => t!("Cleanup"),
+            Page::Disk => t!("Disk space"),
+            Page::Performance => t!("Performance"),
+            Page::Updates => t!("Updates"),
+            Page::Duplicates => t!("Duplicates"),
+            Page::Health => t!("PC health"),
+            Page::Uninstall => t!("Uninstall"),
+            Page::Automations => t!("Automations"),
+            Page::Functions => t!("Custom functions"),
+            Page::Profiles => t!("Profiles"),
+            Page::QuickPanel => t!("Quick panel"),
+            Page::OpenIsland => t!("Open island"),
         }
     }
 
     fn description(self) -> &'static str {
         match self {
-            Page::General => t!("El idioma, cuándo arranca Kyse y cómo ponerlo en pausa."),
-            Page::Appearance => t!("Colores del panel y de esta ventana, animaciones y el botón de la barra de tareas."),
-            Page::Features => t!("Instala solo lo que uses. Lo que quitas desaparece del panel, de Ajustes y de la bandeja, y deja de cargarse."),
-            Page::Shortcuts => t!("Atajos que funcionan en cualquier app. Elige tus propias combinaciones."),
-            Page::Windows => t!("Ventanas siempre encima, recortes flotantes y cerrar apps con un atajo."),
-            Page::Input => t!("Expansión de texto y cómo responden el ratón y el teclado."),
-            Page::Clipboard => t!("Historial de lo copiado, pegar sin formato, enlaces limpios y el estante de archivos."),
-            Page::Sound => t!("Micrófono y salidas de audio."),
-            Page::Tools => t!("Buscador, procesos, notas, temporizador, utilidades de pantalla, monitor y acciones rápidas."),
-            Page::Island => t!("La píldora con lo que suena, los avisos y el estante de archivos."),
-            Page::Pill => t!("Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos."),
-            Page::Dock => t!("Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve."),
-            Page::Power => t!("Que el PC no se suspenda, modo claro de día y oscuro de noche, y el brillo de los monitores."),
-            Page::Desktop => t!("Deja el ratón en una esquina de la pantalla para hacer algo."),
-            Page::Bar => t!("El fondo de la barra de Windows: transparente, de un color o de cristal."),
-            Page::Advanced => t!("Los archivos de Kyse y la copia de seguridad de los ajustes."),
-            Page::About => t!("Qué versión de Kyse tienes."),
-            Page::Clean => t!("Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar."),
-            Page::Disk => t!("Qué carpetas y archivos ocupan más, en un mapa. Pulsa un bloque para entrar."),
-            Page::Performance => t!("Apps que se abren al iniciar y ajustes que aligeran Windows. Todo se puede deshacer."),
-            Page::Updates => t!("Las apps instaladas que tienen versión nueva, con winget. Se actualizan sin ventanas ni asistentes."),
-            Page::Duplicates => t!("Archivos con el mismo contenido aunque tengan otro nombre. Tú eliges qué copia sobra."),
-            Page::Health => t!("Estado de los discos, desgaste de la batería y temperaturas."),
-            Page::Uninstall => t!("Las apps instaladas y, al quitar una, lo que deja olvidado."),
-            Page::Functions => t!("Las que creas tú o importas de otros: con un atajo, desde el buscador o en una regla."),
-            Page::Profiles => t!("Varios cambios a la vez para cada momento. Al quitarlo, todo vuelve a como estaba."),
-            Page::QuickPanel => t!("Qué sale en el panel rápido y en qué orden. Se cambia sobre el propio panel."),
-            Page::OpenIsland => t!("Qué pestañas y elementos salen al abrir la isla con un clic, y en qué orden."),
-            Page::Automations => t!("Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos, apps y horas."),
+            Page::General => t!("The language, when Kyse starts and how to pause it."),
+            Page::Appearance => t!("Colors of the panel and this window, animations and the taskbar button."),
+            Page::Features => t!("Install only what you use. What you remove disappears from the panel, Settings and the tray, and is no longer loaded."),
+            Page::Shortcuts => t!("Shortcuts that work in any app. Choose your own combinations."),
+            Page::Windows => t!("Windows always on top, floating crops and closing apps with a shortcut."),
+            Page::Input => t!("Text expansion and how the mouse and keyboard respond."),
+            Page::Clipboard => t!("Clipboard history, pasting as plain text, clean links and the file shelf."),
+            Page::Sound => t!("Microphone and audio outputs."),
+            Page::Tools => t!("Search, processes, notes, timer, screen tools, monitor and quick actions."),
+            Page::Island => t!("The pill with what's playing, alerts and the file shelf."),
+            Page::Pill => t!("With the island off, the alerts you have turned on appear in a small pill and go away on their own."),
+            Page::Dock => t!("Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves."),
+            Page::Power => t!("Keep the PC awake, light mode by day and dark by night, and monitor brightness."),
+            Page::Desktop => t!("Rest the mouse in a corner of the screen to do something."),
+            Page::Bar => t!("The background of the Windows taskbar: clear, a color or glass."),
+            Page::Advanced => t!("Kyse's files and the backup of your settings."),
+            Page::About => t!("Which version of Kyse you have."),
+            Page::Clean => t!("Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean."),
+            Page::Disk => t!("Which folders and files take up the most, on a map. Click a block to go in."),
+            Page::Performance => t!("Apps that open at startup and settings that make Windows lighter. Everything can be undone."),
+            Page::Updates => t!("Installed apps with a new version, using winget. They update without windows or wizards."),
+            Page::Duplicates => t!("Files with the same content even if their names differ. You choose which copy goes."),
+            Page::Health => t!("Disk status, battery wear and temperatures."),
+            Page::Uninstall => t!("Installed apps and what they leave behind when you remove them."),
+            Page::Functions => t!("The ones you create or import: with a shortcut, from search or in a rule."),
+            Page::Profiles => t!("Several changes at once for each moment. When you turn it off, everything goes back to how it was."),
+            Page::QuickPanel => t!("What the quick panel shows and in what order. You change it on the panel itself."),
+            Page::OpenIsland => t!("Which tabs and items appear when you click the island open, and in what order."),
+            Page::Automations => t!("“When this happens, do that” rules: headphones, battery, games, apps and times."),
         }
     }
 
@@ -304,35 +304,35 @@ impl Page {
         match self {
             Page::General => vec![
                 Card::new(None, vec![Item::Choice { choice: Choice::Language, icon: Some(glyph::LANGUAGE), sub: None }]),
-                Card::new(None, vec![t(Field::Autostart, glyph::POWER, t!("Iniciar con Windows"), t!("Kyse se abre solo al encender el PC"))]),
+                Card::new(None, vec![t(Field::Autostart, glyph::POWER, t!("Start with Windows"), t!("Kyse opens by itself when you turn on the PC"))]),
                 Card::new(None, vec![if crate::panel::paused() {
-                    Item::Button { icon: glyph::PLAY, label: t!("Reanudar Kyse"), sub: t!("Kyse está en pausa: todo vuelve a funcionar como estaba"), action: Action::TogglePause }
+                    Item::Button { icon: glyph::PLAY, label: t!("Resume Kyse"), sub: t!("Kyse is paused: everything works again as before"), action: Action::TogglePause }
                 } else {
-                    Item::Button { icon: glyph::PAUSE, label: t!("Pausar Kyse"), sub: t!("Apaga atajos, isla y funciones sin cerrar la app; tus ajustes no cambian"), action: Action::TogglePause }
+                    Item::Button { icon: glyph::PAUSE, label: t!("Pause Kyse"), sub: t!("Turns off shortcuts, island and features without closing the app; your settings don't change"), action: Action::TogglePause }
                 }]),
             ],
             Page::Appearance => vec![
                 Card::new(
-                    Some(t!("Ventanas de Kyse")),
+                    Some(t!("Kyse windows")),
                     vec![
-                        Item::Choice { choice: Choice::UiTheme, icon: Some(glyph::THEME), sub: Some(t!("Del panel rápido y de esta ventana; la isla siempre es oscura")) },
-                        Item::Choice { choice: Choice::Accent, icon: Some(glyph::COLOR), sub: Some(t!("Interruptores, selección y foco")) },
-                        t(Field::Animations, glyph::PLAY, t!("Animaciones"), t!("Si las apagas, todo cambia al instante (también si Windows las tiene apagadas)")),
+                        Item::Choice { choice: Choice::UiTheme, icon: Some(glyph::THEME), sub: Some(t!("The quick panel and this window; the island is always dark")) },
+                        Item::Choice { choice: Choice::Accent, icon: Some(glyph::COLOR), sub: Some(t!("Switches, selection and focus")) },
+                        t(Field::Animations, glyph::PLAY, t!("Animations"), t!("If you turn them off, everything changes instantly (also if Windows has them off)")),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::Launcher, glyph::SETTINGS, t!("Botón de la barra de tareas"), t!("Abre el panel rápido; sin él, se abre con un clic en el icono de la bandeja")),
-                    Item::Choice { choice: Choice::LauncherPlace, icon: None, sub: Some(t!("También puedes arrastrarlo por la barra")) },
+                    t(Field::Launcher, glyph::SETTINGS, t!("Taskbar button"), t!("Opens the quick panel; without it, click the tray icon to open it")),
+                    Item::Choice { choice: Choice::LauncherPlace, icon: None, sub: Some(t!("You can also drag it along the taskbar")) },
                     Item::Choice { choice: Choice::LauncherIcon, icon: None, sub: None },
                     Item::Choice { choice: Choice::LauncherColor, icon: None, sub: None },
-                    t(Field::LauncherBackground, glyph::EYE, t!("Fondo del botón"), t!("El círculo oscuro; sin él queda solo el icono")),
-                    Item::Choice { choice: Choice::LauncherSide, icon: None, sub: Some(t!("Solo cuando la isla está en la barra de tareas")) },
+                    t(Field::LauncherBackground, glyph::EYE, t!("Button background"), t!("The dark circle; without it only the icon remains")),
+                    Item::Choice { choice: Choice::LauncherSide, icon: None, sub: Some(t!("Only when the island is in the taskbar")) },
                 ]),
             ],
             Page::QuickPanel | Page::OpenIsland => {
                 let (kind, label, sub) = match self {
-                    Page::QuickPanel => (Kind::Panel, t!("Restablecer el panel rápido"), t!("Todo a la vista y en el orden de fábrica")),
-                    _ => (Kind::Island, t!("Restablecer la isla abierta"), t!("Todo a la vista y en el orden de fábrica")),
+                    Page::QuickPanel => (Kind::Panel, t!("Reset the quick panel"), t!("Everything visible and in the default order")),
+                    _ => (Kind::Island, t!("Reset the open island"), t!("Everything visible and in the default order")),
                 };
                 vec![
                     Card::new(None, vec![Item::Editor { kind, state: live.editor }]),
@@ -343,7 +343,7 @@ impl Page {
             Page::Features => {
                 let current = cfg.preset();
                 let lists = Preset::ALL.map(|preset| Item::Preset { preset, on: current == Some(preset) });
-                let mut cards = vec![Card::new(Some(t!("Listas preparadas")), lists.to_vec())];
+                let mut cards = vec![Card::new(Some(t!("Ready-made lists")), lists.to_vec())];
                 cards.extend(module_cards(|module| Item::Module { module, installed: cfg.installed(module) }));
                 cards
             }
@@ -352,10 +352,10 @@ impl Page {
                 vec![
                     Card::new(
                         None,
-                        vec![Item::Note(t!("Haz clic en una combinación y pulsa la nueva. Si otra app ya la usa, Kyse te avisa aquí.").into())],
+                        vec![Item::Note(t!("Click a combination and press the new one. If another app already uses it, Kyse tells you here.").into())],
                     ),
                     Card::new(
-                        Some(t!("Herramientas")),
+                        Some(t!("Tools")),
                         vec![
                             k(Shortcut::CommandBar),
                             k(Shortcut::Processes),
@@ -379,7 +379,7 @@ impl Page {
                         ],
                     ),
                     Card::new(
-                        Some(t!("Portapapeles")),
+                        Some(t!("Clipboard")),
                         vec![
                             k(Shortcut::ClipboardHistory),
                             k(Shortcut::PastePlain),
@@ -388,8 +388,8 @@ impl Page {
                             k(Shortcut::PasteSingleLine),
                         ],
                     ),
-                    Card::new(Some(t!("Ventanas")), vec![k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
-                    Card::new(Some(t!("Sonido y ratón")), vec![k(Shortcut::MuteMic), k(Shortcut::SwitchOutput), k(Shortcut::Bluetooth), k(Shortcut::Highlighter)]),
+                    Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
+                    Card::new(Some(t!("Sound and mouse")), vec![k(Shortcut::MuteMic), k(Shortcut::SwitchOutput), k(Shortcut::Bluetooth), k(Shortcut::Highlighter)]),
                     Card::new(Some(t!("Monitor")), vec![k(Shortcut::Brighter), k(Shortcut::Darker), k(Shortcut::Monitors)]),
                 ]
             }
@@ -397,290 +397,290 @@ impl Page {
                 Card::new(
                     None,
                     vec![
-                        t(Field::PinWindow, glyph::PIN, t!("Fijar ventana encima"), &tf!("{}siempre visible; el mismo atajo la suelta", hk(Shortcut::PinWindow))),
-                        t(Field::CropLock, glyph::CROP, t!("Recortar y fijar"), &tf!("{}marca una parte de la ventana activa y queda flotando", hk(Shortcut::CropLock))),
+                        t(Field::PinWindow, glyph::PIN, t!("Pin window on top"), &tf!("{}always visible; the same shortcut releases it", hk(Shortcut::PinWindow))),
+                        t(Field::CropLock, glyph::CROP, t!("Crop and pin"), &tf!("{}mark part of the active window and it stays floating", hk(Shortcut::CropLock))),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::QuitApp, glyph::CLOSE, t!("Cerrar la app activa"), &tf!("{}como \u{2318}Q en Mac", hk(Shortcut::QuitApp))),
-                    t(Field::QuitHold, glyph::TIMER, t!("Mantener para cerrar"), t!("Hay que dejarlo pulsado un momento: no se cierra nada sin querer")),
+                    t(Field::QuitApp, glyph::CLOSE, t!("Close the active app"), &tf!("{}like \u{2318}Q on a Mac", hk(Shortcut::QuitApp))),
+                    t(Field::QuitHold, glyph::TIMER, t!("Hold to close"), t!("You have to hold it for a moment, so nothing closes by accident")),
                     n(Num::QuitHold, None),
                 ]),
                 Card::expander(vec![
-                    t(Field::Zones, glyph::GRID, t!("Zonas para ventanas"), t!("Arrastra una ventana con Mayús pulsada y suéltala en una zona")),
-                    Item::Choice { choice: Choice::ZoneLayout, icon: None, sub: Some(t!("Cómo se reparte cada pantalla")) },
+                    t(Field::Zones, glyph::GRID, t!("Window zones"), t!("Drag a window while holding Shift and drop it in a zone")),
+                    Item::Choice { choice: Choice::ZoneLayout, icon: None, sub: Some(t!("How each screen is divided")) },
                     n(Num::ZoneGap, None),
                 ]),
                 Card::new(
-                    Some(t!("Moverse entre ventanas")),
+                    Some(t!("Move between windows")),
                     vec![
-                        t(Field::AltDrag, glyph::MOVE, t!("Alt + arrastrar"), t!("Mueve una ventana desde cualquier punto con Alt pulsado; con el botón derecho, la cambia de tamaño")),
-                        t(Field::AppWindows, glyph::SWITCH_APPS, t!("Ventanas de la misma app"), t!("Alt + º (la tecla debajo de Esc) pasa a la siguiente ventana de la app que estás usando")),
+                        t(Field::AltDrag, glyph::MOVE, t!("Alt + drag"), t!("Move a window from any point while holding Alt; with the right button, resize it")),
+                        t(Field::AppWindows, glyph::SWITCH_APPS, t!("Windows of the same app"), t!("Alt + ` (the key below Esc) goes to the next window of the app you're using")),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::VirtualDesktops, glyph::TASK_VIEW, t!("Escritorios virtuales"), &tf!("{}lleva la ventana al siguiente; con un número, vas a cualquiera", hk(Shortcut::DesktopRight))),
-                    Item::Choice { choice: Choice::DesktopKeys, icon: None, sub: Some(t!("Con un número, va a ese escritorio; con Mayús además, lleva la ventana")) },
+                    t(Field::VirtualDesktops, glyph::TASK_VIEW, t!("Virtual desktops"), &tf!("{}takes the window to the next one; with a number, go to any", hk(Shortcut::DesktopRight))),
+                    Item::Choice { choice: Choice::DesktopKeys, icon: None, sub: Some(t!("With a number, go to that desktop; add Shift to take the window along")) },
                 ]),
                 Card::new(
-                    Some(t!("Pantallas")),
+                    Some(t!("Screens")),
                     vec![
-                        t(Field::RestoreWindows, glyph::BACK_IN_PLACE, t!("Ventanas en su sitio"), t!("Al volver a conectar una pantalla o salir de la suspensión, cada ventana vuelve a donde estaba")),
-                        Item::Button { icon: glyph::REFRESH, label: t!("Recolocar ahora"), sub: t!("Como estaban con estas pantallas antes del último cambio"), action: Action::RestoreWindows },
+                        t(Field::RestoreWindows, glyph::BACK_IN_PLACE, t!("Windows back in place"), t!("When you reconnect a screen or wake the PC, each window goes back to where it was")),
+                        Item::Button { icon: glyph::REFRESH, label: t!("Rearrange now"), sub: t!("The way they were with these screens before the last change"), action: Action::RestoreWindows },
                         Item::Button {
                             icon: glyph::LAYOUT,
-                            label: t!("Distribuciones con nombre"),
-                            sub: t!("Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras"),
+                            label: t!("Named layouts"),
+                            sub: t!("Save how they are now (“Work”, “Home”) and go back to them whenever you want"),
                             action: Action::RunShortcut(Shortcut::Layouts),
                         },
                     ],
                 ),
-                Card::new(Some(t!("Ventanas fijadas")), pinned_items(cfg, &live.pinned)),
+                Card::new(Some(t!("Pinned windows")), pinned_items(cfg, &live.pinned)),
             ],
             Page::Input => vec![
                 Card::expander(vec![
-                    t(Field::Snippets, glyph::CARET, t!("Expansión de texto"), t!("Escribe un atajo y se cambia por el texto completo")),
+                    t(Field::Snippets, glyph::CARET, t!("Text expansion"), t!("Type an abbreviation and it's replaced with the full text")),
                     Item::Note(snippets_note(cfg)),
                 ]),
                 Card::new(
-                    Some(t!("Ratón")),
+                    Some(t!("Mouse")),
                     vec![
-                        t(Field::NoAcceleration, glyph::MOUSE, t!("Sin aceleración"), t!("El puntero recorre lo mismo a cualquier velocidad")),
-                        t(Field::FindMouse, glyph::LOCATE, t!("Encontrar el ratón"), t!("Pulsa Ctrl dos veces y la pantalla señala el puntero")),
-                        t(Field::MouseHighlighter, glyph::HIGHLIGHT, t!("Resaltar clics"), &tf!("{}lo enciende o lo apaga: un círculo marca cada clic", hk(Shortcut::Highlighter))),
+                        t(Field::NoAcceleration, glyph::MOUSE, t!("No acceleration"), t!("The pointer travels the same distance at any speed")),
+                        t(Field::FindMouse, glyph::LOCATE, t!("Find the mouse"), t!("Press Ctrl twice and the screen points out the pointer")),
+                        t(Field::MouseHighlighter, glyph::HIGHLIGHT, t!("Highlight clicks"), &tf!("{}turns it on or off: a circle marks each click", hk(Shortcut::Highlighter))),
                     ],
                 ),
                 Card::new(
-                    Some(t!("Botones laterales")),
+                    Some(t!("Side buttons")),
                     vec![
-                        Item::Choice { choice: Choice::MouseButton(false), icon: Some(glyph::ARROW_LEFT), sub: Some(t!("El de más cerca de la muñeca")) },
-                        Item::Choice { choice: Choice::MouseButton(true), icon: Some(glyph::ARROW_RIGHT), sub: Some(t!("El de más lejos")) },
+                        Item::Choice { choice: Choice::MouseButton(false), icon: Some(glyph::ARROW_LEFT), sub: Some(t!("The one closest to your wrist")) },
+                        Item::Choice { choice: Choice::MouseButton(true), icon: Some(glyph::ARROW_RIGHT), sub: Some(t!("The farther one")) },
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::FocusFollowsMouse, glyph::POINTER, t!("El foco sigue al ratón"), t!("La ventana bajo el puntero se activa sola")),
-                    n(Num::FocusDelay, Some(t!("Más espera: menos ventanas activadas al pasar"))),
+                    t(Field::FocusFollowsMouse, glyph::POINTER, t!("Focus follows the mouse"), t!("The window under the pointer activates by itself")),
+                    n(Num::FocusDelay, Some(t!("Longer wait: fewer windows activated in passing"))),
                 ]),
                 Card::expander(vec![
-                    t(Field::ClickFilter, glyph::FILTER, t!("Filtro de clics"), t!("Ignora los dobles clics fantasma de un botón gastado")),
+                    t(Field::ClickFilter, glyph::FILTER, t!("Click filter"), t!("Ignores phantom double clicks from a worn button")),
                     n(Num::ClickFilter, None),
                 ]),
-                Card::new(Some(t!("Teclado")), vec![
-                        t(Field::ShortcutSheet, glyph::KEY_COMBO, t!("Chuleta de atajos"), t!("Mantén Ctrl un segundo, sin tocar nada más: salen los atajos de la app que tienes delante")),
-                    t(Field::QuickAccent, glyph::ACCENT, t!("Acentos rápidos"), t!("Mantén una letra y pulsa Espacio o ← → para elegir á, ñ, ü…")),
+                Card::new(Some(t!("Keyboard")), vec![
+                        t(Field::ShortcutSheet, glyph::KEY_COMBO, t!("Shortcut cheat sheet"), t!("Hold Ctrl for a second without touching anything else to see the shortcuts of the app in front of you")),
+                    t(Field::QuickAccent, glyph::ACCENT, t!("Quick accents"), t!("Hold a letter and press Space or ← → to choose á, ñ, ü…")),
                 ]),
                 Card::new(None, copilot_rows(cfg)),
                 Card::expander(vec![
-                    t(Field::KeyFilter, glyph::KEYBOARD, t!("Filtro de pulsaciones"), t!("Ignora una tecla que se repite sin querer")),
+                    t(Field::KeyFilter, glyph::KEYBOARD, t!("Keystroke filter"), t!("Ignores a key that repeats by accident")),
                     n(Num::KeyFilter, None),
                 ]),
             ],
             Page::Clipboard => vec![
                 Card::expander(vec![
-                    t(Field::ClipboardHistory, glyph::HISTORY, t!("Historial del portapapeles"), &tf!("{}busca en lo último que copiaste y pégalo", hk(Shortcut::ClipboardHistory))),
-                    n(Num::HistorySize, Some(t!("Se olvidan al cerrar Kyse; lo que fijas se queda en este PC"))),
-                    t(Field::HistoryImages, glyph::IMAGE, t!("Imágenes también"), t!("Las 10 últimas, con su miniatura")),
+                    t(Field::ClipboardHistory, glyph::HISTORY, t!("Clipboard history"), &tf!("{}search what you last copied and paste it", hk(Shortcut::ClipboardHistory))),
+                    n(Num::HistorySize, Some(t!("Forgotten when Kyse closes; what you pin stays on this PC"))),
+                    t(Field::HistoryImages, glyph::IMAGE, t!("Images too"), t!("The last 10, with a thumbnail")),
                 ]),
                 Card::new(
-                    Some(t!("Pegar")),
+                    Some(t!("Paste")),
                     vec![
-                        t(Field::PastePlain, glyph::PASTE, t!("Pegar como texto plano"), &tf!("{}sin negritas, colores ni enlaces", hk(Shortcut::PastePlain))),
-                        t(Field::TextTools, glyph::TEXT_SIZE, t!("Pegar transformado"), t!("Mayúsculas, minúsculas o en una sola línea (Ajustes › Atajos)")),
-                        t(Field::CleanUrls, glyph::LINK, t!("Limpiar enlaces copiados"), t!("Quita el rastreo (utm, fbclid, si…) al copiar un enlace")),
+                        t(Field::PastePlain, glyph::PASTE, t!("Paste as plain text"), &tf!("{}without bold, colors or links", hk(Shortcut::PastePlain))),
+                        t(Field::TextTools, glyph::TEXT_SIZE, t!("Paste transformed"), t!("Uppercase, lowercase or on a single line (Settings › Shortcuts)")),
+                        t(Field::CleanUrls, glyph::LINK, t!("Clean copied links"), t!("Removes tracking (utm, fbclid, si…) when you copy a link")),
                     ],
                 ),
                 Card::new(
-                    Some(t!("Texto seleccionado")),
+                    Some(t!("Selected text")),
                     vec![t(
                         Field::TextActions,
                         glyph::EFFECTS,
-                        t!("Acciones con el texto"),
-                        &tf!("{}selecciona texto en cualquier app: buscar, traducir, calcular, abrir el enlace o cambiar mayúsculas", hk(Shortcut::TextActions)),
+                        t!("Text actions"),
+                        &tf!("{}select text in any app: search, translate, calculate, open the link or change case", hk(Shortcut::TextActions)),
                     )],
                 ),
                 Card::new(
-                    Some(t!("Archivos")),
+                    Some(t!("Files")),
                     vec![
-                        t(Field::IslandShelf, glyph::BOOKSHELF, t!("Estante de archivos"), t!("Arrastra archivos a la isla y sácalos después")),
-                        t(Field::ShareToPhone, glyph::PHONE, t!("Pasar al móvil"), &tf!("{}con archivos seleccionados en el Explorador: sale un QR para bajarlos desde el móvil por la wifi de casa", hk(Shortcut::ShareToPhone))),
-                        Item::Button { icon: glyph::DOWNLOAD, label: t!("Recibir del móvil"), sub: t!("Sale un QR: el móvil elige fotos o archivos y llegan a Descargas"), action: Action::RunShortcut(Shortcut::ReceiveFromPhone) },
-                        t(Field::BulkRename, glyph::RENAME, t!("Cambiar el nombre a muchos"), &tf!("{}con varios archivos seleccionados en el Explorador: numerar, reemplazar o añadir texto, con vista previa", hk(Shortcut::BulkRename))),
-                        t(Field::FileLocks, glyph::FILE_LOCK, t!("Quién usa este archivo"), &tf!("{}con un archivo seleccionado en el Explorador, qué programa no te deja borrarlo o moverlo", hk(Shortcut::FileLocks))),
-                        t(Field::ConvertImages, glyph::PICTURE, t!("Convertir imágenes"), &tf!("{}con imágenes seleccionadas en el Explorador: a JPG, a PNG o más pequeñas, sin tocar las originales", hk(Shortcut::ConvertImages))),
-                        t(Field::TidyDownloads, glyph::MOVE_TO_FOLDER, t!("Ordenar Descargas"), &tf!("{}cada archivo suelto a la carpeta de su tipo; se ve antes y se puede deshacer", hk(Shortcut::TidyDownloads))),
-                        t(Field::EjectUsb, glyph::USB, t!("Expulsar USB"), &tf!("{}expulsa el disco y, si no se deja, dice qué programa lo está usando", hk(Shortcut::EjectUsb))),
+                        t(Field::IslandShelf, glyph::BOOKSHELF, t!("File shelf"), t!("Drag files to the island and take them out later")),
+                        t(Field::ShareToPhone, glyph::PHONE, t!("Send to phone"), &tf!("{}with files selected in File Explorer: shows a QR code to download them on your phone over your home Wi-Fi", hk(Shortcut::ShareToPhone))),
+                        Item::Button { icon: glyph::DOWNLOAD, label: t!("Receive from phone"), sub: t!("A QR code appears: pick photos or files on the phone and they arrive in Downloads"), action: Action::RunShortcut(Shortcut::ReceiveFromPhone) },
+                        t(Field::BulkRename, glyph::RENAME, t!("Rename many files"), &tf!("{}with several files selected in File Explorer: number, replace or add text, with a preview", hk(Shortcut::BulkRename))),
+                        t(Field::FileLocks, glyph::FILE_LOCK, t!("Who's using this file"), &tf!("{}with a file selected in File Explorer, which program won't let you delete or move it", hk(Shortcut::FileLocks))),
+                        t(Field::ConvertImages, glyph::PICTURE, t!("Convert images"), &tf!("{}with images selected in File Explorer: to JPG, PNG or smaller, originals untouched", hk(Shortcut::ConvertImages))),
+                        t(Field::TidyDownloads, glyph::MOVE_TO_FOLDER, t!("Tidy Downloads"), &tf!("{}each loose file goes to the folder for its type; you see it first and can undo it", hk(Shortcut::TidyDownloads))),
+                        t(Field::EjectUsb, glyph::USB, t!("Eject USB"), &tf!("{}ejects the drive and, if it won’t go, says which program is using it", hk(Shortcut::EjectUsb))),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::Peek, glyph::EYE, t!("Vista previa en el Explorador"), t!("Selecciona un archivo y pulsa la tecla para verlo sin abrirlo")),
-                    Item::Choice { choice: Choice::PeekKey, icon: None, sub: Some(t!("Con Espacio solo, escribir para buscar un archivo sigue funcionando")) },
+                    t(Field::Peek, glyph::EYE, t!("Preview in File Explorer"), t!("Select a file and press the key to see it without opening it")),
+                    Item::Choice { choice: Choice::PeekKey, icon: None, sub: Some(t!("With Space alone, typing to find a file still works")) },
                 ]),
             ],
             Page::Sound => vec![Card::new(
                 None,
                 vec![
-                    t(Field::MuteMic, glyph::MIC_OFF, t!("Silenciar el micrófono"), &tf!("{}silencia o reactiva, con aviso en la isla", hk(Shortcut::MuteMic))),
-                    t(Field::SwitchOutput, glyph::SPEAKERS, t!("Cambiar la salida de audio"), &tf!("{}pasa a los siguientes altavoces o auriculares", hk(Shortcut::SwitchOutput))),
-                    t(Field::FollowOutput, glyph::HEADPHONES, t!("Seguir al dispositivo nuevo"), t!("Al conectar unos auriculares o altavoces, el sonido pasa a ellos")),
-                    t(Field::BluetoothAudio, glyph::BLUETOOTH, t!("Conectar auriculares Bluetooth"), &tf!("{}conecta o desconecta los que ya emparejaste", hk(Shortcut::Bluetooth))),
+                    t(Field::MuteMic, glyph::MIC_OFF, t!("Mute the microphone"), &tf!("{}mutes or unmutes, with an alert in the island", hk(Shortcut::MuteMic))),
+                    t(Field::SwitchOutput, glyph::SPEAKERS, t!("Switch audio output"), &tf!("{}goes to the next speakers or headphones", hk(Shortcut::SwitchOutput))),
+                    t(Field::FollowOutput, glyph::HEADPHONES, t!("Follow the new device"), t!("When you connect headphones or speakers, the sound moves to them")),
+                    t(Field::BluetoothAudio, glyph::BLUETOOTH, t!("Connect Bluetooth headphones"), &tf!("{}connect or disconnect the ones already paired", hk(Shortcut::Bluetooth))),
                 ],
             )],
             Page::Tools => vec![
                 Card::new(
-                    Some(t!("Buscar y anotar")),
+                    Some(t!("Search and take notes")),
                     vec![
-                        t(Field::CommandBar, glyph::SEARCH, t!("Buscador rápido"), &tf!("{}escribe y haz cualquier cosa de Kyse", hk(Shortcut::CommandBar))),
-                        t(Field::SearchApps, glyph::APPS, t!("Buscar apps"), t!("Las del menú Inicio, también en el buscador")),
-                        t(Field::SearchFiles, glyph::DOCUMENT, t!("Buscar archivos"), t!("Con Everything si está abierto; si no, con el índice de Windows")),
-                        t(Field::SearchMath, glyph::CALCULATOR, t!("Cuentas, medidas y horas"), t!("Escribe 15 % de 80, 10 mi en km o la hora en Tokio")),
-                        t(Field::SearchMoney, glyph::CARD, t!("Convertir monedas"), t!("Escribe 100 usd en euros. Descarga el cambio del día de exchangerate-api.com")),
-                        t(Field::Reminders, glyph::BELL, t!("Recordatorios"), &tf!("Escribe en el buscador «en 20 min sacar la pizza». {}muestra los pendientes", hk(Shortcut::Reminders))),
-                        t(Field::Processes, glyph::CPU, t!("Procesos"), &tf!("{}busca un programa y ciérralo", hk(Shortcut::Processes))),
-                        t(Field::Notes, glyph::EDIT, t!("Nota rápida"), &tf!("{}una nota flotante que se guarda sola", hk(Shortcut::Notes))),
+                        t(Field::CommandBar, glyph::SEARCH, t!("Quick search"), &tf!("{}type to do anything in Kyse", hk(Shortcut::CommandBar))),
+                        t(Field::SearchApps, glyph::APPS, t!("Find apps"), t!("The Start menu ones, in the launcher too")),
+                        t(Field::SearchFiles, glyph::DOCUMENT, t!("Find files"), t!("With Everything if it is open; otherwise, with the Windows index")),
+                        t(Field::SearchMath, glyph::CALCULATOR, t!("Math, units and times"), t!("Type 15 % of 80, 10 mi in km or time in Tokyo")),
+                        t(Field::SearchMoney, glyph::CARD, t!("Convert currencies"), t!("Type 100 usd in euros. Downloads the day’s rates from exchangerate-api.com")),
+                        t(Field::Reminders, glyph::BELL, t!("Reminders"), &tf!("Type “in 20 min take the pizza out” in the finder. {}shows the pending ones", hk(Shortcut::Reminders))),
+                        t(Field::Processes, glyph::CPU, t!("Processes"), &tf!("{}find a program and close it", hk(Shortcut::Processes))),
+                        t(Field::Notes, glyph::EDIT, t!("Quick note"), &tf!("{}a floating note that saves itself", hk(Shortcut::Notes))),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::Timer, glyph::STOPWATCH, t!("Temporizador"), t!("Cuenta atrás en la isla, con aviso al terminar")),
+                    t(Field::Timer, glyph::STOPWATCH, t!("Timer"), t!("Countdown in the island, with an alert at the end")),
                     Item::Choice {
                         choice: Choice::TimerFor,
                         icon: None,
-                        sub: Some(t!("Pomodoro: trabajo y descanso en bucle hasta que lo pares")),
+                        sub: Some(t!("Pomodoro: work and breaks in a loop until you stop it")),
                     },
-                    t(Field::TimerFocus, glyph::QUIET, t!("Modo concentración"), t!("Con el pomodoro, Windows queda en No molestar mientras trabajas")),
+                    t(Field::TimerFocus, glyph::QUIET, t!("Focus mode"), t!("With the pomodoro, Windows stays in Do not disturb while you work")),
                 ]),
                 Card::expander(vec![
-                    t(Field::ColorPicker, glyph::EYEDROPPER, t!("Selector de color"), &tf!("{}clic en cualquier punto y su color va al portapapeles", hk(Shortcut::ColorPicker))),
+                    t(Field::ColorPicker, glyph::EYEDROPPER, t!("Color picker"), &tf!("{}click anywhere and its color goes to the clipboard", hk(Shortcut::ColorPicker))),
                     Item::Choice { choice: Choice::ColorFormat, icon: None, sub: None },
                 ]),
                 Card::new(
-                    Some(t!("Pantalla")),
+                    Some(t!("Screen")),
                     vec![
-                        t(Field::ScreenRuler, glyph::RULER, t!("Regla de pantalla"), &tf!("{}mide huecos y zonas en píxeles", hk(Shortcut::ScreenRuler))),
-                        t(Field::CopyText, glyph::SCAN, t!("Copiar texto de la pantalla"), &tf!("{}marca una zona y su texto se copia", hk(Shortcut::CopyText))),
-                        t(Field::Capture, glyph::PHOTO, t!("Captura rápida"), &tf!("{}marca una zona: se guarda en Imágenes y queda en el estante de la isla", hk(Shortcut::Capture))),
-                        t(Field::PinCapture, glyph::PUSHPIN, t!("Fijar una captura"), &tf!("{}marca una zona y se queda flotando: la rueda la agranda y un doble clic la cierra", hk(Shortcut::PinCapture))),
+                        t(Field::ScreenRuler, glyph::RULER, t!("Screen ruler"), &tf!("{}measures gaps and areas in pixels", hk(Shortcut::ScreenRuler))),
+                        t(Field::CopyText, glyph::SCAN, t!("Copy text from the screen"), &tf!("{}mark an area and its text is copied", hk(Shortcut::CopyText))),
+                        t(Field::Capture, glyph::PHOTO, t!("Quick capture"), &tf!("{}mark an area: it's saved in Pictures and stays on the island's shelf", hk(Shortcut::Capture))),
+                        t(Field::PinCapture, glyph::PUSHPIN, t!("Pin a capture"), &tf!("{}mark an area and it stays floating: the wheel enlarges it and a double click closes it", hk(Shortcut::PinCapture))),
                     ],
                 ),
                 Card::new(
-                    Some(t!("Monitor del sistema")),
+                    Some(t!("System monitor")),
                     vec![
-                        t(Field::MonitorPanel, glyph::DIAGNOSTIC, t!("En el panel rápido"), t!("CPU, memoria, red y batería, al momento")),
-                        t(Field::AppTime, glyph::CHART, t!("Tiempo por app"), &tf!("{}cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC", hk(Shortcut::AppTime))),
+                        t(Field::MonitorPanel, glyph::DIAGNOSTIC, t!("In the quick panel"), t!("CPU, memory, network and battery, live")),
+                        t(Field::AppTime, glyph::CHART, t!("Time per app"), &tf!("{}how long you used each program today and this week. Stays on this PC", hk(Shortcut::AppTime))),
                     ],
                 ),
                 Card::new(
-                    Some(t!("Acciones rápidas")),
+                    Some(t!("Quick actions")),
                     vec![
-                        t(Field::QuickActions, glyph::SPARKLE, t!("En el panel rápido"), t!("Tema, papelera, iconos del escritorio, copiar texto y limpieza")),
-                        Item::Button { icon: glyph::THEME, label: t!("Cambiar el tema"), sub: t!("Pasa de modo claro a oscuro, o al revés"), action: Action::Quick(QuickAction::Theme) },
-                        Item::Button { icon: glyph::DESKTOP_ICONS, label: t!("Iconos del escritorio"), sub: t!("Los oculta o los vuelve a mostrar"), action: Action::Quick(QuickAction::DesktopIcons) },
-                        Item::Button { icon: glyph::DELETE, label: t!("Vaciar la papelera"), sub: t!("Windows pide confirmación antes"), action: Action::Quick(QuickAction::EmptyBin) },
+                        t(Field::QuickActions, glyph::SPARKLE, t!("In the quick panel"), t!("Theme, recycle bin, desktop icons, copy text and cleaning")),
+                        Item::Button { icon: glyph::THEME, label: t!("Change the theme"), sub: t!("Switches between light and dark mode"), action: Action::Quick(QuickAction::Theme) },
+                        Item::Button { icon: glyph::DESKTOP_ICONS, label: t!("Desktop icons"), sub: t!("Hides them or shows them again"), action: Action::Quick(QuickAction::DesktopIcons) },
+                        Item::Button { icon: glyph::DELETE, label: t!("Empty the recycle bin"), sub: t!("Windows asks for confirmation first"), action: Action::Quick(QuickAction::EmptyBin) },
                     ],
                 ),
                 Card::new(
-                    Some(t!("Modo limpieza")),
+                    Some(t!("Cleaning mode")),
                     vec![
-                        Item::Choice { choice: Choice::CleaningFor, icon: Some(glyph::CLOCK), sub: Some(t!("Teclado y ratón dejan de responder ese rato")) },
-                        Item::Button { icon: glyph::LOCK, label: t!("Empezar ahora"), sub: t!("Para salir antes, mantén pulsados los dos Ctrl"), action: Action::Quick(QuickAction::Cleaning) },
+                        Item::Choice { choice: Choice::CleaningFor, icon: Some(glyph::CLOCK), sub: Some(t!("Keyboard and mouse stop responding for that time")) },
+                        Item::Button { icon: glyph::LOCK, label: t!("Start now"), sub: t!("To leave early, hold down both Ctrl keys"), action: Action::Quick(QuickAction::Cleaning) },
                     ],
                 ),
             ],
             Page::Island => vec![
-                Card::new(None, vec![t(Field::IslandEnabled, glyph::EYE, t!("Mostrar la isla"), t!("Lo que suena, avisos y el estante"))]),
-                Card::new(Some(t!("Posición")), vec![Item::Positions]),
-                Card::new(Some(t!("Forma")), vec![Item::Slider { slider: Slider::IslandRoundness, icon: glyph::ISLAND }]),
+                Card::new(None, vec![t(Field::IslandEnabled, glyph::EYE, t!("Show the island"), t!("What's playing, alerts and the shelf"))]),
+                Card::new(Some(t!("Position")), vec![Item::Positions]),
+                Card::new(Some(t!("Shape")), vec![Item::Slider { slider: Slider::IslandRoundness, icon: glyph::ISLAND }]),
                 Card::new(
-                    Some(t!("Comportamiento")),
+                    Some(t!("Behavior")),
                     vec![
-                        Item::Choice { choice: Choice::IslandOpen, icon: Some(glyph::TAP), sub: Some(t!("Con un clic se abre entera, con sus pestañas")) },
-                        Item::Choice { choice: Choice::IslandDisplay, icon: Some(glyph::DISPLAY), sub: Some(t!("Con la isla arriba; en la barra va siempre en la principal")) },
-                        t(Field::IslandScroll, glyph::UP_DOWN, t!("Rueda sobre la isla"), t!("Volumen; con Ctrl, el brillo. Clic central: silencio")),
+                        Item::Choice { choice: Choice::IslandOpen, icon: Some(glyph::TAP), sub: Some(t!("One click opens it in full, with its tabs")) },
+                        Item::Choice { choice: Choice::IslandDisplay, icon: Some(glyph::DISPLAY), sub: Some(t!("With the island on top; in the taskbar it's always on the main one")) },
+                        t(Field::IslandScroll, glyph::UP_DOWN, t!("Scroll over the island"), t!("Volume; with Ctrl, brightness. Middle click: mute")),
                         n(Num::VolumeStep, None),
-                        t(Field::IslandMusicBars, glyph::EQUALIZER, t!("Barras al ritmo de la música"), t!("Se mueven con el sonido que sale, no con una animación")),
-                        t(Field::IslandHideIdle, glyph::EYE_OFF, t!("Ocultar cuando no hay nada"), t!("Reaparece con música, avisos o al arrastrar")),
-                        t(Field::IslandRevealHover, glyph::POINTER, t!("Aparecer al pasar el ratón"), t!("Aunque esté oculta, se abre al llevar el ratón a su sitio")),
-                        t(Field::IslandFullscreen, glyph::FULLSCREEN, t!("Ocultar en pantalla completa"), t!("Juegos, vídeos y presentaciones")),
-                        t(Field::IslandInCaptures, glyph::CAMERA, t!("Salir en capturas y grabaciones"), t!("Apagado, la isla no aparece en capturas, grabaciones ni al compartir pantalla")),
+                        t(Field::IslandMusicBars, glyph::EQUALIZER, t!("Bars that follow the music"), t!("They move with the actual sound, not an animation")),
+                        t(Field::IslandHideIdle, glyph::EYE_OFF, t!("Hide when there's nothing"), t!("Comes back with music, alerts or when you drag something")),
+                        t(Field::IslandRevealHover, glyph::POINTER, t!("Show on hover"), t!("Even when hidden, it opens when you move the mouse to its place")),
+                        t(Field::IslandFullscreen, glyph::FULLSCREEN, t!("Hide in full screen"), t!("Games, videos and presentations")),
+                        t(Field::IslandInCaptures, glyph::CAMERA, t!("Show in captures and recordings"), t!("When off, the island doesn't appear in captures, recordings or screen sharing")),
                     ],
                 ),
                 Card::new(
-                    Some(t!("En reposo muestra")),
+                    Some(t!("At rest it shows")),
                     vec![
-                        t(Field::RestClock, glyph::CLOCK, t!("La hora"), t!("Cuando no suena nada ni hay avisos")),
-                        Item::Toggle { field: Field::RestDate, icon: glyph::TODAY, label: t!("La fecha"), sub: None },
-                        t(Field::RestCpu, glyph::CPU, "CPU", t!("Cuánto trabaja el procesador")),
-                        t(Field::RestGpu, glyph::GAME, "GPU", t!("Cuánto trabaja la tarjeta gráfica")),
-                        t(Field::RestMemory, glyph::MEMORY, t!("Memoria"), t!("Cuánta está ocupada")),
-                        Item::Toggle { field: Field::RestDownload, icon: glyph::ARROW_DOWN, label: t!("Bajada de red"), sub: None },
-                        Item::Toggle { field: Field::RestUpload, icon: glyph::ARROW_UP, label: t!("Subida de red"), sub: None },
-                        t(Field::RestBattery, glyph::BATTERY_FULL, t!("La batería"), t!("Solo en portátiles")),
-                        t(Field::RestAccessories, glyph::DEVICES, t!("Batería de accesorios"), t!("La más baja de tus auriculares, ratón o mando")),
-                        t(Field::RestAiLimit, glyph::SPEED, t!("Límite de IA"), t!("El que tengas más gastado, de Claude Code o Codex")),
-                        t(Field::RestAiTokens, glyph::EFFECTS, t!("Tokens de hoy"), t!("Los de Claude Code y Codex, sumados")),
+                        t(Field::RestClock, glyph::CLOCK, t!("The time"), t!("When nothing is playing and there are no alerts")),
+                        Item::Toggle { field: Field::RestDate, icon: glyph::TODAY, label: t!("The date"), sub: None },
+                        t(Field::RestCpu, glyph::CPU, "CPU", t!("How busy the processor is")),
+                        t(Field::RestGpu, glyph::GAME, "GPU", t!("How busy the graphics card is")),
+                        t(Field::RestMemory, glyph::MEMORY, t!("Memory"), t!("How much is in use")),
+                        Item::Toggle { field: Field::RestDownload, icon: glyph::ARROW_DOWN, label: t!("Network download"), sub: None },
+                        Item::Toggle { field: Field::RestUpload, icon: glyph::ARROW_UP, label: t!("Network upload"), sub: None },
+                        t(Field::RestBattery, glyph::BATTERY_FULL, t!("The battery"), t!("Laptops only")),
+                        t(Field::RestAccessories, glyph::DEVICES, t!("Accessory battery"), t!("The lowest of your headphones, mouse or controller")),
+                        t(Field::RestAiLimit, glyph::SPEED, t!("AI limit"), t!("Whichever is most used, from Claude Code or Codex")),
+                        t(Field::RestAiTokens, glyph::EFFECTS, t!("Today’s tokens"), t!("Claude Code and Codex combined")),
                     ],
                 ),
                 Card::new(
-                    Some(t!("Avisos")),
+                    Some(t!("Alerts")),
                     vec![
-                        n(Num::NoticeSeconds, Some(t!("Cuánto se ve cada aviso"))),
-                        t(Field::IslandMedia, glyph::MUSIC, t!("Lo que suena"), t!("Con la carátula del álbum y controles")),
-                        t(Field::IslandVolume, glyph::VOLUME, t!("Volumen"), t!("Al cambiarlo con el teclado o una app")),
-                        t(Field::IslandLockKeys, glyph::CAPS_LOCK, t!("Bloq Mayús y Bloq Num"), t!("Al activarlos o desactivarlos")),
-                        t(Field::IslandPrivacy, glyph::MICROPHONE, t!("Micrófono y cámara en uso"), t!("Qué app los usa, mientras los usa")),
-                        t(Field::IslandDevices, glyph::HEADPHONES, t!("Auriculares Bluetooth"), t!("Al conectarlos, con su batería")),
-                        t(Field::Downloads, glyph::DOWNLOAD, t!("Descargas"), t!("Cuando un archivo termina de llegar a Descargas")),
-                        t(Field::LaptopBattery, glyph::BATTERY_CHARGING, t!("Batería del portátil"), t!("Al enchufarlo o desenchufarlo, y cuando queda poca")),
+                        n(Num::NoticeSeconds, Some(t!("How long each alert stays"))),
+                        t(Field::IslandMedia, glyph::MUSIC, t!("What's playing"), t!("With the album cover and controls")),
+                        t(Field::IslandVolume, glyph::VOLUME, t!("Volume"), t!("When you change it with the keyboard or an app")),
+                        t(Field::IslandLockKeys, glyph::CAPS_LOCK, t!("Caps Lock and Num Lock"), t!("When you turn them on or off")),
+                        t(Field::IslandPrivacy, glyph::MICROPHONE, t!("Microphone and camera in use"), t!("Which app is using them, while it does")),
+                        t(Field::IslandDevices, glyph::HEADPHONES, t!("Bluetooth headphones"), t!("When they connect, with their battery")),
+                        t(Field::Downloads, glyph::DOWNLOAD, t!("Downloads"), t!("When a file finishes arriving in Downloads")),
+                        t(Field::LaptopBattery, glyph::BATTERY_CHARGING, t!("Laptop battery"), t!("When you plug it in or unplug it, and when it's low")),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::Notifications, glyph::MESSAGE, t!("Notificaciones de Windows"), t!("También en la isla: de quién son y qué dicen. No salen de este PC")),
-                    t(Field::NotificationCodes, glyph::COPY, t!("Copiar códigos con un clic"), t!("Si el aviso trae un código de verificación, tócalo en la isla")),
+                    t(Field::Notifications, glyph::MESSAGE, t!("Windows notifications"), t!("On the island too: who they are from and what they say. They never leave this PC")),
+                    t(Field::NotificationCodes, glyph::COPY, t!("Copy codes with a click"), t!("If the notification has a verification code, click it on the island")),
                 ]),
                 Card::new(
-                    Some(t!("Agentes de IA")),
+                    Some(t!("AI agents")),
                     vec![
-                        t(Field::AgentAlerts, glyph::ROBOT, t!("Avisar cuando queda poco"), t!("Al llegar al 80 % y al 95 % del límite de Claude Code o de Codex")),
+                        t(Field::AgentAlerts, glyph::ROBOT, t!("Warn when running low"), t!("At 80% and 95% of the Claude Code or Codex limit")),
                         Item::Button {
                             icon: glyph::CONNECT,
-                            label: if claude_limits() { t!("Desconectar Claude Code") } else { t!("Ver los límites de Claude Code") },
-                            sub: if claude_limits() { t!("Kyse deja la línea de estado de Claude Code como estaba") } else { t!("Añade una línea de estado a tu Claude Code que le cuenta a Kyse cuánto queda") },
+                            label: if claude_limits() { t!("Disconnect Claude Code") } else { t!("Show Claude Code limits") },
+                            sub: if claude_limits() { t!("Kyse puts the Claude Code status line back as it was") } else { t!("Adds a status line to your Claude Code that tells Kyse how much is left") },
                             action: Action::ClaudeLimits,
                         },
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::IslandBattery, glyph::BATTERY_LOW, t!("Batería baja de accesorios"), t!("Un aviso cuando un ratón, unos auriculares o un mando baja del límite")),
+                    t(Field::IslandBattery, glyph::BATTERY_LOW, t!("Low accessory battery"), t!("An alert when a mouse, headphones or a controller drops below the limit")),
                     n(Num::BatteryThreshold, None),
                 ]),
                 Card::new(
-                    Some(t!("Lo que suena")),
+                    Some(t!("What's playing")),
                     vec![
-                        t(Field::Lyrics, glyph::PLAYLIST, t!("Letra sincronizada"), t!("Al abrir la isla, la línea que suena")),
-                        t(Field::LyricsOnline, glyph::CLOUD, t!("Buscar la letra en internet"), t!("Envía a lrclib.net el título, el artista, el álbum y la duración. Lo descargado se queda en este PC")),
+                        t(Field::Lyrics, glyph::PLAYLIST, t!("Synced lyrics"), t!("The line being sung, when you open the island")),
+                        t(Field::LyricsOnline, glyph::CLOUD, t!("Look up lyrics online"), t!("Sends the title, artist, album and duration to lrclib.net. What's downloaded stays on this PC")),
                     ],
                 ),
                 Card::expander(vec![
-                    t(Field::Calendar, glyph::CALENDAR, t!("Calendario en la isla"), t!("La próxima reunión y cuánto falta al pasar el ratón, y un aviso antes")),
+                    t(Field::Calendar, glyph::CALENDAR, t!("Calendar in the island"), t!("The next meeting and how long until it on hover, and an alert before it")),
                     n(Num::RemindMinutes, None),
-                    t(Field::CalendarCountdown, glyph::TIMER, t!("Cuenta atrás en la isla cerrada"), t!("La hora antes de cada reunión. El título puede salir en capturas")),
-                    t(Field::CalendarTimeLeft, glyph::HISTORY, t!("Lo que queda de la reunión"), t!("En la isla cerrada, durante la última hora de la reunión en curso")),
+                    t(Field::CalendarCountdown, glyph::TIMER, t!("Countdown in the closed island"), t!("The hour before each meeting. The title may show up in captures")),
+                    t(Field::CalendarTimeLeft, glyph::HISTORY, t!("Time left in the meeting"), t!("In the closed island, during the last hour of the current meeting")),
                     Item::Button {
                         icon: glyph::LINK,
-                        label: t!("Pegar enlace del calendario"),
-                        sub: t!("Copia la dirección iCal privada de tu calendario y pulsa aquí"),
+                        label: t!("Paste calendar link"),
+                        sub: t!("Copy your calendar's private iCal address and press here"),
                         action: Action::PasteCalendar,
                     },
                     Item::Note(calendar_note(cfg)),
                 ]),
                 Card::new(
-                    Some(t!("Qué música sale en la isla")),
+                    Some(t!("Which music shows in the island")),
                     vec![
-                        t(Field::MediaSpotify, glyph::NOTES, "Spotify", t!("La app de escritorio")),
-                        t(Field::MediaYouTubeMusic, glyph::DISC, "YouTube Music", t!("La app o una pestaña con música (con álbum)")),
-                        t(Field::MediaYouTube, glyph::VIDEO, "YouTube", t!("Vídeos en el navegador o la app de YouTube")),
-                        t(Field::MediaWeb, glyph::GLOBE, t!("Otras webs"), t!("Cualquier otra pestaña que reproduzca algo")),
-                        t(Field::MediaApps, glyph::APPS, t!("Otras apps"), t!("Reproductor de Windows, VLC, Apple Music…")),
-                        Item::Note(t!("Una pestaña no dice en qué web está: con álbum cuenta como YouTube Music y con imagen de vídeo, como YouTube.").into()),
+                        t(Field::MediaSpotify, glyph::NOTES, "Spotify", t!("The desktop app")),
+                        t(Field::MediaYouTubeMusic, glyph::DISC, "YouTube Music", t!("The app or a tab with music (with an album)")),
+                        t(Field::MediaYouTube, glyph::VIDEO, "YouTube", t!("Videos in the browser or the YouTube app")),
+                        t(Field::MediaWeb, glyph::GLOBE, t!("Other websites"), t!("Any other tab that plays something")),
+                        t(Field::MediaApps, glyph::APPS, t!("Other apps"), t!("Windows Media Player, VLC, Apple Music…")),
+                        Item::Note(t!("A tab doesn't say which website it's on: with an album it counts as YouTube Music and with a video image, as YouTube.").into()),
                     ],
                 ),
             ],
@@ -688,16 +688,16 @@ impl Page {
                 Card::new(
                     None,
                     vec![
-                        t(Field::NoticePill, glyph::BELL, t!("Mostrar la píldora de avisos"), t!("Solo sale con la isla apagada")),
-                        Item::Choice { choice: Choice::PillPosition, icon: None, sub: Some(t!("Abajo queda justo encima de la barra de tareas")) },
-                        Item::Note(t!("Avisa de lo mismo que la isla: elige qué en Dynamic Island › Avisos.").into()),
+                        t(Field::NoticePill, glyph::BELL, t!("Show the alert pill"), t!("Only appears when the island is off")),
+                        Item::Choice { choice: Choice::PillPosition, icon: None, sub: Some(t!("At the bottom it sits right above the taskbar")) },
+                        Item::Note(t!("It alerts you to the same things as the island: choose them in Dynamic Island › Alerts.").into()),
                     ],
                 ),
             ],
             Page::Dock => vec![
-                Card::new(None, vec![t(Field::DockEnabled, glyph::DOCK, t!("Mostrar el Dock"), t!("Tus apps fijadas y las abiertas, con ampliación al pasar el ratón"))]),
+                Card::new(None, vec![t(Field::DockEnabled, glyph::DOCK, t!("Show the Dock"), t!("Your pinned and open apps, magnified on hover"))]),
                 Card::new(
-                    Some(t!("Aspecto")),
+                    Some(t!("Look")),
                     vec![
                         Item::Slider { slider: Slider::DockSize, icon: glyph::FULLSCREEN },
                         Item::Slider { slider: Slider::DockMagnification, icon: glyph::ZOOM_IN },
@@ -705,25 +705,25 @@ impl Page {
                     ],
                 ),
                 Card::new(
-                    Some(t!("Comportamiento")),
+                    Some(t!("Behavior")),
                     vec![
                         Item::Choice { choice: Choice::DockPosition, icon: Some(glyph::DISPLAY), sub: None },
-                        Item::Choice { choice: Choice::DockHide, icon: Some(glyph::EYE), sub: Some(t!("Vuelve al llevar el ratón al borde de la pantalla")) },
-                        t(Field::DockRunning, glyph::APPS, t!("Mostrar las apps abiertas"), t!("Las que no están fijadas salen detrás de una raya")),
-                        t(Field::DockIndicators, glyph::DOT, t!("Punto bajo las apps abiertas"), t!("Para ver de un vistazo qué está abierto")),
-                        t(Field::DockLabels, glyph::FONT, t!("Nombre al pasar el ratón"), t!("Encima del icono, o a su lado si el Dock va en un lado")),
-                        t(Field::DockBounce, glyph::BOUNCE, t!("Rebotar al abrir una app"), t!("Hasta que sale su ventana")),
-                        t(Field::DockAttention, glyph::BELL, t!("Rebotar cuando una app te llama"), t!("Cuando en la barra de tareas parpadearía")),
+                        Item::Choice { choice: Choice::DockHide, icon: Some(glyph::EYE), sub: Some(t!("Comes back when you move the mouse to the edge of the screen")) },
+                        t(Field::DockRunning, glyph::APPS, t!("Show open apps"), t!("Unpinned ones appear after a divider")),
+                        t(Field::DockIndicators, glyph::DOT, t!("Dot under open apps"), t!("To see at a glance what's open")),
+                        t(Field::DockLabels, glyph::FONT, t!("Name on hover"), t!("Above the icon, or next to it if the Dock is on a side")),
+                        t(Field::DockBounce, glyph::BOUNCE, t!("Bounce when opening an app"), t!("Until its window appears")),
+                        t(Field::DockAttention, glyph::BELL, t!("Bounce when an app calls you"), t!("When it would flash in the taskbar")),
                     ],
                 ),
                 Card::new(
                     Some(t!("Apps")),
                     vec![
-                        Item::Note(t!("Arrastra un icono para moverlo y sácalo del Dock para quitarlo. Suelta una app, una carpeta o un archivo para fijarlo; un documento soltado sobre una app se abre con ella. Clic derecho: más opciones.").into()),
+                        Item::Note(t!("Drag an icon to move it and out of the Dock to remove it. Drop an app, folder or file to pin it; a document dropped on an app opens with it. Right-click for more options.").into()),
                         Item::Button {
                             icon: glyph::REFRESH,
-                            label: t!("Volver a copiar las de la barra de tareas"),
-                            sub: t!("Cambia las apps fijadas del Dock por las ancladas a la barra"),
+                            label: t!("Copy the taskbar ones again"),
+                            sub: t!("Replaces the Dock's pinned apps with the ones pinned to the taskbar"),
                             action: Action::DockReseed,
                         },
                     ],
@@ -731,42 +731,42 @@ impl Page {
             ],
             Page::Desktop => {
                 let mut corners = vec![
-                    t(Field::HotCorners, glyph::CORNER, t!("Esquinas activas"), t!("Deja el ratón en una esquina de la pantalla")),
-                    n(Num::CornerDelay, Some(t!("Cuánto dejar el ratón antes de que actúe"))),
+                    t(Field::HotCorners, glyph::CORNER, t!("Hot corners"), t!("Rest the mouse in a corner of the screen")),
+                    n(Num::CornerDelay, Some(t!("How long to rest the mouse before it acts"))),
                 ];
                 corners.extend(Corner::ALL.map(|corner| Item::Choice { choice: Choice::Corner(corner), icon: None, sub: None }));
                 vec![Card::expander(corners)]
             }
             Page::Power => vec![
                 Card::expander(vec![
-                    t(Field::KeepAwake, glyph::COFFEE, t!("Mantener despierto"), t!("Evita que el PC se suspenda")),
-                    Item::Choice { choice: Choice::AwakeFor, icon: Some(glyph::CLOCK), sub: Some(t!("La isla muestra la cuenta atrás")) },
-                    t(Field::KeepDisplay, glyph::DISPLAY, t!("Pantalla siempre encendida"), t!("Además, que la pantalla no se apague")),
+                    t(Field::KeepAwake, glyph::COFFEE, t!("Keep awake"), t!("Stops the PC from going to sleep")),
+                    Item::Choice { choice: Choice::AwakeFor, icon: Some(glyph::CLOCK), sub: Some(t!("The island shows the countdown")) },
+                    t(Field::KeepDisplay, glyph::DISPLAY, t!("Screen always on"), t!("Also keep the screen from turning off")),
                 ]),
                 Card::expander(vec![
-                    t(Field::AutoTheme, glyph::THEME, t!("Modo oscuro automático"), t!("Claro de día y oscuro de noche")),
-                    Item::Choice { choice: Choice::ThemeMode, icon: None, sub: Some(t!("Al amanecer y al anochecer, o a horas fijas")) },
+                    t(Field::AutoTheme, glyph::THEME, t!("Automatic dark mode"), t!("Light in the day and dark at night")),
+                    Item::Choice { choice: Choice::ThemeMode, icon: None, sub: Some(t!("At sunrise and sunset, or at set times")) },
                 ]),
                 Card::new(
                     None,
                     vec![
-                        t(Field::MonitorControl, glyph::BRIGHTNESS, t!("Control del monitor"), &tf!("{}sube el brillo de todos. Hace falta que el monitor admita DDC/CI", hk(Shortcut::Brighter))),
-                        Item::Button { icon: glyph::CONTRAST, label: t!("Brillo, contraste y entrada"), sub: t!("Elige en una lista lo que quieres cambiar de cada monitor"), action: Action::RunShortcut(Shortcut::Monitors) },
+                        t(Field::MonitorControl, glyph::BRIGHTNESS, t!("Monitor control"), &tf!("{}raises the brightness of all of them. The monitor must support DDC/CI", hk(Shortcut::Brighter))),
+                        Item::Button { icon: glyph::CONTRAST, label: t!("Brightness, contrast and input"), sub: t!("Choose from a list what to change on each monitor"), action: Action::RunShortcut(Shortcut::Monitors) },
                     ],
                 ),
             ],
             Page::Bar => vec![
                 Card::expander(vec![
-                    t(Field::BarLook, glyph::TASKBAR, t!("Barra de tareas transparente"), t!("Al apagarla o cerrar Kyse vuelve la de Windows")),
-                    Item::Choice { choice: Choice::BarScreen, icon: Some(glyph::MONITOR), sub: Some(t!("A cuál se aplica lo de debajo")) },
+                    t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), t!("Turning it off or closing Kyse brings back the Windows one")),
+                    Item::Choice { choice: Choice::BarScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
                     Item::Choice { choice: Choice::BarStyle, icon: None, sub: None },
                     Item::Choice { choice: Choice::BarColor, icon: None, sub: None },
                     Item::Slider { slider: Slider::BarOpacity, icon: glyph::COLOR },
-                    Item::Button { icon: glyph::EQUALS, label: t!("Igual que las demás"), sub: t!("Esta pantalla deja de tener su propio aspecto"), action: Action::BarSame },
-                    t(Field::BarHideLine, glyph::LINE, t!("Sin la línea de arriba"), t!("La que separa la barra del escritorio")),
-                    t(Field::BarNormalMaximized, glyph::MAXIMIZE, t!("Normal con una ventana maximizada"), t!("Mientras haya alguna en esa pantalla, su barra se ve como la de siempre")),
+                    Item::Button { icon: glyph::EQUALS, label: t!("Same as the others"), sub: t!("This screen no longer has its own look"), action: Action::BarSame },
+                    t(Field::BarHideLine, glyph::LINE, t!("No top line"), t!("The one between the taskbar and the desktop")),
+                    t(Field::BarNormalMaximized, glyph::MAXIMIZE, t!("Normal with a maximized window"), t!("While there's one on that screen, its taskbar looks the usual way")),
                 ]),
-                Card::new(None, vec![Item::Note(t!("Si usas TranslucentTB, cierra uno de los dos: ambos cambian lo mismo y se pisan.").into())]),
+                Card::new(None, vec![Item::Note(t!("If you use TranslucentTB, close one of the two: both change the same thing and clash.").into())]),
             ],
             Page::Clean => clean_cards(&live.maint),
             Page::Disk => disk_cards(&live.maint),
@@ -780,32 +780,32 @@ impl Page {
             Page::Functions => function_cards(&live.functions),
             Page::Advanced => vec![
                 Card::new(
-                    Some(t!("Archivos")),
+                    Some(t!("Files")),
                     vec![
-                        Item::Button { icon: glyph::EDIT, label: t!("Editar la configuración"), sub: t!("config.toml, en el Bloc de notas"), action: Action::EditConfig },
-                        Item::Button { icon: glyph::DOCUMENT, label: t!("Abrir el registro"), sub: t!("kyse.log: qué hizo Kyse y qué falló"), action: Action::OpenLog },
-                        Item::Button { icon: glyph::FOLDER, label: t!("Abrir la carpeta de datos"), sub: t!("Donde Kyse guarda sus archivos"), action: Action::OpenDataFolder },
+                        Item::Button { icon: glyph::EDIT, label: t!("Edit the configuration"), sub: t!("config.toml, in Notepad"), action: Action::EditConfig },
+                        Item::Button { icon: glyph::DOCUMENT, label: t!("Open the log"), sub: t!("kyse.log: what Kyse did and what failed"), action: Action::OpenLog },
+                        Item::Button { icon: glyph::FOLDER, label: t!("Open the data folder"), sub: t!("Where Kyse keeps its files"), action: Action::OpenDataFolder },
                     ],
                 ),
                 Card::new(
-                    Some(t!("Copia de seguridad")),
+                    Some(t!("Backup")),
                     vec![
-                        Item::Button { icon: glyph::SAVE, label: t!("Exportar los ajustes"), sub: t!("Guarda un archivo para otro PC o para más tarde"), action: Action::ExportConfig },
-                        Item::Button { icon: glyph::OPEN_FILE, label: t!("Importar ajustes"), sub: t!("Carga un archivo exportado; lo que no traiga queda de fábrica"), action: Action::ImportConfig },
-                        Item::Button { icon: glyph::REFRESH, label: t!("Restablecer todo"), sub: t!("Vuelve a los ajustes de fábrica (pregunta antes)"), action: Action::ResetConfig },
+                        Item::Button { icon: glyph::SAVE, label: t!("Export settings"), sub: t!("Saves a file for another PC or for later"), action: Action::ExportConfig },
+                        Item::Button { icon: glyph::OPEN_FILE, label: t!("Import settings"), sub: t!("Loads an exported file; anything missing goes back to default"), action: Action::ImportConfig },
+                        Item::Button { icon: glyph::REFRESH, label: t!("Reset everything"), sub: t!("Goes back to the default settings (asks first)"), action: Action::ResetConfig },
                     ],
                 ),
             ],
             Page::About => vec![
                 Card::new(None, vec![Item::Logo]),
                 Card::new(None, update_rows(&live.update)),
-                Card::new(None, vec![Item::Button { icon: glyph::SPARKLE, label: t!("Ver la bienvenida"), sub: t!("Elegir otra vez el idioma, las funciones y el aspecto"), action: Action::Welcome }]),
+                Card::new(None, vec![Item::Button { icon: glyph::SPARKLE, label: t!("See the welcome again"), sub: t!("Choose the language, features and look again"), action: Action::Welcome }]),
                 Card::new(
                     None,
                     vec![Item::Button {
                         icon: glyph::HEART,
-                        label: t!("Inspirada en Vorssaint"),
-                        sub: t!("Una app solo para Mac, de otro autor. Pulsa para verla en GitHub"),
+                        label: t!("Inspired by Vorssaint"),
+                        sub: t!("An app only for Mac, by someone else. Click to see it on GitHub"),
                         action: Action::OpenInspiration,
                     }],
                 ),
@@ -819,23 +819,23 @@ fn update_rows(state: &UpdateState) -> Vec<Item> {
     use UpdateState as S;
     let (icon, label, sub) = match state {
         S::Available(_) | S::Installing(_) | S::Failed(_) => {
-            (glyph::DOWNLOAD, t!("Instalar la versión nueva"), t!("La descarga de GitHub y vuelve a abrir Kyse"))
+            (glyph::DOWNLOAD, t!("Install the new version"), t!("Downloads it from GitHub and reopens Kyse"))
         }
-        S::Ready(_) => (glyph::POWER, t!("Volver a abrir Kyse"), t!("Para empezar a usar la versión nueva")),
-        S::Idle | S::Checking | S::UpToDate | S::Offline => (glyph::REFRESH, t!("Buscar ahora"), t!("Pregunta a GitHub si hay una versión nueva")),
+        S::Ready(_) => (glyph::POWER, t!("Reopen Kyse"), t!("To start using the new version")),
+        S::Idle | S::Checking | S::UpToDate | S::Offline => (glyph::REFRESH, t!("Check now"), t!("Asks GitHub if there is a new version")),
     };
     let note = match state {
         S::Idle => None,
-        S::Checking => Some(t!("Buscando…").to_string()),
-        S::UpToDate => Some(t!("Tienes la última versión.").to_string()),
-        S::Available(version) => Some(tf!("Hay una versión nueva: {version}.")),
-        S::Installing(version) => Some(tf!("Descargando la versión {version}…")),
-        S::Ready(version) => Some(tf!("La versión {version} está lista.")),
-        S::Offline => Some(t!("No pude preguntar a GitHub. Prueba más tarde.").to_string()),
-        S::Failed(version) => Some(tf!("No pude instalar la versión {version}: sigue la de ahora. El registro dice por qué.")),
+        S::Checking => Some(t!("Checking…").to_string()),
+        S::UpToDate => Some(t!("You have the latest version.").to_string()),
+        S::Available(version) => Some(tf!("There is a new version: {version}.")),
+        S::Installing(version) => Some(tf!("Downloading version {version}…")),
+        S::Ready(version) => Some(tf!("Version {version} is ready.")),
+        S::Offline => Some(t!("Couldn't ask GitHub. Try again later.").to_string()),
+        S::Failed(version) => Some(tf!("Couldn't install version {version}: the current one stays. The log says why.")),
     };
     let mut rows = vec![
-        Item::Choice { choice: Choice::SelfUpdate, icon: Some(glyph::SYNC), sub: Some(t!("Se pregunta a GitHub una vez al día, sin enviar nada tuyo")) },
+        Item::Choice { choice: Choice::SelfUpdate, icon: Some(glyph::SYNC), sub: Some(t!("GitHub is asked once a day, without sending anything of yours")) },
         Item::Button { icon, label, sub, action: Action::SelfUpdate },
     ];
     rows.extend(note.map(Item::Note));
@@ -965,20 +965,20 @@ pub(crate) fn shortcut_glyph(shortcut: Shortcut) -> char {
 fn copilot_rows(cfg: &Config) -> Vec<Item> {
     use kyse_core::CopilotKey;
     let sub = match cfg.input.copilot_key {
-        CopilotKey::RightCtrl => t!("Algunos teclados la sueltan al momento: ahí no se puede mantener pulsada"),
-        _ => t!("La de los teclados nuevos, junto a las flechas"),
+        CopilotKey::RightCtrl => t!("Some keyboards release it at once, so it can't be held down there"),
+        _ => t!("The one on newer keyboards, next to the arrows"),
     };
     let mut rows = vec![Item::Choice { choice: Choice::CopilotKey, icon: Some(glyph::ROBOT), sub: Some(sub) }];
     if cfg.input.copilot_key == CopilotKey::Open {
         let picked = !cfg.input.copilot_open.is_empty();
         rows.push(Item::Button {
             icon: glyph::OPEN,
-            label: t!("Qué abre la tecla Copilot"),
-            sub: if picked { t!("Pulsa para elegir otra app o escribir un enlace") } else { t!("Aún nada: elige una app o escribe un enlace") },
+            label: t!("What the Copilot key opens"),
+            sub: if picked { t!("Click to pick another app or type a link") } else { t!("Nothing yet: pick an app or type a link") },
             action: Action::PickCopilotApp,
         });
         if picked {
-            rows.push(Item::Note(tf!("Ahora abre {}.", cfg.input.copilot_open_name)));
+            rows.push(Item::Note(tf!("It now opens {}.", cfg.input.copilot_open_name)));
         }
     }
     rows
@@ -989,20 +989,20 @@ fn copilot_rows(cfg: &Config) -> Vec<Item> {
 fn calendar_note(cfg: &Config) -> String {
     let url = cfg.calendar.ics_url.trim();
     if url.is_empty() {
-        return t!("Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).").into();
+        return t!("No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).").into();
     }
     let host = url.split("://").nth(1).unwrap_or(url).split('/').next().unwrap_or(url);
-    tf!("Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.")
+    tf!("Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.")
 }
 
 fn snippets_note(cfg: &Config) -> String {
     let list: Vec<String> = cfg.input.snippets.iter().take(3).map(|s| format!("{} \u{2192} {}", s.trigger, s.text)).collect();
     let more = cfg.input.snippets.len().saturating_sub(3);
-    let mut text = if list.is_empty() { t!("Sin atajos todavía").to_string() } else { list.join(", ") };
+    let mut text = if list.is_empty() { t!("No abbreviations yet").to_string() } else { list.join(", ") };
     if more > 0 {
-        text.push_str(&tf!(" y {more} más"));
+        text.push_str(&tf!(" and {more} more"));
     }
-    text.push_str(t!(". Se editan en la configuración (Avanzado)."));
+    text.push_str(t!(". Edit them in the configuration (Advanced)."));
     text
 }
 
@@ -1059,11 +1059,11 @@ fn clean_cards(m: &MaintView) -> Vec<Card> {
         .map(|(i, row)| Item::Maint(MaintRow::Clean { index: i as u16, row: row.clone(), busy }))
         .collect();
     if rows.is_empty() {
-        cards.push(Card::new(Some(t!("Qué borrar")), vec![Item::Note(t!("Midiendo lo que se puede borrar…").into())]));
+        cards.push(Card::new(Some(t!("What to delete")), vec![Item::Note(t!("Measuring what can be deleted…").into())]));
     } else {
         let mut rows = rows;
-        rows.push(Item::Note(t!("El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.").into()));
-        cards.push(Card::new(Some(t!("Qué borrar")), rows));
+        rows.push(Item::Note(t!("The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.").into()));
+        cards.push(Card::new(Some(t!("What to delete")), rows));
     }
     cards
 }
@@ -1074,15 +1074,15 @@ fn disk_cards(m: &MaintView) -> Vec<Card> {
     let mut drives: Vec<Item> = m.drives.iter().enumerate().map(|(i, d)| Item::Maint(MaintRow::Drive { index: i as u16, row: d.clone() })).collect();
     drives.push(Item::Button {
         icon: glyph::FOLDER,
-        label: t!("Elegir una carpeta…"),
-        sub: t!("Analiza solo esa carpeta, más rápido que una unidad entera"),
+        label: t!("Choose a folder…"),
+        sub: t!("Analyzes only that folder, faster than a whole drive"),
         action: Action::Maint(MaintAction::PickFolder),
     });
-    let mut cards = vec![Card::new(Some(t!("Unidades")), drives)];
+    let mut cards = vec![Card::new(Some(t!("Drives")), drives)];
     if let Some(d) = &m.disk {
         let sub = match d.scanning {
-            Some((files, bytes)) => tf!("Analizando… {} archivos, {}", maint::fmt_count(files), maint::fmt_bytes(bytes)),
-            None => tf!("{} en total", maint::fmt_bytes(d.total)),
+            Some((files, bytes)) => tf!("Analyzing… {} files, {}", maint::fmt_count(files), maint::fmt_bytes(bytes)),
+            None => tf!("{} in total", maint::fmt_bytes(d.total)),
         };
         let mut items = vec![Item::Maint(MaintRow::DiskHeader { path: d.path.clone(), sub, can_up: d.can_up, scanning: d.scanning.is_some() })];
         if !d.entries.is_empty() {
@@ -1101,7 +1101,7 @@ fn disk_cards(m: &MaintView) -> Vec<Card> {
             .map(|(i, e)| Item::Maint(MaintRow::DiskEntry { index: i as u16, entry: e.clone(), frac: e.size as f32 / top as f32 }))
             .collect();
         if !rows.is_empty() {
-            cards.push(Card::new(Some(t!("Lo que más ocupa")), rows));
+            cards.push(Card::new(Some(t!("What takes up the most")), rows));
         }
     }
     cards
@@ -1123,26 +1123,26 @@ fn performance_cards(m: &MaintView) -> Vec<Card> {
         .map(|(i, row)| Item::Maint(MaintRow::Startup { index: i as u16, row: row.clone(), busy }))
         .collect();
     startup.push(Item::Note(if m.startup.is_empty() {
-        t!("Buscando las apps que se abren al iniciar…").into()
+        t!("Looking for apps that open at startup…").into()
     } else {
-        t!("Apagada, la app no se abre sola al iniciar sesión (como en el Administrador de tareas). Puedes abrirla igual cuando quieras.").into()
+        t!("When off, the app doesn't open by itself when you sign in (same as in Task Manager). You can still open it whenever you want.").into()
     }));
     let mut tweaks: Vec<Item> =
         m.tweaks.iter().enumerate().map(|(i, row)| Item::Maint(MaintRow::Tweak { index: i as u16, row: row.clone(), busy })).collect();
     tweaks.extend(status);
     vec![
-        Card::new(Some(t!("Al iniciar Windows")), startup),
-        Card::new(Some(t!("Ajustes de Windows")), tweaks),
+        Card::new(Some(t!("At Windows startup")), startup),
+        Card::new(Some(t!("Windows settings")), tweaks),
         Card::new(
-            Some(t!("Volver atrás")),
+            Some(t!("Go back")),
             vec![
                 Item::Button {
                     icon: glyph::RESTORE,
-                    label: t!("Crear un punto de restauración"),
-                    sub: t!("Una copia del estado de Windows por si algo va mal. Kyse hace una antes del primer ajuste con escudo"),
+                    label: t!("Create a restore point"),
+                    sub: t!("A copy of the state of Windows in case something goes wrong. Kyse makes one before the first setting with a shield"),
                     action: Action::Maint(MaintAction::RestorePoint),
                 },
-                Item::Note(t!("Apagar un ajuste lo deja como estaba antes de encenderlo: Kyse guarda el valor original de cada cosa que cambia. No se incluyen trucos sin efecto o arriesgados (limpiar la RAM, apagar SysMain, tocar el archivo de paginación).").into()),
+                Item::Note(t!("Turning a setting off leaves things as they were before you turned it on: Kyse saves the original value of everything it changes. Useless or risky tricks (cleaning RAM, disabling SysMain, touching the page file) aren't included.").into()),
             ],
         ),
     ]
@@ -1159,7 +1159,7 @@ fn update_cards(m: &MaintView) -> Vec<Card> {
     let rows: Vec<Item> =
         m.updates.iter().enumerate().map(|(i, row)| Item::Maint(MaintRow::Update { index: i as u16, row: row.clone(), busy })).collect();
     if !rows.is_empty() {
-        cards.push(Card::new(Some(t!("Con versión nueva")), rows));
+        cards.push(Card::new(Some(t!("New version available")), rows));
     }
     cards
 }
@@ -1179,7 +1179,7 @@ fn dup_cards(m: &MaintView) -> Vec<Card> {
         }
     }
     if !rows.is_empty() {
-        cards.push(Card::new(Some(t!("Repetidos")), rows));
+        cards.push(Card::new(Some(t!("Repeated")), rows));
     }
     cards
 }
@@ -1191,7 +1191,7 @@ fn health_cards(m: &MaintView) -> Vec<Card> {
     }
     let mut cards = vec![Card::new(None, head)];
     if !m.health.is_empty() {
-        cards.push(Card::new(Some(t!("Estado")), m.health.iter().map(|row| Item::Maint(MaintRow::Health { row: row.clone() })).collect()));
+        cards.push(Card::new(Some(t!("Status")), m.health.iter().map(|row| Item::Maint(MaintRow::Health { row: row.clone() })).collect()));
     }
     cards
 }
@@ -1202,7 +1202,7 @@ fn uninstall_cards(m: &MaintView) -> Vec<Card> {
         let size = left.items.iter().map(|(_, s)| s).sum();
         let mut items = vec![Item::Maint(MaintRow::LeftoversHead { app: left.app.clone(), count: left.items.len(), size })];
         items.extend(left.items.iter().map(|(path, size)| Item::Maint(MaintRow::Leftover { path: path.clone(), size: *size })));
-        cards.push(Card::new(Some(t!("Restos")), items));
+        cards.push(Card::new(Some(t!("Leftovers")), items));
     }
     let busy = m.apps_busy.is_some();
     let mut head = vec![Item::Maint(MaintRow::AppsHeader { count: m.apps.len(), busy: m.apps_busy.clone() })];
@@ -1212,7 +1212,7 @@ fn uninstall_cards(m: &MaintView) -> Vec<Card> {
     cards.push(Card::new(None, head));
     let rows: Vec<Item> = m.apps.iter().enumerate().map(|(i, row)| Item::Maint(MaintRow::App { index: i as u16, row: row.clone(), busy })).collect();
     if !rows.is_empty() {
-        cards.push(Card::new(Some(t!("Instaladas")), rows));
+        cards.push(Card::new(Some(t!("Installed")), rows));
     }
     cards
 }
@@ -1235,15 +1235,15 @@ fn module_cards(row: impl Fn(Module) -> Item) -> Vec<Card> {
 fn found_features(cfg: &Config, query: &str) -> Vec<Card> {
     let (exact, related): (Vec<_>, Vec<_>) = kyse_core::find::modules(query).into_iter().partition(|m| m.exact);
     let mut cards = Vec::new();
-    for (title, found) in [(t!("Coinciden"), exact), (t!("Relacionadas"), related)] {
+    for (title, found) in [(t!("Matches"), exact), (t!("Related"), related)] {
         if !found.is_empty() {
             let rows = found.into_iter().map(|m| Item::Module { module: m.module, installed: cfg.installed(m.module) }).collect();
             cards.push(Card::new(Some(title), rows));
         }
     }
     if cards.is_empty() {
-        let text = tf!("Nada coincide con \u{ab}{}\u{bb}", query.trim());
-        cards.push(Card::new(None, vec![Item::Note(format!("{text}. {}", t!("Prueba con otra palabra, como «captura», «sonido» o «batería»")))]));
+        let text = tf!("Nothing matches “{}”", query.trim());
+        cards.push(Card::new(None, vec![Item::Note(format!("{text}. {}", t!("Try another word, such as “screenshot”, “sound” or “battery”")))]));
     }
     cards
 }
@@ -1375,10 +1375,10 @@ fn welcome_shortcuts(cfg: &Config) -> Vec<Vec<Shortcut>> {
 
 fn welcome_text(step: u8) -> (&'static str, &'static str) {
     match step {
-        0 => (t!("Te damos la bienvenida a Kyse"), t!("Elige el idioma y los colores. Todo se puede cambiar después en Ajustes.")),
-        WELCOME_FEATURES => (t!("¿Qué quieres usar?"), t!("Empieza con poco si quieres: las funciones se añaden y se quitan cuando haga falta.")),
-        WELCOME_LOOK => (t!("Dale tu aspecto"), t!("Los cambios se ven en el escritorio según los haces.")),
-        _ => (t!("Todo listo"), t!("Haz clic en un atajo para cambiarlo. Los Ajustes están en el icono de Kyse, junto al reloj: ábrelos con doble clic.")),
+        0 => (t!("Welcome to Kyse"), t!("Choose your language and colors. You can change everything later in Settings.")),
+        WELCOME_FEATURES => (t!("What do you want to use?"), t!("Start small if you like: features can be added and removed whenever you need.")),
+        WELCOME_LOOK => (t!("Make it yours"), t!("You'll see the changes on the desktop as you make them.")),
+        _ => (t!("All set"), t!("Click a shortcut to change it. Settings live in the Kyse icon next to the clock: double-click to open them.")),
     }
 }
 
@@ -1389,7 +1389,7 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
             let mut first = vec![Item::Choice { choice: Choice::Language, icon: Some(glyph::LANGUAGE), sub: None }];
             if let Some(other) = crate::theme::system_language().filter(|l| *l != cfg.language) {
                 let index = kyse_core::Language::ALL.iter().position(|l| *l == other).unwrap_or(0);
-                first.push(Item::Button { icon: glyph::LANGUAGE, label: other.invite(), sub: t!("El idioma de tu Windows"), action: Action::Choose(Choice::Language, index) });
+                first.push(Item::Button { icon: glyph::LANGUAGE, label: other.invite(), sub: t!("Your Windows language"), action: Action::Choose(Choice::Language, index) });
             }
             vec![
                 Card::new(None, first),
@@ -1398,7 +1398,7 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
                     vec![
                         Item::Choice { choice: Choice::UiTheme, icon: Some(glyph::THEME), sub: None },
                         Item::Choice { choice: Choice::Accent, icon: Some(glyph::COLOR), sub: None },
-                        t(Field::Autostart, glyph::POWER, t!("Iniciar con Windows"), t!("Kyse se abre solo al encender el PC")),
+                        t(Field::Autostart, glyph::POWER, t!("Start with Windows"), t!("Kyse opens by itself when you turn on the PC")),
                     ],
                 ),
             ]
@@ -1406,10 +1406,10 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
         WELCOME_FEATURES => {
             let current = cfg.preset();
             let (n, total) = (Module::offered().filter(|m| cfg.installed(*m)).count(), Module::offered().count());
-            let sub = tf!("{n} de {total} elegidas. Lo que no elijas no se carga ni gasta");
+            let sub = tf!("{n} of {total} chosen. What you don't choose isn't loaded and uses nothing");
             let mut cards = vec![
                 Card::new(None, Preset::ALL.map(|preset| Item::Preset { preset, on: current == Some(preset) }).to_vec()),
-                Card::new(None, vec![Item::Expander { label: t!("Elegir función por función"), sub, open: w.manual }]),
+                Card::new(None, vec![Item::Expander { label: t!("Choose feature by feature"), sub, open: w.manual }]),
             ];
             // When closed it stays there until it finishes leaving.
             if w.manual || w.expand > 0.0 {
@@ -1419,20 +1419,20 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
         }
         WELCOME_LOOK => {
             // The island is optional: without it, alerts can come out in the pill.
-            let mut island = vec![t(Field::IslandEnabled, glyph::ISLAND, t!("Usar la Dynamic Island"), t!("Lo que suena y los avisos, arriba en la pantalla. Es opcional"))];
+            let mut island = vec![t(Field::IslandEnabled, glyph::ISLAND, t!("Use the Dynamic Island"), t!("What's playing and alerts, at the top of the screen. It's optional"))];
             island.push(if cfg.island.enabled {
                 Item::Positions
             } else {
-                t(Field::NoticePill, glyph::BELL, t!("Avisos en una píldora pequeña"), t!("El volumen o la batería, un momento y se van"))
+                t(Field::NoticePill, glyph::BELL, t!("Alerts in a small pill"), t!("Volume or battery, for a moment and then gone"))
             });
             vec![
                 Card::new(None, island),
                 Card::new(
                     None,
                     vec![
-                        t(Field::Launcher, glyph::SETTINGS, t!("Botón de la barra de tareas"), t!("Abre el panel rápido; sin él, se abre con un clic en el icono de la bandeja")),
-                        t(Field::BarLook, glyph::TASKBAR, t!("Barra de tareas transparente"), t!("Al apagarla o cerrar Kyse vuelve la de Windows")),
-                        t(Field::DockEnabled, glyph::DOCK, "Dock", t!("Tus apps en una barra que se amplía bajo el ratón")),
+                        t(Field::Launcher, glyph::SETTINGS, t!("Taskbar button"), t!("Opens the quick panel; without it, click the tray icon to open it")),
+                        t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), t!("Turning it off or closing Kyse brings back the Windows one")),
+                        t(Field::DockEnabled, glyph::DOCK, "Dock", t!("Your apps in a bar that magnifies under the mouse")),
                     ],
                 ),
             ]
@@ -1503,9 +1503,9 @@ fn walk_welcome(cfg: &Config, v: &View, state: &Welcome, f: &mut dyn FnMut(El)) 
     let foot = rect(0.0, v.height - WELCOME_FOOT, v.width, v.height);
     f(El::WelcomeFoot { rect: foot, step });
     let cy = (foot.top + foot.bottom) / 2.0;
-    let next = rect(x1 - widgets::button_width(if step + 1 == WELCOME_STEPS { t!("Empezar") } else { t!("Siguiente") }, 132.0), cy - 18.0, x1, cy + 18.0);
+    let next = rect(x1 - widgets::button_width(if step + 1 == WELCOME_STEPS { t!("Get started") } else { t!("Next") }, 132.0), cy - 18.0, x1, cy + 18.0);
     if step > 0 {
-        f(El::WelcomeButton { rect: rect(next.left - 8.0 - widgets::button_width(t!("Atrás"), 108.0), next.top, next.left - 8.0, next.bottom), forward: false, last: false });
+        f(El::WelcomeButton { rect: rect(next.left - 8.0 - widgets::button_width(t!("Back"), 108.0), next.top, next.left - 8.0, next.bottom), forward: false, last: false });
     }
     f(El::WelcomeButton { rect: next, forward: true, last: step + 1 == WELCOME_STEPS });
     content_h
@@ -1520,14 +1520,14 @@ fn automation_cards(cfg: &Config) -> Vec<Card> {
         .enumerate()
         .map(|(i, rule)| match parse_rule(&rule.when, &rule.actions) {
             Some((when, actions)) => Item::Rule { index: i, text: when.describe(), sub: sentence(&describe_actions(&actions)), ok: true },
-            None => Item::Rule { index: i, text: t!("No entiendo esta regla").into(), sub: format!("{} → {}", rule.when, rule.actions.join(", ")), ok: false },
+            None => Item::Rule { index: i, text: t!("I don't understand this rule").into(), sub: format!("{} → {}", rule.when, rule.actions.join(", ")), ok: false },
         })
         .collect();
-    rules.insert(0, Item::Button { icon: glyph::ADD, label: t!("Regla nueva"), sub: t!("Elige cuándo y qué hacer; se enciende al guardarla"), action: Action::NewRule });
-    rules.push(Item::Button { icon: glyph::EDIT, label: t!("Editar como texto"), sub: t!("En la configuración, sección [automations]"), action: Action::EditConfig });
+    rules.insert(0, Item::Button { icon: glyph::ADD, label: t!("New rule"), sub: t!("Choose when and what to do; it turns on when you save it"), action: Action::NewRule });
+    rules.push(Item::Button { icon: glyph::EDIT, label: t!("Edit as text"), sub: t!("In the configuration, [automations] section"), action: Action::EditConfig });
     vec![
-        Card::new(None, vec![Item::Toggle { field: Field::Automations, icon: glyph::AUTOMATION, label: t!("Automatizaciones"), sub: Some(t!("Las reglas encendidas actúan solas; lo que dura se deshace al acabar").into()) }]),
-        Card::new(Some(t!("Reglas")), rules),
+        Card::new(None, vec![Item::Toggle { field: Field::Automations, icon: glyph::AUTOMATION, label: t!("Automations"), sub: Some(t!("Rules that are on act by themselves; anything ongoing is undone at the end").into()) }]),
+        Card::new(Some(t!("Rules")), rules),
     ]
 }
 
@@ -1542,19 +1542,19 @@ fn profile_cards(cfg: &Config) -> Vec<Card> {
         .enumerate()
         .map(|(index, p)| {
             let actions: Vec<Do> = p.actions.iter().filter_map(|a| Do::parse(a)).collect();
-            let sub = if actions.is_empty() { t!("Aún no hace nada: edítalo para elegir").to_string() } else { sentence(&describe_actions(&actions)) };
+            let sub = if actions.is_empty() { t!("Doesn't do anything yet: edit it to choose").to_string() } else { sentence(&describe_actions(&actions)) };
             Item::Profile { index, icon: crate::profile_glyph(p.icon), name: p.name.clone(), sub, on: active == Some(index) }
         })
         .collect();
-    list.push(button(glyph::ADD, t!("Perfil nuevo"), t!("Ponle nombre y elige qué cambia mientras esté puesto"), Action::Profile(ProfileAction::New)));
+    list.push(button(glyph::ADD, t!("New profile"), t!("Name it and choose what changes while it's on"), Action::Profile(ProfileAction::New)));
     if cfg.profiles.list.is_empty() {
-        list.push(button(glyph::REFRESH, t!("Volver a poner los de fábrica"), t!("Trabajo, Juego y Clase"), Action::Profile(ProfileAction::Samples)));
+        list.push(button(glyph::REFRESH, t!("Bring back the default ones"), t!("Work, Gaming and Class"), Action::Profile(ProfileAction::Samples)));
     }
     vec![
-        Card::new(Some(t!("Tus perfiles")), list),
+        Card::new(Some(t!("Your profiles")), list),
         Card::new(
             None,
-            vec![button(glyph::AUTOMATION, t!("Que se ponga solo"), t!("Crea una regla: con un juego abierto, en la wifi del trabajo, por la noche…"), Action::NewRule)],
+            vec![button(glyph::AUTOMATION, t!("Turn it on automatically"), t!("Create a rule: with a game open, on the office Wi-Fi, at night…"), Action::NewRule)],
         ),
     ]
 }
@@ -1564,20 +1564,20 @@ fn function_cards(functions: &[FunctionRow]) -> Vec<Card> {
     let button = |icon, label, sub, action| Item::Button { icon, label, sub, action: Action::Function(action) };
     let mut list: Vec<Item> = functions.iter().enumerate().map(|(index, row)| Item::Function { index, row: row.clone() }).collect();
     if list.is_empty() {
-        list.push(Item::Note(t!("Aún no tienes ninguna. Crea una, importa la de alguien o empieza por los ejemplos.").into()));
-        list.push(button(glyph::IDEA, t!("Añadir ejemplos"), t!("Buscar en la Wikipedia, escribir la fecha y ordenar líneas; apagadas hasta que quieras"), FunctionAction::Examples));
+        list.push(Item::Note(t!("You don't have any yet. Create one, import someone else's or start with the examples.").into()));
+        list.push(button(glyph::IDEA, t!("Add examples"), t!("Search Wikipedia, type the date and sort lines; off until you want them"), FunctionAction::Examples));
     }
     vec![
-        Card::new(None, vec![Item::Toggle { field: Field::Functions, icon: glyph::PUZZLE, label: t!("Funciones propias"), sub: Some(t!("Apagado, no funciona ninguna ni sus atajos").into()) }]),
+        Card::new(None, vec![Item::Toggle { field: Field::Functions, icon: glyph::PUZZLE, label: t!("Custom functions"), sub: Some(t!("When off, none of them work, nor their shortcuts").into()) }]),
         Card::new(
             None,
             vec![
-                button(glyph::ADD, t!("Crear una función"), t!("Abre un archivo con las instrucciones dentro; al guardarlo ya funciona"), FunctionAction::Create),
-                button(glyph::DOWNLOAD, t!("Importar"), t!("Un archivo .kyse. Si lleva código, lo ves antes de aceptar"), FunctionAction::Import),
-                button(glyph::FOLDER, t!("Abrir la carpeta"), t!("Un archivo por función"), FunctionAction::OpenFolder),
+                button(glyph::ADD, t!("Create a function"), t!("Opens a file with the instructions inside; it works as soon as you save it"), FunctionAction::Create),
+                button(glyph::DOWNLOAD, t!("Import"), t!("A .kyse file. If it contains code, you see it before accepting"), FunctionAction::Import),
+                button(glyph::FOLDER, t!("Open the folder"), t!("One file per function"), FunctionAction::OpenFolder),
             ],
         ),
-        Card::new(Some(t!("Tus funciones")), list),
+        Card::new(Some(t!("Your functions")), list),
     ]
 }
 
@@ -1586,14 +1586,14 @@ fn function_cards(functions: &[FunctionRow]) -> Vec<Card> {
 fn pinned_items(cfg: &Config, pinned: &[PinnedWindow]) -> Vec<Item> {
     if pinned.is_empty() {
         return vec![Item::Note(tf!(
-            "Ninguna ventana fijada. Pulsa {} en una ventana para dejarla siempre encima.",
+            "No pinned windows. Press {} in a window to keep it always on top.",
             pretty_hotkey(&cfg.pin_window.hotkey)
         ))];
     }
     let mut items: Vec<Item> =
         pinned.iter().map(|w| Item::Pinned { id: w.id, app: w.app.clone(), title: w.title.clone() }).collect();
     if pinned.len() > 1 {
-        items.push(Item::Button { icon: glyph::UNPIN, label: t!("Soltar todas"), sub: t!("Vuelven a comportarse como cualquier ventana"), action: Action::Unpin(None) });
+        items.push(Item::Button { icon: glyph::UNPIN, label: t!("Unpin all"), sub: t!("They behave like any other window again"), action: Action::Unpin(None) });
     }
     items
 }
@@ -1767,24 +1767,24 @@ impl Item {
         match self {
             Item::Toggle { label, sub, .. } => Some((label.to_string(), sub.clone().unwrap_or_default())),
             Item::Choice { choice, sub, .. } => Some((choice.label().to_string(), format!("{} {}", sub.unwrap_or(""), choice.options(cfg).join(" ")))),
-            Item::Positions => Some((t!("Posición de la isla").into(), t!("izquierda centro derecha barra de tareas").into())),
+            Item::Positions => Some((t!("Island position").into(), t!("left center right taskbar").into())),
             Item::Button { label, sub, .. } => Some((label.to_string(), sub.to_string())),
-            Item::Logo => Some((APP_NAME.to_string(), tf!("Versión {APP_VERSION}"))),
-            Item::Pinned { app, title, .. } => Some((app.clone(), tf!("{title} fijada encima"))),
-            Item::Hotkey { shortcut, .. } => Some((shortcut.label().to_string(), tf!("atajo {}", pretty_hotkey(shortcut.get(cfg))))),
-            Item::Module { module, .. } => Some((module.label().to_string(), tf!("{} función instalar quitar", module.description()))),
+            Item::Logo => Some((APP_NAME.to_string(), tf!("Version {APP_VERSION}"))),
+            Item::Pinned { app, title, .. } => Some((app.clone(), tf!("{title} pinned on top"))),
+            Item::Hotkey { shortcut, .. } => Some((shortcut.label().to_string(), tf!("shortcut {}", pretty_hotkey(shortcut.get(cfg))))),
+            Item::Module { module, .. } => Some((module.label().to_string(), tf!("{} feature install remove", module.description()))),
             Item::Slider { slider, .. } => Some((slider.label().to_string(), format!("{} {}", slider.sub(), match slider {
-                Slider::IslandRoundness => t!("redondeo bordes esquinas forma radio"),
-                Slider::BarOpacity => t!("barra de tareas opacidad transparencia tinte"),
-                _ => t!("dock iconos tamaño ampliación lupa opacidad transparencia"),
+                Slider::IslandRoundness => t!("rounding edges corners shape radius"),
+                Slider::BarOpacity => t!("taskbar opacity transparency tint"),
+                _ => t!("dock icons size magnification zoom opacity transparency"),
             }))),
             Item::Maint(row) => row.search_text(),
-            Item::Function { row, .. } => Some((row.name.clone(), tf!("{} función propia", row.sub))),
-            Item::Profile { name, sub, .. } => Some((name.clone(), tf!("{sub} perfil modo"))),
+            Item::Function { row, .. } => Some((row.name.clone(), tf!("{} custom function", row.sub))),
+            Item::Profile { name, sub, .. } => Some((name.clone(), tf!("{sub} profile mode"))),
             // They only appear in the welcome, which has no search.
             Item::Expander { .. } | Item::Feature { .. } => None,
-            Item::Preset { preset, .. } => Some((preset.label().to_string(), tf!("{} lista funciones", preset.description()))),
-            Item::Rule { text, sub, .. } => Some((text.clone(), tf!("{sub} automatización regla"))),
+            Item::Preset { preset, .. } => Some((preset.label().to_string(), tf!("{} list features", preset.description()))),
+            Item::Rule { text, sub, .. } => Some((text.clone(), tf!("{sub} automation rule"))),
             Item::Editor { kind, .. } => {
                 let (label, more) = editor::search_text(*kind);
                 Some((label.into(), more.into()))
@@ -1892,7 +1892,7 @@ fn search(cfg: &Config, live: &Live, query: &str) -> Vec<Found> {
         if whole {
             let starts = page_title.starts_with(words[0].as_str());
             let key = RowKey { page, card: WHOLE_PAGE, row: 0 };
-            found.insert(place, ((false, !starts, false, 0), Found { key, label: t!("Ir a la página").into() }));
+            found.insert(place, ((false, !starts, false, 0), Found { key, label: t!("Go to the page").into() }));
         }
     }
     // Stable: within each group the order of the pages is kept.
@@ -2142,9 +2142,9 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
                 Item::Rule { index, ok, .. } => {
                     let cy = (row.top + row.bottom) / 2.0;
                     let at = |right: f32| rect(right - 32.0, cy - 16.0, right, cy + 16.0);
-                    let mut list = vec![(at(row.right - 72.0), Action::DeleteRule(*index), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Quitar la regla") })];
+                    let mut list = vec![(at(row.right - 72.0), Action::DeleteRule(*index), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Remove the rule") })];
                     if *ok {
-                        list.push((at(row.right - 108.0), Action::AddRuleAction(*index), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Cambiar lo que hace") }));
+                        list.push((at(row.right - 108.0), Action::AddRuleAction(*index), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Change what it does") }));
                     }
                     list
                 }
@@ -2152,17 +2152,17 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
                     let cy = (row.top + row.bottom) / 2.0;
                     let at = |right: f32| rect(right - 32.0, cy - 16.0, right, cy + 16.0);
                     vec![
-                        (at(row.right - 72.0), Action::Profile(ProfileAction::Delete(*index)), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Borrar el perfil") }),
-                        (at(row.right - 108.0), Action::Profile(ProfileAction::Edit(*index)), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Cambiar lo que hace") }),
+                        (at(row.right - 72.0), Action::Profile(ProfileAction::Delete(*index)), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Delete the profile") }),
+                        (at(row.right - 108.0), Action::Profile(ProfileAction::Edit(*index)), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Change what it does") }),
                     ]
                 }
                 Item::Function { index, row: function } => {
                     let cy = (row.top + row.bottom) / 2.0;
                     [
-                        (FunctionAction::Delete(*index), glyph::DELETE, t!("Quitar la función")),
-                        (FunctionAction::Export(*index), glyph::SHARE, t!("Compartir la función")),
-                        (FunctionAction::Edit(*index), glyph::EDIT, t!("Editar la función")),
-                        (FunctionAction::Try(*index), glyph::PLAY, t!("Probar la función")),
+                        (FunctionAction::Delete(*index), glyph::DELETE, t!("Remove the function")),
+                        (FunctionAction::Export(*index), glyph::SHARE, t!("Share the function")),
+                        (FunctionAction::Edit(*index), glyph::EDIT, t!("Edit the function")),
+                        (FunctionAction::Try(*index), glyph::PLAY, t!("Try the function")),
                     ]
                     .into_iter()
                     .filter(|(action, ..)| function.ok || !matches!(action, FunctionAction::Try(_)))
@@ -2293,15 +2293,15 @@ fn walk(cfg: &Config, v: &View, f: &mut dyn FnMut(El)) -> f32 {
 /// "Release" button of a pinned window.
 fn caption_name(kind: Caption, maximized: bool) -> &'static str {
     match kind {
-        Caption::Minimize => t!("Minimizar"),
-        Caption::Maximize if maximized => t!("Restaurar"),
-        Caption::Maximize => t!("Maximizar"),
-        Caption::Close => t!("Cerrar"),
+        Caption::Minimize => t!("Minimize"),
+        Caption::Maximize if maximized => t!("Restore"),
+        Caption::Maximize => t!("Maximize"),
+        Caption::Close => t!("Close"),
     }
 }
 
 fn clash_msg(other: Shortcut) -> String {
-    tf!("Ya es el atajo de «{}»", other.label())
+    tf!("It's already the shortcut for “{}”", other.label())
 }
 
 /// Tries to register the combination for an instant: if it fails, another app
@@ -2331,7 +2331,7 @@ fn taken_by_other_app(mods: u8, vk: u16) -> bool {
 }
 
 fn release_width() -> f32 {
-    [t!("Quitar"), t!("Instalar"), t!("Soltar")].into_iter().fold(88.0, |w, label| widgets::button_width(label, w))
+    [t!("Remove"), t!("Install"), t!("Unpin")].into_iter().fold(88.0, |w, label| widgets::button_width(label, w))
 }
 
 fn release_rect(row: Rect) -> Rect {
@@ -2492,7 +2492,7 @@ impl Settings {
         if self.surface.width != w || self.surface.height != h {
             match Surface::new(w, h) {
                 Ok(surface) => self.surface = surface,
-                Err(err) => tracing::warn!("no pude redimensionar Ajustes: {err:#}"),
+                Err(err) => tracing::warn!("couldn't resize Settings: {err:#}"),
             }
         }
         // The Windows text size enlarges everything: that way nothing is cut.
@@ -2722,7 +2722,7 @@ impl Settings {
             tips.set(TABS + i, tabs.get(i).map(|(r, name)| (crate::tooltip::px(*r, scale), name.as_str())));
         }
         for (id, r) in [(CLEAR, clear), (CLEAR_FILTER, clear_filter)] {
-            tips.set(id, r.map(|r| (crate::tooltip::px(r, scale), t!("Borrar la búsqueda (Esc)"))));
+            tips.set(id, r.map(|r| (crate::tooltip::px(r, scale), t!("Clear search (Esc)"))));
         }
     }
 
@@ -2793,15 +2793,15 @@ impl Settings {
             let target = hit.map(|(h, _)| AccTarget::Hit(h));
             match &el {
                 El::SearchBox { rect, clear } => {
-                    push(&mut nodes, t!("Buscar un ajuste").into(), "", Role::Edit(query.clone()), *rect, true, Some(AccTarget::Hit(Hit::Search)));
+                    push(&mut nodes, t!("Search settings").into(), "", Role::Edit(query.clone()), *rect, true, Some(AccTarget::Hit(Hit::Search)));
                     if let Some(c) = clear {
-                        push(&mut nodes, t!("Borrar la búsqueda").into(), "", Role::Button, *c, true, Some(AccTarget::Hit(Hit::Clear)));
+                        push(&mut nodes, t!("Clear search").into(), "", Role::Button, *c, true, Some(AccTarget::Hit(Hit::Clear)));
                     }
                 }
                 El::FilterBox { rect, clear } => {
-                    push(&mut nodes, t!("Buscar una función").into(), t!("También por palabras parecidas"), Role::Edit(view.live.filter.clone()), *rect, true, target);
+                    push(&mut nodes, t!("Search features").into(), t!("Also by similar words"), Role::Edit(view.live.filter.clone()), *rect, true, target);
                     if let Some(c) = clear {
-                        push(&mut nodes, t!("Borrar la búsqueda").into(), "", Role::Button, *c, true, Some(AccTarget::Hit(Hit::ClearFilter)));
+                        push(&mut nodes, t!("Clear search").into(), "", Role::Button, *c, true, Some(AccTarget::Hit(Hit::ClearFilter)));
                     }
                 }
                 El::NavItem { rect, page, selected } => {
@@ -2811,7 +2811,7 @@ impl Settings {
                     push(&mut nodes, label.clone(), "", Role::ListItem { selected: false }, *rect, true, target);
                 }
                 El::NoResults(r) => {
-                    push(&mut nodes, tf!("Nada coincide con \u{ab}{}\u{bb}", query.trim()), "", Role::Text, *r, true, None);
+                    push(&mut nodes, tf!("Nothing matches “{}”", query.trim()), "", Role::Text, *r, true, None);
                 }
                 El::CaptionButton { rect, kind } => {
                     push(&mut nodes, caption_name(*kind, view.maximized).into(), "", Role::Button, *rect, true, target);
@@ -2821,20 +2821,20 @@ impl Settings {
                     push(&mut nodes, title.into(), text, Role::Heading, *rect, true, None);
                 }
                 El::WelcomeFoot { rect, step } => {
-                    push(&mut nodes, tf!("{} de {}", step + 1, WELCOME_STEPS), "", Role::Text, *rect, true, None);
+                    push(&mut nodes, tf!("{} of {}", step + 1, WELCOME_STEPS), "", Role::Text, *rect, true, None);
                 }
                 El::Pager { rect, page, pages } => {
-                    push(&mut nodes, tf!("Página {} de {}", page + 1, pages), "", Role::Text, *rect, true, None);
+                    push(&mut nodes, tf!("Page {} of {}", page + 1, pages), "", Role::Text, *rect, true, None);
                 }
                 El::PagerStep { rect, forward } => {
-                    let name = if *forward { t!("Atajos siguientes") } else { t!("Atajos anteriores") };
+                    let name = if *forward { t!("Next shortcuts") } else { t!("Previous shortcuts") };
                     push(&mut nodes, name.into(), "", Role::Button, *rect, true, target);
                 }
                 El::WelcomeButton { rect, forward, last } => {
                     let name = match (forward, last) {
-                        (false, _) => t!("Atrás"),
-                        (true, false) => t!("Siguiente"),
-                        (true, true) => t!("Empezar"),
+                        (false, _) => t!("Back"),
+                        (true, false) => t!("Next"),
+                        (true, true) => t!("Get started"),
                     };
                     push(&mut nodes, name.into(), "", Role::Button, *rect, true, target);
                 }
@@ -2858,22 +2858,22 @@ impl Settings {
                             push(&mut nodes, label.to_string(), sub, Role::Button, zone, true, target);
                         }
                         Item::Pinned { app, title, .. } => {
-                            push(&mut nodes, tf!("Soltar {app}"), title, Role::Button, zone, true, target);
+                            push(&mut nodes, tf!("Unpin {app}"), title, Role::Button, zone, true, target);
                         }
                         Item::Module { module, installed } => {
-                            let name = format!("{} {}", if *installed { t!("Quitar") } else { t!("Instalar") }, module.label());
+                            let name = format!("{} {}", if *installed { t!("Remove") } else { t!("Install") }, module.label());
                             push(&mut nodes, name, module.description(), Role::Button, zone, true, target);
                         }
                         Item::Slider { slider, .. } => {
                             // The closest thing there is: it announces the value; ← → change it.
                             let role = Role::Combo { value: slider.format(slider.get(cfg)), expanded: false };
-                            push(&mut nodes, slider.label().into(), t!("Usa las flechas izquierda y derecha"), role, zone, *enabled, target);
+                            push(&mut nodes, slider.label().into(), t!("Use the left and right arrows"), role, zone, *enabled, target);
                         }
                         Item::Hotkey { shortcut, .. } => {
                             let name = format!("{}: {}", shortcut.label(), pretty_hotkey(shortcut.get(cfg)));
-                            push(&mut nodes, name, t!("Pulsa Intro y luego la combinación nueva"), Role::Button, zone, *enabled, target);
+                            push(&mut nodes, name, t!("Press Enter and then the new combination"), Role::Button, zone, *enabled, target);
                         }
-                        Item::Logo => push(&mut nodes, tf!("{APP_NAME}, versión {APP_VERSION}"), "", Role::Text, *rect, true, None),
+                        Item::Logo => push(&mut nodes, tf!("{APP_NAME}, version {APP_VERSION}"), "", Role::Text, *rect, true, None),
                         Item::Note(text) => push(&mut nodes, text.clone(), "", Role::Text, *rect, true, None),
                         Item::Maint(row) => {
                             let (name, help) = row.access();
@@ -2900,7 +2900,7 @@ impl Settings {
                     }
                 }
                 El::Slot { rect, slot, shown, .. } => {
-                    let help = t!("Espacio lo esconde o lo enseña; Ctrl con las flechas lo mueve");
+                    let help = t!("Space hides or shows it; Ctrl with the arrows moves it");
                     push(&mut nodes, editor::name(cfg, *slot), help, Role::Toggle(*shown), *rect, true, target);
                 }
                 El::MaintButton { rect, kind, .. } => {
@@ -2913,7 +2913,7 @@ impl Settings {
                 }
                 El::Position { rect, pos, enabled, .. } => {
                     let role = Role::Radio { selected: cfg.island.position == *pos };
-                    push(&mut nodes, pos.label().into(), t!("Posición de la isla"), role, *rect, *enabled, target);
+                    push(&mut nodes, pos.label().into(), t!("Island position"), role, *rect, *enabled, target);
                 }
                 _ => {}
             }
@@ -3033,7 +3033,7 @@ impl Settings {
         let mut content_h = 0.0;
         let view = self.view();
         if let Err(err) = gfx.frame_zoomed(&self.surface, self.zoom, |p| content_h = draw(p, cfg, pal, &ui, &view)) {
-            tracing::warn!("no pude dibujar Ajustes: {err:#}");
+            tracing::warn!("couldn't draw Settings: {err:#}");
         }
         self.content_h = content_h;
         // If the page shrank (another tab, a taller window), don't leave a gap.
@@ -3537,7 +3537,7 @@ impl Settings {
             return None;
         }
         let Some(key) = shortcuts::key_name(vk) else {
-            self.capture_msg = Some(t!("Esa tecla no sirve: prueba con una letra, un número o F1–F12").into());
+            self.capture_msg = Some(t!("That key doesn't work: try a letter, a number or F1–F12").into());
             return None;
         };
         let combo = shortcuts::combo_from_mods(mods, &key);
@@ -3554,7 +3554,7 @@ impl Settings {
             return None;
         }
         if taken_by_other_app(mods, vk) {
-            self.capture_msg = Some(t!("Otra app ya usa esa combinación: elige otra").into());
+            self.capture_msg = Some(t!("Another app already uses that combination: choose another").into());
             return None;
         }
         self.cancel_capture();
@@ -3940,14 +3940,14 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                     x += w + 6.0;
                 }
                 let left = x + 8.0;
-                let text = tf!("{} de {}", step + 1, WELCOME_STEPS);
+                let text = tf!("{} of {}", step + 1, WELCOME_STEPS);
                 p.text(&text, Font::Label, rect(left, r.top, left + 160.0, r.bottom), Align::Left, pal.text_secondary, 1.0);
             }
             El::WelcomeButton { rect: r, forward, last } => {
                 let label = match (forward, last) {
-                    (false, _) => t!("Atrás"),
-                    (true, false) => t!("Siguiente"),
-                    (true, true) => t!("Empezar"),
+                    (false, _) => t!("Back"),
+                    (true, false) => t!("Next"),
+                    (true, true) => t!("Get started"),
                 };
                 let (fill, text) = match forward {
                     true => (pal.accent, pal.on_accent),
@@ -4058,7 +4058,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 let cy = (r.top + r.bottom) / 2.0;
                 let (logo, tint) = crate::window::app_logo(pal.dark);
                 p.logo(logo, rect(r.left + 5.0, cy - 9.0, r.left + 23.0, cy + 9.0), tint, 1.0);
-                p.text(&tf!("Ajustes de {APP_NAME}"), Font::Caption, rect(r.left + 32.0, r.top, r.right, r.bottom), Align::Left, pal.text_secondary, 1.0);
+                p.text(&tf!("{APP_NAME} Settings"), Font::Caption, rect(r.left + 32.0, r.top, r.right, r.bottom), Align::Left, pal.text_secondary, 1.0);
             }
             El::TopTitle { rect: r, alpha } => {
                 if *alpha > 0.0 {
@@ -4076,11 +4076,11 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
             }
             El::SearchBox { rect: r, clear } => {
                 let state = (ui.searching == Some(Typing::Settings), ui.hover == Some(Hit::Clear));
-                search_box(p, pal, *r, *clear, &ui.query, t!("Buscar un ajuste"), state);
+                search_box(p, pal, *r, *clear, &ui.query, t!("Search settings"), state);
             }
             El::FilterBox { rect: r, clear } => {
                 let state = (ui.searching == Some(Typing::Features), ui.hover == Some(Hit::ClearFilter));
-                search_box(p, pal, *r, *clear, &v.live.filter, t!("Buscar una función: captura, sonido, batería…"), state);
+                search_box(p, pal, *r, *clear, &v.live.filter, t!("Search features: screenshot, sound, battery…"), state);
             }
             El::GroupHeader { rect: r, text } => {
                 p.text(text, Font::Caption, rect(r.left, r.top + 10.0, r.right, r.bottom), Align::Left, pal.text_tertiary, 1.0);
@@ -4108,7 +4108,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 p.text(label, Font::Label, rect(r.left + 16.0, r.top, r.right - 8.0, r.bottom), Align::Left, pal.text, 1.0);
             }
             El::NoResults(r) => {
-                let text = tf!("Nada coincide con \u{ab}{}\u{bb}", ui.query.trim());
+                let text = tf!("Nothing matches “{}”", ui.query.trim());
                 p.text(&text, Font::Body, rect(r.left, r.top, r.right, r.top + 24.0), Align::Left, pal.text_secondary, 1.0);
             }
         }
@@ -4255,7 +4255,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             };
             p.text(&icon.to_string(), Font::Icon, icon_r, Align::Center, if *on { pal.accent } else { fg_icon }, 1.0);
             label(preset.label(), Some(preset.description()), r.right - 172.0);
-            p.text(&tf!("{} funciones", preset.count()), Font::Caption, rect(r.right - 164.0, r.top, r.right - 52.0, r.bottom), Align::Right, fg_sub, 1.0);
+            p.text(&tf!("{} features", preset.count()), Font::Caption, rect(r.right - 164.0, r.top, r.right - 52.0, r.bottom), Align::Right, fg_sub, 1.0);
             // Fluent radio button: the chosen one, filled with a dot.
             let cx = r.right - 30.0;
             let index = Preset::ALL.iter().position(|x| x == preset).unwrap_or(0);
@@ -4319,7 +4319,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             }
             let button = release_rect(r);
             label(app, Some(title), button.left - 16.0);
-            widgets::button(p, pal, button, glyph::UNPIN, t!("Soltar"), ui.hover == Some(Hit::Command(Action::Unpin(Some(*id)))));
+            widgets::button(p, pal, button, glyph::UNPIN, t!("Unpin"), ui.hover == Some(Hit::Command(Action::Unpin(Some(*id)))));
         }
         Item::Module { module, installed } => {
             let button = release_rect(r);
@@ -4329,12 +4329,12 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             widgets::row_text(p, module.label(), module.description(), (text_l, button.left - 16.0), cy, title_fg, fg_sub);
             let hovered = ui.hover == Some(Hit::Command(Action::Install(*module, !installed)));
             if *installed {
-                widgets::button(p, pal, button, glyph::DELETE, t!("Quitar"), hovered);
+                widgets::button(p, pal, button, glyph::DELETE, t!("Remove"), hovered);
             } else {
                 // Installing is the main action: accent button.
                 p.fill_round_rect(button, size::RADIUS_CONTROL, pal.accent, if hovered { 0.9 } else { 1.0 });
                 let label_r = rect(button.left + 8.0, button.top, button.right - 8.0, button.bottom);
-                p.text(t!("Instalar"), Font::Body, label_r, Align::Center, pal.on_accent, 1.0);
+                p.text(t!("Install"), Font::Body, label_r, Align::Center, pal.on_accent, 1.0);
             }
         }
         Item::Hotkey { shortcut, icon } => {
@@ -4345,11 +4345,11 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             let combo = shortcut.get(cfg);
             let (status, warn) = match capturing {
                 Some((_, Some(msg))) => (msg.to_string(), true),
-                Some((_, None)) => (t!("Pulsa la combinación nueva. Esc cancela y Retroceso pone la de fábrica").to_string(), false),
-                None if conflict => (t!("Otra app ya la usa, así que no funciona: haz clic para cambiarla").to_string(), true),
-                None if !enabled => (t!("La función está apagada").to_string(), false),
+                Some((_, None)) => (t!("Press the new combination. Esc cancels and Backspace restores the default").to_string(), false),
+                None if conflict => (t!("Another app already uses it, so it doesn't work: click to change it").to_string(), true),
+                None if !enabled => (t!("The feature is off").to_string(), false),
                 None if shortcuts::normalize(combo) != shortcuts::normalize(&shortcut.default_combo()) => {
-                    (tf!("De fábrica: {}", pretty_hotkey(&shortcut.default_combo())), false)
+                    (tf!("Default: {}", pretty_hotkey(&shortcut.default_combo())), false)
                 }
                 // With nothing to tell, only the name: the key already looks like a button.
                 None => (String::new(), false),
@@ -4370,7 +4370,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
                 _ => (pal.stroke, 1.0),
             };
             p.stroke_round_rect(inflate(key, -width / 2.0), size::RADIUS_CONTROL - width / 2.0, stroke, width, 1.0);
-            let (text, text_fg) = if capturing.is_some() { (t!("Esperando teclas…").to_string(), pal.accent) } else { (pretty_hotkey(combo), fg) };
+            let (text, text_fg) = if capturing.is_some() { (t!("Waiting for keys…").to_string(), pal.accent) } else { (pretty_hotkey(combo), fg) };
             p.text(&text, Font::Body, inflate(key, -8.0), Align::Center, text_fg, 1.0);
         }
         Item::Note(text) => {
@@ -4381,7 +4381,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             let (logo, tint) = crate::window::app_logo(pal.dark);
             p.logo(logo, rect(r.left + 20.0, cy - 36.0, r.left + 92.0, cy + 36.0), tint, 1.0);
             p.text(APP_NAME, Font::Title, rect(r.left + 112.0, cy - 26.0, r.right - 20.0, cy + 2.0), Align::Left, pal.text, 1.0);
-            p.text(&tf!("Versión {APP_VERSION}"), Font::Label, rect(r.left + 112.0, cy + 2.0, r.right - 20.0, cy + 24.0), Align::Left, pal.text_secondary, 1.0);
+            p.text(&tf!("Version {APP_VERSION}"), Font::Label, rect(r.left + 112.0, cy + 2.0, r.right - 20.0, cy + 24.0), Align::Left, pal.text_secondary, 1.0);
         }
     }
 }
@@ -4463,10 +4463,10 @@ fn island_shape_preview(p: &Painter, pal: &Palette, area: Rect, pct: u32, enable
         p.fill_round_rect(art, (art_size / 2.0 * pct as f32 / 100.0).clamp(3.0, art_size / 4.0), CONTROL, o);
         let text_l = art.right + 10.0;
         if big {
-            p.text(t!("Ahora suena"), Font::Label, rect(text_l, cy - 18.0, r.right - 12.0, cy), Align::Left, TEXT, o);
-            p.text(t!("Artista"), Font::Caption, rect(text_l, cy, r.right - 12.0, cy + 18.0), Align::Left, TEXT_SECONDARY, o);
+            p.text(t!("Now playing"), Font::Label, rect(text_l, cy - 18.0, r.right - 12.0, cy), Align::Left, TEXT, o);
+            p.text(t!("Artist"), Font::Caption, rect(text_l, cy, r.right - 12.0, cy + 18.0), Align::Left, TEXT_SECONDARY, o);
         } else {
-            p.text(t!("Ahora suena"), Font::Caption, rect(text_l, r.top, r.right - 10.0, r.bottom), Align::Left, TEXT, o);
+            p.text(t!("Now playing"), Font::Caption, rect(text_l, r.top, r.right - 10.0, r.bottom), Align::Left, TEXT, o);
         }
     }
     p.pop_clip();
@@ -4494,20 +4494,20 @@ mod tests {
                     for item in card.items {
                         let room = 604.0 - 36.0 - 52.0;
                         if let Item::Choice { choice, .. } = &item {
-                            for o in choice.options(&cfg) { if w(&o) > 180.0 { bad.push(format!("{lang:?} OPCION {} {o}", w(&o))); } }
-                            if crate::gfx::width(Font::Label, choice.label()) > room - 252.0 { bad.push(format!("{lang:?} TITULO {}", choice.label())); }
+                            for o in choice.options(&cfg) { if w(&o) > 180.0 { bad.push(format!("{lang:?} OPTION {} {o}", w(&o))); } }
+                            if crate::gfx::width(Font::Label, choice.label()) > room - 252.0 { bad.push(format!("{lang:?} TITLE {}", choice.label())); }
                         }
                         if let Some((sub, reserve)) = item.sub_and_reserve() {
-                            if lines(Font::Caption, sub, room - reserve) > 2 { bad.push(format!("{lang:?} 3LINEAS {sub}")); }
+                            if lines(Font::Caption, sub, room - reserve) > 2 { bad.push(format!("{lang:?} 3LINES {sub}")); }
                         }
                         match &item {
-                            Item::Toggle { label, .. } if crate::gfx::width(Font::Label, label) > room - 80.0 => bad.push(format!("{lang:?} TITULO {label}")),
-                            Item::Button { label, .. } if crate::gfx::width(Font::Label, label) > room - 56.0 => bad.push(format!("{lang:?} TITULO {label}")),
-                            Item::Module { module, .. } if crate::gfx::width(Font::Label, module.label()) > room - 120.0 => bad.push(format!("{lang:?} TITULO {}", module.label())),
+                            Item::Toggle { label, .. } if crate::gfx::width(Font::Label, label) > room - 80.0 => bad.push(format!("{lang:?} TITLE {label}")),
+                            Item::Button { label, .. } if crate::gfx::width(Font::Label, label) > room - 56.0 => bad.push(format!("{lang:?} TITLE {label}")),
+                            Item::Module { module, .. } if crate::gfx::width(Font::Label, module.label()) > room - 120.0 => bad.push(format!("{lang:?} TITLE {}", module.label())),
                             Item::Hotkey { shortcut, .. } => {
-                                if crate::gfx::width(Font::Label, shortcut.label()) > 604.0 - 52.0 - 252.0 { bad.push(format!("{lang:?} TITULO {}", shortcut.label())); }
+                                if crate::gfx::width(Font::Label, shortcut.label()) > 604.0 - 52.0 - 252.0 { bad.push(format!("{lang:?} TITLE {}", shortcut.label())); }
                                 let k = pretty_hotkey(shortcut.get(&cfg));
-                                if w(&k) > 200.0 { bad.push(format!("{lang:?} TECLA {k}")); }
+                                if w(&k) > 200.0 { bad.push(format!("{lang:?} KEY {k}")); }
                             }
                             _ => {}
                         }
@@ -4515,7 +4515,7 @@ mod tests {
                 }
             }
         }
-        kyse_core::i18n::set_language(kyse_core::Language::Spanish);
+        kyse_core::i18n::set_language(kyse_core::Language::English);
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
@@ -4540,11 +4540,11 @@ mod tests {
             let height = walk(&cfg, &s.view(), &mut |el| match el {
                 El::Row { .. } => rows += 1,
                 El::WelcomeButton { .. } => buttons += 1,
-                El::NavItem { .. } | El::SearchBox { .. } => panic!("sin barra lateral"),
+                El::NavItem { .. } | El::SearchBox { .. } => panic!("no sidebar"),
                 _ => {}
             });
             assert!(rows > 0 && buttons == if step == 0 { 1 } else { 2 });
-            assert!(TOP_BAR + height <= DEFAULT_SIZE.1, "la página {step} cabe sin desplazar: {height}");
+            assert!(TOP_BAR + height <= DEFAULT_SIZE.1, "page {step} fits without scrolling: {height}");
             // Enter turns the page: the focus is already on Next.
             assert_eq!(s.on_key(Key::Activate, &cfg), Some(Action::WelcomeStep(true)));
             assert_eq!(s.welcome_step(true), step + 1 == WELCOME_STEPS);
@@ -4570,12 +4570,12 @@ mod tests {
             });
             all
         };
-        assert!(features(&s).is_empty(), "la lista empieza cerrada");
+        assert!(features(&s).is_empty(), "the list starts closed");
         assert_eq!(s.activate(Hit::Expand, &cfg), None);
         let all = features(&s);
         assert_eq!(all.len(), Module::ALL.len());
         assert!(all.contains(&(Module::Island, true)) && all.contains(&(Module::Dock, false)));
-        assert!(s.scroll_target > 0.0, "se sube para que se vea");
+        assert!(s.scroll_target > 0.0, "it is scrolled up so it can be seen");
         assert_eq!(s.activate(Hit::Feature(Module::Dock), &cfg), Some(Action::Install(Module::Dock, true)));
         assert_eq!(s.activate(Hit::Feature(Module::Island), &cfg), Some(Action::Install(Module::Island, false)));
     }
@@ -4598,7 +4598,7 @@ mod tests {
 
     #[test]
     fn welcome_shortcuts_come_in_pages_of_five() {
-        assert!(Shortcut::ALL.iter().all(|s| WELCOME_SHORTCUTS.contains(s)), "están todos");
+        assert!(Shortcut::ALL.iter().all(|s| WELCOME_SHORTCUTS.contains(s)), "they are all there");
         let cfg = Config::default();
         let pages = welcome_shortcuts(&cfg);
         assert_eq!(pages[0][..3], [Shortcut::CommandBar, Shortcut::ClipboardHistory, Shortcut::Capture]);
@@ -4622,7 +4622,7 @@ mod tests {
         assert_eq!(shown(&s), pages[1]);
         s.activate(Hit::KeysPage(0), &cfg);
         s.activate(Hit::KeysStep(false), &cfg);
-        assert_eq!(shown(&s), *pages.last().unwrap(), "da la vuelta");
+        assert_eq!(shown(&s), *pages.last().unwrap(), "it wraps around");
     }
 
     #[test]
@@ -4639,7 +4639,7 @@ mod tests {
             }
         }
         seen.sort_by_key(|f| *f as usize);
-        assert_eq!(seen, Field::ALL.to_vec(), "cada opción está en una sola página");
+        assert_eq!(seen, Field::ALL.to_vec(), "each option is on a single page");
         assert!(Page::GROUPS.iter().flat_map(|(_, p)| p.iter()).eq(Page::ALL.iter()));
     }
 
@@ -4669,15 +4669,15 @@ mod tests {
     #[test]
     fn search_ignores_case_and_accents_and_ranks_titles_first() {
         let cfg = Config::default();
-        let found = search(&cfg, &Live::default(), "camara");
-        assert_eq!(found.first().map(|f| f.label.as_str()), Some("Micrófono y cámara en uso"));
-        let found = search(&cfg, &Live::default(), "ESQUINA");
-        assert_eq!(found[0].label, "Esquinas activas");
-        assert!(found.iter().any(|f| f.label == "Arriba a la izquierda"), "también las filas de su tarjeta");
+        let found = search(&cfg, &Live::default(), "cámera");
+        assert_eq!(found.first().map(|f| f.label.as_str()), Some("Microphone and camera in use"));
+        let found = search(&cfg, &Live::default(), "HOT CORNER");
+        assert_eq!(found[0].label, "Hot corners");
+        assert!(found.iter().any(|f| f.label == "Top left"), "the rows of its card too");
         assert!(search(&cfg, &Live::default(), "   ").is_empty());
         assert!(search(&cfg, &Live::default(), "xyzzy").is_empty());
         // It also searches by the values of a drop-down.
-        assert!(search(&cfg, &Live::default(), "vista de tareas").iter().any(|f| f.label == "Arriba a la izquierda"));
+        assert!(search(&cfg, &Live::default(), "task view").iter().any(|f| f.label == "Top left"));
         assert_eq!(fold("Ñandú ÁÉÍÓÚ"), "nandu aeiou");
     }
 
@@ -4698,7 +4698,7 @@ mod tests {
             El::Row { rect, item: Item::Toggle { field: Field::HotCorners, .. }, .. } => Some(*rect),
             _ => None,
         });
-        let r = toggle.expect("fila de esquinas");
+        let r = toggle.expect("corners row");
         assert_eq!(s.hit_test(&cfg, r.right - 40.0, (r.top + r.bottom) / 2.0), Some(Hit::Toggle(Field::HotCorners)));
         // The corners are off by default: their drop-downs don't respond.
         let corner = els.iter().find_map(|el| match el {
@@ -4709,12 +4709,12 @@ mod tests {
         assert_eq!(s.hit_test(&cfg, c.right - 40.0, (c.top + c.bottom) / 2.0), None);
     }
 
-    /// Pictures of the pages in target/fotos, to look at them without opening
+    /// Pictures of the pages in target/photos, to look at them without opening
     /// windows: `cargo test -p kyse-ui --lib photos -- --ignored`.
     #[test]
     #[ignore]
     fn photos_of_settings() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut cfg = Config::default();
         cfg.removed.clear();
@@ -4729,17 +4729,17 @@ mod tests {
                 s.render(&mut gfx, &cfg, &pal);
                 s.resize(1000, (s.content_h + 80.0).clamp(700.0, 4000.0) as i32, 1.0);
                 s.render(&mut gfx, &cfg, &pal);
-                s.surface.save(&dir.join(format!("ajustes-{page:?}-{}.bmp", if dark { "oscuro" } else { "claro" })));
+                s.surface.save(&dir.join(format!("settings-{page:?}-{}.bmp", if dark { "dark" } else { "light" })));
             }
         }
     }
 
-    /// The Features page for the README: in target/fotos (`photo_for_the_readme --
+    /// The Features page for the README: in target/photos (`photo_for_the_readme --
     /// --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn features_photo_for_the_readme() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut cfg = Config::default();
         cfg.removed.clear();
@@ -4753,7 +4753,7 @@ mod tests {
             s.show_page(Page::Features);
             s.resize(2000, 1360, 2.0);
             s.render(&mut gfx, &cfg, &pal);
-            s.surface.save(&dir.join(format!("readme-funciones-{name}.bmp")));
+            s.surface.save(&dir.join(format!("readme-features-{name}.bmp")));
         }
     }
 
@@ -4777,7 +4777,7 @@ mod tests {
             }
             start.elapsed().as_secs_f64() * 1e6 / 50.0
         };
-        println!("{:<14}{:>10}{:>10}{:>10} us", "página", "ratón", "dibujar", "lectores");
+        println!("{:<14}{:>10}{:>10}{:>10} us", "page", "mouse", "draw", "readers");
         for page in Page::ALL {
             s.show_page(page);
             let hit = time(&mut || {
@@ -4793,7 +4793,7 @@ mod tests {
     #[test]
     #[ignore]
     fn photos_of_the_longest_menu() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let cfg = Config::default();
         let mut gfx = Gfx::new(96.0).unwrap();
@@ -4804,7 +4804,7 @@ mod tests {
         s.open_menu(Choice::MouseButton(true), &cfg);
         s.menu_alpha = 1.0;
         s.render(&mut gfx, &cfg, &Palette::new(true, crate::gfx::rgba(0.4, 0.6, 1.0, 1.0)));
-        s.surface.save(&dir.join("menu-largo.bmp"));
+        s.surface.save(&dir.join("long-menu.bmp"));
     }
 
     /// A repeated icon doesn't help to find anything.
@@ -4814,7 +4814,7 @@ mod tests {
             let mut seen = std::collections::HashMap::new();
             for (icon, name) in icons {
                 if let Some(other) = seen.insert(icon, name.clone()) {
-                    problems.push(format!("{place}: «{other}» y «{name}» ({:X})", icon as u32));
+                    problems.push(format!("{place}: “{other}” and “{name}” ({:X})", icon as u32));
                 }
             }
         }
@@ -4822,9 +4822,9 @@ mod tests {
         cfg.removed.clear();
         let live = Live::default();
         let mut problems = Vec::new();
-        unique("páginas", Page::ALL.iter().filter_map(|p| Some((p.icon()?, format!("{p:?}")))), &mut problems);
-        unique("funciones", Module::ALL.iter().map(|&m| (module_icon(m), format!("{m:?}"))), &mut problems);
-        unique("atajos", Shortcut::ALL.iter().map(|&s| (shortcut_glyph(s), format!("{s:?}"))), &mut problems);
+        unique("pages", Page::ALL.iter().filter_map(|p| Some((p.icon()?, format!("{p:?}")))), &mut problems);
+        unique("features", Module::ALL.iter().map(|&m| (module_icon(m), format!("{m:?}"))), &mut problems);
+        unique("shortcuts", Shortcut::ALL.iter().map(|&s| (shortcut_glyph(s), format!("{s:?}"))), &mut problems);
         for page in Page::ALL {
             let rows = page.all_cards(&cfg, &live).into_iter().flat_map(|c| c.items).filter_map(|item| {
                 Some(match item {
@@ -4851,7 +4851,7 @@ mod tests {
         assert_eq!(s.page, Page::Desktop);
         assert!(s.forward.is_empty());
         // A result opens its page and leaves the row highlighted.
-        let found = search(&cfg, &Live::default(), "auriculares conectarlos")[0].key;
+        let found = search(&cfg, &Live::default(), "headphones with their")[0].key;
         s.reveal(found, &cfg);
         assert_eq!(s.page, Page::Island);
         assert_eq!(s.flash.map(|(k, _)| k), Some(found));
@@ -4887,7 +4887,7 @@ mod tests {
         s.focus = Some(Hit::Open(Choice::AwakeFor));
         assert_eq!(s.on_key(Key::Right, &cfg), Some(Action::Step(Choice::AwakeFor, true)));
         assert_eq!(s.on_key(Key::Activate, &cfg), None);
-        assert!(s.menu.is_some(), "Intro abre el menú");
+        assert!(s.menu.is_some(), "Enter opens the menu");
         s.on_key(Key::Next, &cfg);
         assert_eq!(s.on_key(Key::Activate, &cfg), Some(Action::Choose(Choice::AwakeFor, 1)));
     }
@@ -4906,7 +4906,7 @@ mod tests {
             }
         }
         rows.sort_by_key(|s| Shortcut::ALL.iter().position(|x| x == s));
-        assert_eq!(rows, Shortcut::ALL.to_vec(), "cada atajo, una fila");
+        assert_eq!(rows, Shortcut::ALL.to_vec(), "one row per shortcut");
 
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         assert_eq!(s.activate(Hit::Hotkey(Shortcut::MuteMic), &cfg), Some(Action::Capture(Some(Shortcut::MuteMic))));
@@ -4918,7 +4918,7 @@ mod tests {
         assert_eq!(s.on_capture_key(0x43, CTRL, &cfg), None);
         assert!(s.capture_msg.is_some() && s.capturing());
         assert_eq!(s.on_capture_key(0x50, WIN | ALT, &cfg), None);
-        assert!(s.capture_msg.clone().unwrap().contains("Fijar"));
+        assert!(s.capture_msg.clone().unwrap().contains("Pin"));
         assert_eq!(s.on_capture_key(0x4B, CTRL | ALT, &cfg), Some(Action::SetHotkey(Shortcut::MuteMic, CTRL | ALT, 0x4B)));
         assert!(!s.capturing());
         // Esc cancels and Backspace goes back to the default.
@@ -4945,10 +4945,10 @@ mod tests {
                 El::Row { rect, item, .. } => rows.push((rect.left, matches!(item, Item::Choice { .. }))),
                 _ => {}
             });
-            assert!(titles.is_empty(), "{page:?}: sin títulos que repitan la fila ({titles:?})");
-            assert!(nested >= 1, "{page:?}: hay zona sangrada");
+            assert!(titles.is_empty(), "{page:?}: no titles that repeat the row ({titles:?})");
+            assert!(nested >= 1, "{page:?}: there is an indented area");
             let header_left = rows[0].0;
-            assert!(rows.iter().filter(|(_, choice)| *choice).all(|(left, _)| *left > header_left), "{page:?}: opciones sangradas");
+            assert!(rows.iter().filter(|(_, choice)| *choice).all(|(left, _)| *left > header_left), "{page:?}: indented options");
         }
     }
 
@@ -4961,26 +4961,26 @@ mod tests {
         s.show_page(Page::Power);
         s.update_accessibility(&cfg);
         let nodes = s.acc.lock().unwrap().nodes.clone();
-        let find = |name: &str| nodes.iter().position(|n| n.name == name).unwrap_or_else(|| panic!("falta {name}"));
-        let awake = find("Mantener despierto");
+        let find = |name: &str| nodes.iter().position(|n| n.name == name).unwrap_or_else(|| panic!("{name} is missing"));
+        let awake = find("Keep awake");
         assert_eq!(nodes[awake].role, Role::Toggle(true));
-        assert_eq!(nodes[awake].help, "Evita que el PC se suspenda");
-        let duration = find("Duración");
+        assert_eq!(nodes[awake].help, "Stops the PC from going to sleep");
+        let duration = find("Duration");
         assert!(matches!(&nodes[duration].role, Role::Combo { expanded: false, .. }));
-        let nav = nodes.iter().position(|n| n.name == "Energía y pantalla" && n.role != Role::Heading).expect("la página en la barra lateral");
+        let nav = nodes.iter().position(|n| n.name == "Power and screen" && n.role != Role::Heading).expect("the page in the sidebar");
         assert_eq!(nodes[nav].role, Role::ListItem { selected: true });
-        assert!(matches!(nodes[find("Buscar un ajuste")].role, Role::Edit(_)));
-        assert!(nodes[find("Cerrar")].enabled, "los botones de la ventana tienen nombre");
+        assert!(matches!(nodes[find("Search settings")].role, Role::Edit(_)));
+        assert!(nodes[find("Close")].enabled, "the window buttons have a name");
         // What the reader asks for becomes the same actions as a click.
         assert_eq!(s.on_uia(awake, ACT, &cfg), Some(Action::Toggle(Field::KeepAwake)));
         assert_eq!(s.on_uia(duration, FOCUS, &cfg), None);
         assert_eq!(s.focus, Some(Hit::Open(Choice::AwakeFor)));
         assert_eq!(s.on_uia(duration, ACT, &cfg), None);
-        assert!(s.menu.is_some(), "desplegar abre el menú");
+        assert!(s.menu.is_some(), "expanding opens the menu");
         s.update_accessibility(&cfg);
         let nodes = s.acc.lock().unwrap().nodes.clone();
         assert!(matches!(&nodes[duration].role, Role::Combo { expanded: true, .. }));
-        let option = nodes.iter().rposition(|n| n.name == "30 min").expect("las opciones del menú están en la foto");
+        let option = nodes.iter().rposition(|n| n.name == "30 min").expect("the menu's options are in the snapshot");
         assert_eq!(s.on_uia(option, ACT, &cfg), Some(Action::Choose(Choice::AwakeFor, 1)));
         assert_eq!(s.on_uia(usize::MAX, ACT, &cfg), None);
     }
@@ -4994,7 +4994,7 @@ mod tests {
         s.visible = true;
         let rests = |s: &mut Settings, cfg: &Config, what: &str| {
             let frames = (0..600).take_while(|_| s.tick(1.0 / 60.0, cfg).is_some()).count();
-            assert!(frames < 600, "{what} no para de moverse");
+            assert!(frames < 600, "{what} never stops moving");
         };
         for page in Page::ALL {
             s.show_page(page);
@@ -5003,9 +5003,9 @@ mod tests {
             rests(&mut s, &cfg, &format!("{page:?}"));
         }
         cfg.use_preset(Preset::Everything);
-        rests(&mut s, &cfg, "todas las funciones");
+        rests(&mut s, &cfg, "all the features");
         s.start_welcome();
-        rests(&mut s, &cfg, "la bienvenida");
+        rests(&mut s, &cfg, "the welcome");
     }
 
     #[test]
@@ -5026,34 +5026,34 @@ mod tests {
         };
         assert_eq!(rows(&s).1.len(), Module::ALL.len());
         // Typing on this page goes to its search box, not the sidebar's.
-        "pantallazo".chars().for_each(|c| {
+        "screenshot".chars().for_each(|c| {
             s.on_char(c, &cfg);
         });
-        assert_eq!((s.query.as_str(), s.live.filter.as_str()), ("", "pantallazo"));
+        assert_eq!((s.query.as_str(), s.live.filter.as_str()), ("", "screenshot"));
         assert_eq!(s.focus, Some(Hit::Filter));
         let (titles, found) = rows(&s);
-        assert_eq!((titles, found[0]), (vec!["Relacionadas"], Module::Capture));
+        assert_eq!((titles, found[0]), (vec!["Related"], Module::Capture));
         // What is exact, apart and first.
         s.live.filter = "mac".into();
-        assert_eq!(rows(&s).0, ["Coinciden", "Relacionadas"]);
+        assert_eq!(rows(&s).0, ["Matches", "Related"]);
         s.live.filter = "zzzz".into();
         assert_eq!(rows(&s), (Vec::new(), Vec::new()));
         // Esc clears it; going to another page does too.
         s.on_key(Key::Escape, &cfg);
         assert_eq!(rows(&s).1.len(), Module::ALL.len());
-        s.live.filter = "captura".into();
+        s.live.filter = "capture".into();
         s.go(Page::General);
         assert!(s.live.filter.is_empty());
         // The one in the sidebar also finds what is related.
-        assert!(search(&cfg, &s.live, "pantallazo").iter().any(|f| f.label == Module::Capture.label()));
+        assert!(search(&cfg, &s.live, "screenshot").iter().any(|f| f.label == Module::Capture.label()));
     }
 
     #[test]
     fn features_are_grouped_once_per_category() {
         let cards = module_cards(|module| Item::Module { module, installed: true });
         let titles: std::collections::HashSet<_> = cards.iter().map(|c| c.title).collect();
-        assert_eq!(titles.len(), cards.len(), "ningún título se repite");
-        assert_eq!(cards.iter().map(|c| c.items.len()).sum::<usize>(), Module::ALL.len(), "están todas");
+        assert_eq!(titles.len(), cards.len(), "no title is repeated");
+        assert_eq!(cards.iter().map(|c| c.items.len()).sum::<usize>(), Module::ALL.len(), "they are all there");
     }
 
     #[test]
@@ -5074,17 +5074,17 @@ mod tests {
         };
         let order = s.focus_order(&cfg);
         for page in Page::ALL {
-            assert!(order.contains(&Hit::Nav(page)), "{page:?} se alcanza con el teclado");
+            assert!(order.contains(&Hit::Nav(page)), "{page:?} can be reached with the keyboard");
             s.focus = Some(Hit::Nav(page));
             s.scroll_into_view(&cfg);
-            assert!(shown(&s, page), "{page:?}: enfocada, se ve");
+            assert!(shown(&s, page), "{page:?}: focused, it is visible");
         }
         // What doesn't peek out is reported to readers as off screen.
         s.nav_scroll = 0.0;
         s.update_accessibility(&cfg);
         let nodes = s.acc.lock().unwrap().nodes.clone();
         let hidden = |name: &str| nodes.iter().find(|n| n.name == name).map(|n| n.offscreen);
-        assert_eq!(hidden("Desinstalar"), Some(true));
+        assert_eq!(hidden("Uninstall"), Some(true));
         assert_eq!(hidden("General"), Some(false));
         // Reaching a page some other way also shows it in the list.
         s.resize(940, 680, 1.0);
@@ -5099,7 +5099,7 @@ mod tests {
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         s.visible = true;
         s.page = Page::Desktop;
-        for ch in "camara".chars() {
+        for ch in "camera".chars() {
             s.on_char(ch, &cfg);
         }
         let mut result = None;
@@ -5109,9 +5109,9 @@ mod tests {
                 result = Some(rect);
             }
         });
-        let r = result.expect("hay un resultado");
+        let r = result.expect("there is a result");
         let (x, y) = ((r.left + r.right) / 2.0, (r.top + r.bottom) / 2.0);
-        assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Result(0)), "resultado en {r:?}");
+        assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Result(0)), "result in {r:?}");
         s.on_click(x, y, &cfg);
         assert_eq!(s.page, Page::Island);
         assert!(s.flash.is_some());
@@ -5122,28 +5122,28 @@ mod tests {
         let mut cfg = Config::default();
         cfg.removed.clear();
         let first = |cfg: &Config, query| search(cfg, &Live::default(), query).into_iter().next().map(|f| (f.key.page, f.key.card));
-        assert_eq!(first(&cfg, "desinstalar"), Some((Page::Uninstall, WHOLE_PAGE)));
-        assert_eq!(first(&cfg, "raton"), Some((Page::Input, WHOLE_PAGE)));
+        assert_eq!(first(&cfg, "uninstall"), Some((Page::Uninstall, WHOLE_PAGE)));
+        assert_eq!(first(&cfg, "mouse"), Some((Page::Input, WHOLE_PAGE)));
         // This one already has a row with its name.
-        assert!(first(&cfg, "esquinas activas").is_some_and(|(page, card)| page == Page::Desktop && card != WHOLE_PAGE));
+        assert!(first(&cfg, "hot corners").is_some_and(|(page, card)| page == Page::Desktop && card != WHOLE_PAGE));
         // And if the feature was removed, there is no page to go to.
         cfg.removed.push(Module::Uninstaller);
-        assert_eq!(first(&cfg, "desinstalar").map(|(page, _)| page), Some(Page::Features));
+        assert_eq!(first(&cfg, "uninstall").map(|(page, _)| page), Some(Page::Features));
     }
 
     #[test]
     fn pinned_windows_card_lists_and_releases() {
         let cfg = Config::default();
-        assert!(matches!(pinned_items(&cfg, &[])[..], [Item::Note(_)]), "sin ventanas, una nota");
+        assert!(matches!(pinned_items(&cfg, &[])[..], [Item::Note(_)]), "without windows, a note");
         let pinned = vec![
-            PinnedWindow { id: 7, app: "Bloc de notas".into(), title: "notas.txt".into() },
-            PinnedWindow { id: 9, app: "Calculadora".into(), title: "Calculadora".into() },
+            PinnedWindow { id: 7, app: "Notepad".into(), title: "notes.txt".into() },
+            PinnedWindow { id: 9, app: "Calculator".into(), title: "Calculator".into() },
         ];
         let items = pinned_items(&cfg, &pinned);
-        assert_eq!(items.len(), 3, "dos ventanas y Soltar todas");
+        assert_eq!(items.len(), 3, "two windows and Release all");
         assert!(matches!(items[2], Item::Button { action: Action::Unpin(None), .. }));
         let live = Live { pinned: pinned.clone(), ..Live::default() };
-        assert_eq!(search(&cfg, &live, "bloc")[0].label, "Bloc de notas");
+        assert_eq!(search(&cfg, &live, "notep")[0].label, "Notepad");
         // Each row's Release button answers with its window.
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         s.set_pinned(pinned);
@@ -5155,7 +5155,7 @@ mod tests {
                 button = Some(release_rect(rect));
             }
         });
-        let b = button.expect("fila de la calculadora");
+        let b = button.expect("calculator row");
         assert_eq!(s.hit_test(&cfg, (b.left + b.right) / 2.0, (b.top + b.bottom) / 2.0), Some(Hit::Command(Action::Unpin(Some(9)))));
     }
 
@@ -5165,7 +5165,7 @@ mod tests {
         let cfg = Config::default();
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         s.set_maint(MaintView {
-            clean: vec![CleanRow { label: "Temporales".into(), size: Some(1 << 30), selected: true, ..Default::default() }],
+            clean: vec![CleanRow { label: "Temporary files".into(), size: Some(1 << 30), selected: true, ..Default::default() }],
             disk: Some(DiskView {
                 path: "C:\\".into(),
                 total: 300,
@@ -5179,7 +5179,7 @@ mod tests {
         });
         // Cleanup: the Clean button and the category's row.
         s.show_page(Page::Clean);
-        assert_eq!(s.take_opened(), Some(MaintPage::Clean), "avisa una vez al abrir");
+        assert_eq!(s.take_opened(), Some(MaintPage::Clean), "it tells once when opening");
         assert_eq!(s.take_opened(), None);
         let (mut clean_btn, mut row) = (None, None);
         let view = s.view();
@@ -5189,9 +5189,9 @@ mod tests {
             _ => {}
         });
         let center = |r: Rect| ((r.left + r.right) / 2.0, (r.top + r.bottom) / 2.0);
-        let (x, y) = center(clean_btn.expect("botón Limpiar"));
+        let (x, y) = center(clean_btn.expect("Clean button"));
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::Clean))));
-        let r = row.expect("fila de temporales");
+        let r = row.expect("temporary files row");
         assert_eq!(s.hit_test(&cfg, r.left + 40.0, (r.top + r.bottom) / 2.0), Some(Hit::Command(Action::Maint(MaintAction::ToggleClean(0)))));
         // Disk: the map's block goes into the folder and the row's bin sends it to the
         // Recycle Bin.
@@ -5203,9 +5203,9 @@ mod tests {
             El::MaintButton { rect, action: Action::Maint(MaintAction::DiskRecycle(1)), .. } => recycle = Some(rect),
             _ => {}
         });
-        let (x, y) = center(tile.expect("bloque de Users"));
+        let (x, y) = center(tile.expect("Users block"));
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::DiskEnter(0)))));
-        let (x, y) = center(recycle.expect("papelera de big.iso"));
+        let (x, y) = center(recycle.expect("bin of big.iso"));
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::DiskRecycle(1)))));
         // The list of pages doesn't fit at the usual height: the wheel moves it.
         let last_visible = |s: &Settings| {
@@ -5214,11 +5214,11 @@ mod tests {
             walk(&cfg, &view, &mut |el| seen |= matches!(el, El::NavItem { page: Page::Uninstall, .. }));
             seen
         };
-        assert!(!last_visible(&s), "a 680 de alto, Desinstalar queda abajo");
+        assert!(!last_visible(&s), "at a height of 680, Uninstall is below");
         s.cursor_x = 20.0;
         s.on_wheel(-10.0, &cfg);
         assert!(s.nav_scroll > 0.0);
-        assert!(last_visible(&s), "desplazada, se ve");
+        assert!(last_visible(&s), "scrolled, it is visible");
         // At any height, the list reaches the edge: no gaps.
         for scroll in 0..60 {
             s.nav_scroll = scroll as f32;
@@ -5241,7 +5241,7 @@ mod tests {
     #[test]
     #[ignore]
     fn photos_of_themes() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/fotos");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/photos");
         std::fs::create_dir_all(&dir).unwrap();
         let mut gfx = Gfx::new(96.0).unwrap();
         for theme in kyse_core::UiTheme::ALL {
@@ -5254,7 +5254,7 @@ mod tests {
             s.open_menu(Choice::UiTheme, &cfg);
             s.menu_alpha = 1.0;
             s.render(&mut gfx, &cfg, &Palette::with(&cfg.appearance));
-            s.surface.save(&dir.join(format!("tema-{theme:?}.bmp")));
+            s.surface.save(&dir.join(format!("theme-{theme:?}.bmp")));
         }
     }
 

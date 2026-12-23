@@ -39,26 +39,26 @@ impl Share {
     pub fn start(paths: &[PathBuf]) -> Result<(Self, QrView)> {
         let files: Vec<PathBuf> = paths.iter().filter(|p| p.is_file()).cloned().collect();
         if files.is_empty() {
-            bail!(t!("Elige archivos (las carpetas no se pueden pasar)"));
+            bail!(t!("Choose files (folders can't be sent)"));
         }
         let count = files.len();
         let first = files[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let title = if count == 1 { first } else { tf!("{count} archivos") };
-        Self::open(Content::Files(files), title, t!("Escanéalo con la cámara del móvil (misma wifi)"))
+        let title = if count == 1 { first } else { tf!("{count} files") };
+        Self::open(Content::Files(files), title, t!("Scan it with your phone's camera (same Wi-Fi)"))
     }
 
     /// Waits for files from the phone; `arrived` is called with each one, from
     /// another thread.
     pub fn receive(arrived: impl Fn(PathBuf) + Send + Sync + 'static) -> Result<(Self, QrView)> {
-        let folder = super::downloads::downloads_dir().context("No encontré la carpeta Descargas")?.join(t!("Del móvil"));
-        std::fs::create_dir_all(&folder).with_context(|| tf!("crear {}", folder.display()))?;
+        let folder = super::downloads::downloads_dir().context(t!("I can't find the Downloads folder"))?.join(t!("From phone"));
+        std::fs::create_dir_all(&folder).with_context(|| tf!("create {}", folder.display()))?;
         let content = Content::Inbox { folder, arrived: Box::new(arrived) };
-        Self::open(content, t!("Recibir del móvil").into(), t!("Escanéalo con la cámara del móvil (misma wifi) y elige qué enviar"))
+        Self::open(content, t!("Receive from phone").into(), t!("Scan it with your phone camera (same Wi-Fi) and choose what to send"))
     }
 
     fn open(content: Content, title: String, sub: &str) -> Result<(Self, QrView)> {
-        let ip = local_ip().context("No encuentro la red de casa")?;
-        let listener = TcpListener::bind(("0.0.0.0", 0)).context("No pude abrir el servidor")?;
+        let ip = local_ip().context(t!("I can't find your home network"))?;
+        let listener = TcpListener::bind(("0.0.0.0", 0)).context(t!("I couldn't start sharing"))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
         let token = token();
@@ -72,7 +72,7 @@ impl Share {
         let (stop2, last2) = (stop.clone(), last_use.clone());
         let content = Arc::new(content);
         std::thread::Builder::new().name("share-phone".into()).spawn(move || serve(listener, token, content, stop2, last2))?;
-        tracing::info!("compartiendo con el móvil en el puerto {port}");
+        tracing::info!("sharing with the phone on port {port}");
         let view = QrView { title, sub: sub.into(), url, size, modules };
         Ok((Self { stop, last_use }, view))
     }
@@ -126,7 +126,7 @@ fn serve(listener: TcpListener, token: String, content: Arc<Content>, stop: Arc<
                     keep_private(&stream);
                     let end = stream.try_clone();
                     if let Err(err) = handle(stream, &token, &content, &stop, &last) {
-                        tracing::debug!("pasar al móvil: {err:#}");
+                        tracing::debug!("send to phone: {err:#}");
                     }
                     // It says goodbye even if another program inherited the connection.
                     if let Ok(end) = end {
@@ -136,12 +136,12 @@ fn serve(listener: TcpListener, token: String, content: Arc<Content>, stop: Arc<
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(150)),
             Err(err) => {
-                tracing::warn!("pasar al móvil: {err}");
+                tracing::warn!("send to phone: {err}");
                 std::thread::sleep(Duration::from_millis(500));
             }
         }
     }
-    tracing::info!("se dejó de compartir con el móvil");
+    tracing::info!("stopped sharing with the phone");
 }
 
 /// Windows lets the programs Kyse opens (a script, for example) inherit the
@@ -167,7 +167,7 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
         // A browser sends about twenty; without a limit, the connection would never
         // end.
         if n == MAX_HEADERS {
-            bail!("demasiadas cabeceras");
+            bail!("too many headers");
         }
         let mut header = String::new();
         if reader.by_ref().take(8192).read_line(&mut header)? == 0 || header.trim().is_empty() {
@@ -205,7 +205,7 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
             let Content::Inbox { folder, arrived } = content else { return Ok(()) };
             let result = match length {
                 Some(length) => receive(&mut reader, folder, &name, length, stop, last_use),
-                None => Err(anyhow::anyhow!("sin tamaño")),
+                None => Err(anyhow::anyhow!("no size")),
             };
             let status = if result.is_ok() { "200 OK" } else { "500 Internal Server Error" };
             write!(out, "HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")?;
@@ -216,7 +216,7 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
             let file = &files[i];
             let mut f = std::fs::File::open(file)?;
             let len = f.metadata()?.len();
-            let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| t!("archivo").into());
+            let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| t!("file").into());
             let ascii: String = name.chars().map(|c| if c.is_ascii_graphic() && c != '"' && c != '\\' || c == ' ' { c } else { '_' }).collect();
             write!(
                 out,
@@ -239,7 +239,7 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
             }
         }
         Route::NotFound => {
-            let body = t!("No encontrado");
+            let body = t!("Not found");
             write!(out, "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())?;
         }
     }
@@ -299,7 +299,7 @@ fn safe_name(name: &str) -> String {
     let clean: String = last.chars().map(|c| if c.is_control() || "<>:\"|?*".contains(c) { '_' } else { c }).collect();
     let clean = clean.trim_matches([' ', '.']);
     if clean.is_empty() {
-        return t!("archivo").into();
+        return t!("file").into();
     }
     // Trimmed before the extension.
     let (stem, ext) = match clean.rsplit_once('.') {
@@ -324,12 +324,12 @@ fn receive(from: &mut impl Read, folder: &Path, name: &str, length: u64, stop: &
         let mut buf = vec![0u8; 256 * 1024];
         while left > 0 {
             if stop.load(Ordering::Relaxed) {
-                bail!("se dejó de compartir");
+                bail!("sharing was stopped");
             }
             let want = left.min(buf.len() as u64) as usize;
             let n = from.read(&mut buf[..want])?;
             if n == 0 {
-                bail!("se cortó");
+                bail!("it was cut off");
             }
             file.write_all(&buf[..n])?;
             left -= n as u64;
@@ -351,7 +351,7 @@ fn receive(from: &mut impl Read, folder: &Path, name: &str, length: u64, stop: &
                 return Ok(target);
             }
         }
-        bail!("demasiados con el mismo nombre")
+        bail!("too many with the same name")
     });
     if moved.is_err() {
         let _ = std::fs::remove_file(&part);
@@ -385,11 +385,11 @@ x.onload=()=>{{s.textContent=x.status===200?'{ok}':'{bad}';b.remove();done()}};x
 input.onchange=()=>{{[...input.files].forEach(send);input.value=''}};\
 </script></body></html>",
         lang = kyse_core::i18n::language().code(),
-        title = text(t!("Enviar al PC")),
-        sub = text(t!("Llegan a la carpeta Descargas del PC.")),
-        pick = text(t!("Elegir fotos o archivos")),
-        ok = text(t!("Enviado")),
-        bad = text(t!("No llegó")),
+        title = text(t!("Send to the PC")),
+        sub = text(t!("They arrive in the PC's Downloads folder.")),
+        pick = text(t!("Choose photos or files")),
+        ok = text(t!("Sent")),
+        bad = text(t!("It did not arrive")),
     )
 }
 
@@ -411,8 +411,8 @@ li a{{display:flex;justify-content:space-between;gap:12px;padding:16px;margin-bo
 li a:focus-visible{{outline:2px solid var(--accent)}}.n{{overflow-wrap:anywhere}}.s{{color:var(--sub);white-space:nowrap}}\
 </style></head><body><main><h1>{title}</h1><p>{text}</p><ul>{rows}</ul></main></body></html>",
         lang = kyse_core::i18n::language().code(),
-        title = t!("Archivos desde el PC"),
-        text = t!("Toca uno para descargarlo."),
+        title = t!("Files from the PC"),
+        text = t!("Tap one to download it."),
     )
 }
 
@@ -439,9 +439,9 @@ mod tests {
     fn routes_need_the_token() {
         assert_eq!(route("/abc/", "abc", 2), Route::Index);
         assert_eq!(route("/abc", "abc", 2), Route::Index);
-        assert_eq!(route("/abc/1/foto.jpg", "abc", 2), Route::File(1));
+        assert_eq!(route("/abc/1/photo.jpg", "abc", 2), Route::File(1));
         assert_eq!(route("/abc/2/x", "abc", 2), Route::NotFound);
-        assert_eq!(route("/otra/0/x", "abc", 2), Route::NotFound);
+        assert_eq!(route("/other/0/x", "abc", 2), Route::NotFound);
         assert_eq!(route("/", "abc", 2), Route::NotFound);
     }
 
@@ -461,13 +461,13 @@ mod tests {
 
     #[test]
     fn names_from_the_phone_are_harmless() {
-        assert_eq!(safe_name("foto 1.jpg"), "foto 1.jpg");
+        assert_eq!(safe_name("photo 1.jpg"), "photo 1.jpg");
         assert_eq!(safe_name("../../Windows/x.exe"), "x.exe");
         assert_eq!(safe_name("..\\..\\x"), "x");
         assert_eq!(safe_name("a:b?.txt"), "a_b_.txt");
         assert_eq!(safe_name("con.txt"), "_con.txt");
         assert_eq!(safe_name("LPT1"), "_LPT1");
-        assert_eq!(safe_name("..."), "archivo");
+        assert_eq!(safe_name("..."), "file");
         assert!(safe_name(&format!("{}.jpg", "ñ".repeat(400))).ends_with("ñ.jpg"));
         assert_eq!(unescape_url("a%C3%B1o%201%"), "año 1%");
     }
@@ -495,16 +495,16 @@ mod tests {
             reply
         };
         assert!(ask("GET /tok/ HTTP/1.1\r\n\r\n").contains("type=\"file\""));
-        for body in ["uno", "dos!"] {
-            let reply = ask(&format!("POST /tok/mi%20foto.jpg HTTP/1.1\r\nContent-Length: {}\r\n\r\n{body}", body.len()));
+        for body in ["one", "two!"] {
+            let reply = ask(&format!("POST /tok/my%20photo.jpg HTTP/1.1\r\nContent-Length: {}\r\n\r\n{body}", body.len()));
             assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
         }
-        assert_eq!(std::fs::read(dir.join("mi foto.jpg")).unwrap(), b"uno");
-        assert_eq!(std::fs::read(dir.join("mi foto (2).jpg")).unwrap(), b"dos!");
+        assert_eq!(std::fs::read(dir.join("my photo.jpg")).unwrap(), b"one");
+        assert_eq!(std::fs::read(dir.join("my photo (2).jpg")).unwrap(), b"two!");
         // Cut halfway, without a size or without the key: it leaves nothing.
         assert!(ask("POST /tok/x HTTP/1.1\r\nContent-Length: 9\r\n\r\nabc").starts_with("HTTP/1.1 500"));
         assert!(ask("POST /tok/x HTTP/1.1\r\n\r\nabc").starts_with("HTTP/1.1 500"));
-        assert!(ask("POST /mal/x HTTP/1.1\r\nContent-Length: 0\r\n\r\n").starts_with("HTTP/1.1 404"));
+        assert!(ask("POST /bad/x HTTP/1.1\r\nContent-Length: 0\r\n\r\n").starts_with("HTTP/1.1 404"));
         stop.store(true, Ordering::Relaxed);
         server.join().unwrap();
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
@@ -516,8 +516,8 @@ mod tests {
     fn serves_a_file_end_to_end() {
         let dir = std::env::temp_dir().join(format!("kyse-share-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("hola.txt");
-        std::fs::write(&file, b"contenido").unwrap();
+        let file = dir.join("hello.txt");
+        std::fs::write(&file, b"content").unwrap();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -533,11 +533,11 @@ mod tests {
             c.read_to_string(&mut body).unwrap();
             body
         };
-        assert!(get("/tok/").contains("hola.txt"));
-        let reply = get("/tok/0/hola.txt");
+        assert!(get("/tok/").contains("hello.txt"));
+        let reply = get("/tok/0/hello.txt");
         assert!(reply.starts_with("HTTP/1.1 200"));
-        assert!(reply.ends_with("contenido"));
-        assert!(get("/mal/0/hola.txt").starts_with("HTTP/1.1 404"));
+        assert!(reply.ends_with("content"));
+        assert!(get("/bad/0/hello.txt").starts_with("HTTP/1.1 404"));
         // Whoever keeps sending headers gets no answer.
         let mut c = TcpStream::connect(("127.0.0.1", port)).unwrap();
         write!(c, "GET /tok/ HTTP/1.1\r\n{}\r\n", "X: y\r\n".repeat(MAX_HEADERS + 1)).unwrap();

@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn finds_who_holds_an_open_file() {
-        let path = std::env::temp_dir().join(format!("kyse-bloqueo-{}.txt", std::process::id()));
+        let path = std::env::temp_dir().join(format!("kyse-lock-{}.txt", std::process::id()));
         let file = std::fs::File::create(&path).unwrap();
         // This very process has it open, and leaves itself out.
         let lockers = who_uses(std::slice::from_ref(&path)).unwrap();

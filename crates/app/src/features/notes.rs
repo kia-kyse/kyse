@@ -135,7 +135,7 @@ impl Notes {
                 return;
             }
             self.set_theme(dark);
-            let _ = SetWindowTextW(self.hwnd, &HSTRING::from(t!("Nota rápida")));
+            let _ = SetWindowTextW(self.hwnd, &HSTRING::from(t!("Quick note")));
             let _ = ShowWindow(self.hwnd, SW_SHOW);
             let _ = SetForegroundWindow(self.hwnd);
             let _ = SetFocus(self.edit);
@@ -199,7 +199,7 @@ fn read(path: &Path) -> Result<String> {
     match std::fs::read(path) {
         Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(err) => Err(err).with_context(|| format!("leer {}", path.display())),
+        Err(err) => Err(err).with_context(|| format!("read {}", path.display())),
     }
 }
 
@@ -217,7 +217,7 @@ fn save(edit: HWND) {
             Ok(()) => {
                 SendMessageW(edit, EM_SETMODIFY, WPARAM(0), LPARAM(0));
             }
-            Err(err) => tracing::warn!("no pude guardar la nota: {err}"),
+            Err(err) => tracing::warn!("couldn't save the note: {err}"),
         }
     }
 }
@@ -290,15 +290,15 @@ mod tests {
 
     #[test]
     fn a_note_is_never_emptied_by_accident() {
-        let dir = std::env::temp_dir().join(format!("kyse-nota-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kyse-note-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("notas.txt");
-        assert_eq!(read(&path).unwrap(), "", "aún no hay nota");
-        kyse_core::paths::write_atomic(&path, "comprar café").unwrap();
-        assert_eq!(read(&path).unwrap(), "comprar café");
+        assert_eq!(read(&path).unwrap(), "", "there is no note yet");
+        kyse_core::paths::write_atomic(&path, "buy café").unwrap();
+        assert_eq!(read(&path).unwrap(), "buy café");
         // Saved with another encoding: the accent is lost, not the note.
-        std::fs::write(&path, b"comprar caf\xe9").unwrap();
-        assert!(read(&path).unwrap().starts_with("comprar caf"));
+        std::fs::write(&path, b"buy caf\xe9").unwrap();
+        assert!(read(&path).unwrap().starts_with("buy caf"));
         // It can't be read (here, because it is a folder): that is an error, not an
         // empty note.
         assert!(read(&dir).is_err());

@@ -90,18 +90,18 @@ impl Calendar {
         self.fetching.store(true, Ordering::Relaxed);
         let (url, events, fetching, failed) = (self.url.clone(), self.events.clone(), self.fetching.clone(), self.failed.clone());
         std::thread::Builder::new()
-            .name("calendario".into())
+            .name("calendar".into())
             .spawn(move || {
                 let answer = kyse_ui::http::get(&url, Duration::from_secs(20));
                 failed.store(!matches!(answer, Ok((200, _))), Ordering::Relaxed);
                 match answer {
                     Ok((200, body)) => {
                         let parsed = parse(&String::from_utf8_lossy(&body), now_utc());
-                        tracing::info!("calendario: {} reuniones en los próximos días", parsed.len());
+                        tracing::info!("calendar: {} meetings in the next few days", parsed.len());
                         *events.lock().unwrap() = parsed;
                     }
-                    Ok((code, _)) => tracing::warn!("calendario: el servidor respondió {code}"),
-                    Err(err) => tracing::warn!("calendario: {err:#}"),
+                    Ok((code, _)) => tracing::warn!("calendar: the server answered {code}"),
+                    Err(err) => tracing::warn!("calendar: {err:#}"),
                 }
                 fetching.store(false, Ordering::Relaxed);
             })
@@ -135,9 +135,9 @@ impl Calendar {
         for e in events {
             let until = e.start - now;
             if lead > 0 && until > 60 && until <= lead && self.notified.insert((e.start, e.title.clone(), true)) {
-                out.push(tf!("{} en {} min", e.title, (until + 59) / 60));
+                out.push(tf!("{} in {} min", e.title, (until + 59) / 60));
             } else if (-60..=0).contains(&until) && self.notified.insert((e.start, e.title.clone(), false)) {
-                out.push(tf!("Empieza: {}", e.title));
+                out.push(tf!("Starts: {}", e.title));
             }
         }
         self.notified.retain(|(start, _, _)| *start > now - WINDOW_BEFORE);
@@ -365,15 +365,15 @@ pub fn utc_to_local(utc: i64) -> i64 {
 /// "Now · until 10:45", "Today 9:00–9:15", "Tomorrow 11:00", "Wed 16:30".
 pub fn when_label(e: &Event, now: i64) -> String {
     if e.start <= now {
-        return tf!("Ahora, hasta las {}", clock(e.end));
+        return tf!("Now, until {}", clock(e.end));
     }
     let day = |t: i64| utc_to_local(t).div_euclid(86_400);
     let range = format!("{}–{}", clock(e.start), clock(e.end));
     match day(e.start) - day(now) {
-        0 => tf!("Hoy {range}"),
-        1 => tf!("Mañana {range}"),
+        0 => tf!("Today {range}"),
+        1 => tf!("Tomorrow {range}"),
         _ => {
-            const DAYS: [&str; 7] = [n!("Lun"), n!("Mar"), n!("Mié"), n!("Jue"), n!("Vie"), n!("Sáb"), n!("Dom")];
+            const DAYS: [&str; 7] = [n!("Mon"), n!("Tue"), n!("Wed"), n!("Thu"), n!("Fri"), n!("Sat"), n!("Sun")];
             format!("{} {range}", kyse_core::i18n::tr(DAYS[weekday(day(e.start)) as usize]))
         }
     }
@@ -385,7 +385,7 @@ pub fn day_clock(utc: i64, now: i64) -> String {
     if day(utc) == day(now) {
         return clock(utc);
     }
-    const DAYS: [&str; 7] = [n!("Lun"), n!("Mar"), n!("Mié"), n!("Jue"), n!("Vie"), n!("Sáb"), n!("Dom")];
+    const DAYS: [&str; 7] = [n!("Mon"), n!("Tue"), n!("Wed"), n!("Thu"), n!("Fri"), n!("Sat"), n!("Sun")];
     format!("{} {}", kyse_core::i18n::tr(DAYS[weekday(day(utc)) as usize]), clock(utc))
 }
 
@@ -572,7 +572,7 @@ pub fn parse(ics: &str, now: i64) -> Vec<Event> {
             (None, Some(d)) => d,
             _ => 0,
         };
-        let title = if r.summary.is_empty() { t!("Reunión").to_string() } else { r.summary.clone() };
+        let title = if r.summary.is_empty() { t!("Meeting").to_string() } else { r.summary.clone() };
         let mut push = |s: i64| {
             if s + length >= from && s <= to && !r.exdates.contains(&s) && (r.recurrence_id.is_some() || !moved.contains(&(r.uid.clone(), s))) {
                 events.push(Event { title: title.clone(), start: s, end: s + length.max(60) });
@@ -707,47 +707,47 @@ mod tests {
             let (y, m, d) = civil_from_days(days);
             assert_eq!(days_from_civil(y, m, d), days);
         }
-        assert_eq!(weekday(days_from_civil(2026, 12, 21)), 0, "21/12/2026 es lunes");
+        assert_eq!(weekday(days_from_civil(2026, 12, 21)), 0, "21/12/2026 is a Monday");
         assert_eq!(parse_iso("2025-02-01T16:00:00Z"), Some(1_738_425_600));
         assert_eq!(parse_iso("2025-02-01T17:00:00.250+01:00"), Some(1_738_425_600));
         assert_eq!(parse_iso("2025-13-01T16:00:00Z"), None);
-        assert_eq!(parse_iso("mañana"), None);
+        assert_eq!(parse_iso("tomorrow"), None);
         assert_eq!(parse_duration("PT1H30M"), Some(5400));
     }
 
     #[test]
     fn reads_single_weekly_and_cancelled_events() {
         let now = utc(2026, 12, 21, 9, 0);
-        let ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Daily\\, equipo\r\nDTSTART:20261201T093000Z\r\nDTEND:20261201T094500Z\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\nEXDATE:20261223T093000Z\r\nBEGIN:VALARM\r\nSUMMARY:no\r\nEND:VALARM\r\nEND:VEVENT\r\n\
-BEGIN:VEVENT\r\nUID:b\r\nSUMMARY:Cancelada\r\nSTATUS:CANCELLED\r\nDTSTART:20261221T100000Z\r\nEND:VEVENT\r\n\
-BEGIN:VEVENT\r\nUID:c\r\nSUMMARY:Uno a\r\n  uno\r\nDTSTART:20261221T150000Z\r\nDURATION:PT30M\r\nEND:VEVENT\r\n\
+        let ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Daily\\, team\r\nDTSTART:20261201T093000Z\r\nDTEND:20261201T094500Z\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\nEXDATE:20261223T093000Z\r\nBEGIN:VALARM\r\nSUMMARY:no\r\nEND:VALARM\r\nEND:VEVENT\r\n\
+BEGIN:VEVENT\r\nUID:b\r\nSUMMARY:Canceled\r\nSTATUS:CANCELLED\r\nDTSTART:20261221T100000Z\r\nEND:VEVENT\r\n\
+BEGIN:VEVENT\r\nUID:c\r\nSUMMARY:One on\r\n  one\r\nDTSTART:20261221T150000Z\r\nDURATION:PT30M\r\nEND:VEVENT\r\n\
 BEGIN:VEVENT\r\nUID:d\r\nSUMMARY:Vacaciones\r\nDTSTART;VALUE=DATE:20261221\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
         let events = parse(ics, now);
         let titles: Vec<_> = events.iter().map(|e| (e.title.as_str(), e.start)).collect();
         assert_eq!(
             titles,
-            [("Daily, equipo", utc(2026, 12, 21, 9, 30)), ("Uno a uno", utc(2026, 12, 21, 15, 0))],
-            "el miércoles 23 está excluido, la cancelada y la de día completo no salen"
+            [("Daily, team", utc(2026, 12, 21, 9, 30)), ("One on one", utc(2026, 12, 21, 15, 0))],
+            "Wednesday 23 is excluded, the canceled and the all-day ones aren't shown"
         );
         assert_eq!(events[0].end - events[0].start, 15 * 60);
 
         let mut cal = Calendar::default();
         *cal.events.lock().unwrap() = events;
-        assert_eq!(cal.upcoming(now), Some(Upcoming::Soon { title: "Daily, equipo".into(), start: utc(2026, 12, 21, 9, 30), minutes: 30 }));
+        assert_eq!(cal.upcoming(now), Some(Upcoming::Soon { title: "Daily, team".into(), start: utc(2026, 12, 21, 9, 30), minutes: 30 }));
         assert!(matches!(cal.upcoming(utc(2026, 12, 21, 9, 35)), Some(Upcoming::Now { .. })));
-        assert_eq!(cal.reminders(utc(2026, 12, 21, 9, 26), 5), ["Daily, equipo en 4 min"]);
-        assert!(cal.reminders(utc(2026, 12, 21, 9, 27), 5).is_empty(), "una sola vez");
-        assert_eq!(cal.reminders(utc(2026, 12, 21, 9, 30), 5), ["Empieza: Daily, equipo"]);
+        assert_eq!(cal.reminders(utc(2026, 12, 21, 9, 26), 5), ["Daily, team in 4 min"]);
+        assert!(cal.reminders(utc(2026, 12, 21, 9, 27), 5).is_empty(), "only once");
+        assert_eq!(cal.reminders(utc(2026, 12, 21, 9, 30), 5), ["Starts: Daily, team"]);
     }
 
     #[test]
     fn monthly_rules_and_moved_instances() {
         let now = utc(2027, 1, 12, 8, 0);
-        let ics = "BEGIN:VEVENT\nUID:m\nSUMMARY:Revisión\nDTSTART:20261110T100000Z\nDTEND:20261110T110000Z\nRRULE:FREQ=MONTHLY;BYDAY=2TU\nEND:VEVENT\n\
-BEGIN:VEVENT\nUID:m\nSUMMARY:Revisión (movida)\nRECURRENCE-ID:20270112T100000Z\nDTSTART:20270112T120000Z\nDTEND:20270112T130000Z\nEND:VEVENT\n";
+        let ics = "BEGIN:VEVENT\nUID:m\nSUMMARY:Review\nDTSTART:20261110T100000Z\nDTEND:20261110T110000Z\nRRULE:FREQ=MONTHLY;BYDAY=2TU\nEND:VEVENT\n\
+BEGIN:VEVENT\nUID:m\nSUMMARY:Review (moved)\nRECURRENCE-ID:20270112T100000Z\nDTSTART:20270112T120000Z\nDTEND:20270112T130000Z\nEND:VEVENT\n";
         let events = parse(ics, now);
         assert_eq!(events.len(), 1, "{events:?}");
-        assert_eq!(events[0].title, "Revisión (movida)");
+        assert_eq!(events[0].title, "Review (moved)");
         assert_eq!(events[0].start, utc(2027, 1, 12, 12, 0));
     }
 
@@ -755,7 +755,7 @@ BEGIN:VEVENT\nUID:m\nSUMMARY:Revisión (movida)\nRECURRENCE-ID:20270112T100000Z\
     fn hours_from_another_zone_are_converted() {
         let zone = "BEGIN:VTIMEZONE\nTZID:America/New_York\nBEGIN:DAYLIGHT\nTZOFFSETFROM:-0500\nTZOFFSETTO:-0400\nDTSTART:19700308T020000\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\nEND:DAYLIGHT\n\
 BEGIN:STANDARD\nTZOFFSETFROM:-0400\nTZOFFSETTO:-0500\nDTSTART:19701101T020000\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\nEND:STANDARD\nEND:VTIMEZONE\n";
-        let ics = format!("{zone}BEGIN:VEVENT\nUID:z\nSUMMARY:Equipo\nDTSTART;TZID=America/New_York:20260601T100000\nDTEND;TZID=America/New_York:20260601T103000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR\nEND:VEVENT\n");
+        let ics = format!("{zone}BEGIN:VEVENT\nUID:z\nSUMMARY:Team\nDTSTART;TZID=America/New_York:20260601T100000\nDTEND;TZID=America/New_York:20260601T103000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR\nEND:VEVENT\n");
         // In July they are 4 hours behind UTC; in December, 5.
         let starts = |now: i64| parse(&ics, now).iter().map(|e| e.start).collect::<Vec<_>>();
         assert_eq!(starts(utc(2026, 7, 2, 9, 0)), [utc(2026, 7, 1, 14, 0), utc(2026, 7, 2, 14, 0), utc(2026, 7, 3, 14, 0)]);

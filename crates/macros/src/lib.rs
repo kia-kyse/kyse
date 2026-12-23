@@ -8,15 +8,15 @@ use proc_macro::{Delimiter, Group, TokenStream, TokenTree};
 pub fn tf(input: TokenStream) -> TokenStream {
     let mut parts = split(input);
     if parts.is_empty() {
-        return error("tf! necesita un texto");
+        return error("tf! needs a text");
     }
     let first = parts.remove(0);
     let Some(TokenTree::Literal(text)) = unwrap(first).into_iter().next() else {
-        return error("tf! necesita un texto literal");
+        return error("tf! needs a literal text");
     };
     let source = text.to_string();
     if !source.starts_with('"') {
-        return error("tf! necesita un texto literal");
+        return error("tf! needs a literal text");
     }
     let mut named: Vec<(String, String)> = Vec::new();
     let mut ordered: Vec<String> = Vec::new();
@@ -47,7 +47,7 @@ pub fn tf(input: TokenStream) -> TokenStream {
         let value = match name.parse::<usize>() {
             Ok(i) => match ordered.get(i) {
                 Some(v) => v.clone(),
-                None => return error("faltan valores para los huecos de tf!"),
+                None => return error("values are missing for the placeholders of tf!"),
             },
             // With a name: the one given, or the variable with that name.
             Err(_) => named.iter().find(|(n, _)| *n == name).map_or_else(|| name.clone(), |(_, v)| v.clone()),

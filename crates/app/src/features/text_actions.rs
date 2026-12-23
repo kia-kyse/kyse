@@ -205,38 +205,38 @@ pub fn describe(action: &TextAction, text: &str) -> (char, String, String) {
     use kyse_ui::glyph;
     let preview = preview(text);
     match action {
-        TextAction::OpenUrl(url) => (glyph::LINK, t!("Abrir el enlace").into(), url.clone()),
-        TextAction::OpenPath(p) => (glyph::FOLDER, t!("Mostrar en el Explorador").into(), p.clone()),
-        TextAction::Email(m) => (glyph::MAIL, t!("Escribir un correo").into(), m.clone()),
-        TextAction::Calc(r) => (glyph::CALCULATOR, format!("= {r}"), t!("Copiar el resultado").into()),
-        TextAction::Search => (glyph::SEARCH, t!("Buscar en la web").into(), preview),
-        TextAction::Translate => (glyph::TRANSLATE, t!("Traducir").into(), tf!("Al {}, con Google Traductor", language_name(&system_language()))),
-        TextAction::AskClaude => (glyph::EFFECTS, t!("Preguntar a Claude").into(), t!("Se abre claude.ai con el texto escrito").into()),
-        TextAction::Upper => (glyph::FONT, t!("MAYÚSCULAS").into(), t!("Cambia el texto seleccionado").into()),
-        TextAction::Lower => (glyph::FONT, t!("minúsculas").into(), t!("Cambia el texto seleccionado").into()),
-        TextAction::Title => (glyph::FONT, t!("Tipo Título").into(), t!("Cambia el texto seleccionado").into()),
-        TextAction::SingleLine => (glyph::FONT, t!("En una sola línea").into(), t!("Cambia el texto seleccionado").into()),
-        TextAction::CopyPlain => (glyph::COPY, t!("Copiar sin formato").into(), t!("Queda en el portapapeles").into()),
+        TextAction::OpenUrl(url) => (glyph::LINK, t!("Open the link").into(), url.clone()),
+        TextAction::OpenPath(p) => (glyph::FOLDER, t!("Show in File Explorer").into(), p.clone()),
+        TextAction::Email(m) => (glyph::MAIL, t!("Write an email").into(), m.clone()),
+        TextAction::Calc(r) => (glyph::CALCULATOR, format!("= {r}"), t!("Copy the result").into()),
+        TextAction::Search => (glyph::SEARCH, t!("Search the web").into(), preview),
+        TextAction::Translate => (glyph::TRANSLATE, t!("Translate").into(), tf!("To {}, with Google Translate", language_name(&system_language()))),
+        TextAction::AskClaude => (glyph::EFFECTS, t!("Ask Claude").into(), t!("Opens claude.ai with the text already typed").into()),
+        TextAction::Upper => (glyph::FONT, t!("UPPERCASE").into(), t!("Changes the selected text").into()),
+        TextAction::Lower => (glyph::FONT, t!("lowercase").into(), t!("Changes the selected text").into()),
+        TextAction::Title => (glyph::FONT, t!("Title Case").into(), t!("Changes the selected text").into()),
+        TextAction::SingleLine => (glyph::FONT, t!("On a single line").into(), t!("Changes the selected text").into()),
+        TextAction::CopyPlain => (glyph::COPY, t!("Copy without formatting").into(), t!("Stays in the clipboard").into()),
         TextAction::Count { words, chars } => {
-            let count = if *words == 1 { tf!("1 palabra, {chars} caracteres") } else { tf!("{words} palabras, {chars} caracteres") };
-            (glyph::INFO, count, t!("Del texto seleccionado").into())
+            let count = if *words == 1 { tf!("1 word, {chars} characters") } else { tf!("{words} words, {chars} characters") };
+            (glyph::INFO, count, t!("From the selected text").into())
         }
     }
 }
 
 fn language_name(code: &str) -> &'static str {
     match code {
-        "es" => t!("español"),
-        "en" => t!("inglés"),
-        "pt" => t!("portugués"),
-        "fr" => t!("francés"),
-        "de" => t!("alemán"),
-        "it" => t!("italiano"),
-        "ca" => t!("catalán"),
-        "ru" => t!("ruso"),
-        "zh" => t!("chino"),
-        "ja" => t!("japonés"),
-        _ => t!("idioma de Windows"),
+        "es" => t!("Spanish"),
+        "en" => t!("English"),
+        "pt" => t!("Portuguese"),
+        "fr" => t!("French"),
+        "de" => t!("German"),
+        "it" => t!("Italian"),
+        "ca" => t!("Catalan"),
+        "ru" => t!("Russian"),
+        "zh" => t!("Chinese"),
+        "ja" => t!("Japanese"),
+        _ => t!("the Windows language"),
     }
 }
 
@@ -271,7 +271,7 @@ pub fn run(action: &TextAction, text: &str) -> Option<String> {
         TextAction::Email(m) => open(&format!("mailto:{m}")),
         TextAction::Calc(r) => {
             set_clipboard(r);
-            return Some(tf!("{r} copiado"));
+            return Some(tf!("{r} copied"));
         }
         TextAction::Search => open(&format!("https://www.google.com/search?q={}", percent_encode(t))),
         TextAction::Translate => {
@@ -284,7 +284,7 @@ pub fn run(action: &TextAction, text: &str) -> Option<String> {
         TextAction::SingleLine => replace_selection(text.split_whitespace().collect::<Vec<_>>().join(" ")),
         TextAction::CopyPlain => {
             set_clipboard(text);
-            return Some(t!("Copiado sin formato").into());
+            return Some(t!("Copied without formatting").into());
         }
         TextAction::Count { .. } => {}
     }
@@ -293,7 +293,7 @@ pub fn run(action: &TextAction, text: &str) -> Option<String> {
 
 pub(crate) fn set_clipboard(text: &str) {
     if let Err(err) = arboard::Clipboard::new().and_then(|mut c| c.set_text(text.to_string())) {
-        tracing::warn!("no pude copiar: {err}");
+        tracing::warn!("couldn't copy: {err}");
     }
 }
 
@@ -326,10 +326,10 @@ mod tests {
 
     #[test]
     fn env_vars_expand_and_previews_are_short() {
-        std::env::set_var("KYSE_PRUEBA", "C:\\x");
-        assert_eq!(expand_env("%KYSE_PRUEBA%\\a"), "C:\\x\\a");
-        assert_eq!(expand_env("%NO_EXISTE_KYSE%\\a"), "%NO_EXISTE_KYSE%\\a");
-        assert_eq!(preview("hola\n  mundo"), "«hola mundo»");
+        std::env::set_var("KYSE_TEST", "C:\\x");
+        assert_eq!(expand_env("%KYSE_TEST%\\a"), "C:\\x\\a");
+        assert_eq!(expand_env("%NO_SUCH_KYSE%\\a"), "%NO_SUCH_KYSE%\\a");
+        assert_eq!(preview("hello\n  world"), "«hello world»");
         assert!(preview(&"a".repeat(100)).ends_with("…»"));
     }
 
@@ -338,11 +338,11 @@ mod tests {
         let owner = Owner::new().unwrap();
         clipboard_watch::quiet_for(2000);
         let before = save(&owner);
-        arboard::Clipboard::new().unwrap().set_text("kyse: prueba".to_string()).unwrap();
+        arboard::Clipboard::new().unwrap().set_text("kyse: test".to_string()).unwrap();
         let saved = save(&owner);
-        arboard::Clipboard::new().unwrap().set_text("otra cosa".to_string()).unwrap();
+        arboard::Clipboard::new().unwrap().set_text("something else".to_string()).unwrap();
         restore(&owner, &saved);
-        assert_eq!(arboard::Clipboard::new().unwrap().get_text().unwrap(), "kyse: prueba");
+        assert_eq!(arboard::Clipboard::new().unwrap().get_text().unwrap(), "kyse: test");
         // Leaves the clipboard of whoever runs the tests as it was.
         restore(&owner, &before);
     }

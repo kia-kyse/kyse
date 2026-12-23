@@ -256,15 +256,15 @@ mod tests {
             assert_eq!(logo.rgba(32, None).len(), 32 * 32 * 4);
         }
         let main = Logo::Main.rgba(128, None);
-        assert_eq!(at(&main, 128, 0.28, 0.5), [0xE4, 0x48, 0x49, 255], "mango rojo");
-        assert_eq!(at(&main, 128, 0.6, 0.4), [0x15, 0x14, 0x0F, 255], "hoja negra");
-        assert_eq!(at(&main, 128, 0.6, 0.7), [0xFD, 0xAD, 0x10, 255], "hoja amarilla");
-        assert_eq!(at(&main, 128, 0.05, 0.5), [0xFE, 0xF7, 0xE5, 255], "fondo crema");
-        assert_eq!(at(&main, 128, 0.2765, 0.7235), [0xFE, 0xF7, 0xE5, 255], "el remache deja ver el fondo");
-        assert_eq!(main[3], 0, "esquina redondeada");
+        assert_eq!(at(&main, 128, 0.28, 0.5), [0xE4, 0x48, 0x49, 255], "red handle");
+        assert_eq!(at(&main, 128, 0.6, 0.4), [0x15, 0x14, 0x0F, 255], "black blade");
+        assert_eq!(at(&main, 128, 0.6, 0.7), [0xFD, 0xAD, 0x10, 255], "yellow blade");
+        assert_eq!(at(&main, 128, 0.05, 0.5), [0xFE, 0xF7, 0xE5, 255], "cream background");
+        assert_eq!(at(&main, 128, 0.2765, 0.7235), [0xFE, 0xF7, 0xE5, 255], "the background shows through the rivet");
+        assert_eq!(main[3], 0, "rounded corner");
         let dark = Logo::Dark.rgba(128, None);
         assert_eq!(at(&dark, 128, 0.05, 0.5), [0x15, 0x14, 0x0F, 255]);
-        assert_eq!(at(&dark, 128, 0.6, 0.4), [0xFE, 0xF7, 0xE5, 255], "hoja crema");
+        assert_eq!(at(&dark, 128, 0.6, 0.4), [0xFE, 0xF7, 0xE5, 255], "cream blade");
     }
 
     #[test]
@@ -272,18 +272,18 @@ mod tests {
         for (logo, c) in [(Logo::White, 255), (Logo::Black, 0)] {
             let px = logo.rgba(160, None);
             assert_eq!(px[3], 0);
-            assert_eq!(at(&px, 160, 0.22, 0.4), [c, c, c, 255], "mango");
-            assert_eq!(at(&px, 160, 0.22, 0.72)[3], 0, "el remache es un hueco");
+            assert_eq!(at(&px, 160, 0.22, 0.4), [c, c, c, 255], "handle");
+            assert_eq!(at(&px, 160, 0.22, 0.72)[3], 0, "the rivet is a hole");
         }
         let paused = Logo::Paused.rgba(160, Some([10, 20, 30]));
-        assert_eq!(at(&paused, 160, 0.3, 0.4), [10, 20, 30, 255], "mango teñido");
-        assert_eq!(at(&paused, 160, 0.95, 0.1)[3], 0, "la hoja está guardada");
+        assert_eq!(at(&paused, 160, 0.3, 0.4), [10, 20, 30, 255], "tinted handle");
+        assert_eq!(at(&paused, 160, 0.95, 0.1)[3], 0, "the blade is folded away");
     }
 
     #[test]
     fn masked_strokes_are_hollow() {
         let px = render(r#"<svg width="10" height="10"><path d="M0 0H10V10H0Z" stroke="white" stroke-width="4"/></svg>"#, 10, None);
-        assert_eq!(at(&px, 10, 0.05, 0.5), [255, 255, 255, 255], "borde");
-        assert_eq!(at(&px, 10, 0.5, 0.5)[3], 0, "hueco por dentro");
+        assert_eq!(at(&px, 10, 0.05, 0.5), [255, 255, 255, 255], "edge");
+        assert_eq!(at(&px, 10, 0.5, 0.5)[3], 0, "hollow inside");
     }
 }

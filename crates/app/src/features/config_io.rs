@@ -20,7 +20,7 @@ pub fn filter(kinds: &[(&str, &str)]) -> String {
 }
 
 fn toml_filter(all: bool) -> String {
-    let kinds = [(t!("Configuración de Kyse"), "*.toml"), (t!("Todos los archivos"), "*.*")];
+    let kinds = [(t!("Kyse configuration"), "*.toml"), (t!("All files"), "*.*")];
     filter(if all { &kinds } else { &kinds[..1] })
 }
 
@@ -77,24 +77,24 @@ pub fn confirm(title: &str, text: &str, risky: bool) -> bool {
 
 /// Asks where to save and saves a copy. `Ok(None)` if canceled.
 pub fn export(cfg: &Config) -> Result<Option<String>> {
-    let name = format!("{APP_NAME}-ajustes-{}.toml", chrono_like_today());
-    let Some(path) = pick_save(t!("Exportar los ajustes"), &toml_filter(false), &name, "toml") else { return Ok(None) };
+    let name = format!("{APP_NAME}-settings-{}.toml", chrono_like_today());
+    let Some(path) = pick_save(t!("Export settings"), &toml_filter(false), &name, "toml") else { return Ok(None) };
     let text = cfg.to_toml()?;
-    std::fs::write(&path, text).with_context(|| tf!("escribir {path}"))?;
+    std::fs::write(&path, text).with_context(|| tf!("write {path}"))?;
     Ok(Some(path))
 }
 
 /// Asks for a file and reads it as configuration. `Ok(None)` if canceled.
 pub fn import() -> Result<Option<Config>> {
-    let Some(path) = pick_file(t!("Importar ajustes"), &toml_filter(true)) else { return Ok(None) };
-    let text = std::fs::read_to_string(&path).with_context(|| tf!("leer {path}"))?;
+    let Some(path) = pick_file(t!("Import settings"), &toml_filter(true)) else { return Ok(None) };
+    let text = std::fs::read_to_string(&path).with_context(|| tf!("read {path}"))?;
     Config::parse(&text).map(Some)
 }
 
 /// Asks before going back to the defaults.
 pub fn confirm_reset() -> bool {
-    let text = t!("Todos los ajustes vuelven a los de fábrica, atajos incluidos, y quedan solo las funciones de la lista «Esenciales». Antes puedes exportarlos para guardar una copia.\n\n¿Restablecer?");
-    confirm(&tf!("Restablecer {APP_NAME}"), text, true)
+    let text = t!("All settings go back to default, including shortcuts, and only the features in the “Essentials” list stay installed. You can export them first to keep a copy.\n\nReset?");
+    confirm(&tf!("Reset {APP_NAME}"), text, true)
 }
 
 fn from_wide(buf: &[u16]) -> String {

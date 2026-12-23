@@ -119,20 +119,20 @@ impl TaskbarLook {
         self.tries += 1;
         self.tried = Some(Instant::now());
         if self.tries > MAX_TRIES {
-            tracing::warn!("barra de tareas: la DLL no responde tras {MAX_TRIES} intentos");
+            tracing::warn!("taskbar: the DLL doesn't answer after {MAX_TRIES} attempts");
             return Some(Trouble::Failed);
         }
         match install_dll().and_then(|dll| Ok(Command::new(std::env::current_exe()?).arg(ARG).arg(explorer.to_string()).arg(dll).spawn()?)) {
             Ok(mut child) => {
                 std::thread::spawn(move || match child.wait() {
-                    Ok(status) if status.success() => tracing::info!("barra de tareas: DLL cargada en el Explorador"),
-                    Ok(status) => tracing::warn!("barra de tareas: no pude cargar la DLL ({status})"),
-                    Err(err) => tracing::warn!("barra de tareas: {err}"),
+                    Ok(status) if status.success() => tracing::info!("taskbar: DLL loaded in Explorer"),
+                    Ok(status) => tracing::warn!("taskbar: couldn't load the DLL ({status})"),
+                    Err(err) => tracing::warn!("taskbar: {err}"),
                 });
                 None
             }
             Err(err) => {
-                tracing::warn!("barra de tareas: {err:#}");
+                tracing::warn!("taskbar: {err:#}");
                 self.tries = MAX_TRIES + 1;
                 Some(Trouble::Failed)
             }
@@ -239,7 +239,7 @@ pub fn rival_running() -> bool {
 fn install_dll() -> anyhow::Result<PathBuf> {
     use anyhow::Context;
     let source = std::env::current_exe()?.with_file_name("kyse_taskbar.dll");
-    let bytes = std::fs::read(&source).with_context(|| format!("falta {}", source.display()))?;
+    let bytes = std::fs::read(&source).with_context(|| format!("{} is missing", source.display()))?;
     let mut hasher = std::hash::DefaultHasher::new();
     bytes.hash(&mut hasher);
     let dir = paths::data_dir().join("barra");
@@ -247,7 +247,7 @@ fn install_dll() -> anyhow::Result<PathBuf> {
     let name = format!("kyse_taskbar-{:016x}.dll", hasher.finish());
     let target = dir.join(&name);
     if !std::fs::read(&target).is_ok_and(|old| old == bytes) {
-        std::fs::write(&target, &bytes).context("copiar la DLL")?;
+        std::fs::write(&target, &bytes).context("copy the DLL")?;
     }
     // The ones from other versions, if nobody uses them any more.
     for old in std::fs::read_dir(&dir)?.flatten().filter(|e| e.file_name() != *name) {

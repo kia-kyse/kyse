@@ -168,23 +168,23 @@ impl When {
     /// "With headphones on".
     pub fn describe(&self) -> String {
         match self {
-            When::Headphones => t!("Con auriculares puestos").into(),
-            When::Output(name) => tf!("Con la salida de audio «{name}»"),
-            When::BatteryBelow(n) => tf!("Con la batería por debajo del {n} %"),
-            When::Plugged => t!("Con el cargador enchufado").into(),
-            When::Unplugged => t!("Sin el cargador").into(),
-            When::Fullscreen => t!("Con un juego o vídeo a pantalla completa").into(),
-            When::App(name) => tf!("Con {name} abierto"),
-            When::Time(a, b) => tf!("De {from} a {to}", from = format!("{:02}:{:02}", a / 60, a % 60), to = format!("{:02}:{:02}", b / 60, b % 60)),
-            When::Screens(1) => t!("Con una sola pantalla").into(),
-            When::Screens(n) => tf!("Con {n} pantallas"),
-            When::Network(name) => tf!("En la red «{name}»"),
-            When::Usb(None) => t!("Con una memoria USB conectada").into(),
-            When::Usb(Some(name)) => tf!("Con «{name}» conectado"),
-            When::Idle(1) => t!("Tras un minuto sin tocar el PC").into(),
-            When::Idle(n) => tf!("Tras {n} minutos sin tocar el PC"),
-            When::Back(1) => t!("Al volver tras un minuto fuera").into(),
-            When::Back(n) => tf!("Al volver tras {n} minutos fuera"),
+            When::Headphones => t!("With headphones on").into(),
+            When::Output(name) => tf!("With the audio output “{name}”"),
+            When::BatteryBelow(n) => tf!("With the battery below {n}%"),
+            When::Plugged => t!("With the charger plugged in").into(),
+            When::Unplugged => t!("Without the charger").into(),
+            When::Fullscreen => t!("With a full-screen game or video").into(),
+            When::App(name) => tf!("With {name} open"),
+            When::Time(a, b) => tf!("From {from} to {to}", from = format!("{:02}:{:02}", a / 60, a % 60), to = format!("{:02}:{:02}", b / 60, b % 60)),
+            When::Screens(1) => t!("With a single screen").into(),
+            When::Screens(n) => tf!("With {n} screens"),
+            When::Network(name) => tf!("On the “{name}” network"),
+            When::Usb(None) => t!("With a USB drive connected").into(),
+            When::Usb(Some(name)) => tf!("With “{name}” connected"),
+            When::Idle(1) => t!("After a minute without touching the PC").into(),
+            When::Idle(n) => tf!("After {n} minutes without touching the PC"),
+            When::Back(1) => t!("When you come back after a minute away").into(),
+            When::Back(n) => tf!("When you come back after {n} minutes away"),
         }
     }
 }
@@ -227,25 +227,25 @@ impl Do {
 
     pub fn describe(&self) -> String {
         match self {
-            Do::Focus => t!("modo concentración").into(),
-            Do::HideDock => t!("sin el Dock").into(),
-            Do::HideIsland => t!("sin la isla").into(),
-            Do::NormalBar => t!("barra de tareas normal").into(),
-            Do::MinimalEffects => t!("sin transparencias ni animaciones").into(),
-            Do::Mute => t!("sin sonido").into(),
-            Do::KeepAwake => t!("PC despierto").into(),
-            Do::Theme(true) => t!("modo claro").into(),
-            Do::Theme(false) => t!("modo oscuro").into(),
-            Do::Profile(name) => tf!("perfil «{name}»"),
-            Do::Open(what) => tf!("abrir {what}", what = open_name(what)),
-            Do::Notice(text) => tf!("avisar «{text}»"),
-            Do::Volume(v) => tf!("volumen al {v} %"),
-            Do::Brightness(v) => tf!("brillo al {v} %"),
-            Do::Contrast(v) => tf!("contraste al {v} %"),
-            Do::Input(code, None) => tf!("monitor a {}", input_name(*code)),
-            Do::Input(code, Some(name)) => tf!("monitor «{name}» a {input}", input = input_name(*code)),
-            Do::Function(id) => tf!("tu función «{id}»"),
-            Do::Windows(name) => tf!("ventanas como en «{name}»"),
+            Do::Focus => t!("focus mode").into(),
+            Do::HideDock => t!("no Dock").into(),
+            Do::HideIsland => t!("no island").into(),
+            Do::NormalBar => t!("normal taskbar").into(),
+            Do::MinimalEffects => t!("no transparency or animations").into(),
+            Do::Mute => t!("no sound").into(),
+            Do::KeepAwake => t!("PC awake").into(),
+            Do::Theme(true) => t!("light mode").into(),
+            Do::Theme(false) => t!("dark mode").into(),
+            Do::Profile(name) => tf!("“{name}” profile"),
+            Do::Open(what) => tf!("open {what}", what = open_name(what)),
+            Do::Notice(text) => tf!("say “{text}”"),
+            Do::Volume(v) => tf!("volume at {v}%"),
+            Do::Brightness(v) => tf!("brightness to {v}%"),
+            Do::Contrast(v) => tf!("contrast to {v}%"),
+            Do::Input(code, None) => tf!("monitor to {}", input_name(*code)),
+            Do::Input(code, Some(name)) => tf!("monitor “{name}” to {input}", input = input_name(*code)),
+            Do::Function(id) => tf!("your function “{id}”"),
+            Do::Windows(name) => tf!("windows as in “{name}”"),
         }
     }
 }
@@ -286,7 +286,7 @@ pub fn input_code(text: &str) -> Option<u8> {
 pub fn input_name(code: u8) -> String {
     match INPUTS.iter().find(|(c, ..)| *c == code) {
         Some((_, _, name)) => name.to_string(),
-        None => tf!("Entrada {code}"),
+        None => tf!("Input {code}"),
     }
 }
 
@@ -455,6 +455,6 @@ mod tests {
     #[test]
     fn describes_rules() {
         let (w, d) = parse_rule("auriculares", &["abrir:spotify:".into(), "concentracion".into()]).unwrap();
-        assert_eq!(describe_rule(&w, &d), "Con auriculares puestos: abrir spotify, modo concentración");
+        assert_eq!(describe_rule(&w, &d), "With headphones on: open spotify, focus mode");
     }
 }

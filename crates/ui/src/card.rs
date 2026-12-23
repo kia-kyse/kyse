@@ -209,11 +209,11 @@ impl Card {
             return;
         }
         if let Err(err) = gfx.frame_zoomed(&self.surface, self.zoom, |p| self.draw(p, pal)) {
-            tracing::warn!("no pude dibujar la tarjeta: {err:#}");
+            tracing::warn!("couldn't draw the card: {err:#}");
             return;
         }
         if let Err(err) = self.surface.present(self.hwnd, self.pos, self.alpha) {
-            tracing::warn!("UpdateLayeredWindow (tarjeta) falló: {err:#}");
+            tracing::warn!("UpdateLayeredWindow (card) failed: {err:#}");
             return;
         }
         if !self.window_visible {
@@ -283,14 +283,14 @@ impl Card {
         let fill = if self.hover_button { pal.hover } else { pal.control };
         p.fill_round_rect(b, size::RADIUS_CONTROL, fill, 1.0);
         p.stroke_round_rect(b, size::RADIUS_CONTROL, pal.stroke, 1.0, 1.0);
-        p.text(t!("Dejar de compartir"), Font::Label, b, Align::Center, pal.text, 1.0);
+        p.text(t!("Stop sharing"), Font::Label, b, Align::Center, pal.text, 1.0);
     }
 
     fn draw_sheet(&self, p: &Painter, pal: &Palette, view: &SheetView) {
         let c = self.card();
         let (l, r) = (c.left + PAD, c.right - PAD);
-        p.text(&tf!("Atajos de {}", view.app), Font::Title, rect(l, c.top + 18.0, r, c.top + 46.0), Align::Left, pal.text, 1.0);
-        p.text(t!("Suelta Ctrl para cerrar"), Font::Caption, rect(l, c.top + 18.0, r, c.top + 46.0), Align::Right, pal.text_tertiary, 1.0);
+        p.text(&tf!("Shortcuts for {}", view.app), Font::Title, rect(l, c.top + 18.0, r, c.top + 46.0), Align::Left, pal.text, 1.0);
+        p.text(t!("Release Ctrl to close"), Font::Caption, rect(l, c.top + 18.0, r, c.top + 46.0), Align::Right, pal.text_tertiary, 1.0);
         p.fill_round_rect(rect(c.left, c.top + SHEET_HEAD - 8.0, c.right, c.top + SHEET_HEAD - 7.0), 0.0, pal.divider, 1.0);
         for (ci, column) in sheet_columns(&view.groups).iter().enumerate() {
             let x = l + ci as f32 * (SHEET_COL + 24.0);

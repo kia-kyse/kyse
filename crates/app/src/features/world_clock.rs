@@ -48,7 +48,7 @@ mod tests {
         assert_eq!(off("Tokyo Standard Time", winter), 540);
         assert_eq!(off("India Standard Time", winter), 330);
         assert_eq!(when("Tokyo Standard Time", 9 * 60, winter), Some(1_797_897_600));
-        assert!(there("Nada", winter).is_none());
+        assert!(there("Nothing", winter).is_none());
     }
 
     #[test]

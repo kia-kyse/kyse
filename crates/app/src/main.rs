@@ -79,7 +79,7 @@ fn main() -> Result<()> {
     // It used to be called Boris: its folders become Kyse's.
     paths::migrate_legacy();
     init_logging();
-    tracing::info!("{APP_NAME} {APP_VERSION} iniciando");
+    tracing::info!("{APP_NAME} {APP_VERSION} starting");
     // COM for audio (microphone, outputs) on this thread.
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -94,7 +94,7 @@ fn main() -> Result<()> {
     setup::refresh_entry();
     let mut app = App::new(Config::load())?;
     if let Some(version) = updated {
-        app.notify(glyph::SPARKLE, tf!("Kyse se actualizó a la versión {version}"));
+        app.notify(glyph::SPARKLE, tf!("Kyse was updated to version {version}"));
     }
     if !app.cfg.welcomed {
         if let Some(ui) = &app.ui {
@@ -104,7 +104,7 @@ fn main() -> Result<()> {
     app.run();
 
     keep_awake::apply(false, false);
-    tracing::info!("{APP_NAME} cerrado");
+    tracing::info!("{APP_NAME} closed");
     Ok(())
 }
 
@@ -119,7 +119,7 @@ fn init_logging() {
         Ok(file) => tracing_subscriber::fmt().with_max_level(level).with_writer(Mutex::new(file)).init(),
         Err(_) => tracing_subscriber::fmt().with_max_level(level).init(),
     }
-    std::panic::set_hook(Box::new(|info| tracing::error!("pánico: {info}")));
+    std::panic::set_hook(Box::new(|info| tracing::error!("panic: {info}")));
 }
 
 /// A custom function halfway through its questions.
@@ -194,25 +194,25 @@ struct Items {
 /// The tray menu, with only the installed features.
 fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
     let mut checks = vec![
-        check!(cfg, t!("Mantener despierto"), keep_awake.enabled),
-        check!(cfg, t!("…y la pantalla encendida"), keep_awake.keep_display_on),
-        Check { label: Some(|c| hotkey_label(t!("Pegar como texto plano"), &c.paste_plain.hotkey)), ..check!(cfg, "", paste_plain.enabled) },
-        Check { label: Some(|c| hotkey_label(t!("Transformar texto"), &c.text_tools.upper)), ..check!(cfg, "", text_tools.enabled) },
-        Check { label: Some(|c| hotkey_label(t!("Cerrar la app activa"), &c.quit_app.hotkey)), ..check!(cfg, "", quit_app.enabled) },
-        Check { label: Some(|c| hotkey_label(t!("Fijar ventana encima"), &c.pin_window.hotkey)), ..check!(cfg, "", pin_window.enabled) },
-        check!(cfg, t!("Mostrar la isla"), island.enabled),
-        check!(cfg, t!("Mostrar lo que suena"), island.show_media),
-        check!(cfg, t!("Mostrar el volumen al cambiarlo"), island.show_volume),
-        check!(cfg, t!("Rueda sobre la isla: volumen (Ctrl: brillo)"), island.scroll_volume),
-        check!(cfg, t!("Avisar de Bloq Mayús y Bloq Num"), island.show_lock_keys),
-        check!(cfg, t!("Micrófono y cámara en uso"), island.show_privacy),
-        check!(cfg, t!("Auriculares Bluetooth"), island.show_devices),
-        check!(cfg, t!("Estante de archivos"), island.shelf),
-        check!(cfg, t!("Ocultar cuando no hay nada"), island.hide_when_idle),
-        check!(cfg, t!("Ocultar en pantalla completa"), island.hide_in_fullscreen),
-        check!(cfg, t!("Esquinas activas"), hot_corners.enabled),
-        check!(cfg, t!("Modo oscuro automático"), auto_theme.enabled),
-        check!(cfg, t!("Iniciar con Windows"), start_with_windows),
+        check!(cfg, t!("Keep awake"), keep_awake.enabled),
+        check!(cfg, t!("…and the screen on"), keep_awake.keep_display_on),
+        Check { label: Some(|c| hotkey_label(t!("Paste as plain text"), &c.paste_plain.hotkey)), ..check!(cfg, "", paste_plain.enabled) },
+        Check { label: Some(|c| hotkey_label(t!("Transform text"), &c.text_tools.upper)), ..check!(cfg, "", text_tools.enabled) },
+        Check { label: Some(|c| hotkey_label(t!("Close the active app"), &c.quit_app.hotkey)), ..check!(cfg, "", quit_app.enabled) },
+        Check { label: Some(|c| hotkey_label(t!("Pin window on top"), &c.pin_window.hotkey)), ..check!(cfg, "", pin_window.enabled) },
+        check!(cfg, t!("Show the island"), island.enabled),
+        check!(cfg, t!("Show what's playing"), island.show_media),
+        check!(cfg, t!("Show the volume when it changes"), island.show_volume),
+        check!(cfg, t!("Scroll over the island: volume (Ctrl: brightness)"), island.scroll_volume),
+        check!(cfg, t!("Caps Lock and Num Lock alerts"), island.show_lock_keys),
+        check!(cfg, t!("Microphone and camera in use"), island.show_privacy),
+        check!(cfg, t!("Bluetooth headphones"), island.show_devices),
+        check!(cfg, t!("File shelf"), island.shelf),
+        check!(cfg, t!("Hide when there's nothing"), island.hide_when_idle),
+        check!(cfg, t!("Hide in full screen"), island.hide_in_fullscreen),
+        check!(cfg, t!("Hot corners"), hot_corners.enabled),
+        check!(cfg, t!("Automatic dark mode"), auto_theme.enabled),
+        check!(cfg, t!("Start with Windows"), start_with_windows),
     ];
     for check in &mut checks {
         if let Some(label) = check.label {
@@ -229,33 +229,33 @@ fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
             .iter()
             .map(|&p| (p, CheckMenuItem::new(p.label(), true, cfg.island.position == p, None)))
             .collect(),
-        profiles: std::iter::once((None, t!("Ninguno")))
+        profiles: std::iter::once((None, t!("None|profile")))
             .chain(cfg.profiles.list.iter().enumerate().map(|(i, p)| (Some(i), p.name.as_str())))
             .map(|(i, name)| (i, CheckMenuItem::new(name, true, false, None)))
             .collect(),
-        settings: MenuItem::new(t!("Ajustes…"), true, None),
-        pause: MenuItem::new(tf!("Pausar {APP_NAME}"), true, None),
-        unpin_all: MenuItem::new(t!("Soltar ventanas fijadas"), false, None),
-        copy_text: MenuItem::new(t!("Copiar texto de la pantalla"), true, None),
-        color_picker: MenuItem::new(t!("Selector de color"), true, None),
-        screen_ruler: MenuItem::new(t!("Regla de pantalla"), true, None),
-        crop_lock: MenuItem::new(t!("Recortar y fijar ventana"), true, None),
-        cleaning: MenuItem::new(t!("Modo limpieza"), true, None),
-        open_config: MenuItem::new(t!("Editar configuración…"), true, None),
-        reload: MenuItem::new(t!("Recargar configuración"), true, None),
-        quit: MenuItem::new(t!("Salir"), true, None),
+        settings: MenuItem::new(t!("Settings…"), true, None),
+        pause: MenuItem::new(tf!("Pause {APP_NAME}"), true, None),
+        unpin_all: MenuItem::new(t!("Unpin windows"), false, None),
+        copy_text: MenuItem::new(t!("Copy text from the screen"), true, None),
+        color_picker: MenuItem::new(t!("Color picker"), true, None),
+        screen_ruler: MenuItem::new(t!("Screen ruler"), true, None),
+        crop_lock: MenuItem::new(t!("Crop and pin window"), true, None),
+        cleaning: MenuItem::new(t!("Cleaning mode"), true, None),
+        open_config: MenuItem::new(t!("Edit configuration…"), true, None),
+        reload: MenuItem::new(t!("Reload configuration"), true, None),
+        quit: MenuItem::new(t!("Exit"), true, None),
     };
 
     let c = |i: usize| &items.checks[i].item;
-    let duration_menu = Submenu::new(t!("Duración"), true);
+    let duration_menu = Submenu::new(t!("Duration"), true);
     for (_, item) in &items.durations {
         duration_menu.append(item)?;
     }
-    let position_menu = Submenu::new(t!("Posición"), true);
+    let position_menu = Submenu::new(t!("Position"), true);
     for (_, item) in &items.island_positions {
         position_menu.append(item)?;
     }
-    let profile_menu = Submenu::new(t!("Perfil"), true);
+    let profile_menu = Submenu::new(t!("Profile"), true);
     for (_, item) in &items.profiles {
         profile_menu.append(item)?;
     }
@@ -291,10 +291,10 @@ fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
         (has(Module::CropLock), &items.crop_lock),
         (has(Module::Cleaning), &items.cleaning),
     ]);
-    let shortcuts_menu = Submenu::with_items(t!("Atajos de teclado"), true, &shortcuts)?;
+    let shortcuts_menu = Submenu::with_items(t!("Keyboard shortcuts"), true, &shortcuts)?;
     let island_menu = Submenu::with_items("Dynamic Island", true, &island)?;
-    let desktop_menu = Submenu::with_items(t!("Escritorio"), true, &desktop)?;
-    let tools_menu = Submenu::with_items(t!("Herramientas"), true, &tools)?;
+    let desktop_menu = Submenu::with_items(t!("Desktop"), true, &desktop)?;
+    let tools_menu = Submenu::with_items(t!("Tools"), true, &tools)?;
     let title = MenuItem::new(format!("{APP_NAME} {APP_VERSION}"), false, None);
     let (sep1, sep2, sep3, sep4) =
         (PredefinedMenuItem::separator(), PredefinedMenuItem::separator(), PredefinedMenuItem::separator(), PredefinedMenuItem::separator());
@@ -612,12 +612,12 @@ impl App {
             .with_tooltip(APP_NAME)
             .with_icon(icon::tray_icon(tray_light, false))
             .build()
-            .context("crear icono de bandeja")?;
+            .context("create the tray icon")?;
 
         let ui = match Ui::new(&cfg) {
             Ok(ui) => Some(ui),
             Err(err) => {
-                tracing::error!("no pude crear la interfaz flotante: {err:#}");
+                tracing::error!("couldn't create the floating interface: {err:#}");
                 None
             }
         };
@@ -646,7 +646,7 @@ impl App {
             items,
             tray,
             tray_look: (tray_light, false),
-            hotkeys: GlobalHotKeyManager::new().context("gestor de atajos")?,
+            hotkeys: GlobalHotKeyManager::new().context("hotkey manager")?,
             bindings: Vec::new(),
             hotkeys_paused: false,
             hotkey_conflicts: Vec::new(),
@@ -735,10 +735,10 @@ impl App {
         if app.cfg.start_with_windows {
             // Rewrites the path in case the executable moved.
             if let Err(err) = autostart::apply(true) {
-                tracing::warn!("autoarranque: {err:#}");
+                tracing::warn!("autostart: {err:#}");
             }
         }
-        app.notify(glyph::CHECK, tf!("{APP_NAME} está listo"));
+        app.notify(glyph::CHECK, tf!("{APP_NAME} is ready"));
         if let Some(ui) = &app.ui {
             ui.set_claude_limits(features::claude_limits::connected());
         }
@@ -795,7 +795,7 @@ impl App {
             }
         }
         while let Ok(name) = self.downloads_rx.try_recv() {
-            self.notify(glyph::DOWNLOAD, tf!("Descargado: {name}"));
+            self.notify(glyph::DOWNLOAD, tf!("Downloaded: {name}"));
         }
         if self.maint.poll() {
             self.push_maint();
@@ -805,7 +805,7 @@ impl App {
             match outcome {
                 Outcome::Notice(text) => self.notify(glyph::PUZZLE, text),
                 Outcome::Failed(text) => {
-                    tracing::warn!("función propia: {text}");
+                    tracing::warn!("custom function: {text}");
                     self.notify(glyph::WARNING, text);
                 }
                 Outcome::Quiet => {}
@@ -821,7 +821,7 @@ impl App {
             self.on_battery(levels);
         }
         if self.clipboard.as_ref().is_some_and(ClipboardWatch::take_cleaned) {
-            self.notify(glyph::LINK, t!("Enlace copiado sin rastreo"));
+            self.notify(glyph::LINK, t!("Link copied without tracking"));
         }
         while let Ok(event) = self.hook_events.try_recv() {
             self.on_hook(event);
@@ -850,32 +850,32 @@ impl App {
                 UiEvent::OpenConfigFile => self.open_config_file(),
                 UiEvent::OpenLogFile => {
                     if !platform::open_text(&paths::log_file()) {
-                        self.notify(glyph::WARNING, t!("No pude abrir el registro"));
+                        self.notify(glyph::WARNING, t!("Couldn't open the log"));
                     }
                 }
                 UiEvent::OpenLink(url) => {
                     if !platform::open(url, None) {
-                        self.notify(glyph::WARNING, tf!("No pude abrir {}", url));
+                        self.notify(glyph::WARNING, tf!("Couldn't open {}", url));
                     }
                 }
                 UiEvent::Unpin(id) => self.unpin(id),
                 UiEvent::ExportConfig => match features::config_io::export(&self.cfg) {
-                    Ok(Some(_)) => self.notify(glyph::SAVE, t!("Ajustes exportados")),
+                    Ok(Some(_)) => self.notify(glyph::SAVE, t!("Settings exported")),
                     Ok(None) => {}
                     Err(err) => {
-                        tracing::warn!("exportar: {err:#}");
-                        self.notify(glyph::WARNING, t!("No pude exportar los ajustes"));
+                        tracing::warn!("export: {err:#}");
+                        self.notify(glyph::WARNING, t!("Couldn't export the settings"));
                     }
                 },
                 UiEvent::ImportConfig => match features::config_io::import() {
                     Ok(Some(cfg)) => {
                         self.update_config(cfg);
-                        self.notify(glyph::FOLDER, t!("Ajustes importados"));
+                        self.notify(glyph::FOLDER, t!("Settings imported"));
                     }
                     Ok(None) => {}
                     Err(err) => {
-                        tracing::warn!("importar: {err:#}");
-                        self.notify(glyph::WARNING, t!("Ese archivo no es una configuración de Kyse"));
+                        tracing::warn!("import: {err:#}");
+                        self.notify(glyph::WARNING, t!("That file isn't a Kyse configuration"));
                     }
                 },
                 UiEvent::ResetConfig => {
@@ -884,12 +884,12 @@ impl App {
                         let mut cfg = Config { language: self.cfg.language, welcomed: true, ..Config::default() };
                         cfg.use_preset(kyse_core::modules::Preset::Essentials);
                         self.update_config(cfg);
-                        self.notify(glyph::REFRESH, t!("Ajustes de fábrica"));
+                        self.notify(glyph::REFRESH, t!("Default settings"));
                     }
                 }
                 UiEvent::OpenDataFolder => {
                     if !platform::open(&paths::config_dir().display().to_string(), None) {
-                        self.notify(glyph::WARNING, t!("No pude abrir la carpeta"));
+                        self.notify(glyph::WARNING, t!("Couldn't open the folder"));
                     }
                 }
                 UiEvent::Quick(action) => self.quick(action),
@@ -904,10 +904,10 @@ impl App {
                 UiEvent::WatchPick => self.pick(Mode::Watch),
                 UiEvent::RestoreWindows => {
                     let text = match self.layouts.restore_now() {
-                        None => t!("Aún no hay nada que recolocar con estas pantallas").to_string(),
-                        Some(0) => t!("Las ventanas ya estaban en su sitio").to_string(),
-                        Some(1) => t!("1 ventana recolocada").to_string(),
-                        Some(n) => tf!("{n} ventanas recolocadas"),
+                        None => t!("There's nothing to rearrange with these screens yet").to_string(),
+                        Some(0) => t!("The windows were already in place").to_string(),
+                        Some(1) => t!("1 window rearranged").to_string(),
+                        Some(n) => tf!("{n} windows rearranged"),
                     };
                     self.notify(glyph::MONITOR, text);
                 }
@@ -938,7 +938,7 @@ impl App {
                     if (id as usize) < self.named_layouts.len() {
                         let gone = self.named_layouts.remove(id as usize);
                         features::window_layout::save_named(&self.named_layouts);
-                        self.notify(glyph::DELETE, tf!("«{}» borrada", gone.name));
+                        self.notify(glyph::DELETE, tf!("“{}” deleted", gone.name));
                     }
                     if let Some(ui) = &self.ui {
                         ui.update_picker(PickerKind::Layouts, self.layout_items());
@@ -946,7 +946,7 @@ impl App {
                 }
                 UiEvent::PickerSecondary(PickerKind::Reminders, id, Secondary::Delete) => {
                     if let Some(gone) = self.reminders.remove(id as usize) {
-                        self.notify(glyph::DELETE, tf!("«{}» borrado", gone.text));
+                        self.notify(glyph::DELETE, tf!("“{}” deleted|reminder", gone.text));
                     }
                     if let Some(ui) = &self.ui {
                         ui.update_picker(PickerKind::Reminders, self.reminders.rows(calendar::now_utc()));
@@ -955,7 +955,7 @@ impl App {
                 UiEvent::PickerSecondary(..) => {}
                 UiEvent::PickerCreated(PickerKind::Reminders, text) => match kyse_core::reminders::parse(&text) {
                     Some((when, what)) => self.add_reminder(when, &what),
-                    None => self.notify(glyph::INFO, t!("Escribe cuándo y qué: en 20 min sacar la pizza")),
+                    None => self.notify(glyph::INFO, t!("Type when and what: in 20 min take the pizza out")),
                 },
                 UiEvent::Snooze(text) => self.snooze(&text),
                 UiEvent::PickerCreated(PickerKind::Layouts, name) => self.save_layout(&name),
@@ -994,7 +994,7 @@ impl App {
                 UiEvent::CopyCode(code) => self.copy_code(code),
                 UiEvent::StopSharing => {
                     if self.share.take().is_some() {
-                        self.notify(glyph::PHONE, t!("Ya no se comparte con el móvil"));
+                        self.notify(glyph::PHONE, t!("No longer shared with your phone"));
                     }
                 }
                 UiEvent::ShareFiles(paths) => self.share_files(paths),
@@ -1080,14 +1080,14 @@ impl App {
                 }
                 // With Settings in front it is already visible: alerts are for the daily check.
                 if !by_hand {
-                    self.notify(glyph::DOWNLOAD, tf!("Hay una versión nueva de Kyse, la {version}: está en Ajustes › Acerca de"));
+                    self.notify(glyph::DOWNLOAD, tf!("There is a new version of Kyse, {version}: see Settings › About"));
                 }
                 self.set_update(S::Available(version));
             }
             Ok(None) if by_hand => self.set_update(S::UpToDate),
             Ok(None) => {}
             Err(err) => {
-                tracing::info!("no pude preguntar por versiones nuevas: {err:#}");
+                tracing::info!("couldn't check for new versions: {err:#}");
                 if by_hand {
                     self.set_update(S::Offline);
                 }
@@ -1119,16 +1119,16 @@ impl App {
     fn on_updated(&mut self, version: String, done: anyhow::Result<()>) {
         match done {
             Ok(()) => {
-                tracing::info!("instalada la versión {version}");
+                tracing::info!("version {version} installed");
                 self.set_update(kyse_ui::UpdateState::Ready(version.clone()));
                 if self.update_by_hand {
                     self.reopen_updated(&version);
                 } else {
-                    self.notify(glyph::DOWNLOAD, tf!("Kyse {version} está instalada: se usará la próxima vez que se abra"));
+                    self.notify(glyph::DOWNLOAD, tf!("Kyse {version} is installed: it will be used next time it opens"));
                 }
             }
             Err(err) => {
-                tracing::warn!("no pude instalar la versión {version}: {err:#}");
+                tracing::warn!("couldn't install version {version}: {err:#}");
                 self.set_update(kyse_ui::UpdateState::Failed(version));
             }
         }
@@ -1138,7 +1138,7 @@ impl App {
         match features::self_update::reopen(version) {
             Ok(()) => unsafe { PostQuitMessage(0) },
             Err(err) => {
-                tracing::warn!("no pude abrir la versión nueva: {err:#}");
+                tracing::warn!("couldn't open the new version: {err:#}");
                 self.set_update(kyse_ui::UpdateState::Failed(version.to_string()));
             }
         }
@@ -1153,7 +1153,7 @@ impl App {
             K::Open => {
                 let target = features::text_actions::expand_env(&self.cfg.input.copilot_open);
                 if !platform::open(&target, None) {
-                    self.notify(glyph::WARNING, tf!("No pude abrir {}", self.cfg.input.copilot_open_name));
+                    self.notify(glyph::WARNING, tf!("Couldn't open {}", self.cfg.input.copilot_open_name));
                 }
             }
             K::CopyText => self.run_binding(Binding::CopyText, false),
@@ -1182,7 +1182,7 @@ impl App {
     fn set_copilot_app(&mut self, target: String, name: String) {
         let mut cfg = self.cfg.clone();
         cfg.input.copilot_key = kyse_core::CopilotKey::Open;
-        self.notify_app([IconSource::File(target.clone())], glyph::CHECK, tf!("La tecla Copilot abre {name}"));
+        self.notify_app([IconSource::File(target.clone())], glyph::CHECK, tf!("The Copilot key opens {name}"));
         cfg.input.copilot_open = target;
         cfg.input.copilot_open_name = name;
         self.update_config(cfg);
@@ -1192,10 +1192,10 @@ impl App {
         match event {
             HookEvent::LockKey { caps, on } => {
                 let text = match (caps, on) {
-                    (true, true) => t!("Mayúsculas activadas"),
-                    (true, false) => t!("Mayúsculas desactivadas"),
-                    (false, true) => t!("Bloq Num activado"),
-                    (false, false) => t!("Bloq Num desactivado"),
+                    (true, true) => t!("Caps Lock on"),
+                    (true, false) => t!("Caps Lock off"),
+                    (false, true) => t!("Num Lock on"),
+                    (false, false) => t!("Num Lock off"),
                 };
                 self.notify(glyph::KEYBOARD, text);
             }
@@ -1254,7 +1254,7 @@ impl App {
         }
         if self.cfg.installed(Module::RestoreWindows) && !self.paused {
             if let Some(n) = self.layouts.tick(self.cfg.zones.restore_windows) {
-                let text = if n == 1 { t!("1 ventana vuelve a su sitio").to_string() } else { tf!("{n} ventanas vuelven a su sitio") };
+                let text = if n == 1 { t!("1 window back in place").to_string() } else { tf!("{n} windows back in place") };
                 self.notify(glyph::MONITOR, text);
             }
         }
@@ -1275,7 +1275,7 @@ impl App {
             if let Some(ui) = &self.ui {
                 ui.hide_qr();
             }
-            self.notify(glyph::PHONE, t!("Se dejó de compartir: nadie descargó nada en un rato"));
+            self.notify(glyph::PHONE, t!("Sharing stopped: nobody downloaded anything for a while"));
         }
         if self.ticks.is_multiple_of(10) {
             self.tick_calendar();
@@ -1285,10 +1285,10 @@ impl App {
             if let Some(notice) = self.battery.poll() {
                 use laptop_battery::{pretty_time, Notice};
                 let (icon, text) = match notice {
-                    Notice::Plugged(p) => (glyph::BATTERY_CHARGING, tf!("Cargando: {p} %")),
-                    Notice::Unplugged(p, Some(left)) => (glyph::BATTERY_FULL, tf!("Con batería: {p} %, quedan {}", pretty_time(left))),
-                    Notice::Unplugged(p, None) => (glyph::BATTERY_FULL, tf!("Con batería: {p} %")),
-                    Notice::Low(p) => (glyph::BATTERY_LOW, tf!("Batería baja: {p} %. Enchufa el portátil")),
+                    Notice::Plugged(p) => (glyph::BATTERY_CHARGING, tf!("Charging: {p}%")),
+                    Notice::Unplugged(p, Some(left)) => (glyph::BATTERY_FULL, tf!("On battery: {p}%, {} left", pretty_time(left))),
+                    Notice::Unplugged(p, None) => (glyph::BATTERY_FULL, tf!("On battery: {p}%")),
+                    Notice::Low(p) => (glyph::BATTERY_LOW, tf!("Low battery: {p}%. Plug in the laptop")),
                 };
                 self.notify(icon, text);
             }
@@ -1297,7 +1297,7 @@ impl App {
             let mut cfg = self.cfg.clone();
             cfg.keep_awake.enabled = false;
             self.update_config(cfg);
-            self.notify(glyph::MOON, t!("Mantener despierto: terminó el tiempo"));
+            self.notify(glyph::MOON, t!("Keep awake: time's up"));
         }
         if self.ticks % 5 == 1 && !self.paused {
             let running = keep_awake::running_any(&self.cfg.keep_awake.while_running);
@@ -1305,7 +1305,7 @@ impl App {
                 if let (Some(exe), false) = (&running, self.cfg.keep_awake.enabled) {
                     let name = quit_app::pretty_name(exe.trim_end_matches(".exe").trim_end_matches(".EXE"));
                     let stem = exe.rsplit_once('.').map_or(exe.as_str(), |(n, _)| n).to_string();
-                    self.notify_app([IconSource::Program(stem)], glyph::COFFEE, tf!("Despierto mientras {name} esté abierto"));
+                    self.notify_app([IconSource::Program(stem)], glyph::COFFEE, tf!("Awake while {name} is open"));
                 }
                 self.awake_app = running;
                 self.apply_keep_awake();
@@ -1319,8 +1319,8 @@ impl App {
         if self.cfg.audio.follow_new_output && !self.paused && self.ticks.is_multiple_of(2) {
             if let Some((id, name)) = self.outputs.poll() {
                 match audio_devices::set_default_output(&id) {
-                    Ok(()) => self.notify(glyph::HEADPHONES, tf!("Sonido por {name}")),
-                    Err(err) => tracing::warn!("seguir la salida nueva: {err:#}"),
+                    Ok(()) => self.notify(glyph::HEADPHONES, tf!("Sound through {name}")),
+                    Err(err) => tracing::warn!("follow the new output: {err:#}"),
                 }
             }
         }
@@ -1343,7 +1343,7 @@ impl App {
         }
         if self.ticks % 30 == 1 && !self.paused && self.wants.theme.is_none() {
             if let Some(light) = self.auto_theme.tick(&self.cfg.auto_theme) {
-                let (icon, text) = if light { (glyph::SUN, t!("Modo claro")) } else { (glyph::MOON, t!("Modo oscuro")) };
+                let (icon, text) = if light { (glyph::SUN, t!("Light mode")) } else { (glyph::MOON, t!("Dark mode")) };
                 self.notify(icon, text);
             }
         }
@@ -1379,9 +1379,9 @@ impl App {
             match (&wants.profile, &old.profile) {
                 (Some(name), _) => {
                     let icon = self.cfg.profiles.find(name).map_or(glyph::PROFILE, |p| kyse_ui::profile_glyph(p.icon));
-                    self.notify(icon, tf!("Perfil {name}"));
+                    self.notify(icon, tf!("{name} profile"));
                 }
-                (None, Some(name)) if !self.paused => self.notify(glyph::PROFILE, tf!("Perfil {name} quitado")),
+                (None, Some(name)) if !self.paused => self.notify(glyph::PROFILE, tf!("{name} profile off")),
                 _ => {}
             }
         }
@@ -1423,7 +1423,7 @@ impl App {
             for name in wants.windows {
                 match self.named_layouts.iter().position(|l| l.name.eq_ignore_ascii_case(&name)) {
                     Some(i) => self.apply_layout(i),
-                    None => self.notify(glyph::WARNING, tf!("No hay ninguna distribución «{name}»")),
+                    None => self.notify(glyph::WARNING, tf!("There's no layout called “{name}”")),
                 }
             }
         }
@@ -1437,8 +1437,8 @@ impl App {
             A::Edit(i) => self.edit_profile(i),
             A::Delete(i) => {
                 let Some(profile) = self.cfg.profiles.list.get(i) else { return };
-                let text = tf!("Se borra el perfil «{}».", profile.name);
-                if !features::config_io::confirm(t!("Borrar el perfil"), &text, false) {
+                let text = tf!("The “{}” profile will be deleted.", profile.name);
+                if !features::config_io::confirm(t!("Delete the profile"), &text, false) {
                     return;
                 }
                 let mut cfg = self.cfg.clone();
@@ -1459,7 +1459,7 @@ impl App {
     /// Asks for the name of a new profile or of an existing one.
     fn ask_profile_name(&mut self, index: Option<usize>) {
         self.profile_edit = index;
-        let title = if index.is_some() { t!("Cambiar el nombre a") } else { t!("Crear el perfil") };
+        let title = if index.is_some() { t!("Rename to") } else { t!("Create the profile") };
         if let Some(ui) = &self.ui {
             ui.toggle_picker(PickerKind::ProfileName, vec![PickerItem::new(glyph::PROFILE, title, "", PickerItem::CREATE)]);
         }
@@ -1497,8 +1497,8 @@ impl App {
         use features::automations::RuleChoice;
         let Some(profile) = self.cfg.profiles.list.get(index).cloned() else { return };
         let mut list = self.current_actions(&profile.actions);
-        list.push(RuleChoice::new(glyph::RENAME, t!("Cambiar el nombre"), profile.name.clone(), EDIT_NAME));
-        list.push(RuleChoice::new(kyse_ui::profile_glyph(profile.icon), t!("Cambiar el icono"), t!("Pasa al siguiente"), EDIT_ICON));
+        list.push(RuleChoice::new(glyph::RENAME, t!("Rename"), profile.name.clone(), EDIT_NAME));
+        list.push(RuleChoice::new(kyse_ui::profile_glyph(profile.icon), t!("Change the icon"), t!("Goes to the next one"), EDIT_ICON));
         list.extend(self.rule_do_choices(false, &profile.actions).into_iter().filter(|c| !c.value.starts_with("profile:")));
         self.rule_target = Some(RuleTarget::Profile(index));
         self.rule_choices = list;
@@ -1530,7 +1530,7 @@ impl App {
         let name = |a: &String| Do::parse(a).map_or_else(|| a.clone(), |d| d.describe());
         actions
             .iter()
-            .map(|a| features::automations::RuleChoice::new(glyph::DELETE, tf!("Quitar «{}»", name(a)), t!("Lo hace ahora"), a.clone()))
+            .map(|a| features::automations::RuleChoice::new(glyph::DELETE, tf!("Remove “{}”", name(a)), t!("Does it now"), a.clone()))
             .collect()
     }
 
@@ -1548,18 +1548,18 @@ impl App {
         let gone: Vec<&str> = Module::offered().filter(|m| self.cfg.installed(*m) && !preset.has(*m)).map(|m| m.label()).collect();
         if !gone.is_empty() {
             let text = tf!(
-                "Se quitan {n} funciones: {list}.\n\nSus ajustes se guardan y puedes volver a instalarlas cuando quieras. ¿Seguir?",
+                "{n} features will be removed: {list}.\n\nTheir settings are kept and you can install them again whenever you want. Continue?",
                 n = gone.len(),
                 list = gone.join(", ")
             );
-            if !features::config_io::confirm(&tf!("Lista «{}»", preset.label()), &text, false) {
+            if !features::config_io::confirm(&tf!("“{}” list", preset.label()), &text, false) {
                 return;
             }
         }
         let mut cfg = self.cfg.clone();
         cfg.use_preset(preset);
         self.update_config(cfg);
-        self.notify(glyph::APPS, tf!("Lista «{}» en uso", preset.label()));
+        self.notify(glyph::APPS, tf!("“{}” list in use", preset.label()));
     }
 
     /// Places the windows as in a saved layout.
@@ -1567,12 +1567,12 @@ impl App {
         let Some(layout) = self.named_layouts.get(index) else { return };
         let (moved, missing) = layout.apply();
         let mut text = match moved {
-            0 => tf!("«{}»: las ventanas ya estaban así", layout.name),
-            1 => tf!("«{}»: 1 ventana colocada", layout.name),
-            n => tf!("«{}»: {n} ventanas colocadas", layout.name),
+            0 => tf!("“{}”: the windows were already like that", layout.name),
+            1 => tf!("“{}”: 1 window arranged", layout.name),
+            n => tf!("“{}”: {n} windows arranged", layout.name),
         };
         if missing > 0 {
-            text.push_str(&tf!(" ({missing} sin abrir)"));
+            text.push_str(&tf!(" ({missing} not open)"));
         }
         self.notify(glyph::MONITOR, text);
     }
@@ -1629,11 +1629,11 @@ impl App {
             match Config::reread() {
                 Ok(cfg) => {
                     self.update_config(cfg);
-                    self.notify(glyph::CHECK, t!("Configuración recargada"));
+                    self.notify(glyph::CHECK, t!("Configuration reloaded"));
                 }
                 Err(err) => {
-                    tracing::warn!("recargar la configuración: {err:#}");
-                    self.notify(glyph::WARNING, t!("El archivo tiene un error: sigue la configuración de antes"));
+                    tracing::warn!("reload the configuration: {err:#}");
+                    self.notify(glyph::WARNING, t!("The file has an error: keeping the previous configuration"));
                 }
             }
             return;
@@ -1658,9 +1658,9 @@ impl App {
         new.enforce_removed();
         if new.start_with_windows != self.cfg.start_with_windows {
             if let Err(err) = autostart::apply(new.start_with_windows) {
-                tracing::warn!("autoarranque: {err:#}");
+                tracing::warn!("autostart: {err:#}");
                 new.start_with_windows = self.cfg.start_with_windows;
-                self.notify(glyph::WARNING, t!("No pude cambiar el inicio con Windows"));
+                self.notify(glyph::WARNING, t!("Couldn't change starting with Windows"));
             }
         }
         kyse_core::i18n::set_language(new.language);
@@ -1682,12 +1682,12 @@ impl App {
             self.apply_keep_awake();
             if restarted {
                 let text = match now.duration_minutes {
-                    0 => t!("Mantener despierto: activado").to_string(),
-                    m => tf!("Despierto durante {}", awake_duration_label(m)),
+                    0 => t!("Keep awake: on").to_string(),
+                    m => tf!("Awake for {}", awake_duration_label(m)),
                 };
                 self.notify(glyph::COFFEE, text);
             } else if was.enabled && !now.enabled && self.awake_until.is_none() {
-                self.notify(glyph::MOON, t!("Mantener despierto: desactivado"));
+                self.notify(glyph::MOON, t!("Keep awake: off"));
             }
         }
         let (was, now) = (&old.timer, &self.cfg.timer);
@@ -1695,7 +1695,7 @@ impl App {
             if now.running && (!was.running || was.minutes != now.minutes) {
                 self.start_timer();
             } else if !now.running && self.timer.take().is_some() {
-                self.notify(glyph::STOPWATCH, t!("Temporizador parado"));
+                self.notify(glyph::STOPWATCH, t!("Timer stopped"));
                 self.publish_timer();
             } else if was.focus_dnd != now.focus_dnd {
                 self.publish_timer();
@@ -1725,14 +1725,14 @@ impl App {
         }
         if old.bar != self.cfg.bar {
             if self.cfg.bar.enabled && !old.bar.enabled && features::taskbar_look::rival_running() {
-                self.notify(glyph::WARNING, t!("TranslucentTB está abierto: cierra uno de los dos"));
+                self.notify(glyph::WARNING, t!("TranslucentTB is open: close one of the two"));
             }
             self.tick_bar_look();
         }
         if old.auto_theme != self.cfg.auto_theme {
             self.auto_theme = AutoTheme::default();
             if let Some(light) = self.auto_theme.tick(&self.cfg.auto_theme) {
-                self.notify(if light { glyph::SUN } else { glyph::MOON }, if light { t!("Modo claro") } else { t!("Modo oscuro") });
+                self.notify(if light { glyph::SUN } else { glyph::MOON }, if light { t!("Light mode") } else { t!("Dark mode") });
             }
         }
 
@@ -1745,11 +1745,11 @@ impl App {
                     self.items = items;
                     // What the new menu doesn't know: the pause and the pinned windows.
                     if self.paused {
-                        self.items.pause.set_text(tf!("Reanudar {APP_NAME}"));
+                        self.items.pause.set_text(tf!("Resume {APP_NAME}"));
                     }
                     self.publish_pins();
                 }
-                Err(err) => tracing::warn!("menú de la bandeja: {err:#}"),
+                Err(err) => tracing::warn!("tray menu: {err:#}"),
             }
         }
         self.sync_menu();
@@ -1760,10 +1760,10 @@ impl App {
         match self.cfg.save() {
             Ok(()) => self.save_failed = false,
             Err(err) => {
-                tracing::warn!("no pude guardar la configuración: {err:#}");
+                tracing::warn!("couldn't save the configuration: {err:#}");
                 // Once: otherwise it would come up with every change.
                 if !std::mem::replace(&mut self.save_failed, true) {
-                    self.notify(glyph::WARNING, t!("No pude guardar los ajustes: se perderán al cerrar Kyse"));
+                    self.notify(glyph::WARNING, t!("Couldn't save the settings: they will be lost when Kyse closes"));
                 }
             }
         }
@@ -1804,8 +1804,8 @@ impl App {
     fn quit_foreground(&self) {
         let app = foreground_icon();
         match quit_app::quit_foreground() {
-            Outcome::Closing(name) => self.notify_app(app, glyph::CLOSE, tf!("Cerrando {name}")),
-            Outcome::Denied(name) => self.notify(glyph::WARNING, tf!("{name} corre como administrador")),
+            Outcome::Closing(name) => self.notify_app(app, glyph::CLOSE, tf!("Closing {name}")),
+            Outcome::Denied(name) => self.notify(glyph::WARNING, tf!("{name} runs as administrator")),
             Outcome::Ignored => {}
         }
     }
@@ -1813,9 +1813,9 @@ impl App {
     fn toggle_pin(&mut self) {
         let app = foreground_icon();
         match self.pins.toggle_foreground() {
-            pin_window::Outcome::Pinned(name) => self.notify_app(app, glyph::PIN, tf!("{name}: siempre encima")),
-            pin_window::Outcome::Unpinned(name) => self.notify_app(app, glyph::UNPIN, tf!("{name}: ya no está fijada")),
-            pin_window::Outcome::Denied(name) => self.notify_app(app, glyph::WARNING, tf!("{name} corre como administrador")),
+            pin_window::Outcome::Pinned(name) => self.notify_app(app, glyph::PIN, tf!("{name}: always on top")),
+            pin_window::Outcome::Unpinned(name) => self.notify_app(app, glyph::UNPIN, tf!("{name}: no longer pinned")),
+            pin_window::Outcome::Denied(name) => self.notify_app(app, glyph::WARNING, tf!("{name} runs as administrator")),
             pin_window::Outcome::Ignored => {}
         }
         self.publish_pins();
@@ -1826,14 +1826,14 @@ impl App {
         match id {
             Some(id) => {
                 if let Some(name) = self.pins.release(id) {
-                    self.notify(glyph::UNPIN, tf!("{name}: ya no está fijada"));
+                    self.notify(glyph::UNPIN, tf!("{name}: no longer pinned"));
                 }
             }
             None => {
                 let n = self.pins.count();
                 self.pins.release_all();
                 if n > 0 {
-                    let text = if n == 1 { t!("1 ventana soltada").to_string() } else { tf!("{n} ventanas soltadas") };
+                    let text = if n == 1 { t!("1 window unpinned").to_string() } else { tf!("{n} windows unpinned") };
                     self.notify(glyph::UNPIN, text);
                 }
             }
@@ -1846,7 +1846,7 @@ impl App {
         let list = self.pins.list();
         let n = list.len();
         self.items.unpin_all.set_enabled(n > 0);
-        self.items.unpin_all.set_text(if n > 0 { tf!("Soltar ventanas fijadas ({n})") } else { t!("Soltar ventanas fijadas").into() });
+        self.items.unpin_all.set_text(if n > 0 { tf!("Unpin windows ({n})") } else { t!("Unpin windows").into() });
         if let Some(ui) = &self.ui {
             ui.set_pinned(list.into_iter().map(|(id, app, title)| kyse_ui::PinnedWindow { id, app, title }).collect());
         }
@@ -1883,7 +1883,7 @@ impl App {
             }
             if taken > 0 && !self.desktop_keys_warned {
                 self.desktop_keys_warned = true;
-                self.notify(glyph::WARNING, t!("Otra app usa teclas de los escritorios: elige otras en Ajustes › Windows"));
+                self.notify(glyph::WARNING, t!("Another app uses the desktop keys: choose others in Settings › Windows"));
             }
         } else {
             self.desktop_keys_warned = false;
@@ -1908,9 +1908,9 @@ impl App {
             [] => {}
             [one] => self.notify(
                 glyph::WARNING,
-                tf!("{} ya lo usa otra app: cámbialo en Ajustes › Atajos", pretty_hotkey(one.get(&c))),
+                tf!("Another app already uses {}: change it in Settings › Shortcuts", pretty_hotkey(one.get(&c))),
             ),
-            many => self.notify(glyph::WARNING, tf!("{} atajos ya los usa otra app: cámbialos en Ajustes › Atajos", many.len())),
+            many => self.notify(glyph::WARNING, tf!("Other apps already use {} shortcuts: change them in Settings › Shortcuts", many.len())),
         }
         if let Some(ui) = &self.ui {
             ui.set_hotkey_conflicts(conflicts.clone());
@@ -1924,7 +1924,7 @@ impl App {
         let hotkey: HotKey = match text.parse() {
             Ok(h) => h,
             Err(err) => {
-                tracing::warn!("atajo inválido {text:?}: {err}");
+                tracing::warn!("invalid shortcut {text:?}: {err}");
                 return None;
             }
         };
@@ -1936,7 +1936,7 @@ impl App {
             Err(err) => {
                 // It is retried every time something changes: it is logged only once.
                 if self.hotkey_failures.borrow_mut().insert(text.to_string()) {
-                    tracing::warn!("no pude registrar {text:?}: {err}");
+                    tracing::warn!("couldn't register {text:?}: {err}");
                 }
                 None
             }
@@ -2005,7 +2005,7 @@ impl App {
 
     fn tick_bar_look(&mut self) {
         if self.bar_look.tick(&self.cfg, self.paused || self.wants.normal_bar).is_some() {
-            self.notify(glyph::WARNING, t!("No pude cambiar la barra de tareas"));
+            self.notify(glyph::WARNING, t!("Couldn't change the taskbar"));
         }
     }
 
@@ -2022,7 +2022,7 @@ impl App {
     /// configuration.
     fn toggle_pause(&mut self) {
         self.paused = !self.paused;
-        tracing::info!("{}", if self.paused { "en pausa" } else { "reanudado" });
+        tracing::info!("{}", if self.paused { "paused" } else { "resumed" });
         if self.paused && self.highlighting {
             self.highlighting = false;
             mouse_fx::stop_highlighting();
@@ -2036,9 +2036,9 @@ impl App {
             self.apply_system();
         }
         let (menu, tip) = if self.paused {
-            (tf!("Reanudar {APP_NAME}"), tf!("{APP_NAME} (en pausa)"))
+            (tf!("Resume {APP_NAME}"), tf!("{APP_NAME} (paused)"))
         } else {
-            (tf!("Pausar {APP_NAME}"), APP_NAME.to_string())
+            (tf!("Pause {APP_NAME}"), APP_NAME.to_string())
         };
         self.items.pause.set_text(menu);
         let _ = self.tray.set_tooltip(Some(tip));
@@ -2048,7 +2048,7 @@ impl App {
         }
         self.publish_timer();
         if !self.paused {
-            self.notify(glyph::PLAY, tf!("{APP_NAME} vuelve a funcionar"));
+            self.notify(glyph::PLAY, tf!("{APP_NAME} is working again"));
         }
     }
 
@@ -2091,7 +2091,7 @@ impl App {
             }
             Binding::ClipboardHistory => {
                 if self.clipboard.is_none() {
-                    self.notify(glyph::WARNING, t!("El historial no está disponible"));
+                    self.notify(glyph::WARNING, t!("The history isn't available"));
                 } else if let Some(ui) = &self.ui {
                     ui.toggle_picker(PickerKind::Clipboard, self.clipboard_items());
                 }
@@ -2114,7 +2114,7 @@ impl App {
             Binding::ShareToPhone => {
                 let paths = explorer::selection();
                 if paths.is_empty() {
-                    self.notify(glyph::INFO, t!("Selecciona archivos en el Explorador"));
+                    self.notify(glyph::INFO, t!("Select files in File Explorer"));
                 } else {
                     self.share_files(paths);
                 }
@@ -2158,7 +2158,7 @@ impl App {
             Job::CopilotApps(apps) => {
                 let row = |(i, a): (usize, &kyse_ui::StartApp)| PickerItem::new(glyph::APP, a.name.clone(), "", i as u64).of_app([IconSource::File(a.path.clone())]);
                 let mut items: Vec<PickerItem> = apps.iter().enumerate().map(row).collect();
-                items.push(PickerItem::new(glyph::LINK, t!("Abrir:"), t!("Un enlace, un programa, un archivo o una carpeta"), PickerItem::CREATE));
+                items.push(PickerItem::new(glyph::LINK, t!("Open:"), t!("A link, a program, a file or a folder"), PickerItem::CREATE));
                 self.copilot_apps = apps;
                 if let Some(ui) = &self.ui {
                     ui.toggle_picker(PickerKind::CopilotApp, items);
@@ -2179,7 +2179,7 @@ impl App {
                     ui.update_picker(PickerKind::Monitors, items);
                 }
                 if none {
-                    self.notify(glyph::MONITOR, t!("Ningún monitor deja cambiar el brillo ni la entrada (DDC/CI)"));
+                    self.notify(glyph::MONITOR, t!("No monitor allows changing brightness or input (DDC/CI)"));
                 }
             }
         }
@@ -2207,7 +2207,7 @@ impl App {
     fn find_headsets(&self) {
         self.in_background(|post| {
             let list = bluetooth_audio::list().unwrap_or_else(|err| {
-                tracing::warn!("auriculares: {err:#}");
+                tracing::warn!("headphones: {err:#}");
                 Vec::new()
             });
             post(Job::Headsets(list));
@@ -2218,11 +2218,11 @@ impl App {
     /// choose.
     fn on_headsets(&mut self, list: Vec<Headset>) {
         match list.as_slice() {
-            [] => self.notify(glyph::HEADPHONES, t!("No hay auriculares emparejados con este PC")),
+            [] => self.notify(glyph::HEADPHONES, t!("No headphones are paired with this PC")),
             [one] => self.toggle_headset(one.clone()),
             many => {
                 let row = |(i, h): (usize, &Headset)| {
-                    let sub = if h.connected { t!("Conectados: elige para soltarlos") } else { t!("Elige para conectarlos") };
+                    let sub = if h.connected { t!("Connected: choose to disconnect") } else { t!("Choose to connect") };
                     PickerItem::new(glyph::HEADPHONES, h.name.clone(), sub, i as u64)
                 };
                 let items = many.iter().enumerate().map(row).collect();
@@ -2236,14 +2236,14 @@ impl App {
 
     fn toggle_headset(&self, headset: Headset) {
         let (name, connect) = (headset.name.clone(), !headset.connected);
-        self.notify(glyph::HEADPHONES, if connect { tf!("Conectando {name}…") } else { tf!("Soltando {name}…") });
+        self.notify(glyph::HEADPHONES, if connect { tf!("Connecting {name}…") } else { tf!("Disconnecting {name}…") });
         self.in_background(move |post| {
             let text = match bluetooth_audio::set(&headset, connect) {
-                Ok(()) if connect => tf!("{name}: conectados"),
-                Ok(()) => tf!("{name}: desconectados"),
+                Ok(()) if connect => tf!("{name}: connected"),
+                Ok(()) => tf!("{name}: disconnected"),
                 Err(err) => {
-                    tracing::info!("auriculares {name}: {err:#}");
-                    if connect { tf!("No pude conectar {name}: ¿están encendidos y cerca?") } else { tf!("No pude soltar {name}") }
+                    tracing::info!("headphones {name}: {err:#}");
+                    if connect { tf!("I could not connect {name}: is it on and nearby?") } else { tf!("I could not disconnect {name}") }
                 }
             };
             post(Job::Notice(glyph::HEADPHONES, text));
@@ -2281,11 +2281,11 @@ impl App {
                 let sub = match &e.image {
                     Some(image) => {
                         let size = features::peek::pretty_size(image.png.len() as u64);
-                        if e.time.is_empty() { size } else { tf!("Copiada a las {}, {size}", e.time) }
+                        if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
                     }
                     None => {
                         let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
-                        if lines > 1 { tf!("{chars} caracteres en {lines} líneas") } else { tf!("{chars} caracteres") }
+                        if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
                     }
                 };
                 PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
@@ -2297,8 +2297,8 @@ impl App {
         let list = match processes::list() {
             Ok(list) => list,
             Err(err) => {
-                tracing::warn!("procesos: {err:#}");
-                self.notify(glyph::WARNING, t!("No pude leer los procesos"));
+                tracing::warn!("processes: {err:#}");
+                self.notify(glyph::WARNING, t!("Couldn't read the processes"));
                 return;
             }
         };
@@ -2328,9 +2328,9 @@ impl App {
             }
         }
         let text = if on { self.calendar.upcoming(now) } else { None }.map(|next| match next {
-            calendar::Upcoming::Now { title, end } => tf!("{title}, hasta las {}", calendar::clock(end)),
-            calendar::Upcoming::Soon { title, minutes, .. } if minutes < 60 => tf!("{title}, en {minutes} min"),
-            calendar::Upcoming::Soon { title, start, .. } => tf!("{title}, a las {}", calendar::clock(start)),
+            calendar::Upcoming::Now { title, end } => tf!("{title}, until {}", calendar::clock(end)),
+            calendar::Upcoming::Soon { title, minutes, .. } if minutes < 60 => tf!("{title}, in {minutes} min"),
+            calendar::Upcoming::Soon { title, start, .. } => tf!("{title}, at {}", calendar::clock(start)),
         });
         if text != self.event_text {
             self.event_text = text.clone();
@@ -2345,7 +2345,7 @@ impl App {
                 Some(tf!("{} {minutes} min", short_title(&title)))
             }
             calendar::Upcoming::Now { title, end } if cal.time_left && end - now <= 3600 => {
-                Some(tf!("{}: faltan {} min", short_title(&title), (end - now + 59) / 60))
+                Some(tf!("{}: {} min left", short_title(&title), (end - now + 59) / 60))
             }
             _ => None,
         });
@@ -2382,8 +2382,8 @@ impl App {
         if let Some(watch) = self.watch.as_mut() {
             if let Some(text) = watch.poll() {
                 let first: String = text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
-                let shown = if first.is_empty() { t!("(sin texto)").to_string() } else { first };
-                self.notify(glyph::EYE, tf!("Cambió la zona vigilada: {shown}"));
+                let shown = if first.is_empty() { t!("(no text)").to_string() } else { first };
+                self.notify(glyph::EYE, tf!("The watched area changed: {shown}"));
             }
             if self.ticks.is_multiple_of(2) {
                 if let (Some(ui), Some(w)) = (&self.ui, &self.watch) {
@@ -2402,7 +2402,7 @@ impl App {
         if let Some(view) = self.agents.take() {
             if self.cfg.island.agent_alerts {
                 for l in features::agents::crossed(&view.limits, &mut self.limits_warned) {
-                    ui.notify(glyph::EFFECTS, tf!("{}: llevas el {} %, {}", l.label, l.used.round() as u32, l.resets));
+                    ui.notify(glyph::EFFECTS, tf!("{}: {}% used, {}", l.label, l.used.round() as u32, l.resets));
                 }
             }
             ui.set_agents(Some(view));
@@ -2433,7 +2433,7 @@ impl App {
         let url = if let Some(rest) = text.strip_prefix("webcal://") { format!("https://{rest}") } else { text.to_string() };
         let looks_ok = (url.starts_with("https://") || url.starts_with("http://")) && !url.contains(char::is_whitespace);
         if !looks_ok {
-            self.notify(glyph::WARNING, t!("Copia primero la dirección iCal del calendario"));
+            self.notify(glyph::WARNING, t!("Copy the calendar's iCal address first"));
             return;
         }
         let mut cfg = self.cfg.clone();
@@ -2442,7 +2442,7 @@ impl App {
         self.update_config(cfg);
         self.event_text = None;
         self.tick_calendar();
-        self.notify(glyph::CALENDAR, t!("Calendario conectado"));
+        self.notify(glyph::CALENDAR, t!("Calendar connected"));
     }
 
     /// Copies the selection on another thread; it arrives at `show_text_actions`.
@@ -2464,7 +2464,7 @@ impl App {
 
     fn show_text_actions(&mut self, text: Option<String>) {
         let Some(text) = text else {
-            self.notify(glyph::INFO, t!("Selecciona texto primero"));
+            self.notify(glyph::INFO, t!("Select some text first"));
             return;
         };
         let actions = kyse_core::text_actions::actions(&text, features::text_actions::path_exists);
@@ -2501,7 +2501,7 @@ impl App {
         let now = calendar::now_utc();
         let due = features::reminders::due(when, now);
         self.reminders.add(due, what);
-        self.notify(glyph::BELL, tf!("Te aviso: {}", calendar::day_clock(due, now)));
+        self.notify(glyph::BELL, tf!("I’ll remind you: {}", calendar::day_clock(due, now)));
     }
 
     /// The ones due now: to the island or, if alerts are off, in a window, so they
@@ -2522,7 +2522,7 @@ impl App {
             match &self.ui {
                 Some(ui) if self.cfg.island.notices_on() => ui.remind(reminder.text),
                 _ => self.in_background(move |post| {
-                    if features::config_io::confirm(t!("Recordatorio"), &tf!("{}\n\n¿Te lo recuerdo otra vez en 10 minutos?", reminder.text), true) {
+                    if features::config_io::confirm(t!("Reminder"), &tf!("{}\n\nRemind you again in 10 minutes?", reminder.text), true) {
                         post(Job::Snooze(reminder.text));
                     }
                 }),
@@ -2538,7 +2538,7 @@ impl App {
     fn show_images(&mut self) {
         self.pictures = features::images::pictures(explorer::selection());
         if self.pictures.is_empty() {
-            self.notify(glyph::INFO, t!("Selecciona imágenes en el Explorador"));
+            self.notify(glyph::INFO, t!("Select images in File Explorer"));
             return;
         }
         if let Some(ui) = &self.ui {
@@ -2550,7 +2550,7 @@ impl App {
         let Some(&job) = features::images::JOBS.get(index) else { return };
         let pictures = std::mem::take(&mut self.pictures);
         if pictures.len() > 3 {
-            self.notify(glyph::PICTURE, t!("Convirtiendo…"));
+            self.notify(glyph::PICTURE, t!("Converting…"));
         }
         self.in_background(move |post| {
             let (mut done, mut same, mut failed) = (0, 0, Vec::new());
@@ -2559,18 +2559,18 @@ impl App {
                     Ok(Some(_)) => done += 1,
                     Ok(None) => same += 1,
                     Err(err) => {
-                        tracing::warn!("convertir {}: {err}", picture.display());
+                        tracing::warn!("convert {}: {err}", picture.display());
                         failed.push(picture);
                     }
                 }
             }
             let heic = failed.iter().any(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("heic") || e.eq_ignore_ascii_case("heif")));
             let (icon, text) = match (done, failed.len()) {
-                (_, 1..) if heic => (glyph::WARNING, t!("Para abrir HEIC, instala «Extensiones de imagen HEIF» de la Microsoft Store").to_string()),
-                (_, n @ 1..) => (glyph::WARNING, tf!("{done} listas, {n} no se pudieron convertir")),
-                (0, _) => (glyph::INFO, t!("Ya eran así: no hizo falta cambiar nada").to_string()),
-                (1, _) if same == 0 => (glyph::CHECK, t!("Imagen lista, al lado de la original").to_string()),
-                _ => (glyph::CHECK, tf!("{done} imágenes listas, al lado de las originales")),
+                (_, 1..) if heic => (glyph::WARNING, t!("To open HEIC, install “HEIF Image Extensions” from the Microsoft Store").to_string()),
+                (_, n @ 1..) => (glyph::WARNING, tf!("{done} ready, {n} could not be converted")),
+                (0, _) => (glyph::INFO, t!("Already like that: nothing to change").to_string()),
+                (1, _) if same == 0 => (glyph::CHECK, t!("Image ready, next to the original").to_string()),
+                _ => (glyph::CHECK, tf!("{done} images ready, next to the originals")),
             };
             post(Job::Notice(icon, text));
         });
@@ -2578,7 +2578,7 @@ impl App {
 
     fn show_tidy(&mut self) {
         let Some(plan) = features::tidy::Plan::new() else {
-            self.notify(glyph::WARNING, t!("No encuentro la carpeta Descargas"));
+            self.notify(glyph::WARNING, t!("Can’t find the Downloads folder"));
             return;
         };
         let items = plan.rows();
@@ -2598,9 +2598,9 @@ impl App {
                 group => plan.apply(Some(group as usize)),
             };
             let text = match (id == UNDO, failed) {
-                (true, 0) => tf!("Archivos de vuelta en Descargas: {done}"),
-                (false, 0) => tf!("Archivos ordenados: {done}. Con el mismo atajo se deshace"),
-                _ => tf!("Movidos: {done}. Sin mover, por estar en uso: {failed}"),
+                (true, 0) => tf!("Files back in Downloads: {done}"),
+                (false, 0) => tf!("Files tidied: {done}. Undo with the same shortcut"),
+                _ => tf!("Moved: {done}. Not moved because they are in use: {failed}"),
             };
             post(Job::Notice(if failed == 0 { glyph::CHECK } else { glyph::WARNING }, text));
         });
@@ -2610,10 +2610,10 @@ impl App {
     fn show_eject(&mut self) {
         self.drives = features::eject::list();
         match self.drives.len() {
-            0 => self.notify(glyph::USB, t!("No hay discos USB conectados")),
+            0 => self.notify(glyph::USB, t!("No USB drives connected")),
             1 => self.eject(0),
             _ => {
-                let items = self.drives.iter().enumerate().map(|(i, d)| PickerItem::new(glyph::USB, d.name.clone(), t!("Expulsar"), i as u64)).collect();
+                let items = self.drives.iter().enumerate().map(|(i, d)| PickerItem::new(glyph::USB, d.name.clone(), t!("Eject"), i as u64)).collect();
                 if let Some(ui) = &self.ui {
                     ui.toggle_picker(PickerKind::Eject, items);
                 }
@@ -2632,13 +2632,13 @@ impl App {
     fn on_ejected(&mut self, name: String, outcome: features::eject::Outcome) {
         use features::eject::Outcome;
         match outcome {
-            Outcome::Done => self.notify(glyph::USB, tf!("Ya puedes desenchufar {name}")),
-            Outcome::Explorer => self.notify(glyph::WARNING, tf!("Cierra las ventanas del Explorador que muestren {name}")),
-            Outcome::Refused => self.notify(glyph::WARNING, tf!("Windows no deja expulsar {name} todavía")),
+            Outcome::Done => self.notify(glyph::USB, tf!("You can unplug {name} now")),
+            Outcome::Explorer => self.notify(glyph::WARNING, tf!("Close the File Explorer windows showing {name}")),
+            Outcome::Refused => self.notify(glyph::WARNING, tf!("Windows won’t let {name} go yet")),
             Outcome::Busy(lockers) => {
-                self.notify(glyph::WARNING, tf!("{name} está en uso"));
+                self.notify(glyph::WARNING, tf!("{name} is in use"));
                 self.process_names = lockers.iter().map(|l| (l.pid, l.name.clone())).collect();
-                let items = lockers.into_iter().map(|l| PickerItem::new(glyph::APP, l.name, tf!("Usando {name} (PID {})", l.pid), u64::from(l.pid)).of_app([IconSource::Process(l.pid)])).collect();
+                let items = lockers.into_iter().map(|l| PickerItem::new(glyph::APP, l.name, tf!("Using {name} (PID {})", l.pid), u64::from(l.pid)).of_app([IconSource::Process(l.pid)])).collect();
                 if let Some(ui) = &self.ui {
                     ui.toggle_picker(PickerKind::Locks, items);
                 }
@@ -2657,32 +2657,32 @@ impl App {
     fn show_file_locks(&mut self) {
         let paths = explorer::selection();
         let Some(first) = paths.first() else {
-            self.notify(glyph::INFO, t!("Selecciona un archivo en el Explorador"));
+            self.notify(glyph::INFO, t!("Select a file in File Explorer"));
             return;
         };
         let what = if paths.len() == 1 {
             first.file_name().map_or_else(|| first.display().to_string(), |n| n.to_string_lossy().into_owned())
         } else {
-            tf!("{} elementos", paths.len())
+            tf!("{} items", paths.len())
         };
         let lockers = match file_locks::who_uses(&paths) {
             Ok(lockers) => lockers,
             Err(err) => {
-                tracing::warn!("quién usa {what}: {err:#}");
-                self.notify(glyph::WARNING, tf!("No pude ver quién usa {what}"));
+                tracing::warn!("who is using {what}: {err:#}");
+                self.notify(glyph::WARNING, tf!("Couldn't see who's using {what}"));
                 return;
             }
         };
         if lockers.is_empty() {
-            self.notify(glyph::CHECK, tf!("Ningún programa está usando {what}"));
+            self.notify(glyph::CHECK, tf!("No program is using {what}"));
             return;
         }
         self.process_names = lockers.iter().map(|l| (l.pid, l.name.clone())).collect();
         let items = lockers
             .into_iter()
             .map(|l| {
-                let kind = if l.service { t!("Servicio de Windows") } else { t!("Programa") };
-                PickerItem::new(glyph::APP, l.name, tf!("{kind} (PID {}) usando {what}", l.pid), u64::from(l.pid)).of_app([IconSource::Process(l.pid)])
+                let kind = if l.service { t!("Windows service") } else { t!("Program") };
+                PickerItem::new(glyph::APP, l.name, tf!("{kind} (PID {}) using {what}", l.pid), u64::from(l.pid)).of_app([IconSource::Process(l.pid)])
             })
             .collect();
         if let Some(ui) = &self.ui {
@@ -2705,10 +2705,10 @@ impl App {
                 let name = self.process_names.iter().find(|(p, _)| *p == pid).map(|(_, n)| n.clone()).unwrap_or_else(|| format!("PID {pid}"));
                 // In "Who's using this file" the name isn't the executable's.
                 match processes::kill(pid, (kind == PickerKind::Processes).then_some(name.as_str()).filter(|n| !n.starts_with("PID "))) {
-                    Ok(()) => self.notify(glyph::CLOSE, tf!("{name} cerrado")),
+                    Ok(()) => self.notify(glyph::CLOSE, tf!("{name} closed")),
                     Err(err) => {
-                        tracing::warn!("cerrar {name}: {err:#}");
-                        self.notify(glyph::WARNING, tf!("No pude cerrar {name}"));
+                        tracing::warn!("close {name}: {err:#}");
+                        self.notify(glyph::WARNING, tf!("Couldn't close {name}"));
                     }
                 }
             }
@@ -2741,12 +2741,12 @@ impl App {
                 match self.search_hits.get(id as usize) {
                     Some(Hit::Open(path)) => {
                         if !platform::open(path, None) {
-                            self.notify(glyph::WARNING, t!("No pude abrirlo"));
+                            self.notify(glyph::WARNING, t!("I could not open it"));
                         }
                     }
                     Some(Hit::Copy(text)) => {
                         features::text_actions::set_clipboard(text);
-                        self.notify(glyph::COPY, tf!("{text} copiado"));
+                        self.notify(glyph::COPY, tf!("{text} copied"));
                     }
                     Some(Hit::Remind(when, what)) => {
                         let (when, what) = (*when, what.clone());
@@ -2760,7 +2760,7 @@ impl App {
             PickerKind::Eject => self.eject(id as usize),
             PickerKind::AppTime => {
                 let forget = id == features::app_time::FORGET;
-                if forget && features::config_io::confirm(t!("Tiempo por app"), t!("¿Borrar el tiempo apuntado de todos los programas? No se puede deshacer."), true) {
+                if forget && features::config_io::confirm(t!("Time per app"), t!("Delete the recorded time of every program? This can’t be undone."), true) {
                     self.app_time.forget();
                 }
             }
@@ -2797,13 +2797,13 @@ impl App {
                 Ok(f) => {
                     let mut sub = if f.description.is_empty() { f.summary() } else { f.description.clone() };
                     if self.function_conflicts.contains(&item.id) {
-                        sub = tf!("{} no se puede usar: lo tiene otra app o no es válido", pretty_hotkey(&f.hotkey));
+                        sub = tf!("{} can't be used: another app has it or it isn't valid", pretty_hotkey(&f.hotkey));
                     } else if !f.hotkey.is_empty() {
                         sub = format!("{}: {sub}", pretty_hotkey(&f.hotkey));
                     }
                     kyse_ui::FunctionRow { icon: f.icon.unwrap_or(glyph::PUZZLE), name: f.name.clone(), sub, on, ok: true }
                 }
-                Err(err) => kyse_ui::FunctionRow { icon: glyph::WARNING, name: item.id.clone(), sub: tf!("Está mal escrita: {err}"), on, ok: false },
+                Err(err) => kyse_ui::FunctionRow { icon: glyph::WARNING, name: item.id.clone(), sub: tf!("There's a mistake in it: {err}"), on, ok: false },
             }
         };
         ui.set_functions(self.functions.list.iter().map(row).collect());
@@ -2848,7 +2848,7 @@ impl App {
             ask.ready.ask.get(ask.asked.len()).map(|name| format!("{}:", name.replace('_', " ")))
         };
         if let Some(title) = title {
-            let sub = if total > 1 { tf!("{} ({} de {total})", f.name, done + 1) } else { f.description.clone() };
+            let sub = if total > 1 { tf!("{} ({} of {total})", f.name, done + 1) } else { f.description.clone() };
             if let Some(ui) = &self.ui {
                 ui.toggle_picker(PickerKind::Ask, vec![PickerItem::new(f.icon.unwrap_or(glyph::PUZZLE), title, sub, PickerItem::CREATE)]);
             }
@@ -2886,25 +2886,25 @@ impl App {
             A::Create => match own::create() {
                 Ok(id) => self.switch_function(&id, true),
                 Err(err) => {
-                    tracing::warn!("crear función: {err:#}");
-                    self.notify(glyph::WARNING, t!("No pude crear la función"));
+                    tracing::warn!("create function: {err:#}");
+                    self.notify(glyph::WARNING, t!("Couldn't create the function"));
                 }
             },
             A::Import => match own::import() {
                 Ok(Some((id, name))) => {
                     self.switch_function(&id, true);
-                    self.notify(glyph::PUZZLE, tf!("«{name}» importada"));
+                    self.notify(glyph::PUZZLE, tf!("“{name}” imported"));
                 }
                 Ok(None) => {}
                 Err(err) => {
-                    tracing::warn!("importar función: {err:#}");
-                    self.notify(glyph::WARNING, tf!("No la puedo importar: {err}"));
+                    tracing::warn!("import function: {err:#}");
+                    self.notify(glyph::WARNING, tf!("I can't import it: {err}"));
                 }
             },
             A::Examples => {
                 if let Err(err) = own::add_examples() {
-                    tracing::warn!("ejemplos: {err:#}");
-                    self.notify(glyph::WARNING, t!("No pude añadir los ejemplos"));
+                    tracing::warn!("examples: {err:#}");
+                    self.notify(glyph::WARNING, t!("Couldn't add the examples"));
                 }
                 self.refresh_functions();
             }
@@ -2912,7 +2912,7 @@ impl App {
                 let dir = own::dir();
                 let _ = fs::create_dir_all(&dir);
                 if !platform::open(&dir.display().to_string(), None) {
-                    self.notify(glyph::WARNING, t!("No pude abrir la carpeta"));
+                    self.notify(glyph::WARNING, t!("Couldn't open the folder"));
                 }
             }
             A::Run(i) => {
@@ -2933,17 +2933,17 @@ impl App {
             }
             A::Edit(i) => {
                 if id_of(i).is_some_and(|id| !own::edit(&id)) {
-                    self.notify(glyph::WARNING, t!("No pude abrir el archivo"));
+                    self.notify(glyph::WARNING, t!("Couldn't open the file"));
                 }
             }
             A::Export(i) => {
                 let Some(id) = id_of(i) else { return };
                 match own::export(&id) {
-                    Ok(true) => self.notify(glyph::SAVE, t!("Copia guardada: mándala a quien quieras")),
+                    Ok(true) => self.notify(glyph::SAVE, t!("Copy saved: send it to anyone you like")),
                     Ok(false) => {}
                     Err(err) => {
-                        tracing::warn!("exportar función: {err:#}");
-                        self.notify(glyph::WARNING, t!("No pude guardar la copia"));
+                        tracing::warn!("export function: {err:#}");
+                        self.notify(glyph::WARNING, t!("Couldn't save the copy"));
                     }
                 }
             }
@@ -2973,11 +2973,11 @@ impl App {
         let path = paths::config_file();
         if !path.is_file() {
             if let Err(err) = self.cfg.save() {
-                tracing::warn!("no pude crear {}: {err:#}", path.display());
+                tracing::warn!("couldn't create {}: {err:#}", path.display());
             }
         }
         if !platform::open_text(&paths::config_file()) {
-            self.notify(glyph::WARNING, t!("No pude abrir la configuración"));
+            self.notify(glyph::WARNING, t!("Couldn't open the configuration"));
         }
     }
 
@@ -3005,12 +3005,12 @@ impl App {
         let mut list = do_choices(once);
         if !once && self.cfg.installed(Module::Profiles) {
             let profiles = self.cfg.profiles.list.iter();
-            list.extend(profiles.map(|p| RuleChoice::new(kyse_ui::profile_glyph(p.icon), tf!("Poner el perfil {}", p.name), t!("Mientras dure"), format!("profile:{}", p.name))));
+            list.extend(profiles.map(|p| RuleChoice::new(kyse_ui::profile_glyph(p.icon), tf!("Use the {} profile", p.name), t!("While it lasts"), format!("profile:{}", p.name))));
         }
-        list.extend(self.named_layouts.iter().map(|l| RuleChoice::new(glyph::LAYOUT, tf!("Ventanas como en «{}»", l.name), l.apps(), format!("windows:{}", l.name))));
+        list.extend(self.named_layouts.iter().map(|l| RuleChoice::new(glyph::LAYOUT, tf!("Windows as in “{}”", l.name), l.apps(), format!("windows:{}", l.name))));
         let own = self.functions.list.iter().filter(|f| self.cfg.functions.is_on(&f.id)).filter_map(|item| {
             let f = item.function.as_ref().ok()?;
-            Some(RuleChoice::new(f.icon.unwrap_or(glyph::PUZZLE), f.name.clone(), t!("Función propia"), format!("function:{}", item.id)))
+            Some(RuleChoice::new(f.icon.unwrap_or(glyph::PUZZLE), f.name.clone(), t!("Custom function"), format!("function:{}", item.id)))
         });
         list.extend(own);
         let have: Vec<Option<Do>> = skip.iter().map(|a| Do::parse(a)).collect();
@@ -3032,8 +3032,8 @@ impl App {
             })
             .collect();
         let (title, sub) = match kind {
-            PickerKind::RuleWhen => (t!("Con este programa abierto:"), t!("También vale time:22:00-07:00, battery<30, screens:2, network:<nombre> o usb:<nombre>")),
-            _ => (t!("Abrir o avisar:"), t!("Un enlace, un programa o una ruta se abre; cualquier otro texto sale como aviso")),
+            PickerKind::RuleWhen => (t!("With this program open:"), t!("You can also type time:22:00-07:00, battery<30, screens:2, network:<name> or usb:<name>")),
+            _ => (t!("Open or say:"), t!("A link, program or path is opened; any other text appears as an alert")),
         };
         items.push(PickerItem::new(glyph::EDIT, title, sub, PickerItem::CREATE));
         if let Some(ui) = &self.ui {
@@ -3059,7 +3059,7 @@ impl App {
                     if rule.actions.is_empty() {
                         cfg.automations.rules.remove(i);
                         self.update_config(cfg);
-                        self.notify(glyph::DELETE, t!("Regla quitada: no le quedaba nada que hacer"));
+                        self.notify(glyph::DELETE, t!("Rule removed: it had nothing left to do"));
                         return;
                     }
                 }
@@ -3070,12 +3070,12 @@ impl App {
         }
         cfg.automations.enabled = true;
         self.update_config(cfg);
-        self.notify(glyph::AUTOMATION, t!("Regla guardada"));
+        self.notify(glyph::AUTOMATION, t!("Rule saved"));
     }
 
     fn layout_items(&self) -> Vec<PickerItem> {
-        let mut items = vec![PickerItem::new(glyph::SAVE, t!("Guardar cómo están ahora como"), t!("Si ya hay una con ese nombre, se cambia"), PickerItem::CREATE)];
-        items.extend(self.named_layouts.iter().enumerate().map(|(i, l)| PickerItem::new(glyph::LAYOUT, l.name.clone(), tf!("{} ventanas: {}", l.len(), l.apps()), i as u64)));
+        let mut items = vec![PickerItem::new(glyph::SAVE, t!("Save how they are now as"), t!("If there's already one with that name, it's replaced"), PickerItem::CREATE)];
+        items.extend(self.named_layouts.iter().enumerate().map(|(i, l)| PickerItem::new(glyph::LAYOUT, l.name.clone(), tf!("{} windows: {}", l.len(), l.apps()), i as u64)));
         items
     }
 
@@ -3084,7 +3084,7 @@ impl App {
         if layout.name.is_empty() {
             return;
         }
-        let text = tf!("«{}» guardada con {} ventanas", layout.name, layout.len());
+        let text = tf!("“{}” saved with {} windows", layout.name, layout.len());
         match self.named_layouts.iter().position(|l| l.name.eq_ignore_ascii_case(&layout.name)) {
             Some(i) => self.named_layouts[i] = layout,
             None => self.named_layouts.push(layout),
@@ -3096,7 +3096,7 @@ impl App {
     /// Rename what is selected in File Explorer.
     fn start_rename(&mut self) {
         let Some(pending) = features::bulk_rename::Pending::new(explorer::selection()) else {
-            self.notify(glyph::INFO, t!("Selecciona archivos en el Explorador"));
+            self.notify(glyph::INFO, t!("Select files in File Explorer"));
             return;
         };
         let rows = pending.rows("");
@@ -3109,8 +3109,8 @@ impl App {
     fn apply_rename(&mut self, pattern: &str) {
         let Some(pending) = self.rename.take() else { return };
         match pending.apply(pattern) {
-            Ok(1) => self.notify(glyph::RENAME, t!("1 nombre cambiado")),
-            Ok(n) => self.notify(glyph::RENAME, tf!("{n} nombres cambiados")),
+            Ok(1) => self.notify(glyph::RENAME, t!("1 name changed")),
+            Ok(n) => self.notify(glyph::RENAME, tf!("{n} names changed")),
             Err(text) => {
                 self.notify(glyph::WARNING, text);
                 // It opens again to fix the pattern.
@@ -3126,7 +3126,7 @@ impl App {
     /// Send files to the phone with a QR code.
     fn share_files(&mut self, paths: Vec<std::path::PathBuf>) {
         if !self.cfg.tools.share_phone || !self.cfg.installed(Module::ShareToPhone) {
-            self.notify(glyph::INFO, t!("Activa «Pasar al móvil» en Ajustes"));
+            self.notify(glyph::INFO, t!("Turn on “Send to phone” in Settings"));
             return;
         }
         self.share = None;
@@ -3146,7 +3146,7 @@ impl App {
 
     fn on_received(&mut self, path: std::path::PathBuf) {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        self.notify(glyph::PHONE, tf!("Llegó del móvil: {name}"));
+        self.notify(glyph::PHONE, tf!("Arrived from the phone: {name}"));
         if self.cfg.island.enabled && self.cfg.island.shelf {
             if let Some(ui) = &self.ui {
                 ui.add_to_shelf(vec![path]);
@@ -3163,7 +3163,7 @@ impl App {
                 }
             }
             Err(err) => {
-                tracing::warn!("pasar al móvil: {err:#}");
+                tracing::warn!("send to phone: {err:#}");
                 self.notify(glyph::WARNING, format!("{err}"));
             }
         }
@@ -3174,8 +3174,8 @@ impl App {
             match Notes::new() {
                 Ok(notes) => self.notes = Some(notes),
                 Err(err) => {
-                    tracing::warn!("nota rápida: {err:#}");
-                    self.notify(glyph::WARNING, t!("No pude abrir la nota"));
+                    tracing::warn!("quick note: {err:#}");
+                    self.notify(glyph::WARNING, t!("Couldn't open the note"));
                     return;
                 }
             }
@@ -3193,10 +3193,10 @@ impl App {
         let now = Instant::now();
         let minutes = |m: u32| Duration::from_secs(m.max(1) as u64 * 60);
         let (timer, text) = if t.minutes == 0 {
-            let text = tf!("Pomodoro: {} min de trabajo", t.work_minutes);
+            let text = tf!("Pomodoro: {} min of work", t.work_minutes);
             (RunningTimer { ends: now + minutes(t.work_minutes), phase: Phase::Work(1) }, text)
         } else {
-            let text = tf!("Temporizador: {}", kyse_core::timer_label(t.minutes, t));
+            let text = tf!("Timer: {}", kyse_core::timer_label(t.minutes, t));
             (RunningTimer { ends: now + minutes(t.minutes), phase: Phase::Countdown }, text)
         };
         self.timer = Some(timer);
@@ -3220,15 +3220,15 @@ impl App {
                 let mut cfg = self.cfg.clone();
                 cfg.timer.running = false;
                 self.update_config(cfg);
-                self.notify(glyph::STOPWATCH, t!("Temporizador: se acabó el tiempo"));
+                self.notify(glyph::STOPWATCH, t!("Timer: time's up"));
             }
             Phase::Work(round) => {
                 self.timer = Some(RunningTimer { ends: Instant::now() + minutes(t.break_minutes), phase: Phase::Break(round) });
-                self.notify(glyph::STOPWATCH, tf!("Descanso de {} min", t.break_minutes));
+                self.notify(glyph::STOPWATCH, tf!("{} min break", t.break_minutes));
             }
             Phase::Break(round) => {
                 self.timer = Some(RunningTimer { ends: Instant::now() + minutes(t.work_minutes), phase: Phase::Work(round + 1) });
-                self.notify(glyph::STOPWATCH, tf!("A trabajar: pomodoro {} de {} min", round + 1, t.work_minutes));
+                self.notify(glyph::STOPWATCH, tf!("Back to work: pomodoro {} of {} min", round + 1, t.work_minutes));
             }
         }
         self.publish_timer();
@@ -3249,8 +3249,8 @@ impl App {
             ends: t.ends,
             phase: match t.phase {
                 Phase::Countdown => None,
-                Phase::Work(_) => Some(t!("Trabajo").into()),
-                Phase::Break(_) => Some(t!("Descanso").into()),
+                Phase::Work(_) => Some(t!("Work").into()),
+                Phase::Break(_) => Some(t!("Break").into()),
             },
         });
         if let Some(ui) = &self.ui {
@@ -3269,8 +3269,8 @@ impl App {
             return;
         }
         self.quit_target = fg.0 as isize;
-        let name = quit_app::window_app_name(fg).unwrap_or_else(|| t!("la app").into());
-        self.notify(glyph::CLOSE, tf!("Mantén {} para cerrar {name}", pretty_hotkey(&self.cfg.quit_app.hotkey)));
+        let name = quit_app::window_app_name(fg).unwrap_or_else(|| t!("the app").into());
+        self.notify(glyph::CLOSE, tf!("Hold {} to close {name}", pretty_hotkey(&self.cfg.quit_app.hotkey)));
         self.quit_hold = Some(unsafe { SetTimer(None, 0, self.cfg.quit_app.hold_ms.clamp(200, 3000), None) });
     }
 
@@ -3301,22 +3301,22 @@ impl App {
 
     fn toggle_mic(&self) {
         match audio_devices::toggle_mic_mute() {
-            Ok((true, _)) => self.notify(glyph::MIC_OFF, t!("Micrófono silenciado")),
-            Ok((false, _)) => self.notify(glyph::MICROPHONE, t!("Micrófono activado")),
+            Ok((true, _)) => self.notify(glyph::MIC_OFF, t!("Microphone muted")),
+            Ok((false, _)) => self.notify(glyph::MICROPHONE, t!("Microphone on")),
             Err(err) => {
-                tracing::warn!("silenciar el micrófono: {err:#}");
-                self.notify(glyph::WARNING, t!("No encuentro un micrófono"));
+                tracing::warn!("mute the microphone: {err:#}");
+                self.notify(glyph::WARNING, t!("I can't find a microphone"));
             }
         }
     }
 
     fn next_output(&self) {
         match audio_devices::next_output() {
-            Ok(Some(name)) => self.notify(glyph::SPEAKERS, tf!("Sonido por {name}")),
-            Ok(None) => self.notify(glyph::SPEAKERS, t!("Solo hay una salida de audio")),
+            Ok(Some(name)) => self.notify(glyph::SPEAKERS, tf!("Sound through {name}")),
+            Ok(None) => self.notify(glyph::SPEAKERS, t!("There's only one audio output")),
             Err(err) => {
-                tracing::warn!("cambiar la salida de audio: {err:#}");
-                self.notify(glyph::WARNING, t!("No pude cambiar la salida de audio"));
+                tracing::warn!("switch the audio output: {err:#}");
+                self.notify(glyph::WARNING, t!("Couldn't change the audio output"));
             }
         }
     }
@@ -3326,15 +3326,15 @@ impl App {
     fn quick(&mut self, action: QuickAction) {
         match action {
             QuickAction::Theme => match quick_actions::toggle_theme() {
-                Some(true) => self.notify(glyph::SUN, t!("Modo claro")),
-                Some(false) => self.notify(glyph::MOON, t!("Modo oscuro")),
-                None => self.notify(glyph::WARNING, t!("No pude cambiar el tema")),
+                Some(true) => self.notify(glyph::SUN, t!("Light mode")),
+                Some(false) => self.notify(glyph::MOON, t!("Dark mode")),
+                None => self.notify(glyph::WARNING, t!("Couldn't change the theme")),
             },
             QuickAction::EmptyBin => quick_actions::empty_recycle_bin(),
             QuickAction::DesktopIcons => match quick_actions::toggle_desktop_icons() {
-                Some(true) => self.notify(glyph::DESKTOP_ICONS, t!("Iconos del escritorio visibles")),
-                Some(false) => self.notify(glyph::DESKTOP_ICONS, t!("Iconos del escritorio ocultos")),
-                None => self.notify(glyph::WARNING, t!("No encuentro el escritorio")),
+                Some(true) => self.notify(glyph::DESKTOP_ICONS, t!("Desktop icons visible")),
+                Some(false) => self.notify(glyph::DESKTOP_ICONS, t!("Desktop icons hidden")),
+                None => self.notify(glyph::WARNING, t!("I can't find the desktop")),
             },
             QuickAction::CopyText => self.pick(Mode::Text),
             QuickAction::Cleaning => self.start_cleaning(),
@@ -3349,17 +3349,17 @@ impl App {
     fn start_crop(&self) {
         match crop_lock::target() {
             Some(target) => self.pick(Mode::Crop { target }),
-            None => self.notify(glyph::CROP, t!("Activa primero la ventana que quieres recortar")),
+            None => self.notify(glyph::CROP, t!("First activate the window you want to crop")),
         }
     }
 
     fn toggle_highlighter(&mut self) {
         self.highlighting = !self.highlighting;
         if self.highlighting {
-            self.notify(glyph::HIGHLIGHT, t!("Resaltar clics activado"));
+            self.notify(glyph::HIGHLIGHT, t!("Highlight clicks on"));
         } else {
             mouse_fx::stop_highlighting();
-            self.notify(glyph::HIGHLIGHT, t!("Resaltar clics desactivado"));
+            self.notify(glyph::HIGHLIGHT, t!("Highlight clicks off"));
         }
         self.apply_hooks();
     }
@@ -3369,30 +3369,30 @@ impl App {
         match arboard::Clipboard::new().and_then(|mut c| c.set_text(text)) {
             Ok(()) => self.notify(icon, done),
             Err(err) => {
-                tracing::warn!("portapapeles: {err}");
-                self.notify(glyph::WARNING, t!("No pude copiar al portapapeles"));
+                tracing::warn!("clipboard: {err}");
+                self.notify(glyph::WARNING, t!("Couldn't copy to the clipboard"));
             }
         }
     }
 
     fn on_picked(&mut self, picked: Picked) {
         match picked {
-            Picked::Text(Ok(text)) if text.is_empty() => self.notify(glyph::COPY, t!("No encontré texto en esa zona")),
+            Picked::Text(Ok(text)) if text.is_empty() => self.notify(glyph::COPY, t!("I found no text in that area")),
             Picked::Text(Ok(text)) => {
                 let n = text.chars().count();
-                self.copy(glyph::COPY, text, tf!("Texto copiado ({n} caracteres)"));
+                self.copy(glyph::COPY, text, tf!("Text copied ({n} characters)"));
             }
             Picked::Text(Err(err)) => {
-                tracing::warn!("pantalla congelada: {err:#}");
+                tracing::warn!("frozen screen: {err:#}");
                 self.notify(glyph::WARNING, err.to_string());
             }
             Picked::Color(rgb) => {
                 let text = self.cfg.tools.color_format.format(rgb);
-                self.copy(glyph::COLOR, text.clone(), tf!("{text} copiado"));
+                self.copy(glyph::COLOR, text.clone(), tf!("{text} copied"));
             }
             Picked::Watch(rect) => {
                 self.watch = Some(features::watch::Watch::start(rect));
-                self.notify(glyph::EYE, t!("Vigilando la zona: te aviso cuando cambie"));
+                self.notify(glyph::EYE, t!("Watching the area: I'll tell you when it changes"));
                 if let (Some(ui), Some(w)) = (&self.ui, &self.watch) {
                     ui.set_watch(Some(w.view()));
                 }
@@ -3404,30 +3404,30 @@ impl App {
                         if let Some(ui) = &self.ui {
                             ui.add_to_shelf(vec![path]);
                         }
-                        self.notify(glyph::CAMERA, t!("Captura en el estante: arrástrala donde quieras"));
+                        self.notify(glyph::CAMERA, t!("Capture on the shelf: drag it wherever you want"));
                     } else {
-                        self.notify(glyph::CAMERA, t!("Captura guardada en Imágenes › Capturas de Kyse"));
+                        self.notify(glyph::CAMERA, t!("Capture saved in Pictures › Kyse Captures"));
                     }
                 }
                 Err(err) => {
-                    tracing::warn!("captura: {err:#}");
-                    self.notify(glyph::WARNING, t!("No pude guardar la captura"));
+                    tracing::warn!("capture: {err:#}");
+                    self.notify(glyph::WARNING, t!("Couldn't save the capture"));
                 }
             },
             Picked::Pin(pixels, w, h, at) => {
                 if let Err(err) = features::pin_capture::open(pixels, w, h, at, kyse_ui::accent_rgb(&self.cfg)) {
-                    tracing::warn!("fijar captura: {err:#}");
-                    self.notify(glyph::WARNING, t!("No pude fijar la captura"));
+                    tracing::warn!("pin capture: {err:#}");
+                    self.notify(glyph::WARNING, t!("I could not pin the capture"));
                 }
             }
             Picked::Measure(w, h) => {
                 let text = format!("{w} × {h}");
-                self.copy(glyph::RULER, text.clone(), tf!("{text} px copiado"));
+                self.copy(glyph::RULER, text.clone(), tf!("{text} px copied"));
             }
             Picked::Region { target, rect } => match crop_lock::open(target, rect) {
-                Ok(()) => self.notify(glyph::CROP, t!("Recorte fijado. Doble clic trae la ventana original")),
+                Ok(()) => self.notify(glyph::CROP, t!("Crop pinned. Double-click brings the original window")),
                 Err(err) => {
-                    tracing::warn!("recortar ventana: {err:#}");
+                    tracing::warn!("crop window: {err:#}");
                     self.notify(glyph::WARNING, err.to_string());
                 }
             },
@@ -3448,7 +3448,7 @@ impl App {
     fn stop_cleaning(&mut self) {
         if self.cleaning.take().is_some() {
             self.apply_hooks();
-            self.notify(glyph::CHECK, t!("Modo limpieza terminado"));
+            self.notify(glyph::CHECK, t!("Cleaning mode finished"));
         }
     }
 
@@ -3461,7 +3461,7 @@ impl App {
         let toast = match event {
             Event::Arrived(toast) => toast,
             Event::Denied => {
-                self.notify(glyph::BELL, t!("Windows no deja ver las notificaciones: Configuración › Privacidad › Notificaciones"));
+                self.notify(glyph::BELL, t!("Windows does not allow reading notifications: Settings › Privacy › Notifications"));
                 return;
             }
         };
@@ -3474,8 +3474,8 @@ impl App {
 
     fn copy_code(&self, code: String) {
         match arboard::Clipboard::new().and_then(|mut c| c.set_text(code)) {
-            Ok(()) => self.notify(glyph::CHECK, t!("Código copiado")),
-            Err(err) => tracing::warn!("copiar el código: {err}"),
+            Ok(()) => self.notify(glyph::CHECK, t!("Code copied")),
+            Err(err) => tracing::warn!("copy the code: {err}"),
         }
     }
 
@@ -3484,8 +3484,8 @@ impl App {
         use features::claude_limits as limits;
         let on = !limits::connected();
         match limits::set_connected(on) {
-            Ok(()) if on => self.notify(glyph::EFFECTS, t!("Listo: los límites llegan con tu próximo mensaje en Claude Code")),
-            Ok(()) => self.notify(glyph::EFFECTS, t!("Claude Code quedó como estaba")),
+            Ok(()) if on => self.notify(glyph::EFFECTS, t!("Done: the limits arrive with your next message in Claude Code")),
+            Ok(()) => self.notify(glyph::EFFECTS, t!("Claude Code is back to how it was")),
             Err(err) => self.notify(glyph::WARNING, err.to_string()),
         }
         if let Some(ui) = &self.ui {
@@ -3502,7 +3502,7 @@ impl App {
         }
         for (name, level) in levels {
             if u32::from(level) <= self.cfg.island.battery_threshold && self.battery_warned.insert(name.clone()) {
-                self.notify(glyph::BATTERY_LOW, tf!("{name}: queda {level} % de batería"));
+                self.notify(glyph::BATTERY_LOW, tf!("{name}: {level}% battery left"));
             } else if level >= BATTERY_REARM {
                 self.battery_warned.remove(&name);
             }
@@ -3534,7 +3534,7 @@ fn foreground_icon() -> Vec<IconSource> {
 /// One line to recognize what was copied.
 fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     match &entry.image {
-        Some(image) => tf!("Imagen de {} × {}", image.width, image.height),
+        Some(image) => tf!("Image, {} × {}", image.width, image.height),
         None => entry.text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect(),
     }
 }

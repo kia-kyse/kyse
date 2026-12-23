@@ -47,10 +47,10 @@ pub fn check(now: i64) -> Result<Option<String>> {
         200 => {}
         // None has been published yet.
         404 => return Ok(None),
-        other => bail!("GitHub contestó {other}"),
+        other => bail!("GitHub answered {other}"),
     }
     let body = String::from_utf8_lossy(&body);
-    let tag = json::get(&body, "tag_name").and_then(json::string).context("respuesta sin versión")?;
+    let tag = json::get(&body, "tag_name").and_then(json::string).context("answer without a version")?;
     Ok(newer(&tag, kyse_core::APP_VERSION))
 }
 
@@ -70,19 +70,19 @@ fn newer(tag: &str, current: &str) -> Option<String> {
 /// Downloads that version and puts it in place: it is used the next time Kyse
 /// opens.
 pub fn install(version: &str) -> Result<()> {
-    let folder = std::env::current_exe()?.parent().context("sin carpeta")?.to_path_buf();
+    let folder = std::env::current_exe()?.parent().context("no folder")?.to_path_buf();
     let base = format!("https://github.com/{REPO}/releases/download/v{version}/{}", package());
     let fetch = |url: &str| -> Result<Vec<u8>> {
         let (status, body) = kyse_ui::http::get_up_to(url, Duration::from_secs(60), 200 * 1024 * 1024)?;
         if status != 200 {
-            bail!("{url} contestó {status}");
+            bail!("{url} answered {status}");
         }
         Ok(body)
     };
     let sum = fetch(&format!("{base}.sha256"))?;
     let zip = fetch(&base)?;
     if !same_sum(&String::from_utf8_lossy(&sum), &sha256(&zip)?) {
-        bail!("la descarga no llegó entera");
+        bail!("the download didn't arrive whole");
     }
     let work = paths::data_dir().join("actualizacion");
     let _ = std::fs::remove_dir_all(&work);
@@ -96,9 +96,9 @@ pub fn install(version: &str) -> Result<()> {
 fn unpack(zip: &[u8], work: &Path) -> Result<()> {
     let file = work.join("kyse.zip");
     std::fs::write(&file, zip)?;
-    let tar = PathBuf::from(std::env::var_os("SystemRoot").context("sin SystemRoot")?).join(r"System32\tar.exe");
+    let tar = PathBuf::from(std::env::var_os("SystemRoot").context("no SystemRoot")?).join(r"System32\tar.exe");
     if !super::maint::clean::run_hidden(&tar.to_string_lossy(), &["-xf", &file.to_string_lossy(), "-C", &work.to_string_lossy()]) {
-        bail!("no se pudo abrir el .zip");
+        bail!("couldn't open the .zip");
     }
     Ok(())
 }
@@ -114,7 +114,7 @@ pub fn aside(file: &Path) -> PathBuf {
 /// fails, everything goes back to its place.
 pub fn swap(from: &Path, to: &Path) -> Result<()> {
     if let Some(missing) = PROGRAM.iter().find(|name| !from.join(name).is_file()) {
-        bail!("la descarga no trae {missing}");
+        bail!("the download doesn't have {missing}");
     }
     let mut moved = Vec::new();
     let result = PROGRAM.iter().try_for_each(|name| {
@@ -132,7 +132,7 @@ pub fn swap(from: &Path, to: &Path) -> Result<()> {
             let _ = std::fs::remove_file(&place);
             let _ = std::fs::rename(&old, &place);
         }
-        return Err(anyhow!("no se pudo escribir en {}: {err}", to.display()));
+        return Err(anyhow!("couldn't write to {}: {err}", to.display()));
     }
     for name in EXTRAS {
         if from.join(name).is_file() {
@@ -194,10 +194,10 @@ mod tests {
         assert_eq!(newer("v0.2.0", "0.1.0").as_deref(), Some("0.2.0"));
         assert_eq!(newer("v0.10.0", "0.9.9").as_deref(), Some("0.10.0"));
         assert_eq!(newer("1.0.0", "0.9.9").as_deref(), Some("1.0.0"));
-        for same_or_odd in ["v0.1.0", "v0.0.9", "", "v1", "v2.0.0-beta", "v1.2.3.4", "../../otro/v9.9.9", "v9.9.9/../x"] {
+        for same_or_odd in ["v0.1.0", "v0.0.9", "", "v1", "v2.0.0-beta", "v1.2.3.4", "../../other/v9.9.9", "v9.9.9/../x"] {
             assert_eq!(newer(same_or_odd, "0.1.0"), None, "{same_or_odd}");
         }
-        assert!(parts(kyse_core::APP_VERSION).is_some(), "la versión de Cargo.toml");
+        assert!(parts(kyse_core::APP_VERSION).is_some(), "the version in Cargo.toml");
     }
 
     #[test]
@@ -211,29 +211,29 @@ mod tests {
     }
 
     fn scratch(name: &str) -> (PathBuf, PathBuf) {
-        let root = std::env::temp_dir().join(format!("kyse-prueba-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("kyse-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let (from, to) = (root.join("nueva"), root.join("puesta"));
+        let (from, to) = (root.join("new"), root.join("installed"));
         std::fs::create_dir_all(&from).unwrap();
         std::fs::create_dir_all(&to).unwrap();
         for file in PROGRAM {
-            std::fs::write(from.join(file), "nueva").unwrap();
-            std::fs::write(to.join(file), "vieja").unwrap();
+            std::fs::write(from.join(file), "new").unwrap();
+            std::fs::write(to.join(file), "old").unwrap();
         }
         (from, to)
     }
 
     #[test]
     fn the_new_files_take_the_place_of_the_old() {
-        let (from, to) = scratch("cambio");
+        let (from, to) = scratch("swap");
         std::fs::write(from.join("LICENSE"), "MIT").unwrap();
-        std::fs::write(to.join("mio.txt"), "mío").unwrap();
+        std::fs::write(to.join("mine.txt"), "mine").unwrap();
         swap(&from, &to).unwrap();
         for file in PROGRAM {
-            assert_eq!(std::fs::read_to_string(to.join(file)).unwrap(), "nueva");
-            assert_eq!(std::fs::read_to_string(aside(&to.join(file))).unwrap(), "vieja");
+            assert_eq!(std::fs::read_to_string(to.join(file)).unwrap(), "new");
+            assert_eq!(std::fs::read_to_string(aside(&to.join(file))).unwrap(), "old");
         }
-        assert!(to.join("LICENSE").is_file() && to.join("mio.txt").is_file());
+        assert!(to.join("LICENSE").is_file() && to.join("mine.txt").is_file());
         // Again, with what was moved aside before still there.
         swap(&from, &to).unwrap();
         std::fs::remove_dir_all(to.parent().unwrap()).unwrap();
@@ -241,14 +241,14 @@ mod tests {
 
     #[test]
     fn a_failed_change_leaves_everything_as_it_was() {
-        let (from, to) = scratch("fallo");
+        let (from, to) = scratch("failure");
         // The second one can't be moved aside: there is a non-empty folder with that
         // name.
         let wall = aside(&to.join(PROGRAM[1]));
         std::fs::create_dir_all(wall.join("dentro")).unwrap();
         assert!(swap(&from, &to).is_err());
         for file in PROGRAM {
-            assert_eq!(std::fs::read_to_string(to.join(file)).unwrap(), "vieja", "{file}");
+            assert_eq!(std::fs::read_to_string(to.join(file)).unwrap(), "old", "{file}");
         }
         // And if the download is missing something, it doesn't even start.
         std::fs::remove_file(from.join(PROGRAM[1])).unwrap();
@@ -266,11 +266,11 @@ mod tests {
         let zip = root.join("Kyse-x64.zip");
         let made = std::process::Command::new(&tar).args(["-a", "-cf"]).arg(&zip).arg("-C").arg(root).arg("Kyse").status().unwrap();
         assert!(made.success());
-        let work = root.join("trabajo");
+        let work = root.join("work");
         std::fs::create_dir_all(&work).unwrap();
         unpack(&std::fs::read(&zip).unwrap(), &work).unwrap();
         swap(&work.join("Kyse"), &to).unwrap();
-        assert_eq!(std::fs::read_to_string(to.join(PROGRAM[0])).unwrap(), "nueva");
+        assert_eq!(std::fs::read_to_string(to.join(PROGRAM[0])).unwrap(), "new");
         std::fs::remove_dir_all(root).unwrap();
     }
 }

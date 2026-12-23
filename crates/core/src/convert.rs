@@ -255,35 +255,35 @@ pub const PLACES: &[(&str, &[&str], &str)] = &[
     (n!("Bogotá"), &["colombia"], "SA Pacific Standard Time"),
     (n!("Quito"), &["ecuador"], "SA Pacific Standard Time"),
     (n!("Caracas"), &["venezuela"], "Venezuela Standard Time"),
-    (n!("Ciudad de México"), &["mexico", "cdmx", "mexico city"], "Central Standard Time (Mexico)"),
-    (n!("Nueva York"), &["new york", "nyc", "miami", "washington", "boston", "нью-йорк", "纽约", "ニューヨーク"], "Eastern Standard Time"),
+    (n!("Mexico City"), &["ciudad de mexico", "mexico", "cdmx", "mexico city"], "Central Standard Time (Mexico)"),
+    (n!("New York"), &["nueva york", "new york", "nyc", "miami", "washington", "boston", "нью-йорк", "纽约", "ニューヨーク"], "Eastern Standard Time"),
     (n!("Toronto"), &[], "Eastern Standard Time"),
     (n!("Chicago"), &["dallas", "houston"], "Central Standard Time"),
     (n!("Denver"), &[], "Mountain Standard Time"),
-    (n!("Los Ángeles"), &["los angeles", "san francisco", "california", "seattle", "las vegas", "洛杉矶", "ロサンゼルス"], "Pacific Standard Time"),
-    (n!("Londres"), &["london", "londra", "reino unido", "uk", "лондон", "伦敦", "ロンドン"], "GMT Standard Time"),
-    (n!("Lisboa"), &["lisbon", "portugal"], "GMT Standard Time"),
+    (n!("Los Angeles"), &["los angeles", "san francisco", "california", "seattle", "las vegas", "洛杉矶", "ロサンゼルス"], "Pacific Standard Time"),
+    (n!("London"), &["londres", "london", "londra", "reino unido", "uk", "лондон", "伦敦", "ロンドン"], "GMT Standard Time"),
+    (n!("Lisbon"), &["lisboa", "lisbon", "portugal"], "GMT Standard Time"),
     (n!("Madrid"), &["espana", "spain", "barcelona", "мадрид", "马德里", "マドリード"], "Romance Standard Time"),
-    (n!("París"), &["paris", "francia", "france", "париж", "巴黎", "パリ"], "Romance Standard Time"),
-    (n!("Roma"), &["rome", "italia", "italy", "milan", "milano", "рим", "罗马", "ローマ"], "W. Europe Standard Time"),
-    (n!("Berlín"), &["berlin", "alemania", "germany", "deutschland", "munich", "берлин", "柏林", "ベルリン"], "W. Europe Standard Time"),
-    (n!("Ámsterdam"), &["amsterdam"], "W. Europe Standard Time"),
-    (n!("Zúrich"), &["zurich", "suiza", "switzerland"], "W. Europe Standard Time"),
-    (n!("Atenas"), &["athens", "grecia", "greece"], "GTB Standard Time"),
-    (n!("Kiev"), &["kyiv", "ucrania", "ukraine"], "FLE Standard Time"),
-    (n!("Estambul"), &["istanbul", "turquia", "turkey"], "Turkey Standard Time"),
-    (n!("Moscú"), &["moscow", "moscou", "moskau", "mosca", "москва", "москве", "莫斯科", "モスクワ"], "Russian Standard Time"),
-    (n!("El Cairo"), &["cairo", "egipto", "egypt"], "Egypt Standard Time"),
+    (n!("Paris"), &["paris", "francia", "france", "париж", "巴黎", "パリ"], "Romance Standard Time"),
+    (n!("Rome"), &["roma", "rome", "italia", "italy", "milan", "milano", "рим", "罗马", "ローマ"], "W. Europe Standard Time"),
+    (n!("Berlin"), &["berlin", "alemania", "germany", "deutschland", "munich", "берлин", "柏林", "ベルリン"], "W. Europe Standard Time"),
+    (n!("Amsterdam"), &["amsterdam"], "W. Europe Standard Time"),
+    (n!("Zurich"), &["zurich", "suiza", "switzerland"], "W. Europe Standard Time"),
+    (n!("Athens"), &["atenas", "athens", "grecia", "greece"], "GTB Standard Time"),
+    (n!("Kyiv"), &["kiev", "kyiv", "ucrania", "ukraine"], "FLE Standard Time"),
+    (n!("Istanbul"), &["estambul", "istanbul", "turquia", "turkey"], "Turkey Standard Time"),
+    (n!("Moscow"), &["moscu", "moscow", "moscou", "moskau", "mosca", "москва", "москве", "莫斯科", "モスクワ"], "Russian Standard Time"),
+    (n!("Cairo"), &["el cairo", "cairo", "egipto", "egypt"], "Egypt Standard Time"),
     (n!("Tel Aviv"), &["jerusalen", "israel"], "Israel Standard Time"),
-    (n!("Dubái"), &["dubai"], "Arabian Standard Time"),
+    (n!("Dubai"), &["dubai"], "Arabian Standard Time"),
     (n!("Delhi"), &["india", "nueva delhi", "mumbai", "bangalore"], "India Standard Time"),
     (n!("Bangkok"), &["tailandia", "thailand"], "SE Asia Standard Time"),
-    (n!("Singapur"), &["singapore"], "Singapore Standard Time"),
-    (n!("Pekín"), &["beijing", "peking", "pechino", "china", "shanghai", "пекин", "北京", "上海"], "China Standard Time"),
+    (n!("Singapore"), &["singapur", "singapore"], "Singapore Standard Time"),
+    (n!("Beijing"), &["pekin", "beijing", "peking", "pechino", "china", "shanghai", "пекин", "北京", "上海"], "China Standard Time"),
     (n!("Hong Kong"), &["香港"], "China Standard Time"),
-    (n!("Seúl"), &["seoul", "corea", "korea", "首尔", "ソウル"], "Korea Standard Time"),
-    (n!("Tokio"), &["tokyo", "toquio", "japon", "japan", "токио", "东京", "東京"], "Tokyo Standard Time"),
-    (n!("Sídney"), &["sydney", "australia", "сидней", "悉尼", "シドニー"], "AUS Eastern Standard Time"),
+    (n!("Seoul"), &["seul", "seoul", "corea", "korea", "首尔", "ソウル"], "Korea Standard Time"),
+    (n!("Tokyo"), &["tokio", "tokyo", "toquio", "japon", "japan", "токио", "东京", "東京"], "Tokyo Standard Time"),
+    (n!("Sydney"), &["sidney", "sydney", "australia", "сидней", "悉尼", "シドニー"], "AUS Eastern Standard Time"),
     (n!("Auckland"), &["nueva zelanda", "new zealand"], "New Zealand Standard Time"),
     ("UTC", &["gmt"], "UTC"),
 ];
@@ -351,28 +351,28 @@ mod tests {
     #[test]
     fn units_in_several_languages() {
         let of = |t: &str| units(t).map(|(_, out)| out);
-        assert_eq!(units("15 km en millas"), Some(("15 km".into(), "9,321 mi".into())));
-        assert_eq!(of("100 km/h to mph").as_deref(), Some("62,14 mph"));
-        assert_eq!(of("70 °F en °C").as_deref(), Some("21,11 °C"));
+        assert_eq!(units("15 km in miles"), Some(("15 km".into(), "9.321 mi".into())));
+        assert_eq!(of("100 km/h to mph").as_deref(), Some("62.14 mph"));
+        assert_eq!(of("70 °F en °C").as_deref(), Some("21.11 °C"));
         assert_eq!(of("-40 c in f").as_deref(), Some("-40 °F"));
-        assert_eq!(of("6 pies en cm").as_deref(), Some("182,88 cm"));
-        assert_eq!(of("5 pfund in kg").as_deref(), Some("2,268 kg"));
-        assert_eq!(of("1 TB en GiB").as_deref(), Some("931,32 GiB"));
-        assert_eq!(of("2,5 kg em libras").as_deref(), Some("5,512 lb"));
-        assert_eq!(of("1.500 m en km").as_deref(), Some("1,5 km"), "en español el punto separa miles");
-        assert_eq!(of("10 дюймов в см").as_deref(), Some("25,4 cm"));
+        assert_eq!(of("6 pies en cm").as_deref(), Some("182.88 cm"));
+        assert_eq!(of("5 pfund in kg").as_deref(), Some("2.268 kg"));
+        assert_eq!(of("1 TB en GiB").as_deref(), Some("931.32 GiB"));
+        assert_eq!(of("2,5 kg em libras").as_deref(), Some("5.512 lb"));
+        assert_eq!(of("1,500 m in km").as_deref(), Some("1.5 km"), "in English the comma separates thousands");
+        assert_eq!(of("10 дюймов в см").as_deref(), Some("25.4 cm"));
         // Inches: "in" is the unit and also the word in the middle.
-        assert_eq!(of("10 in in cm").as_deref(), Some("25,4 cm"));
-        assert_eq!(of("15 km en kg"), None);
-        assert_eq!(of("15 km en km"), None);
-        assert_eq!(of("fotos en km"), None);
+        assert_eq!(of("10 in in cm").as_deref(), Some("25.4 cm"));
+        assert_eq!(of("15 km in kg"), None);
+        assert_eq!(of("15 km in km"), None);
+        assert_eq!(of("photos in km"), None);
         assert_eq!(of("15 km"), None);
     }
 
     #[test]
     fn numbers_read_well() {
-        assert_eq!(pretty(1234567.891), "1.234.567,89");
-        assert_eq!(pretty(0.000123), "0,000123");
+        assert_eq!(pretty(1234567.891), "1,234,567.89");
+        assert_eq!(pretty(0.000123), "0.000123");
         assert_eq!(pretty(-0.0), "0");
         assert_eq!(pretty(100.0), "100");
         assert_eq!(leading_number("1,234.5 km").unwrap().0, 1234.5);
@@ -387,27 +387,27 @@ mod tests {
         let is = |a: f64, f: &str, t: &str| Some((a, f.to_string(), t.to_string()));
         assert_eq!(m("200 usd en ars", ""), is(200.0, "USD", "ARS"));
         assert_eq!(m("50 euros en pesos", "ARS"), is(50.0, "EUR", "ARS"));
-        assert_eq!(m("50 euros en pesos", "EUR"), None, "¿qué pesos?");
+        assert_eq!(m("50 euros en pesos", "EUR"), None, "which pesos?");
         assert_eq!(m("$200 to eur", "USD"), is(200.0, "USD", "EUR"));
         assert_eq!(m("100 reais em dólares", "BRL"), is(100.0, "BRL", "USD"));
-        assert_eq!(m("20 usd en usd", ""), None);
-        assert_eq!(m("20 gatos en casa", ""), None);
+        assert_eq!(m("20 usd in usd", ""), None);
+        assert_eq!(m("20 cats in bed", ""), None);
     }
 
     #[test]
     fn times_elsewhere() {
         let p = |t: &str| place(t).map(|c| (c.place, c.minutes));
-        assert_eq!(p("hora en Tokio"), Some(("Tokio", None)));
-        assert_eq!(p("time in new york"), Some(("Nueva York", None)));
-        assert_eq!(p("东京时间"), Some(("Tokio", None)));
-        assert_eq!(p("uhrzeit in tokio"), Some(("Tokio", None)));
-        assert_eq!(p("heure à Tokyo"), Some(("Tokio", None)));
-        assert_eq!(p("время в Токио"), Some(("Tokio", None)));
+        assert_eq!(p("hora en Tokio"), Some(("Tokyo", None)));
+        assert_eq!(p("time in new york"), Some(("New York", None)));
+        assert_eq!(p("东京时间"), Some(("Tokyo", None)));
+        assert_eq!(p("uhrzeit in tokio"), Some(("Tokyo", None)));
+        assert_eq!(p("heure à Tokyo"), Some(("Tokyo", None)));
+        assert_eq!(p("время в Токио"), Some(("Tokyo", None)));
         assert_eq!(p("15 h Madrid"), Some(("Madrid", Some(900))));
-        assert_eq!(p("9:30 en Londres"), Some(("Londres", Some(570))));
-        assert_eq!(p("3 pm in paris"), Some(("París", Some(900))));
+        assert_eq!(p("9:30 en Londres"), Some(("London", Some(570))));
+        assert_eq!(p("3 pm in paris"), Some(("Paris", Some(900))));
         assert_eq!(p("12 am utc"), Some(("UTC", Some(0))));
-        assert_eq!(p("15 madrid"), None, "un número solo no es una hora");
+        assert_eq!(p("15 madrid"), None, "a number alone isn't a time");
         assert_eq!(p("25:00 madrid"), None);
         assert_eq!(p("hora de comer"), None);
         assert_eq!(p("9:5é madrid"), None);

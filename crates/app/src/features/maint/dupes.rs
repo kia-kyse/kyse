@@ -165,10 +165,10 @@ mod tests {
         let mut other = big.clone();
         *other.last_mut().unwrap() ^= 1; // same size and beginning, different end
         std::fs::write(dir.join("a.bin"), &big).unwrap();
-        std::fs::write(dir.join("sub").join("copia de a.bin"), &big).unwrap();
+        std::fs::write(dir.join("sub").join("copy of a.bin"), &big).unwrap();
         std::fs::write(dir.join("b.bin"), &other).unwrap();
-        std::fs::write(dir.join("pequeño.txt"), b"hola").unwrap();
-        std::fs::write(dir.join("pequeño2.txt"), b"hola").unwrap();
+        std::fs::write(dir.join("small.txt"), b"hello").unwrap();
+        std::fs::write(dir.join("small2.txt"), b"hello").unwrap();
         let (seen, cancel) = (AtomicU64::new(0), AtomicBool::new(false));
         let groups = find(std::slice::from_ref(&dir), 1024, &seen, &cancel);
         assert_eq!(groups.len(), 1);
@@ -176,8 +176,8 @@ mod tests {
         assert_eq!(groups[0].wasted(), big.len() as u64);
         assert_eq!(seen.load(Ordering::Relaxed), 5);
         assert!(groups[0].another_copy(&dir.join("a.bin")));
-        std::fs::remove_file(dir.join("sub").join("copia de a.bin")).unwrap();
-        assert!(!groups[0].another_copy(&dir.join("a.bin")), "ya es la única");
+        std::fs::remove_file(dir.join("sub").join("copy of a.bin")).unwrap();
+        assert!(!groups[0].another_copy(&dir.join("a.bin")), "it is the only one now");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

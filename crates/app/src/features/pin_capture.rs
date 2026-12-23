@@ -67,7 +67,7 @@ pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, accent_rgb: u32) -> Resu
         let hwnd = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
             class,
-            &HSTRING::from(t!("Captura fijada")),
+            &HSTRING::from(t!("Pinned capture")),
             WS_POPUP,
             at.x,
             at.y,
@@ -156,11 +156,11 @@ const CLOSE: usize = 4;
 
 unsafe fn menu(hwnd: HWND, at: POINT) {
     let Ok(menu) = CreatePopupMenu() else { return };
-    for (id, label) in [(COPY, t!("Copiar")), (SAVE, t!("Guardar en Capturas de Kyse")), (ORIGINAL, t!("Tamaño original"))] {
+    for (id, label) in [(COPY, t!("Copy")), (SAVE, t!("Save to Kyse Captures")), (ORIGINAL, t!("Original size"))] {
         let _ = AppendMenuW(menu, MF_STRING, id, &HSTRING::from(label));
     }
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-    let _ = AppendMenuW(menu, MF_STRING, CLOSE, &HSTRING::from(t!("Cerrar")));
+    let _ = AppendMenuW(menu, MF_STRING, CLOSE, &HSTRING::from(t!("Close")));
     let _ = SetForegroundWindow(hwnd);
     let chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, at.x, at.y, 0, hwnd, None);
     let _ = DestroyMenu(menu);
@@ -179,7 +179,7 @@ unsafe fn menu(hwnd: HWND, at: POINT) {
         _ => None,
     };
     if let Some(Err(err)) = result {
-        tracing::warn!("captura fijada: {err:#}");
+        tracing::warn!("pinned capture: {err:#}");
     }
 }
 

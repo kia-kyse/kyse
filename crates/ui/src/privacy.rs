@@ -50,7 +50,7 @@ fn run(notices: Notices, quit: Arc<AtomicBool>) {
     unsafe {
         let mut key = HKEY::default();
         if RegOpenKeyExW(HKEY_CURRENT_USER, STORE, 0, KEY_READ | KEY_NOTIFY, &mut key) != ERROR_SUCCESS {
-            tracing::warn!("no pude abrir ConsentStore: sin indicador de micrófono/cámara");
+            tracing::warn!("couldn't open ConsentStore: no microphone/camera indicator");
             return;
         }
         let Ok(event) = CreateEventW(None, false, false, None) else { return };

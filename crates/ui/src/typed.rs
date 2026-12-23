@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn pasting_fits_in_one_line() {
-        assert_eq!(one_line("  uno\r\ndos\ttres\n"), "uno dos tres");
+        assert_eq!(one_line("  one\r\ntwo\tthree\n"), "one two three");
         assert_eq!(one_line(&"a".repeat(9000)).len(), MAX_PASTE);
     }
 }

@@ -28,11 +28,11 @@ pub fn check() -> Result<Vec<Update>, String> {
     // "Nothing to update" is also an error code.
     const NOTHING: [i32; 3] = [0, 0x8A15_0014_u32 as i32, 0x8A15_002B_u32 as i32];
     let (code, text) = winget(&["upgrade", "--source", "winget", "--accept-source-agreements", "--disable-interactivity"])
-        .ok_or_else(|| t!("winget no está instalado (viene con el Instalador de aplicación de la Tienda)").to_string())?;
+        .ok_or_else(|| t!("winget isn't installed (it comes with App Installer from the Store)").to_string())?;
     let mut found = parse(&text);
     if found.is_empty() && !NOTHING.contains(&code) {
         tracing::warn!("winget upgrade: {code:#x}");
-        return Err(t!("winget no pudo buscar versiones nuevas. ¿Hay conexión?").into());
+        return Err(t!("winget couldn't look for new versions. Are you online?").into());
     }
     // The icons, those of the installed apps with the same name.
     let apps = if found.is_empty() { Vec::new() } else { super::uninstall::list() };

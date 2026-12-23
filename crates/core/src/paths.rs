@@ -21,7 +21,7 @@ pub fn migrate_legacy() {
         let (old, new) = (base.join(LEGACY_NAME), base.join(APP_NAME));
         if old.is_dir() && !new.exists() {
             if let Err(err) = std::fs::rename(&old, &new) {
-                tracing_free_warn(&format!("no pude mover {} a {}: {err}", old.display(), new.display()));
+                tracing_free_warn(&format!("couldn't move {} to {}: {err}", old.display(), new.display()));
             }
         }
     }
@@ -85,12 +85,12 @@ mod tests {
 
     #[test]
     fn writing_replaces_the_whole_file() {
-        let dir = std::env::temp_dir().join(format!("kyse-escribir-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kyse-write-{}", std::process::id()));
         let file = dir.join("sub").join("a.txt");
-        write_atomic(&file, "uno, largo").unwrap();
-        write_atomic(&file, "dos").unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "dos");
-        assert_eq!(std::fs::read_dir(file.parent().unwrap()).unwrap().count(), 1, "sin temporales");
+        write_atomic(&file, "one, long").unwrap();
+        write_atomic(&file, "two").unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "two");
+        assert_eq!(std::fs::read_dir(file.parent().unwrap()).unwrap().count(), 1, "no temporary files");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -100,7 +100,7 @@ mod tests {
         let real = real(dir.clone());
         assert!(real.is_dir());
         assert!(!real.to_string_lossy().starts_with(r"\\?"));
-        let missing = dir.join("esto-no-existe-kyse");
+        let missing = dir.join("this-does-not-exist-kyse");
         assert_eq!(super::real(missing.clone()), missing);
     }
 }

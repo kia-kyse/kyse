@@ -514,12 +514,12 @@ impl Ui {
         let geo = Geometry::current();
         let gfx = Gfx::new(geo.dpi)?;
         let island_hwnd = window::create_layered("Island", false, Some(wndproc))?;
-        let launcher_hwnd = window::create_layered("Ajustes", false, Some(wndproc))?;
+        let launcher_hwnd = window::create_layered("Settings", false, Some(wndproc))?;
         let panel_hwnd = window::create_layered("Panel", true, Some(wndproc))?;
-        let picker_hwnd = window::create_layered("Buscador", true, Some(wndproc))?;
+        let picker_hwnd = window::create_layered("Launcher", true, Some(wndproc))?;
         let dock_hwnd = window::create_layered("Dock", false, Some(wndproc))?;
-        let dock_trigger_hwnd = window::create_layered("Borde del Dock", false, Some(wndproc))?;
-        let card_hwnd = window::create_layered("Tarjeta", false, Some(wndproc))?;
+        let dock_trigger_hwnd = window::create_layered("Dock edge", false, Some(wndproc))?;
+        let card_hwnd = window::create_layered("Card", false, Some(wndproc))?;
 
         let island = Island::new(island_hwnd, &geo, cfg, WM_APP_MEDIA, WM_APP_LEVEL, WM_APP_NOTICE)?;
         let launcher = Launcher::new(launcher_hwnd, &geo, cfg)?;
@@ -569,7 +569,7 @@ impl Ui {
                 s.kick();
             });
         }) {
-            tracing::warn!("sin estante de archivos: {err}");
+            tracing::warn!("no file shelf: {err}");
         }
         // Dock: dropping apps pins them; dropping documents on an app opens them with
         // it.
@@ -581,7 +581,7 @@ impl Ui {
                 s.kick();
             });
         }) {
-            tracing::warn!("el Dock no acepta archivos soltados: {err}");
+            tracing::warn!("the Dock doesn't accept dropped files: {err}");
         }
 
         let hook = unsafe {
@@ -910,7 +910,7 @@ impl Ui {
     pub fn show_qr(&self, view: QrView) {
         with_state(|s| {
             if let Err(err) = s.card.show_qr(view, &s.geo) {
-                tracing::warn!("no pude enseñar el QR: {err:#}");
+                tracing::warn!("couldn't show the QR code: {err:#}");
             }
             s.kick();
         });
@@ -922,7 +922,7 @@ impl Ui {
             match view {
                 Some(view) => {
                     if let Err(err) = s.card.show_sheet(view, &s.geo) {
-                        tracing::warn!("no pude enseñar los atajos: {err:#}");
+                        tracing::warn!("couldn't show the shortcuts: {err:#}");
                     }
                 }
                 None if s.card.showing_sheet() => s.card.close(),
@@ -1257,15 +1257,15 @@ impl State {
     fn relayout(&mut self) {
         if self.geo.dpi != self.gfx_dpi {
             if let Err(err) = self.gfx.reset(self.geo.dpi) {
-                tracing::warn!("no pude recrear el render target: {err:#}");
+                tracing::warn!("couldn't recreate the render target: {err:#}");
             }
             self.gfx_dpi = self.geo.dpi;
         }
         if let Err(err) = self.island.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("relayout isla: {err:#}");
+            tracing::warn!("island relayout: {err:#}");
         }
         if let Err(err) = self.launcher.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("relayout botón: {err:#}");
+            tracing::warn!("button relayout: {err:#}");
         }
         self.relayout_dock();
         self.close_panel();
@@ -1294,12 +1294,12 @@ impl State {
 
     /// The title is what a screen reader reads: it goes in the chosen language.
     fn name_windows(&self) {
-        for (hwnd, title) in [(self.launcher.hwnd, t!("Panel rápido")), (self.panel.hwnd, t!("Panel rápido")), (self.picker.hwnd, t!("Buscador rápido"))] {
+        for (hwnd, title) in [(self.launcher.hwnd, t!("Quick panel")), (self.panel.hwnd, t!("Quick panel")), (self.picker.hwnd, t!("Quick search"))] {
             let _ = unsafe { SetWindowTextW(hwnd, &windows::core::HSTRING::from(format!("{} {title}", kyse_core::APP_NAME))) };
         }
         if let Some(settings) = &self.settings {
             use kyse_core::APP_NAME;
-            let title = tf!("Ajustes de {APP_NAME}");
+            let title = tf!("{APP_NAME} Settings");
             let _ = unsafe { SetWindowTextW(settings.hwnd, &windows::core::HSTRING::from(title)) };
         }
     }
@@ -1315,10 +1315,10 @@ impl State {
         theme::set_animations(self.cfg.appearance.animations);
         self.refresh_palette();
         if let Err(err) = self.island.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("relayout isla: {err:#}");
+            tracing::warn!("island relayout: {err:#}");
         }
         if let Err(err) = self.launcher.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("relayout botón: {err:#}");
+            tracing::warn!("button relayout: {err:#}");
         }
         self.relayout_dock();
         self.island.mark_dirty();
@@ -1350,7 +1350,7 @@ impl State {
                     self.settings = Some(settings);
                 }
                 Err(err) => {
-                    tracing::warn!("no pude abrir Ajustes: {err:#}");
+                    tracing::warn!("couldn't open Settings: {err:#}");
                     return;
                 }
             }
@@ -1483,7 +1483,7 @@ impl State {
                 self.launcher.open = true;
                 self.launcher.mark_dirty();
             }
-            Err(err) => tracing::warn!("no pude abrir el panel: {err:#}"),
+            Err(err) => tracing::warn!("couldn't open the panel: {err:#}"),
         }
     }
 
@@ -1703,7 +1703,7 @@ impl State {
     fn show_picker(&mut self, kind: PickerKind, rows: Vec<picker::Row>) {
         self.close_panel();
         if let Err(err) = self.picker.show(kind, rows, &self.geo) {
-            tracing::warn!("no pude abrir el buscador: {err:#}");
+            tracing::warn!("couldn't open the launcher: {err:#}");
         }
     }
 
@@ -1743,22 +1743,22 @@ impl State {
         if cfg.installed(kyse_core::modules::Module::Profiles) {
             let active = panel::Choice::Profile.selected(cfg);
             for (i, p) in cfg.profiles.list.iter().enumerate() {
-                let (sub, pick) = if active == i + 1 { (t!("Puesto ahora: elige para quitarlo"), None) } else { (t!("Poner este perfil"), Some(i)) };
-                rows.push(Row::new(profile_glyph(p.icon), tf!("Perfil {}", p.name), sub, Pick::Profile(pick), false));
+                let (sub, pick) = if active == i + 1 { (t!("On now: choose to turn it off"), None) } else { (t!("Use this profile"), Some(i)) };
+                rows.push(Row::new(profile_glyph(p.icon), tf!("{} profile", p.name), sub, Pick::Profile(pick), false));
             }
         }
         for q in [QuickAction::Theme, QuickAction::DesktopIcons, QuickAction::EmptyBin, QuickAction::Cleaning] {
             let module = if q == QuickAction::Cleaning { kyse_core::modules::Module::Cleaning } else { kyse_core::modules::Module::QuickActions };
             if cfg.installed(module) {
-                rows.push(Row::new(q.icon(), q.description(), t!("Acción rápida"), Pick::Quick(q), false));
+                rows.push(Row::new(q.icon(), q.description(), t!("Quick action"), Pick::Quick(q), false));
             }
         }
         picker::add_toggles(&mut rows, cfg);
-        rows.push(Row::new(glyph::SETTINGS, t!("Abrir Ajustes"), t!("Todas las opciones"), Pick::Settings, false));
+        rows.push(Row::new(glyph::SETTINGS, t!("Open Settings"), t!("All the options"), Pick::Settings, false));
         if panel::paused() {
-            rows.insert(0, Row::new(glyph::PLAY, t!("Reanudar Kyse"), t!("Todo vuelve a funcionar como estaba"), Pick::Pause, false));
+            rows.insert(0, Row::new(glyph::PLAY, t!("Resume Kyse"), t!("Everything works again as before"), Pick::Pause, false));
         } else {
-            rows.push(Row::new(glyph::PAUSE, t!("Pausar Kyse"), t!("Apaga todo sin cerrar la app"), Pick::Pause, false));
+            rows.push(Row::new(glyph::PAUSE, t!("Pause Kyse"), t!("Turns everything off without closing the app"), Pick::Pause, false));
         }
         rows
     }

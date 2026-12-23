@@ -315,7 +315,7 @@ mod tests {
         // They aren't sums.
         assert_eq!(calc("2026"), None);
         assert_eq!(calc("1/0"), None);
-        assert_eq!(calc("hola + 1"), None);
+        assert_eq!(calc("hello + 1"), None);
         assert_eq!(calc("-5"), None);
         assert_eq!(calc("(1+2"), None);
         assert_eq!(calc("20/12/2026"), None);
@@ -327,17 +327,17 @@ mod tests {
     fn what_the_text_is_comes_first() {
         let never = |_: &str| false;
         assert_eq!(actions("www.kyse.app", never)[0], TextAction::OpenUrl("https://www.kyse.app".into()));
-        assert_eq!(actions("ana@correo.es", never)[0], TextAction::Email("ana@correo.es".into()));
+        assert_eq!(actions("ana@example.com", never)[0], TextAction::Email("ana@example.com".into()));
         assert_eq!(actions("C:\\Users", |_| true)[0], TextAction::OpenPath("C:\\Users".into()));
-        assert_eq!(actions("C:\\NoExiste", never)[0], TextAction::Search, "una ruta que no existe no se ofrece");
+        assert_eq!(actions("C:\\DoesNotExist", never)[0], TextAction::Search, "a path that doesn't exist isn't offered");
         assert_eq!(actions("3+4", never)[0], TextAction::Calc("7".into()));
         assert!(actions("   ", never).is_empty());
         // Without letters there are no capitals; on one line there is no "single line".
-        let a = actions("hola mundo", never);
+        let a = actions("hello world", never);
         assert!(a.contains(&TextAction::Upper) && a.contains(&TextAction::Title) && !a.contains(&TextAction::Lower));
         assert!(!a.contains(&TextAction::SingleLine));
-        assert!(actions("uno\ndos", never).contains(&TextAction::SingleLine));
-        assert_eq!(*a.last().unwrap(), TextAction::Count { words: 2, chars: 10 });
+        assert!(actions("one\ntwo", never).contains(&TextAction::SingleLine));
+        assert_eq!(*a.last().unwrap(), TextAction::Count { words: 2, chars: 11 });
     }
 
     #[test]
@@ -345,9 +345,9 @@ mod tests {
         assert_eq!(as_url("https://a.b/c?d=1").as_deref(), Some("https://a.b/c?d=1"));
         assert_eq!(as_url("ver https://a.b"), None);
         assert_eq!(as_email("a@b"), None);
-        assert_eq!(as_path("\"D:\\Fotos\\x.jpg\"").as_deref(), Some("D:\\Fotos\\x.jpg"));
+        assert_eq!(as_path("\"D:\\Photos\\x.jpg\"").as_deref(), Some("D:\\Photos\\x.jpg"));
         assert_eq!(as_path("%TEMP%\\a").as_deref(), Some("%TEMP%\\a"));
-        assert_eq!(as_path("hola"), None);
+        assert_eq!(as_path("hello"), None);
         assert_eq!(title_case("hola MUNDO ¿qué tal? el-niño"), "Hola Mundo ¿Qué Tal? El-Niño");
         assert_eq!(percent_encode("á b&c"), "%C3%A1%20b%26c");
     }

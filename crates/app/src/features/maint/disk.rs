@@ -124,7 +124,7 @@ impl Scan {
         let cancel = Arc::new(AtomicBool::new(false));
         let result = Arc::new(Mutex::new(None));
         let (f, b, c, r, path) = (files.clone(), bytes.clone(), cancel.clone(), result.clone(), root.clone());
-        let _ = std::thread::Builder::new().name("disco".into()).spawn(move || {
+        let _ = std::thread::Builder::new().name("disk".into()).spawn(move || {
             let tree = scan(&path, &f, &b, &c);
             if !c.load(Ordering::Relaxed) {
                 *r.lock().unwrap() = Some(tree);
@@ -295,7 +295,7 @@ pub fn drives() -> Vec<(PathBuf, String, u64, u64)> {
         let _ = unsafe { GetVolumeInformationW(&wide, Some(&mut label), None, None, None, None) };
         let end = label.iter().position(|c| *c == 0).unwrap_or(0);
         let label = String::from_utf16_lossy(&label[..end]);
-        let fallback = if kind == DRIVE_REMOVABLE { t!("Unidad extraíble") } else { t!("Disco local") };
+        let fallback = if kind == DRIVE_REMOVABLE { t!("Removable drive") } else { t!("Local disk") };
         let name = format!("{} ({letter}:)", if label.is_empty() { fallback } else { label.as_str() });
         out.push((PathBuf::from(root), name, free, total));
     }

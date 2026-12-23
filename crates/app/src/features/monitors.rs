@@ -48,23 +48,23 @@ pub fn rows(monitors: &[MonitorInfo], names: &[String]) -> (Vec<PickerItem>, Vec
     };
     if monitors.iter().filter(|m| m.brightness.is_some()).count() > 1 {
         for v in BRIGHTNESS {
-            add(glyph::BRIGHTNESS, tf!("Brillo al {v} %"), t!("Todos los monitores").to_string(), (WhichMonitor::All, MonitorSet::Brightness(v)));
+            add(glyph::BRIGHTNESS, tf!("Brightness to {v}%"), t!("All monitors").to_string(), (WhichMonitor::All, MonitorSet::Brightness(v)));
         }
     }
     for (m, name) in monitors.iter().zip(names) {
         let which = WhichMonitor::One(m.monitor);
         // The one already showing isn't offered. Some don't say which ones they have.
         for &code in m.inputs.iter().filter(|&&c| Some(c) != m.input) {
-            add(glyph::MONITOR, tf!("Pasar a {}", input_name(code)), name.clone(), (which, MonitorSet::Input(code)));
+            add(glyph::MONITOR, tf!("Switch to {}", input_name(code)), name.clone(), (which, MonitorSet::Input(code)));
         }
         if let Some(now) = m.brightness {
             for v in BRIGHTNESS {
-                add(glyph::BRIGHTNESS, tf!("Brillo al {v} %"), tf!("{name}, ahora al {now} %"), (which, MonitorSet::Brightness(v)));
+                add(glyph::BRIGHTNESS, tf!("Brightness to {v}%"), tf!("{name}, now at {now}%"), (which, MonitorSet::Brightness(v)));
             }
         }
         if let Some(now) = m.contrast {
             for v in CONTRAST {
-                add(glyph::PICTURE, tf!("Contraste al {v} %"), tf!("{name}, ahora al {now} %"), (which, MonitorSet::Contrast(v)));
+                add(glyph::PICTURE, tf!("Contrast to {v}%"), tf!("{name}, now at {now}%"), (which, MonitorSet::Contrast(v)));
             }
         }
     }
@@ -81,7 +81,7 @@ mod tests {
         let mute = MonitorInfo { monitor: 8, brightness: None, contrast: None, inputs: vec![], input: None };
         let (items, changes) = rows(&[one.clone(), mute], &["A".into(), "B".into()]);
         assert_eq!(items.len(), changes.len());
-        assert_eq!(changes[0], (WhichMonitor::One(7), MonitorSet::Input(0x11)), "solo la entrada que no se ve ya");
+        assert_eq!(changes[0], (WhichMonitor::One(7), MonitorSet::Input(0x11)), "only the input that isn't showing now");
         assert_eq!(items.len(), 1 + BRIGHTNESS.len());
         let (_, two) = rows(&[one.clone(), one], &["A".into(), "B".into()]);
         assert_eq!(two[0], (WhichMonitor::All, MonitorSet::Brightness(10)));

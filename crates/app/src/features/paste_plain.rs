@@ -17,7 +17,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 pub fn trigger(transform: Transform) {
     thread::spawn(move || {
         if let Err(err) = run(transform) {
-            tracing::warn!("pegar como texto plano falló: {err:#}");
+            tracing::warn!("pasting as plain text failed: {err:#}");
         }
     });
 }
@@ -34,7 +34,7 @@ pub fn paste_text(text: String) {
                 thread::sleep(Duration::from_millis(30));
                 send_ctrl_v();
             }
-            Err(err) => tracing::warn!("no pude pegar del historial: {err}"),
+            Err(err) => tracing::warn!("couldn't paste from the history: {err}"),
         }
     });
 }
@@ -51,7 +51,7 @@ pub fn paste_image(image: std::sync::Arc<super::clipboard_image::Image>) {
                 thread::sleep(Duration::from_millis(30));
                 send_ctrl_v();
             }
-            Err(err) => tracing::warn!("no pude pegar la imagen: {err}"),
+            Err(err) => tracing::warn!("couldn't paste the image: {err}"),
         }
         unsafe { CoUninitialize() };
     });
@@ -116,7 +116,7 @@ pub(crate) fn press(keys: &[VIRTUAL_KEY]) {
     let inputs: Vec<INPUT> = keys.iter().map(|&k| key(k, false)).chain(keys.iter().rev().map(|&k| key(k, true))).collect();
     let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
     if sent as usize != inputs.len() {
-        tracing::warn!("SendInput solo envió {sent} de {} eventos", inputs.len());
+        tracing::warn!("SendInput only sent {sent} of {} events", inputs.len());
     }
 }
 
@@ -125,6 +125,6 @@ pub(crate) fn send_ctrl_v() {
     let inputs = [key(VK_CONTROL, false), key(v, false), key(v, true), key(VK_CONTROL, true)];
     let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
     if sent as usize != inputs.len() {
-        tracing::warn!("SendInput solo envió {sent} de {} eventos", inputs.len());
+        tracing::warn!("SendInput only sent {sent} of {} events", inputs.len());
     }
 }

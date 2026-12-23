@@ -132,7 +132,7 @@ pub fn apply(light: bool) {
             RegSetKeyValueW(HKEY_CURRENT_USER, KEY, name, REG_DWORD.0, Some(&value as *const u32 as *const _), 4)
         };
         if result.is_err() {
-            tracing::warn!("no pude cambiar el tema: {result:?}");
+            tracing::warn!("couldn't change the theme: {result:?}");
         }
     }
     // Tells the taskbar, Explorer and the apps.
@@ -147,7 +147,7 @@ pub fn apply(light: bool) {
             None,
         );
     }
-    tracing::info!("tema automático: {}", if light { "claro" } else { "oscuro" });
+    tracing::info!("automatic theme: {}", if light { "light" } else { "dark" });
 }
 
 #[cfg(test)]

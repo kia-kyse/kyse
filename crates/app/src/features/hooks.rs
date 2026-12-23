@@ -161,7 +161,7 @@ impl Hooks {
             run(shared, events, main_thread, wake);
         });
         if let Err(err) = spawned {
-            tracing::warn!("no pude lanzar el hilo de ganchos: {err}");
+            tracing::warn!("couldn't start the hooks thread: {err}");
             return None;
         }
         let thread_id = rx.recv().ok()?;
@@ -435,7 +435,7 @@ unsafe fn set_hook(
         (None, true) => match SetWindowsHookExW(kind, Some(proc), HINSTANCE::default(), 0) {
             Ok(hook) => Some(hook),
             Err(err) => {
-                tracing::warn!("no pude instalar el gancho {kind:?}: {err}");
+                tracing::warn!("couldn't install the {kind:?} hook: {err}");
                 None
             }
         },
@@ -1405,7 +1405,7 @@ fn win_combo(other: Option<VIRTUAL_KEY>) {
 }
 
 pub fn run_corner_action(action: CornerAction) {
-    tracing::debug!("esquina activa: {action:?}");
+    tracing::debug!("hot corner: {action:?}");
     match action {
         CornerAction::None => {}
         CornerAction::TaskView => win_combo(Some(VK_TAB)),
@@ -1429,8 +1429,8 @@ mod tests {
     fn accents_follow_the_case_of_the_letter() {
         assert_eq!(accents('n'), ['ñ']);
         assert_eq!(accents('N'), ['Ñ']);
-        assert_eq!(accents('a')[0], 'á', "la del español, primero");
-        assert!(!accents('S').contains(&'ß'), "ß no tiene mayúscula de un carácter");
+        assert_eq!(accents('a')[0], 'á', "the Spanish one, first");
+        assert!(!accents('S').contains(&'ß'), "ß has no one-character capital");
         assert_eq!(accents('?'), ['¿']);
         assert!(accents('k').is_empty());
     }

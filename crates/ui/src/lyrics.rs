@@ -65,7 +65,7 @@ impl Cache {
         *self.state.lock().unwrap() = Some(State::Loading);
         let (state, query) = (self.state.clone(), Query::from(m));
         std::thread::Builder::new()
-            .name("letra".into())
+            .name("lyrics".into())
             .spawn(move || {
                 let file = cache_file(&query);
                 let found = match std::fs::read_to_string(&file) {
@@ -150,11 +150,11 @@ fn fetch(q: &Query) -> Option<(Lyrics, String)> {
     match http::get(&search, timeout) {
         Ok((200, body)) => json_string(&String::from_utf8_lossy(&body), "syncedLyrics").map(|lrc| (parse_lrc(&lrc), lrc)),
         Ok((code, _)) => {
-            tracing::debug!("letra: lrclib respondió {code}");
+            tracing::debug!("lyrics: lrclib answered {code}");
             None
         }
         Err(err) => {
-            tracing::debug!("letra: {err:#}");
+            tracing::debug!("lyrics: {err:#}");
             None
         }
     }
@@ -240,19 +240,19 @@ mod tests {
 
     #[test]
     fn parses_lrc_and_finds_the_current_line() {
-        let l = parse_lrc("[ar: x]\n[00:01.00]Hola\n[00:04.50][00:20.00]Coro\n[00:08.00]\n");
+        let l = parse_lrc("[ar: x]\n[00:01.00]Hello\n[00:04.50][00:20.00]Chorus\n[00:08.00]\n");
         assert_eq!(l.line_at(500), None);
-        assert_eq!(l.line_at(1000), Some("Hola"));
-        assert_eq!(l.line_at(5000), Some("Coro"));
-        assert_eq!(l.line_at(9000), Some(""), "silencio entre versos");
-        assert_eq!(l.line_at(25_000), Some("Coro"));
+        assert_eq!(l.line_at(1000), Some("Hello"));
+        assert_eq!(l.line_at(5000), Some("Chorus"));
+        assert_eq!(l.line_at(9000), Some(""), "silence between verses");
+        assert_eq!(l.line_at(25_000), Some("Chorus"));
     }
 
     #[test]
     fn reads_json_strings() {
         let json = r#"[{"id":1,"syncedLyrics":null},{"syncedLyrics":"[00:01.00]Caf\u00e9 \"ya\"\n[00:02.00]\ud83c\udfb5"}]"#;
         assert_eq!(json_string(json, "syncedLyrics").as_deref(), Some("[00:01.00]Café \"ya\"\n[00:02.00]🎵"));
-        assert_eq!(clean_title("Canción (Official Video) [4K]"), "Canción");
-        assert_eq!(clean_title("Tema | Directo"), "Tema");
+        assert_eq!(clean_title("Song (Official Video) [4K]"), "Song");
+        assert_eq!(clean_title("Track | Live"), "Track");
     }
 }

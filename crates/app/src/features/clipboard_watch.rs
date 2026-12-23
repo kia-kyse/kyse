@@ -142,7 +142,7 @@ impl History {
     fn save_pins(&self) {
         let pins: Vec<&str> = self.entries.iter().filter(|e| e.pinned && e.image.is_none()).map(|e| e.text.as_str()).collect();
         if let Err(err) = kyse_core::paths::write_atomic(&pins_file(), pins.join(PIN_SEPARATOR)) {
-            tracing::warn!("no pude guardar las entradas fijadas: {err}");
+            tracing::warn!("couldn't save the pinned entries: {err}");
         }
     }
 }
@@ -168,7 +168,7 @@ fn keep_image(image: &Image, keep: bool) {
     let path = image_file(image);
     let result = if keep { std::fs::create_dir_all(images_dir()).and_then(|()| std::fs::write(&path, &image.png)) } else { std::fs::remove_file(&path) };
     if let Err(err) = result {
-        tracing::warn!("imagen fijada {}: {err}", path.display());
+        tracing::warn!("pinned image {}: {err}", path.display());
     }
 }
 
@@ -187,7 +187,7 @@ fn prepare(hwnd: HWND, images: impl FnOnce() -> Vec<Raw> + Send + 'static, pinne
                         inbox.push((image, pinned));
                     }
                 }
-                Err(err) => tracing::debug!("imagen del portapapeles: {err}"),
+                Err(err) => tracing::debug!("clipboard image: {err}"),
             }
         }
         unsafe {
@@ -251,7 +251,7 @@ impl ClipboardWatch {
             )
             .ok()?;
             if let Err(err) = AddClipboardFormatListener(hwnd) {
-                tracing::warn!("no pude escuchar el portapapeles: {err}");
+                tracing::warn!("couldn't listen to the clipboard: {err}");
                 let _ = DestroyWindow(hwnd);
                 return None;
             }
@@ -405,7 +405,7 @@ fn clean_clipboard() -> bool {
     match clipboard.set_text(clean) {
         Ok(()) => true,
         Err(err) => {
-            tracing::debug!("no pude reescribir el enlace: {err}");
+            tracing::debug!("couldn't rewrite the link: {err}");
             false
         }
     }
@@ -422,16 +422,16 @@ mod tests {
     #[test]
     fn images_have_their_own_limit() {
         let mut h = History { enabled: true, images: true, size: 50, loaded: true, ..Default::default() };
-        h.add("texto".into());
+        h.add("text".into());
         for i in 0..MAX_IMAGES as u64 + 5 {
             h.add_image(image(i, 10), String::new());
         }
         assert_eq!(h.entries.iter().filter(|e| e.image.is_some()).count(), MAX_IMAGES);
-        assert_eq!(h.entries.last().unwrap().text, "texto", "el texto no paga por las imágenes");
+        assert_eq!(h.entries.last().unwrap().text, "text", "text doesn't pay for the images");
         h.add_image(image(12, 10), String::new());
-        assert_eq!(h.entries.len(), MAX_IMAGES + 1, "la repetida solo sube arriba");
+        assert_eq!(h.entries.len(), MAX_IMAGES + 1, "a repeated one just goes to the top");
         h.add_image(image(99, MAX_IMAGE_BYTES + 1), String::new());
-        assert_eq!(h.entries.iter().filter(|e| e.image.is_some()).count(), 1, "una enorme se queda sola");
+        assert_eq!(h.entries.iter().filter(|e| e.image.is_some()).count(), 1, "a huge one is left alone");
     }
 
     #[test]
@@ -443,19 +443,19 @@ mod tests {
         h.entries[2].pinned = true; // "a"
         h.add("d".into());
         let texts: Vec<&str> = h.entries.iter().map(|e| e.text.as_str()).collect();
-        assert_eq!(texts, ["d", "c", "a"], "sale la más antigua sin fijar");
+        assert_eq!(texts, ["d", "c", "a"], "the oldest unpinned one goes out");
         h.add("a".into());
         assert_eq!(h.entries[0].text, "a");
-        assert!(h.entries[0].pinned, "repetir no la desfija");
+        assert!(h.entries[0].pinned, "repeating doesn't unpin it");
         for e in &mut h.entries {
             e.pinned = true;
         }
         h.add("e".into());
         h.add("f".into());
-        assert_eq!(h.entries[0].text, "f", "con todo fijado, lo último copiado sigue saliendo");
+        assert_eq!(h.entries[0].text, "f", "with everything pinned, the last thing copied still appears");
         assert_eq!(h.entries.len(), 4);
         h.entries.remove(0);
         h.add("   ".into());
-        assert_eq!(h.entries.len(), 3, "los espacios no cuentan");
+        assert_eq!(h.entries.len(), 3, "spaces don't count");
     }
 }

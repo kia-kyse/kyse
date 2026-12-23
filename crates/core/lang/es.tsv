@@ -1,0 +1,1917 @@
+Essentials	Esenciales
+Features	Funciones
+Desktop	Escritorio
+Maintenance	Mantenimiento
+System	Sistema
+Appearance	Apariencia
+Keyboard shortcuts	Atajos de teclado
+Windows|app windows	Ventanas
+Mouse and keyboard	Ratón y teclado
+Clipboard and files	Portapapeles y archivos
+Sound	Sonido
+Tools	Herramientas
+Alert pill	Píldora de avisos
+Hot corners	Esquinas activas
+Taskbar	Barra de tareas
+Advanced	Avanzado
+About	Acerca de
+Cleanup	Limpieza
+Disk space	Espacio en disco
+Performance	Rendimiento
+Updates	Actualizaciones
+Duplicates	Duplicados
+PC health	Salud del PC
+Uninstall	Desinstalar
+Automations	Automatizaciones
+Custom functions	Funciones propias
+Profiles	Perfiles
+Colors of the panel and this window, animations and the taskbar button.	Colores del panel y de esta ventana, animaciones y el botón de la barra de tareas.
+Install only what you use. What you remove disappears from the panel, Settings and the tray, and is no longer loaded.	Instala solo lo que uses. Lo que quitas desaparece del panel, de Ajustes y de la bandeja, y deja de cargarse.
+Shortcuts that work in any app. Choose your own combinations.	Atajos que funcionan en cualquier app. Elige tus propias combinaciones.
+Windows always on top, floating crops and closing apps with a shortcut.	Ventanas siempre encima, recortes flotantes y cerrar apps con un atajo.
+Text expansion and how the mouse and keyboard respond.	Expansión de texto y cómo responden el ratón y el teclado.
+Clipboard history, pasting as plain text, clean links and the file shelf.	Historial de lo copiado, pegar sin formato, enlaces limpios y el estante de archivos.
+Microphone and audio outputs.	Micrófono y salidas de audio.
+The pill with what's playing, alerts and the file shelf.	La píldora con lo que suena, los avisos y el estante de archivos.
+With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos.
+Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve.
+Rest the mouse in a corner of the screen to do something.	Deja el ratón en una esquina de la pantalla para hacer algo.
+The background of the Windows taskbar: clear, a color or glass.	El fondo de la barra de Windows: transparente, de un color o de cristal.
+Kyse's files and the backup of your settings.	Los archivos de Kyse y la copia de seguridad de los ajustes.
+Which version of Kyse you have.	Qué versión de Kyse tienes.
+Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar.
+Which folders and files take up the most, on a map. Click a block to go in.	Qué carpetas y archivos ocupan más, en un mapa. Pulsa un bloque para entrar.
+Apps that open at startup and settings that make Windows lighter. Everything can be undone.	Apps que se abren al iniciar y ajustes que aligeran Windows. Todo se puede deshacer.
+Installed apps with a new version, using winget. They update without windows or wizards.	Las apps instaladas que tienen versión nueva, con winget. Se actualizan sin ventanas ni asistentes.
+Files with the same content even if their names differ. You choose which copy goes.	Archivos con el mismo contenido aunque tengan otro nombre. Tú eliges qué copia sobra.
+Disk status, battery wear and temperatures.	Estado de los discos, desgaste de la batería y temperaturas.
+Installed apps and what they leave behind when you remove them.	Las apps instaladas y, al quitar una, lo que deja olvidado.
+The ones you create or import: with a shortcut, from search or in a rule.	Las que creas tú o importas de otros: con un atajo, desde el buscador o en una regla.
+Several changes at once for each moment. When you turn it off, everything goes back to how it was.	Varios cambios a la vez para cada momento. Al quitarlo, todo vuelve a como estaba.
+“When this happens, do that” rules: headphones, battery, games, apps and times.	Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos, apps y horas.
+Start with Windows	Iniciar con Windows
+Kyse opens by itself when you turn on the PC	Kyse se abre solo al encender el PC
+Resume Kyse	Reanudar Kyse
+Kyse is paused: everything works again as before	Kyse está en pausa: todo vuelve a funcionar como estaba
+Pause Kyse	Pausar Kyse
+Turns off shortcuts, island and features without closing the app; your settings don't change	Apaga atajos, isla y funciones sin cerrar la app; tus ajustes no cambian
+Keep awake	Mantener despierto
+Stops the PC from going to sleep	Evita que el PC se suspenda
+The island shows the countdown	La isla muestra la cuenta atrás
+Screen always on	Pantalla siempre encendida
+Also keep the screen from turning off	Además, que la pantalla no se apague
+Timer	Temporizador
+Countdown in the island, with an alert at the end	Cuenta atrás en la isla, con aviso al terminar
+Pomodoro: work and breaks in a loop until you stop it	Pomodoro: trabajo y descanso en bucle hasta que lo pares
+Focus mode	Modo concentración
+With the pomodoro, Windows stays in Do not disturb while you work	Con el pomodoro, Windows queda en No molestar mientras trabajas
+Kyse windows	Ventanas de Kyse
+The quick panel and this window; the island is always dark	Del panel rápido y de esta ventana; la isla siempre es oscura
+Switches, selection and focus	Interruptores, selección y foco
+Animations	Animaciones
+If you turn them off, everything changes instantly (also if Windows has them off)	Si las apagas, todo cambia al instante (también si Windows las tiene apagadas)
+Taskbar button	Botón de la barra de tareas
+Opens the quick panel; without it, click the tray icon to open it	Abre el panel rápido; sin él, se abre con un clic en el icono de la bandeja
+Button background	Fondo del botón
+The dark circle; without it only the icon remains	El círculo oscuro; sin él queda solo el icono
+Only when the island is in the taskbar	Solo cuando la isla está en la barra de tareas
+Ready-made lists	Listas preparadas
+Click a combination and press the new one. If another app already uses it, Kyse tells you here.	Haz clic en una combinación y pulsa la nueva. Si otra app ya la usa, Kyse te avisa aquí.
+Clipboard	Portapapeles
+Sound and mouse	Sonido y ratón
+Pin window on top	Fijar ventana encima
+{}always visible; the same shortcut releases it	{}siempre visible; el mismo atajo la suelta
+Crop and pin	Recortar y fijar
+{}mark part of the active window and it stays floating	{}marca una parte de la ventana activa y queda flotando
+Close the active app	Cerrar la app activa
+{}like ⌘Q on a Mac	{}como ⌘Q en Mac
+Hold to close	Mantener para cerrar
+You have to hold it for a moment, so nothing closes by accident	Hay que dejarlo pulsado un momento: no se cierra nada sin querer
+Window zones	Zonas para ventanas
+Drag a window while holding Shift and drop it in a zone	Arrastra una ventana con Mayús pulsada y suéltala en una zona
+How each screen is divided	Cómo se reparte cada pantalla
+Move between windows	Moverse entre ventanas
+Alt + drag	Alt + arrastrar
+Move a window from any point while holding Alt; with the right button, resize it	Mueve una ventana desde cualquier punto con Alt pulsado; con el botón derecho, la cambia de tamaño
+Windows of the same app	Ventanas de la misma app
+Alt + ` (the key below Esc) goes to the next window of the app you're using	Alt + º (la tecla debajo de Esc) pasa a la siguiente ventana de la app que estás usando
+Screens	Pantallas
+Windows back in place	Ventanas en su sitio
+When you reconnect a screen or wake the PC, each window goes back to where it was	Al volver a conectar una pantalla o salir de la suspensión, cada ventana vuelve a donde estaba
+Rearrange now	Recolocar ahora
+The way they were with these screens before the last change	Como estaban con estas pantallas antes del último cambio
+Named layouts	Distribuciones con nombre
+Save how they are now (“Work”, “Home”) and go back to them whenever you want	Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras
+Pinned windows	Ventanas fijadas
+Text expansion	Expansión de texto
+Type an abbreviation and it's replaced with the full text	Escribe un atajo y se cambia por el texto completo
+Mouse	Ratón
+No acceleration	Sin aceleración
+The pointer travels the same distance at any speed	El puntero recorre lo mismo a cualquier velocidad
+Find the mouse	Encontrar el ratón
+Press Ctrl twice and the screen points out the pointer	Pulsa Ctrl dos veces y la pantalla señala el puntero
+Shortcut cheat sheet	Chuleta de atajos
+Hold Ctrl for a second without touching anything else to see the shortcuts of the app in front of you	Mantén Ctrl un segundo, sin tocar nada más: salen los atajos de la app que tienes delante
+Highlight clicks	Resaltar clics
+{}turns it on or off: a circle marks each click	{}lo enciende o lo apaga: un círculo marca cada clic
+Focus follows the mouse	El foco sigue al ratón
+The window under the pointer activates by itself	La ventana bajo el puntero se activa sola
+Longer wait: fewer windows activated in passing	Más espera: menos ventanas activadas al pasar
+Click filter	Filtro de clics
+Ignores phantom double clicks from a worn button	Ignora los dobles clics fantasma de un botón gastado
+Keyboard	Teclado
+Quick accents	Acentos rápidos
+Hold a letter and press Space or ← → to choose á, ñ, ü…	Mantén una letra y pulsa Espacio o ← → para elegir á, ñ, ü…
+Keystroke filter	Filtro de pulsaciones
+Ignores a key that repeats by accident	Ignora una tecla que se repite sin querer
+Clipboard history	Historial del portapapeles
+{}search what you last copied and paste it	{}busca en lo último que copiaste y pégalo
+Forgotten when Kyse closes; what you pin stays on this PC	Se olvidan al cerrar Kyse; lo que fijas se queda en este PC
+Images too	Imágenes también
+The last 10, with a thumbnail	Las 10 últimas, con su miniatura
+Paste	Pegar
+Paste as plain text	Pegar como texto plano
+{}without bold, colors or links	{}sin negritas, colores ni enlaces
+Paste transformed	Pegar transformado
+Uppercase, lowercase or on a single line (Settings › Shortcuts)	Mayúsculas, minúsculas o en una sola línea (Ajustes › Atajos)
+Clean copied links	Limpiar enlaces copiados
+Removes tracking (utm, fbclid, si…) when you copy a link	Quita el rastreo (utm, fbclid, si…) al copiar un enlace
+Selected text	Texto seleccionado
+Text actions	Acciones con el texto
+{}select text in any app: search, translate, calculate, open the link or change case	{}selecciona texto en cualquier app: buscar, traducir, calcular, abrir el enlace o cambiar mayúsculas
+Files	Archivos
+File shelf	Estante de archivos
+Drag files to the island and take them out later	Arrastra archivos a la isla y sácalos después
+Send to phone	Pasar al móvil
+{}with files selected in File Explorer: shows a QR code to download them on your phone over your home Wi-Fi	{}con archivos seleccionados en el Explorador: sale un QR para bajarlos desde el móvil por la wifi de casa
+Rename many files	Cambiar el nombre a muchos
+{}with several files selected in File Explorer: number, replace or add text, with a preview	{}con varios archivos seleccionados en el Explorador: numerar, reemplazar o añadir texto, con vista previa
+Who's using this file	Quién usa este archivo
+{}with a file selected in File Explorer, which program won't let you delete or move it	{}con un archivo seleccionado en el Explorador, qué programa no te deja borrarlo o moverlo
+Preview in File Explorer	Vista previa en el Explorador
+Select a file and press the key to see it without opening it	Selecciona un archivo y pulsa la tecla para verlo sin abrirlo
+With Space alone, typing to find a file still works	Con Espacio solo, escribir para buscar un archivo sigue funcionando
+Mute the microphone	Silenciar el micrófono
+{}mutes or unmutes, with an alert in the island	{}silencia o reactiva, con aviso en la isla
+Switch audio output	Cambiar la salida de audio
+{}goes to the next speakers or headphones	{}pasa a los siguientes altavoces o auriculares
+Follow the new device	Seguir al dispositivo nuevo
+When you connect headphones or speakers, the sound moves to them	Al conectar unos auriculares o altavoces, el sonido pasa a ellos
+Search and take notes	Buscar y anotar
+Quick search	Buscador rápido
+{}type to do anything in Kyse	{}escribe y haz cualquier cosa de Kyse
+Processes	Procesos
+{}find a program and close it	{}busca un programa y ciérralo
+Quick note	Nota rápida
+{}a floating note that saves itself	{}una nota flotante que se guarda sola
+Color picker	Selector de color
+{}click anywhere and its color goes to the clipboard	{}clic en cualquier punto y su color va al portapapeles
+Screen	Pantalla
+Screen ruler	Regla de pantalla
+{}measures gaps and areas in pixels	{}mide huecos y zonas en píxeles
+Copy text from the screen	Copiar texto de la pantalla
+{}mark an area and its text is copied	{}marca una zona y su texto se copia
+Quick capture	Captura rápida
+{}mark an area: it's saved in Pictures and stays on the island's shelf	{}marca una zona: se guarda en Imágenes y queda en el estante de la isla
+System monitor	Monitor del sistema
+In the quick panel	En el panel rápido
+CPU, memory, network and battery, live	CPU, memoria, red y batería, al momento
+Quick actions	Acciones rápidas
+Theme, recycle bin, desktop icons, copy text and cleaning	Tema, papelera, iconos del escritorio, copiar texto y limpieza
+Change the theme	Cambiar el tema
+Switches between light and dark mode	Pasa de modo claro a oscuro, o al revés
+Desktop icons	Iconos del escritorio
+Hides them or shows them again	Los oculta o los vuelve a mostrar
+Empty the recycle bin	Vaciar la papelera
+Windows asks for confirmation first	Windows pide confirmación antes
+Cleaning mode	Modo limpieza
+Keyboard and mouse stop responding for that time	Teclado y ratón dejan de responder ese rato
+Start now	Empezar ahora
+To leave early, hold down both Ctrl keys	Para salir antes, mantén pulsados los dos Ctrl
+Show the island	Mostrar la isla
+What's playing, alerts and the shelf	Lo que suena, avisos y el estante
+Position	Posición
+Shape	Forma
+Behavior	Comportamiento
+One click opens it in full, with its tabs	Con un clic se abre entera, con sus pestañas
+When nothing is playing and there are no alerts	Cuando no suena nada ni hay avisos
+With the island on top; in the taskbar it's always on the main one	Con la isla arriba; en la barra va siempre en la principal
+Scroll over the island	Rueda sobre la isla
+Volume; with Ctrl, brightness. Middle click: mute	Volumen; con Ctrl, el brillo. Clic central: silencio
+Bars that follow the music	Barras al ritmo de la música
+They move with the actual sound, not an animation	Se mueven con el sonido que sale, no con una animación
+Hide when there's nothing	Ocultar cuando no hay nada
+Comes back with music, alerts or when you drag something	Reaparece con música, avisos o al arrastrar
+Show on hover	Aparecer al pasar el ratón
+Even when hidden, it opens when you move the mouse to its place	Aunque esté oculta, se abre al llevar el ratón a su sitio
+Hide in full screen	Ocultar en pantalla completa
+Games, videos and presentations	Juegos, vídeos y presentaciones
+Show in captures and recordings	Salir en capturas y grabaciones
+When off, the island doesn't appear in captures, recordings or screen sharing	Apagado, la isla no aparece en capturas, grabaciones ni al compartir pantalla
+Alerts	Avisos
+How long each alert stays	Cuánto se ve cada aviso
+What's playing	Lo que suena
+With the album cover and controls	Con la carátula del álbum y controles
+Volume	Volumen
+When you change it with the keyboard or an app	Al cambiarlo con el teclado o una app
+Caps Lock and Num Lock	Bloq Mayús y Bloq Num
+When you turn them on or off	Al activarlos o desactivarlos
+Microphone and camera in use	Micrófono y cámara en uso
+Which app is using them, while it does	Qué app los usa, mientras los usa
+Bluetooth headphones	Auriculares Bluetooth
+When they connect, with their battery	Al conectarlos, con su batería
+Downloads	Descargas
+When a file finishes arriving in Downloads	Cuando un archivo termina de llegar a Descargas
+Laptop battery	Batería del portátil
+When you plug it in or unplug it, and when it's low	Al enchufarlo o desenchufarlo, y cuando queda poca
+Low accessory battery	Batería baja de accesorios
+Synced lyrics	Letra sincronizada
+The line being sung, when you open the island	Al abrir la isla, la línea que suena
+Look up lyrics online	Buscar la letra en internet
+Sends the title, artist, album and duration to lrclib.net. What's downloaded stays on this PC	Envía a lrclib.net el título, el artista, el álbum y la duración. Lo descargado se queda en este PC
+Calendar in the island	Calendario en la isla
+The next meeting and how long until it on hover, and an alert before it	La próxima reunión y cuánto falta al pasar el ratón, y un aviso antes
+Countdown in the closed island	Cuenta atrás en la isla cerrada
+The hour before each meeting. The title may show up in captures	La hora antes de cada reunión. El título puede salir en capturas
+Time left in the meeting	Lo que queda de la reunión
+In the closed island, during the last hour of the current meeting	En la isla cerrada, durante la última hora de la reunión en curso
+Paste calendar link	Pegar enlace del calendario
+Copy your calendar's private iCal address and press here	Copia la dirección iCal privada de tu calendario y pulsa aquí
+Which music shows in the island	Qué música sale en la isla
+The desktop app	La app de escritorio
+The app or a tab with music (with an album)	La app o una pestaña con música (con álbum)
+Videos in the browser or the YouTube app	Vídeos en el navegador o la app de YouTube
+Other websites	Otras webs
+Any other tab that plays something	Cualquier otra pestaña que reproduzca algo
+Other apps	Otras apps
+Windows Media Player, VLC, Apple Music…	Reproductor de Windows, VLC, Apple Music…
+A tab doesn't say which website it's on: with an album it counts as YouTube Music and with a video image, as YouTube.	Una pestaña no dice en qué web está: con álbum cuenta como YouTube Music y con imagen de vídeo, como YouTube.
+Show the alert pill	Mostrar la píldora de avisos
+Only appears when the island is off	Solo sale con la isla apagada
+At the bottom it sits right above the taskbar	Abajo queda justo encima de la barra de tareas
+It alerts you to the same things as the island: choose them in Dynamic Island › Alerts.	Avisa de lo mismo que la isla: elige qué en Dynamic Island › Avisos.
+Show the Dock	Mostrar el Dock
+Your pinned and open apps, magnified on hover	Tus apps fijadas y las abiertas, con ampliación al pasar el ratón
+Look	Aspecto
+Comes back when you move the mouse to the edge of the screen	Vuelve al llevar el ratón al borde de la pantalla
+Show open apps	Mostrar las apps abiertas
+Unpinned ones appear after a divider	Las que no están fijadas salen detrás de una raya
+Dot under open apps	Punto bajo las apps abiertas
+To see at a glance what's open	Para ver de un vistazo qué está abierto
+Name on hover	Nombre al pasar el ratón
+Above the icon, or next to it if the Dock is on a side	Encima del icono, o a su lado si el Dock va en un lado
+Bounce when opening an app	Rebotar al abrir una app
+Until its window appears	Hasta que sale su ventana
+Bounce when an app calls you	Rebotar cuando una app te llama
+When it would flash in the taskbar	Cuando en la barra de tareas parpadearía
+Apps	Apps
+Drag an icon to move it and out of the Dock to remove it. Drop an app, folder or file to pin it; a document dropped on an app opens with it. Right-click for more options.	Arrastra un icono para moverlo y sácalo del Dock para quitarlo. Suelta una app, una carpeta o un archivo para fijarlo; un documento soltado sobre una app se abre con ella. Clic derecho: más opciones.
+Copy the taskbar ones again	Volver a copiar las de la barra de tareas
+Replaces the Dock's pinned apps with the ones pinned to the taskbar	Cambia las apps fijadas del Dock por las ancladas a la barra
+Rest the mouse in a corner of the screen	Deja el ratón en una esquina de la pantalla
+How long to rest the mouse before it acts	Cuánto dejar el ratón antes de que actúe
+Automatic dark mode	Modo oscuro automático
+Light in the day and dark at night	Claro de día y oscuro de noche
+At sunrise and sunset, or at set times	Al amanecer y al anochecer, o a horas fijas
+Transparent taskbar	Barra de tareas transparente
+Turning it off or closing Kyse brings back the Windows one	Al apagarla o cerrar Kyse vuelve la de Windows
+Which one the settings below apply to	A cuál se aplica lo de debajo
+Same as the others	Igual que las demás
+This screen no longer has its own look	Esta pantalla deja de tener su propio aspecto
+No top line	Sin la línea de arriba
+The one between the taskbar and the desktop	La que separa la barra del escritorio
+Normal with a maximized window	Normal con una ventana maximizada
+While there's one on that screen, its taskbar looks the usual way	Mientras haya alguna en esa pantalla, su barra se ve como la de siempre
+If you use TranslucentTB, close one of the two: both change the same thing and clash.	Si usas TranslucentTB, cierra uno de los dos: ambos cambian lo mismo y se pisan.
+Edit the configuration	Editar la configuración
+config.toml, in Notepad	config.toml, en el Bloc de notas
+Open the log	Abrir el registro
+kyse.log: what Kyse did and what failed	kyse.log: qué hizo Kyse y qué falló
+Open the data folder	Abrir la carpeta de datos
+Where Kyse keeps its files	Donde Kyse guarda sus archivos
+Backup	Copia de seguridad
+Export settings	Exportar los ajustes
+Saves a file for another PC or for later	Guarda un archivo para otro PC o para más tarde
+Import settings	Importar ajustes
+Loads an exported file; anything missing goes back to default	Carga un archivo exportado; lo que no traiga queda de fábrica
+Reset everything	Restablecer todo
+Goes back to the default settings (asks first)	Vuelve a los ajustes de fábrica (pregunta antes)
+See the welcome again	Ver la bienvenida
+Choose the language, features and look again	Elegir otra vez el idioma, las funciones y el aspecto
+No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).
+Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.
+No abbreviations yet	Sin atajos todavía
+ and {more} more	 y {more} más
+. Edit them in the configuration (Advanced).	. Se editan en la configuración (Avanzado).
+What to delete	Qué borrar
+Measuring what can be deleted…	Midiendo lo que se puede borrar…
+The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.
+Choose a folder…	Elegir una carpeta…
+Analyzes only that folder, faster than a whole drive	Analiza solo esa carpeta, más rápido que una unidad entera
+Drives	Unidades
+Analyzing… {} files, {}	Analizando… {} archivos, {}
+{} in total	{} en total
+What takes up the most	Lo que más ocupa
+Looking for apps that open at startup…	Buscando las apps que se abren al iniciar…
+When off, the app doesn't open by itself when you sign in (same as in Task Manager). You can still open it whenever you want.	Apagada, la app no se abre sola al iniciar sesión (como en el Administrador de tareas). Puedes abrirla igual cuando quieras.
+At Windows startup	Al iniciar Windows
+Windows settings	Ajustes de Windows
+Go back	Volver atrás
+Create a restore point	Crear un punto de restauración
+A copy of the state of Windows in case something goes wrong. Kyse makes one before the first setting with a shield	Una copia del estado de Windows por si algo va mal. Kyse hace una antes del primer ajuste con escudo
+Turning a setting off leaves things as they were before you turned it on: Kyse saves the original value of everything it changes. Useless or risky tricks (cleaning RAM, disabling SysMain, touching the page file) aren't included.	Apagar un ajuste lo deja como estaba antes de encenderlo: Kyse guarda el valor original de cada cosa que cambia. No se incluyen trucos sin efecto o arriesgados (limpiar la RAM, apagar SysMain, tocar el archivo de paginación).
+New version available	Con versión nueva
+Repeated	Repetidos
+Status	Estado
+Leftovers	Restos
+Installed	Instaladas
+Welcome to Kyse	Te damos la bienvenida a Kyse
+Choose your language and colors. You can change everything later in Settings.	Elige el idioma y los colores. Todo se puede cambiar después en Ajustes.
+What do you want to use?	¿Qué quieres usar?
+Start small if you like: features can be added and removed whenever you need.	Empieza con poco si quieres: las funciones se añaden y se quitan cuando haga falta.
+Make it yours	Dale tu aspecto
+You'll see the changes on the desktop as you make them.	Los cambios se ven en el escritorio según los haces.
+All set	Todo listo
+Your Windows language	El idioma de tu Windows
+Your apps in a bar that magnifies under the mouse	Tus apps en una barra que se amplía bajo el ratón
+I don't understand this rule	No entiendo esta regla
+New rule	Regla nueva
+Choose when and what to do; it turns on when you save it	Elige cuándo y qué hacer; se enciende al guardarla
+Edit as text	Editar como texto
+In the configuration, [automations] section	En la configuración, sección [automations]
+Rules that are on act by themselves; anything ongoing is undone at the end	Las reglas encendidas actúan solas; lo que dura se deshace al acabar
+Rules	Reglas
+Doesn't do anything yet: edit it to choose	Aún no hace nada: edítalo para elegir
+New profile	Perfil nuevo
+Name it and choose what changes while it's on	Ponle nombre y elige qué cambia mientras esté puesto
+Bring back the default ones	Volver a poner los de fábrica
+Work, Gaming and Class	Trabajo, Juego y Clase
+Your profiles	Tus perfiles
+Turn it on automatically	Que se ponga solo
+Create a rule: with a game open, on the office Wi-Fi, at night…	Crea una regla: con un juego abierto, en la wifi del trabajo, por la noche…
+You don't have any yet. Create one, import someone else's or start with the examples.	Aún no tienes ninguna. Crea una, importa la de alguien o empieza por los ejemplos.
+Add examples	Añadir ejemplos
+Search Wikipedia, type the date and sort lines; off until you want them	Buscar en la Wikipedia, escribir la fecha y ordenar líneas; apagadas hasta que quieras
+When off, none of them work, nor their shortcuts	Apagado, no funciona ninguna ni sus atajos
+Create a function	Crear una función
+Opens a file with the instructions inside; it works as soon as you save it	Abre un archivo con las instrucciones dentro; al guardarlo ya funciona
+Import	Importar
+A .kyse file. If it contains code, you see it before accepting	Un archivo .kyse. Si lleva código, lo ves antes de aceptar
+Open the folder	Abrir la carpeta
+One file per function	Un archivo por función
+Your functions	Tus funciones
+No pinned windows. Press {} in a window to keep it always on top.	Ninguna ventana fijada. Pulsa {} en una ventana para dejarla siempre encima.
+Unpin all	Soltar todas
+They behave like any other window again	Vuelven a comportarse como cualquier ventana
+Island position	Posición de la isla
+left center right taskbar	izquierda centro derecha barra de tareas
+Version {APP_VERSION}	Versión {APP_VERSION}
+{title} pinned on top	{title} fijada encima
+shortcut {}	atajo {}
+{} feature install remove	{} función instalar quitar
+rounding edges corners shape radius	redondeo bordes esquinas forma radio
+taskbar opacity transparency tint	barra de tareas opacidad transparencia tinte
+dock icons size magnification zoom opacity transparency	dock iconos tamaño ampliación lupa opacidad transparencia
+{} custom function	{} función propia
+{sub} profile mode	{sub} perfil modo
+{} list features	{} lista funciones
+{sub} automation rule	{sub} automatización regla
+Remove the rule	Quitar la regla
+Change what it does	Cambiar lo que hace
+Delete the profile	Borrar el perfil
+Remove the function	Quitar la función
+Share the function	Compartir la función
+Edit the function	Editar la función
+Try the function	Probar la función
+Minimize	Minimizar
+Restore	Restaurar
+Maximize	Maximizar
+Close	Cerrar
+It's already the shortcut for “{}”	Ya es el atajo de «{}»
+Clear search (Esc)	Borrar la búsqueda (Esc)
+Search settings	Buscar un ajuste
+Clear search	Borrar la búsqueda
+Nothing matches “{}”	Nada coincide con «{}»
+Back	Atrás
+Next	Siguiente
+Get started	Empezar
+Unpin {app}	Soltar {app}
+Remove	Quitar
+Install	Instalar
+Use the left and right arrows	Usa las flechas izquierda y derecha
+Press Enter and then the new combination	Pulsa Intro y luego la combinación nueva
+{APP_NAME}, version {APP_VERSION}	{APP_NAME}, versión {APP_VERSION}
+That key doesn't work: try a letter, a number or F1–F12	Esa tecla no sirve: prueba con una letra, un número o F1–F12
+Another app already uses that combination: choose another	Otra app ya usa esa combinación: elige otra
+{} of {}	{} de {}
+{APP_NAME} Settings	Ajustes de {APP_NAME}
+{} features	{} funciones
+Unpin	Soltar
+Press the new combination. Esc cancels and Backspace restores the default	Pulsa la combinación nueva. Esc cancela y Retroceso pone la de fábrica
+Another app already uses it, so it doesn't work: click to change it	Otra app ya la usa, así que no funciona: haz clic para cambiarla
+The feature is off	La función está apagada
+Default: {}	De fábrica: {}
+Waiting for keys…	Esperando teclas…
+Corner rounding	Redondeo de las esquinas
+Icon size	Tamaño de los iconos
+Magnification	Ampliación
+Background opacity	Opacidad del fondo
+Color strength	Intensidad del color
+From pill to almost square. The island changes as you drag	De píldora a casi cuadrada. La isla cambia mientras arrastras
+At rest. If they don't fit, they shrink by themselves	En reposo. Si no caben, se encogen solos
+How much they grow under the mouse. At 0%, not at all	Cuánto crecen bajo el ratón. Al 0 %, nada
+From fully transparent to solid	Del todo transparente a sólido
+At 0% you barely notice it; at 100%, solid color	Al 0 % casi no se nota; al 100 %, color sólido
+Alert duration	Duración de los avisos
+Scroll wheel volume step	Paso de volumen de la rueda
+Alert below	Avisar por debajo de
+Wait in the corner	Espera en la esquina
+How long to hold	Cuánto mantener
+Wait before activating	Espera antes de activar
+Ignore clicks closer than	Ignorar clics más seguidos que
+Ignore repeats closer than	Ignorar repeticiones más seguidas que
+How many it keeps	Cuántos guarda
+Gap between zones	Separación entre zonas
+Remind me|before a meeting	Avisar
+{v} s	{v} s
+None	Ninguna
+{} s	{} s
+{v} ms	{v} ms
+{v} items	{v} elementos
+When it starts	Al empezar
+{v} min before	{v} min antes
+Duration	Duración
+When it changes	Cuándo cambia
+Timer duration	Cuenta atrás de
+Cleaning duration	Duración de la limpieza
+Icon	Icono
+With the island in the taskbar	Con la isla en la barra
+Pill position	Posición de la píldora
+At rest it shows	En reposo muestra
+How it opens	Cómo se abre
+Position on the screen	Posición en la pantalla
+Auto-hide	Ocultar solo
+Mode	Modo
+Accent color	Color de énfasis
+Icon color	Color del icono
+Color format	Formato del color
+Zones	Zonas
+Key	Tecla
+Color	Color
+Language	Idioma
+Profile	Perfil
+With the sun	Con el sol
+At {} and {}	A las {} y {}
+Screen {}	Pantalla {}
+All	Todas
+None|profile	Ninguno
+Alerts in the island	Avisos en la isla
+Utilities	Utilidades
+The countdown shows in the island	La cuenta atrás se ve en la isla
+What's playing, alerts and the clock	Lo que suena, avisos y el reloj
+Scroll: volume and brightness	Rueda: volumen y brillo
+Without the island: alert pill	Sin la isla: píldora de avisos
+Uppercase, lowercase, single line	Mayúsculas, minúsculas, una línea
+Use headphones when connected	Pasar a los auriculares al conectarlos
+Type {} and it's replaced	Escribe {} y se cambia
+Mouse without acceleration	Ratón sin aceleración
+Phantom click filter	Filtro de clics fantasma
+Hold to close apps	Mantener para cerrar apps
+Rest the mouse in a corner	Deja el ratón en una esquina
+Crop and pin window	Recortar y fijar ventana
+Hold a letter and press Space	Mantén una letra y pulsa Espacio
+Press Ctrl twice	Pulsa Ctrl dos veces
+Theme	Tema
+Recycle bin|button	Papelera
+Icons	Iconos
+Clean	Limpiar
+Switch between light and dark mode	Cambiar entre modo claro y oscuro
+Show or hide the desktop icons	Mostrar u ocultar los iconos del escritorio
+Cleaning mode: locks keyboard and mouse	Modo limpieza: bloquea teclado y ratón
+Memory	Memoria
+Download	Bajada
+Upload	Subida
+Charging	Cargando
+Battery	Batería
+Settings	Ajustes
+Resume	Reanudar
+Pause	Pausar
+Exit	Salir
+1 pinned window	1 ventana fijada
+{count} pinned windows	{count} ventanas fijadas
+Power and screen	Energía y pantalla
+Pin windows on top	Fijar ventanas encima
+Mouse and keyboard tweaks	Ajustes del ratón y el teclado
+Clean links	Limpiar enlaces
+Preview with Space	Vista previa con Espacio
+Download alerts	Avisos de descargas
+Lyrics of what's playing	Letra de lo que suena
+A window that's always visible, with a shortcut	Una ventana siempre visible, con un atajo
+Part of a window, floating on top	Una parte de una ventana, flotando encima
+Drag a window with Shift and drop it in a zone	Arrastra una ventana con Mayús y suéltala en una zona
+When you reconnect a screen, each window goes back to where it was	Al volver a conectar una pantalla, cada ventana vuelve a donde estaba
+An abbreviation you type is replaced with text	Un atajo escrito se cambia por un texto
+No acceleration, focus that follows the mouse and filters	Sin aceleración, foco que sigue al ratón y filtros
+Hold a letter to choose its accent	Mantén una letra para elegir su acento
+Ctrl twice points out the pointer	Ctrl dos veces señala el puntero
+A circle marks each click	Un círculo marca cada clic
+Pastes without formatting	Pega sin formato
+Uppercase, lowercase or single line	Mayúsculas, minúsculas o una línea
+Removes tracking from copied links	Quita el rastreo de los enlaces copiados
+What you last copied, searchable	Lo último que copiaste, con búsqueda
+Leave files in the island for later	Deja archivos en la isla para después
+Look at a file in File Explorer without opening it	Mira un archivo del Explorador sin abrirlo
+Mute or unmute from any app	Silencia o reactiva desde cualquier app
+Speakers, headphones… with a shortcut	Altavoces, auriculares… con un atajo
+When you connect headphones, the sound moves to them	Al conectar unos auriculares, el sonido pasa a ellos
+Keep the PC from sleeping	Que el PC no se suspenda
+Light by day, dark by night	Claro de día, oscuro de noche
+One field that finds and does anything in Kyse	Un campo que encuentra y hace cualquier cosa de Kyse
+Find a process and close it	Busca un proceso y ciérralo
+A floating note that saves itself	Una nota flotante que se guarda sola
+Which program won't let you delete or move a file	Qué programa no te deja borrar o mover un archivo
+An area of the screen, straight to the island's shelf	Una zona de la pantalla, directa al estante de la isla
+Select text and search, translate, calculate or change it	Selecciona texto y búscalo, tradúcelo, calcúlalo o cámbialo
+Goes to the next window of the app you're using, like on a Mac	Pasa a la siguiente ventana de la app que estás usando, como en Mac
+Hold Ctrl for a moment to see the shortcuts of the app in front of you	Mantén Ctrl un momento y salen los atajos de la app que tienes delante
+Files from the PC to your phone with a QR code, over your home network, no cloud	Archivos del PC al móvil con un QR, por la red de casa y sin nube
+Several files at once, with a preview: number, replace or add text	Varios archivos a la vez, con vista previa: numerar, reemplazar o añadir texto
+“When this happens, do that” rules: headphones, battery, games and apps	Reglas «cuando pase esto, haz aquello»: auriculares, batería, juegos y apps
+Copies the color of any point	Copia el color de cualquier punto
+Measures in pixels	Mide en píxeles
+The text in an image, to the clipboard	El texto de una imagen, al portapapeles
+Theme, recycle bin and icons in one click	Tema, papelera e iconos en un clic
+Locks keyboard and mouse so you can clean them	Bloquea teclado y ratón para limpiarlos
+CPU, memory, network and battery	CPU, memoria, red y batería
+Countdown and pomodoro in the island	Cuenta atrás y pomodoro en la isla
+Music, alerts and shelf at the top of the screen	Música, avisos y estante arriba de la pantalla
+The island tells you when a download finishes	La isla avisa cuando termina una descarga
+The next meeting and how long until it starts	La próxima reunión y cuánto falta
+Lyrics in sync with the song	La letra sincronizada con la canción
+Actions when you move the mouse to a corner	Acciones al llevar el ratón a una esquina
+Clear, a color or glass	Transparente, de un color o de cristal
+Your apps in a bar with magnification, like on a Mac	Tus apps en una barra con ampliación, como en Mac
+Work, Gaming, Class: several changes at once, with a click or a rule	Trabajo, Juego, Clase: varios cambios a la vez, con un clic o con una regla
+Create your own or import others': links, templates and scripts	Crea las tuyas o importa las de otros: enlaces, plantillas y guiones
+Productivity	Productividad
+Everything	Completo
+The island, search, clipboard, captures and little else	La isla, el buscador, el portapapeles, las capturas y poco más
+The essentials plus windows, notes, calendar, text and files	Lo esencial y además ventanas, notas, calendario, texto y archivos
+Every Kyse feature	Todas las funciones de Kyse
+Work	Trabajo
+Gaming	Juego
+Class	Clase
+Bottom	Abajo
+Left|side of the screen	A la izquierda
+Right|side of the screen	A la derecha
+Never	Nunca
+When a window covers it	Cuando una ventana lo tapa
+Always, when mouse leaves	Siempre, al apartar el ratón
+Two columns	Dos columnas
+Three columns	Tres columnas
+Wide center column	Columna central ancha
+One large and two stacked	Una grande y dos apiladas
+Four quarters	Cuatro cuartos
+Two rows	Dos filas
+Space	Espacio
+Ctrl+Space	Ctrl+Espacio
+Same as Windows	Como Windows
+Light	Claro
+Dark	Oscuro
+Blue	Azul
+Turquoise	Turquesa
+Green	Verde
+Orange	Naranja
+Red	Rojo
+Pink	Rosa
+Purple	Morado
+Pomodoro ({} + {})	Pomodoro ({} + {})
+Thank you very much!	¡Muchas gracias!
+{} min	{} min
+{seconds} s	{seconds} s
+Nothing	Nada
+Task view	Vista de tareas
+Show the desktop	Mostrar el escritorio
+Start menu	Menú Inicio
+Notifications	Notificaciones
+Lock the PC	Bloquear el PC
+Turn off the screen	Apagar la pantalla
+Top left	Arriba a la izquierda
+Top right	Arriba a la derecha
+Bottom left	Abajo a la izquierda
+Bottom right	Abajo a la derecha
+Until I turn it off	Hasta desactivarlo
+{} h	{} h
+{m} min	{m} min
+Left	Izquierda
+Center	Centro
+Right	Derecha
+Taskbar|island position	Barra
+Top center	Arriba al centro
+In the taskbar (left)	En la barra de tareas (izquierda)
+Clear	Transparente
+A color	De un color
+Frosted glass	Cristal esmerilado
+Bottom center	Abajo al centro
+Left of the island	A la izquierda de la isla
+Right of the island	A la derecha de la isla
+Kyse logo	Logo de Kyse
+Gear	Rueda
+Grid	Cuadrícula
+Bolt	Rayo
+Star	Estrella
+Heart	Corazón
+Home	Casa
+Three dots	Tres puntos
+Robot	Robot
+White	Blanco
+Windows accent color	Color de énfasis de Windows
+Yellow	Amarillo
+Black	Negro
+The time	La hora
+The battery	La batería
+Preview on hover	Vista previa al pasar el ratón
+Only with a click	Solo con un clic
+The main one	La principal
+The one with the mouse	La que tiene el ratón
+Music	Música
+Calendar	Calendario
+Shelf	Estante
+AI agents	Agentes de IA
+Watch	Vigilar
+the file is empty	el archivo está vacío
+Stop sharing	Dejar de compartir
+Shortcuts for {}	Atajos de {}
+Release Ctrl to close	Suelta Ctrl para cerrar
+File Explorer	Explorador de archivos
+New window|Dock menu	Nueva ventana
+Open	Abrir
+Remove from Dock	Quitar del Dock
+Pin to Dock	Fijar en el Dock
+Show in File Explorer	Mostrar en el Explorador
+Close window	Cerrar la ventana
+Close all {} windows	Cerrar las {} ventanas
+Dock settings…	Ajustes del Dock…
+the microphone	el micrófono
+the camera	la cámara
+{} is using {what}	{} usa {what}
+{name} connected	{name} conectados
+{name} disconnected	{name} desconectados
+{} h {:02}	{} h {:02}
+{minutes} min	{minutes} min
+{} files	{} archivos
+Drop it	Suéltalo
+Drop here to keep it	Suelta aquí para guardarlo
+Drag it out later	Lo sacas luego arrastrándolo
+1 file	1 archivo
+Drag to take them out	Arrastra para sacarlos
+and {} more	y {} más
+Muted	Silencio
+Nothing is playing now	No suena nada ahora
+Audio output	Salida de audio
+No meetings in the next two days	Sin reuniones en los próximos dos días
+Connect your calendar in Settings › Dynamic Island	Conecta tu calendario en Ajustes › Dynamic Island
+Measuring…	Midiendo…
+Battery (charging)	Batería (cargando)
+Countdown	Cuenta atrás
+Stop	Parar
+The countdown shows in the closed island and ends with a sound	La cuenta atrás se ve en la isla cerrada y avisa con un sonido
+Drag files to the island to leave them here	Arrastra archivos a la isla para dejarlos aquí
+Drag them out to use them	Arrástralos fuera para usarlos
+To phone	Al móvil
+Empty	Vaciar
+What you copy will appear here	Lo que copies aparecerá aquí
+No Claude Code or Codex sessions today on this PC	No hay sesiones de Claude Code ni Codex de hoy en este PC
+{} tokens	{} tokens
+Today	Hoy
+≈ ${} at API prices	≈ {} $ a precio de API
+working · {}	trabajando · {}
+(no text in the area)	(sin texto en la zona)
+No changes since you started watching	Sin cambios desde que empezaste a vigilar
+Mark a part of the screen (a progress bar, a score…)	Marca una parte de la pantalla (una barra de progreso, un marcador…)
+and the island tells you when what it says changes	y la isla te avisa cuando cambie lo que pone
+Another area	Otra zona
+Choose area	Elegir zona
+Stop watching	Dejar de vigilar
+Kyse is paused\nOpen the panel to resume it	Kyse en pausa\nAbre el panel para reanudarlo
+Kyse Settings	Ajustes de Kyse
+Kyse Settings\nKeep awake: on	Ajustes de Kyse\nMantener despierto: activado
+Kyse Settings\nKeep awake: {left} left	Ajustes de Kyse\nMantener despierto: quedan {left}
+On now: choose to turn it off	Puesto ahora: elige para quitarlo
+Use this profile	Poner este perfil
+{} profile	Perfil {}
+Quick action	Acción rápida
+On: choose to turn it off	Activado: elige para apagarlo
+Off: choose to turn it on	Apagado: elige para activarlo
+Open Settings	Abrir Ajustes
+All the options	Todas las opciones
+Everything works again as before	Todo vuelve a funcionar como estaba
+Turns everything off without closing the app	Apaga todo sin cerrar la app
+Analyze	Analizar
+Another folder…	Otra carpeta…
+Up	Subir
+Update all	Actualizar todas
+Search	Buscar
+Update	Actualizar
+My folders	Mis carpetas
+Move this copy to the recycle bin	Mandar esta copia a la Papelera
+More details	Más detalles
+Keep	Dejar
+To the recycle bin	A la Papelera
+Move to the recycle bin	Mandar a la Papelera
+selected	marcado
+not selected	sin marcar
+Selected: {} in {count} categories	Marcado: {} en {count} categorías
+Analyze {}	Analizar {}
+Disk map	Mapa del disco
+Each block is as big as what it takes up	Cada bloque mide lo que ocupa
+folder	carpeta
+file	archivo
+opens at startup	se abre al iniciar
+doesn't open	no se abre
+on	activado
+off	desactivado
+{count} apps with a new version	{count} apps con versión nueva
+{}: {} to {}	{}: {} a {}
+{groups} groups of repeated files, {} to spare	{groups} grupos de archivos repetidos, {} de sobra
+{count} copies of {}	{count} copias de {}
+{count} apps installed	{count} apps instaladas
+{app} left {count} items behind, {}	{app} dejó {count} restos, {}
+{} performance optimize	{} rendimiento optimizar
+{} clean delete cache	{} limpiar borrar caché
+{} uninstall remove	{} desinstalar quitar
+{} {} health	{} {} salud
+You can keep using the PC in the meantime	Puedes seguir usando el PC mientras tanto
+Select what you want to delete	Marca lo que quieras borrar
+Nothing is deleted until you press Clean	Nada se borra hasta que pulses Limpiar
+size unknown	tamaño por saber
+Selected: {total}	Marcado: {total}
+1 category. Anything in use is skipped	1 categoría. Lo que esté en uso se salta
+{count} categories. Anything in use is skipped	{count} categorías. Lo que esté en uso se salta
+File	Archivo
+You can keep using the PC; some apps will ask for permission	Puedes seguir usando el PC; algunas apps pedirán permiso
+Looking for new versions…	Buscando versiones nuevas…
+With winget, the Windows app manager	Con winget, el gestor de apps de Windows
+Everything is up to date	Todo al día
+No winget app has a new version	Ninguna app de winget tiene versión nueva
+1 app has a new version	1 app tiene versión nueva
+{count} apps have a new version	{count} apps tienen versión nueva
+They update without windows; some will ask for permission	Se actualizan sin ventanas; algunas pedirán permiso
+Find repeated files	Busca archivos repetidos
+No repeated files	Ningún archivo repetido
+{} to spare in {groups} groups	{} de sobra en {groups} grupos
+Takes a few seconds	Tarda unos segundos
+Disks, battery and temperatures	Discos, batería y temperaturas
+“More details” asks for permission to read disk wear and temperature	«Más detalles» pide permiso para leer el desgaste y la temperatura de los discos
+Follow the steps in the app's uninstaller	Sigue los pasos del desinstalador de la app
+When it's done, Kyse looks for the folders left behind and shows them to you	Al acabar, Kyse busca las carpetas que dejan y te las enseña
+{app} left nothing behind	{app} no dejó nada
+No folders or registry keys	Ni carpetas ni claves del registro
+{app} left {count} items behind ({})	{app} dejó {count} restos ({})
+Folders go to the recycle bin; registry keys are saved to a .reg file first	Las carpetas van a la Papelera; las claves del registro se guardan antes en un .reg
+Unknown	Por saber
+Empty|folder	Vacío
+{} free of {}	{} libres de {}
+Media player	Reproductor multimedia
+Search what you copied…	Busca en lo que copiaste…
+Find a program…	Busca un programa…
+Programs using it…	Programas que lo están usando…
+What to do with the text…	Qué hacer con el texto…
+Find a layout or type a new name…	Busca una distribución o escribe un nombre nuevo…
+New name: photo #, trip *, IMG>Beach…	Nombre nuevo: foto #, viaje *, IMG>Playa…
+When? Choose or type a program…	¿Cuándo? Elige o escribe un programa…
+Type the text…	Escribe el texto…
+What does this profile do? Choose, or type what to open or say…	¿Qué hace este perfil? Elige o escribe qué abrir o avisar…
+Profile name…	Nombre del perfil…
+What should I do? Choose, or type what to open or say…	¿Qué hago? Elige o escribe qué abrir o avisar…
+Enter: do it   Esc: close	Intro: hacerlo   Esc: cerrar
+Enter: paste   Ctrl+P: pin   Del: delete	Intro: pegar   Ctrl+P: fijar   Supr: borrar
+Enter: force the program to close   Esc: exit	Intro: cerrar el programa a la fuerza   Esc: salir
+Enter: force it to close to release the file   Esc: exit	Intro: cerrarlo a la fuerza para soltar el archivo   Esc: salir
+Enter: arrange the windows   Del: delete   Esc: close	Intro: colocar las ventanas   Supr: borrar   Esc: cerrar
+# number   * current name   old>new changes a part   Enter: apply	# número   * nombre de ahora   viejo>nuevo cambia un trozo   Intro: aplicar
+New rule, 1 of 2: when   Enter: choose   Esc: cancel	Regla nueva, 1 de 2: cuándo   Intro: elegir   Esc: cancelar
+Enter: do it   Esc: cancel	Intro: hacerlo   Esc: cancelar
+Enter: add or remove   Esc: done	Intro: añadir o quitar   Esc: listo
+Enter: save   Esc: cancel	Intro: guardar   Esc: cancelar
+What to do then   Enter: save the rule   Esc: cancel	Qué hacer entonces   Intro: guardar la regla   Esc: cancelar
+Nothing matches	Nada coincide
+You haven't copied any text yet (or nothing matches)	Aún no has copiado texto (o nada coincide)
+No program matches	Ningún programa coincide
+There are none yet: type a name to save how they are now	Aún no hay ninguna: escribe un nombre para guardar cómo están ahora
+There are no files	No hay archivos
+Type something and press Enter	Escribe algo y pulsa Intro
+…and the screen on	…y la pantalla encendida
+Transform text	Transformar texto
+Show what's playing	Mostrar lo que suena
+Show the volume when it changes	Mostrar el volumen al cambiarlo
+Scroll over the island: volume (Ctrl: brightness)	Rueda sobre la isla: volumen (Ctrl: brillo)
+Caps Lock and Num Lock alerts	Avisar de Bloq Mayús y Bloq Num
+Settings…	Ajustes…
+Pause {APP_NAME}	Pausar {APP_NAME}
+Unpin windows	Soltar ventanas fijadas
+Edit configuration…	Editar configuración…
+Reload configuration	Recargar configuración
+{APP_NAME} is ready	{APP_NAME} está listo
+Downloaded: {name}	Descargado: {name}
+Link copied without tracking	Enlace copiado sin rastreo
+Couldn't open the log	No pude abrir el registro
+Settings exported	Ajustes exportados
+Couldn't export the settings	No pude exportar los ajustes
+Couldn't save the settings: they will be lost when Kyse closes	No pude guardar los ajustes: se perderán al cerrar Kyse
+winget couldn't look for new versions. Are you online?	winget no pudo buscar versiones nuevas. ¿Hay conexión?
+Settings imported	Ajustes importados
+That file isn't a Kyse configuration	Ese archivo no es una configuración de Kyse
+Default settings	Ajustes de fábrica
+Couldn't open the folder	No pude abrir la carpeta
+There's nothing to rearrange with these screens yet	Aún no hay nada que recolocar con estas pantallas
+The windows were already in place	Las ventanas ya estaban en su sitio
+1 window rearranged	1 ventana recolocada
+{n} windows rearranged	{n} ventanas recolocadas
+“{}” deleted	«{}» borrada
+No longer shared with your phone	Ya no se comparte con el móvil
+Caps Lock on	Mayúsculas activadas
+Caps Lock off	Mayúsculas desactivadas
+Num Lock on	Bloq Num activado
+Num Lock off	Bloq Num desactivado
+1 window back in place	1 ventana vuelve a su sitio
+{n} windows back in place	{n} ventanas vuelven a su sitio
+Sharing stopped: nobody downloaded anything for a while	Se dejó de compartir: nadie descargó nada en un rato
+Charging: {p}%	Cargando: {p} %
+On battery: {p}%, {} left	Con batería: {p} %, quedan {}
+On battery: {p}%	Con batería: {p} %
+Low battery: {p}%. Plug in the laptop	Batería baja: {p} %. Enchufa el portátil
+Keep awake: time's up	Mantener despierto: terminó el tiempo
+Awake while {name} is open	Despierto mientras {name} esté abierto
+Sound through {name}	Sonido por {name}
+Light mode	Modo claro
+Dark mode	Modo oscuro
+{name} profile	Perfil {name}
+{name} profile off	Perfil {name} quitado
+There's no layout called “{name}”	No hay ninguna distribución «{name}»
+The “{}” profile will be deleted.	Se borra el perfil «{}».
+Rename to	Cambiar el nombre a
+Create the profile	Crear el perfil
+Rename	Cambiar el nombre
+Change the icon	Cambiar el icono
+Goes to the next one	Pasa al siguiente
+Remove “{}”	Quitar «{}»
+Does it now	Lo hace ahora
+{n} features will be removed: {list}.\n\nTheir settings are kept and you can install them again whenever you want. Continue?	Se quitan {n} funciones: {list}.\n\nSus ajustes se guardan y puedes volver a instalarlas cuando quieras. ¿Seguir?
+“{}” list	Lista «{}»
+“{}” list in use	Lista «{}» en uso
+“{}”: the windows were already like that	«{}»: las ventanas ya estaban así
+“{}”: 1 window arranged	«{}»: 1 ventana colocada
+“{}”: {n} windows arranged	«{}»: {n} ventanas colocadas
+ ({missing} not open)	 ({missing} sin abrir)
+Configuration reloaded	Configuración recargada
+Preview	Vista previa
+Choose which folder to analyze	Elige qué carpeta analizar
+The file has an error: keeping the previous configuration	El archivo tiene un error: sigue la configuración de antes
+Couldn't change starting with Windows	No pude cambiar el inicio con Windows
+Keep awake: on	Mantener despierto: activado
+Awake for {}	Despierto durante {}
+Keep awake: off	Mantener despierto: desactivado
+Timer stopped	Temporizador parado
+TranslucentTB is open: close one of the two	TranslucentTB está abierto: cierra uno de los dos
+Closing {name}	Cerrando {name}
+{name} runs as administrator	{name} corre como administrador
+{name}: always on top	{name}: siempre encima
+{name}: no longer pinned	{name}: ya no está fijada
+1 window unpinned	1 ventana soltada
+{n} windows unpinned	{n} ventanas soltadas
+Unpin windows ({n})	Soltar ventanas fijadas ({n})
+Another app already uses {}: change it in Settings › Shortcuts	{} ya lo usa otra app: cámbialo en Ajustes › Atajos
+Other apps already use {} shortcuts: change them in Settings › Shortcuts	{} atajos ya los usa otra app: cámbialos en Ajustes › Atajos
+Couldn't change the taskbar	No pude cambiar la barra de tareas
+Resume {APP_NAME}	Reanudar {APP_NAME}
+{APP_NAME} (paused)	{APP_NAME} (en pausa)
+{APP_NAME} is working again	{APP_NAME} vuelve a funcionar
+The history isn't available	El historial no está disponible
+Select files in File Explorer	Selecciona archivos en el Explorador
+Copied at {}, {size}	Copiada a las {}, {size}
+{chars} characters in {lines} lines	{chars} caracteres en {lines} líneas
+{chars} characters	{chars} caracteres
+Couldn't read the processes	No pude leer los procesos
+{} (PID {}){memory}	{} (PID {}){memory}
+{title}, until {}	{title}, hasta las {}
+{title}, in {minutes} min	{title}, en {minutes} min
+{title}, at {}	{title}, a las {}
+{} {minutes} min	{} {minutes} min
+{}: {} min left	{}: faltan {} min
+(no text)	(sin texto)
+The watched area changed: {shown}	Cambió la zona vigilada: {shown}
+Copy the calendar's iCal address first	Copia primero la dirección iCal del calendario
+Calendar connected	Calendario conectado
+Select some text first	Selecciona texto primero
+Select a file in File Explorer	Selecciona un archivo en el Explorador
+{} items	{} elementos
+Couldn't see who's using {what}	No pude ver quién usa {what}
+No program is using {what}	Ningún programa está usando {what}
+Windows service	Servicio de Windows
+Program	Programa
+{kind} (PID {}) using {what}	{kind} (PID {}) usando {what}
+{name} closed	{name} cerrado
+Couldn't close {name}	No pude cerrar {name}
+{} can't be used: another app has it or it isn't valid	{} no se puede usar: lo tiene otra app o no es válido
+There's a mistake in it: {err}	Está mal escrita: {err}
+{} ({} of {total})	{} ({} de {total})
+Couldn't create the function	No pude crear la función
+“{name}” imported	«{name}» importada
+I can't import it: {err}	No la puedo importar: {err}
+Couldn't add the examples	No pude añadir los ejemplos
+Couldn't open the file	No pude abrir el archivo
+Copy saved: send it to anyone you like	Copia guardada: mándala a quien quieras
+Couldn't save the copy	No pude guardar la copia
+Couldn't open the configuration	No pude abrir la configuración
+Use the {} profile	Poner el perfil {}
+While it lasts	Mientras dure
+Windows as in “{}”	Ventanas como en «{}»
+Custom function	Función propia
+With this program open:	Con este programa abierto:
+You can also type time:22:00-07:00, battery<30, screens:2, network:<name> or usb:<name>	También vale time:22:00-07:00, battery<30, screens:2, network:<nombre> o usb:<nombre>
+Open or say:	Abrir o avisar:
+A link, program or path is opened; any other text appears as an alert	Un enlace, un programa o una ruta se abre; cualquier otro texto sale como aviso
+Rule removed: it had nothing left to do	Regla quitada: no le quedaba nada que hacer
+Rule saved	Regla guardada
+Save how they are now as	Guardar cómo están ahora como
+If there's already one with that name, it's replaced	Si ya hay una con ese nombre, se cambia
+{} windows: {}	{} ventanas: {}
+“{}” saved with {} windows	«{}» guardada con {} ventanas
+1 name changed	1 nombre cambiado
+{n} names changed	{n} nombres cambiados
+Turn on “Send to phone” in Settings	Activa «Pasar al móvil» en Ajustes
+Couldn't open the note	No pude abrir la nota
+Pomodoro: {} min of work	Pomodoro: {} min de trabajo
+Timer: {}	Temporizador: {}
+Timer: time's up	Temporizador: se acabó el tiempo
+{} min break	Descanso de {} min
+Back to work: pomodoro {} of {} min	A trabajar: pomodoro {} de {} min
+Break	Descanso
+the app	la app
+Hold {} to close {name}	Mantén {} para cerrar {name}
+Microphone muted	Micrófono silenciado
+Microphone on	Micrófono activado
+I can't find a microphone	No encuentro un micrófono
+There's only one audio output	Solo hay una salida de audio
+Couldn't change the audio output	No pude cambiar la salida de audio
+Couldn't change the theme	No pude cambiar el tema
+Desktop icons visible	Iconos del escritorio visibles
+Desktop icons hidden	Iconos del escritorio ocultos
+I can't find the desktop	No encuentro el escritorio
+First activate the window you want to crop	Activa primero la ventana que quieres recortar
+Highlight clicks on	Resaltar clics activado
+Highlight clicks off	Resaltar clics desactivado
+Couldn't copy to the clipboard	No pude copiar al portapapeles
+I found no text in that area	No encontré texto en esa zona
+Text copied ({n} characters)	Texto copiado ({n} caracteres)
+{text} copied	{text} copiado
+Watching the area: I'll tell you when it changes	Vigilando la zona: te aviso cuando cambie
+Capture on the shelf: drag it wherever you want	Captura en el estante: arrástrala donde quieras
+Capture saved in Pictures › Kyse Captures	Captura guardada en Imágenes › Capturas de Kyse
+Couldn't save the capture	No pude guardar la captura
+{text} px copied	{text} px copiado
+Crop pinned. Double-click brings the original window	Recorte fijado. Doble clic trae la ventana original
+Cleaning mode finished	Modo limpieza terminado
+{name}: {level}% battery left	{name}: queda {level} % de batería
+Image, {} × {}	Imagen de {} × {}
+Accessory	Accesorio
+no project	sin proyecto
+Audio device	Dispositivo de audio
+With headphones on	Con auriculares puestos
+Wired or Bluetooth, when they're the audio output	Con cable o Bluetooth, al ser la salida de audio
+With a full-screen game or video	Con un juego o vídeo a pantalla completa
+While it covers the whole screen	Mientras tape toda la pantalla
+At night	Por la noche
+From {from} to {to}	De {from} a {to}
+During work hours	En horario de trabajo
+With two screens	Con dos pantallas
+When you connect the second one	Al conectar la segunda
+With a USB drive connected	Con una memoria USB conectada
+Also an external disk	También un disco externo
+When you come back after 10 minutes away	Al volver tras 10 minutos fuera
+As soon as you touch the mouse or keyboard	En cuanto tocas el ratón o el teclado
+After 10 minutes without touching the PC	Tras 10 minutos sin tocar el PC
+Until you come back	Hasta que vuelvas
+With the battery below 20%	Con la batería por debajo del 20 %
+Without the charger	Sin el cargador
+With the charger plugged in	Con el cargador enchufado
+On the “{name}” network	En la red «{name}»
+Connected now	Conectada ahora
+With {name} open	Con {name} abierto
+It's open now	Está abierto ahora
+With “{name}” connected	Con «{name}» conectado
+Connected now|USB device	Conectado ahora
+Do not disturb while it lasts	No molestar mientras dure
+Mute the sound	Silenciar el sonido
+Goes back to how it was at the end	Vuelve como estaba al acabar
+Keep the PC awake	Mantener despierto el PC
+No transparency or animations	Sin transparencias ni animaciones
+So the PC runs more smoothly while it lasts	Para que el PC vaya más suelto mientras dure
+Hide the island	Esconder la isla
+Hide the Dock	Esconder el Dock
+Normal taskbar	Barra de tareas normal
+No transparency while it lasts	Sin transparencia mientras dure
+Volume at 30%	Volumen al 30 %
+Once, at the start	Una vez, al empezar
+Volume at 60%	Volumen al 60 %
+Open {name}	Abrir {name}
+Change the pattern to continue	Cambia el patrón para seguir
+Enter: rename	Intro: cambiar el nombre
+Enter: rename all {n}	Intro: cambiar el nombre a los {n}
+The extension doesn't change; to go back, apply another pattern	La extensión no cambia; para volver atrás, aplica otro patrón
+Before: {old}	Antes: {old}
+No changes	Sin cambios
+Couldn't rename: {e}	No pude cambiar el nombre: {e}
+{} already exists	ya existe {}
+{} in {} min	{} en {} min
+Starts: {}	Empieza: {}
+Now, until {}	Ahora, hasta las {}
+Today {range}	Hoy {range}
+Tomorrow {range}	Mañana {range}
+Mon	Lun
+Tue	Mar
+Wed	Mié
+Thu	Jue
+Fri	Vie
+Sat	Sáb
+Sun	Dom
+Meeting	Reunión
+Kyse Captures	Capturas de Kyse
+create {}	crear {}
+empty capture	captura vacía
+Capture {:04}-{:02}-{:02} {:02}.{:02}.{:02}	Captura {:04}-{:02}-{:02} {:02}.{:02}.{:02}
+save {}	guardar {}
+Cleaning mode: keyboard and mouse locked.\n{left} s left. To leave early, hold down both Ctrl keys.	Modo limpieza: teclado y ratón bloqueados.\nQuedan {left} s. Para salir antes, mantén pulsados los dos Ctrl.
+Kyse configuration	Configuración de Kyse
+All files	Todos los archivos
+write {path}	escribir {path}
+read {path}	leer {path}
+Reset {APP_NAME}	Restablecer {APP_NAME}
+Crop	Recorte
+Crop of {text}	Recorte de {text}
+The window is no longer open	La ventana ya no está abierta
+The area isn't over the active window	La zona no está sobre la ventana activa
+the file is too large	el archivo es demasiado grande
+I can't find the function “{name}”	no encuentro la función «{name}»
+“{name}” calls itself	«{name}» se llama a sí misma
+couldn't read the file	no pude leer el archivo
+write {id}	escribir {id}
+My function	Mi función
+Import a function	Importar una función
+Kyse functions	Funciones de Kyse
+\nShortcut: {}.	\nAtajo: {}.
+\nIt uses other functions you'll also need: {}.	\nUsa otras funciones, que también tendrás que tener: {}.
+\n\nIt will be able to do anything on your PC that you can: import it only if you trust who made it. This is its code:\n\n	\n\nPodrá hacer en tu PC lo mismo que tú: impórtala solo si te fías de quien la hizo. Este es su código:\n\n
+\n\n(It doesn't fit: it has {} lines. Look at the file before accepting.)	\n\n(No cabe entero: son {} líneas. Mira el archivo antes de aceptar.)
+\n\nImport it?	\n\n¿Importarla?
+{}: done, no result	{}: hecho, sin resultado
+{}: copied	{}: copiado
+couldn't open it	no pude abrirlo
+There's no text in the clipboard	No hay texto en el portapapeles
+couldn't prepare the script ({e})	no pude preparar el guion ({e})
+I can't find {}: is it installed?	no encuentro {}: ¿está instalado?
+it was taking more than {} s, so I stopped it	tardaba más de {} s y lo paré
+the script failed	el guion falló
+{h} h	{h} h
+{h} h {m} min	{h} h {m} min
+the administrator copy left no result	la copia de administrador no dejó resultado
+Temporary files	Archivos temporales
+Recycle bin	Papelera de reciclaje
+Google Chrome cache	Caché de Google Chrome
+Microsoft Edge cache	Caché de Microsoft Edge
+Brave cache	Caché de Brave
+Firefox cache	Caché de Firefox
+Shader cache	Caché de sombreadores
+Thumbnail cache	Caché de miniaturas
+Error reports	Informes de errores
+Windows temporary files	Temporales de Windows
+Windows Update downloads	Descargas de Windows Update
+Delivery Optimization	Optimización de distribución
+System memory dumps	Volcados de memoria del sistema
+Old Windows components	Componentes de Windows antiguos
+Your user's, more than a day old	Los de tu usuario que llevan más de un día
+What you already deleted. It can't be recovered afterwards	Lo que ya borraste. Después no se puede recuperar
+Saved website images and code. Doesn't touch history, cookies or passwords	Imágenes y código de webs guardados. No toca historial, cookies ni contraseñas
+Saved website images and code. Doesn't touch history or passwords	Imágenes y código de webs guardados. No toca historial ni contraseñas
+From DirectX and the graphics card; games rebuild them the first time	De DirectX y la tarjeta gráfica; los juegos los rehacen la primera vez
+File Explorer previews; the ones in use are skipped	Las vistas previas del Explorador; las que esté usando se saltan
+Dumps and reports from apps that crashed	Volcados e informes de apps que se cerraron solas
+Windows and installer temporary files, more than a day old	Temporales de Windows y de instaladores, de más de un día
+Updates already installed; Windows downloads again whatever it needs	Actualizaciones ya instaladas; Windows baja otra vez lo que le falte
+Pieces of updates to share with other PCs	Trozos de actualizaciones para compartir con otros PC
+Reports of blue screens and Windows errors	Informes de pantallazos azules y errores de Windows
+Old versions of updates (DISM). Takes a few minutes	Versiones viejas de actualizaciones (DISM). Tarda unos minutos
+Removable drive	Unidad extraíble
+Local disk	Disco local
+Windows didn't answer. Try again in a moment.	Windows no contestó. Prueba otra vez en un momento.
+Good	Bien
+With warnings	Con avisos
+Bad: back up your files	Mal: copia tus archivos
+Hard drive	Disco duro
+Disk	Disco
+{kind} {}, {}	{kind} {} de {}
+, {w}% worn	, gastado un {w} %
+, at {t} °C	, a {t} °C
+, on for {h} hours	, {h} horas encendido
+, no read errors	, sin errores de lectura
+, {e} read errors	, {e} errores de lectura
+Holds {} Wh of the {} Wh it came with	Le caben {} Wh de los {} Wh que traía
+; {c} charge cycles	; {c} ciclos de carga
+{pct}% capacity	{pct} % de capacidad
+Temperature	Temperatura
+Temperature, zone {}	Temperatura, zona {}
+Very high: check that its air vents aren't blocked	Muy alta: revisa que no tenga el aire tapado
+What the motherboard measures	Lo que mide la placa base
+{c:.0} °C	{c:.0} °C
+Couldn't open PowerShell: {e}	No se pudo abrir PowerShell: {e}
+In Documents, Downloads, Pictures, Videos, Music and Desktop	En Documentos, Descargas, Imágenes, Vídeos, Música y Escritorio
+Search stopped.	Búsqueda parada.
+Kyse doesn't move Windows or program files to the recycle bin.	Kyse no manda a la Papelera archivos de Windows ni de programas.
+Reading disk wear and temperature…	Leyendo el desgaste y la temperatura de los discos…
+Not read: permission is needed.	No se leyó: hace falta dar permiso.
+It didn't work: {e}	No se pudo: {e}
+Removing the leftovers…	Quitando los restos…
+Analysis stopped.	Análisis parado.
+Creating the restore point…	Creando el punto de restauración…
+Restore point created.	Punto de restauración creado.
+Windows didn't create the restore point (it only allows one per day).	Windows no hizo el punto de restauración (solo deja uno al día).
+Not done: permission is needed.	No se hizo: hace falta dar permiso.
+Freed {}.	Liberados {}.
+Done.	Hecho.
+ {} files in use were left alone.	 {} archivos en uso se dejaron.
+“{}” wasn't moved to the recycle bin.	«{}» no se mandó a la Papelera.
+“{}” is in the recycle bin ({}).	«{}» está en la Papelera ({}).
+1 app updated.	1 app puesta al día.
+{d} apps updated.	{d} apps puestas al día.
+Couldn't be updated: {f}. They may be open: close them and try again.	No se pudieron actualizar: {f}. Puede que estén abiertas: ciérralas y vuelve a probar.
+{d} updated; {f} couldn't be (maybe they were open).	{d} actualizadas; {f} no se pudieron (quizá estaban abiertas).
+In {}	En {}
+“{name}” wasn't moved to the recycle bin.	«{name}» no se mandó a la Papelera.
+“{name}” is in the recycle bin.	«{name}» está en la Papelera.
+This PC doesn't report its disks' wear or temperature.	Este PC no da el desgaste ni la temperatura de sus discos.
+Leftovers removed ({removed}). The folders are in the recycle bin.	Restos quitados ({removed}). Las carpetas están en la Papelera.
+{removed} removed; {f} couldn't be (maybe they were in use or you said no).	Se quitaron {removed}; {f} no se pudieron (quizá estaban en uso o dijiste que no).
+{} folders without permission aren't counted (they belong to Windows or other users).	{} carpetas sin permiso no se cuentan (son de Windows u otros usuarios).
+Nothing analyzed	Nada analizado
+Looking for repeats… {} files seen	Buscando repetidos… {} archivos vistos
+{}, version {}	{}, versión {}
+Version {}	Versión {}
+Asking Windows…	Preguntando a Windows…
+Reading the installed apps…	Leyendo las apps instaladas…
+Uninstalling…	Desinstalando…
+Uninstalling {}…	Desinstalando {}…
+{} is still installed. If you canceled the uninstaller, that's fine.	{} sigue instalada. Si cancelaste el desinstalador, no pasa nada.
+Updating…	Actualizando…
+Updating {}…	Actualizando {}…
+Updating {} of {total}: {}…	Actualizando {} de {total}: {}…
+Updated to {}	Actualizada a {}
+Couldn't be updated	No se pudo actualizar
+Cleaning…	Limpiando…
+{} is open: close it to clean it.	{} está abierto: ciérralo para limpiarlo.
+The Windows part wasn't cleaned: permission is needed.	Lo de Windows no se limpió: hace falta dar permiso.
+The Windows part wasn't cleaned: {e}	Lo de Windows no se limpió: {e}
+Kyse doesn't move Windows or program folders to the recycle bin.	Kyse no manda a la Papelera carpetas de Windows ni de programas.
+Turning on {}…	Encendiendo {}…
+Turning off {}…	Apagando {}…
+Not changed: permission is needed.	No se cambió: hace falta dar permiso.
+Couldn't change {}.	No se pudo cambiar {}.
+Applying “{}”…	Aplicando «{}»…
+Undoing “{}”…	Deshaciendo «{}»…
+“{}” couldn't be changed completely.	«{}» no se pudo cambiar del todo.
+“{}” applied. Turn it off to leave it as before.	«{}» aplicado. Apágalo para dejarlo como antes.
+“{}” is back to how it was.	«{}» quedó como estaba.
+The app	La app
+“End task” in the taskbar	«Finalizar tarea» en la barra de tareas
+Right-click an app in the taskbar to close it even if it isn't responding	Clic derecho en una app de la barra para cerrarla aunque no responda
+No background apps	Sin apps en segundo plano
+Store apps don't keep running when you close them	Las apps de la Tienda no siguen funcionando cuando las cierras
+Minimal visual effects	Efectos visuales al mínimo
+No shadows, fades or animations in menus and windows. Kyse's stay	Sin sombras, fundidos ni animaciones de menús y ventanas. Las de Kyse siguen
+High performance plan	Plan de alto rendimiento
+The processor slows down less. Uses more battery on a laptop	El procesador baja menos de velocidad. En un portátil gasta más batería
+No ads or suggestions	Sin anuncios ni sugerencias
+Removes suggested apps, Start tips and the advertising ID	Quita apps sugeridas, consejos de Inicio y el identificador de publicidad
+Less telemetry	Menos telemetría
+Windows sends Microsoft the minimum and doesn't keep your activity history	Windows manda a Microsoft lo mínimo y no guarda tu historial de actividad
+Don't share updates	Sin compartir actualizaciones
+Windows Update doesn't upload pieces of updates to other PCs over the internet	Windows Update no sube trozos de actualizaciones a otros PC por internet
+Remove hibernation	Quitar la hibernación
+Frees hiberfil.sys (several GB of disk). You lose fast startup	Libera hiberfil.sys (varios GB del disco). Se pierde el inicio rápido
+Not uninstalled: permission is needed.	No se desinstaló: hace falta dar permiso.
+Couldn't open the uninstaller: {}	No se pudo abrir el desinstalador: {}
+winget isn't installed (it comes with App Installer from the Store)	winget no está instalado (viene con el Instalador de aplicación de la Tienda)
+{details}      {} of {}	{details}      {} de {}
+1 item	1 elemento
+{n} items	{n} elementos
+modified {date}	modificado el {date}
+{bytes} bytes	{bytes} bytes
+← → change   Enter open   Esc close	← → cambiar   Intro abrir   Esc cerrar
+Enter open   Esc close	Intro abrir   Esc cerrar
+The file is empty	El archivo está vacío
+There's no preview for this file	No hay vista previa para este archivo
+The window	La ventana
+Window	Ventana
+the window	la ventana
+Notepad	Bloc de notas
+Couldn't capture the screen	No pude capturar la pantalla
+Couldn't open the frozen screen	No pude abrir la pantalla congelada
+Drag to choose the area. Esc cancels.	Arrastra para elegir la zona. Esc cancela.
+Click to copy the color. Esc cancels.	Haz clic para copiar el color. Esc cancela.
+Point at a gap or drag an area; a click copies the size. Esc cancels.	Señala un hueco o arrastra una zona; el clic copia la medida. Esc cancela.
+Mark the part of the window you want to pin. Esc cancels.	Marca la parte de la ventana que quieres fijar. Esc cancela.
+Drag to choose the capture area. Esc cancels.	Arrastra para elegir la zona de la captura. Esc cancela.
+Mark the area you want to watch. Esc cancels.	Marca la zona que quieres vigilar. Esc cancela.
+Couldn't capture the area	No pude capturar la zona
+Choose files (folders can't be sent)	Elige archivos (las carpetas no se pueden pasar)
+{count} files	{count} archivos
+Scan it with your phone's camera (same Wi-Fi)	Escanéalo con la cámara del móvil (misma wifi)
+Not found	No encontrado
+Files from the PC	Archivos desde el PC
+Tap one to download it.	Toca uno para descargarlo.
+Open the link	Abrir el enlace
+Write an email	Escribir un correo
+Copy the result	Copiar el resultado
+Search the web	Buscar en la web
+Translate	Traducir
+To {}, with Google Translate	Al {}, con Google Traductor
+Ask Claude	Preguntar a Claude
+Opens claude.ai with the text already typed	Se abre claude.ai con el texto escrito
+UPPERCASE	MAYÚSCULAS
+Changes the selected text	Cambia el texto seleccionado
+lowercase	minúsculas
+Title Case	Tipo Título
+On a single line	En una sola línea
+Copy without formatting	Copiar sin formato
+Stays in the clipboard	Queda en el portapapeles
+1 word, {chars} characters	1 palabra, {chars} caracteres
+{words} words, {chars} characters	{words} palabras, {chars} caracteres
+From the selected text	Del texto seleccionado
+Spanish	español
+English	inglés
+Portuguese	portugués
+French	francés
+German	alemán
+Italian	italiano
+Catalan	catalán
+Russian	ruso
+Chinese	chino
+Japanese	japonés
+the Windows language	idioma de Windows
+{r} copied	{r} copiado
+Copied without formatting	Copiado sin formato
+Changed a moment ago	Cambió hace un momento
+Changed 1 min ago	Cambió hace 1 min
+Changed {m} min ago	Cambió hace {m} min
+With the audio output “{name}”	Con la salida de audio «{name}»
+With the battery below {n}%	Con la batería por debajo del {n} %
+With a single screen	Con una sola pantalla
+With {n} screens	Con {n} pantallas
+After a minute without touching the PC	Tras un minuto sin tocar el PC
+After {n} minutes without touching the PC	Tras {n} minutos sin tocar el PC
+When you come back after a minute away	Al volver tras un minuto fuera
+When you come back after {n} minutes away	Al volver tras {n} minutos fuera
+focus mode	modo concentración
+no Dock	sin el Dock
+no island	sin la isla
+normal taskbar	barra de tareas normal
+no transparency or animations	sin transparencias ni animaciones
+no sound	sin sonido
+PC awake	PC despierto
+light mode	modo claro
+dark mode	modo oscuro
+“{name}” profile	perfil «{name}»
+open {what}	abrir {what}
+say “{text}”	avisar «{text}»
+volume at {v}%	volumen al {v} %
+your function “{id}”	tu función «{id}»
+windows as in “{name}”	ventanas como en «{name}»
+, 	, 
+Type how you want them to be named	Escribe cómo quieres que se llamen
+A file would be left without a name	Algún archivo se quedaría sin nombre
+A name can't contain \\ / : * ? " < > |	Un nombre no puede llevar \\ / : * ? " < > |
+Two files would be named “{}”	Dos archivos se llamarían «{}»
+There's already something named “{name}”	Ya hay algo que se llama «{name}»
+“script” is empty	«script» está vacío
+it doesn't say what to do: use “open”, “text”, “script” or “function”	no dice qué hacer: pon «open», «text», «script» o «function»
+it can only have one: “open”, “text”, “script” or “function”; to do several, use [[steps]]	solo puede llevar uno: «open», «text», «script» o «function»; para hacer varios, usa [[steps]]
+“language” only works with “script”	«language» solo vale con «script»
+its name is missing (“name”)	le falta el nombre («name»)
+what it does goes inside [[steps]] or outside, not in both places	lo que hace va dentro de los [[steps]] o fuera, no en los dos sitios
+it has too many steps: the maximum is {max}	tiene demasiados pasos: caben {max}
+step {n}: {err}	paso {n}: {err}
+the icon “{code}” isn't a Segoe Fluent Icons code, like E721	el icono «{code}» no es un código de Segoe Fluent Icons, como E721
+Opens {name}	Abre {name}
+Types a text	Escribe un texto
+Runs {language} code	Ejecuta código de {language}
+Does “{name}”	Hace «{name}»
+it asks for too many values: the maximum is {max}	pide demasiados datos: caben {max}
+“{name}” isn't a valid name in “ask”: use plain letters, numbers and _	«{name}» no vale como nombre en «ask»: usa letras sin tilde, números y _
+“{name}” is already taken: use another name in “ask”	«{name}» ya está cogido: usa otro nombre en «ask»
+“open” is empty	«open» está vacío
+placeholders like {text} can only be used in links, like https://…; to pass them to a program, use “script”	los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»
+{text} has to go after the address: https://web.com/{text}	{text} tiene que ir detrás de la dirección: https://web.com/{text}
+I don't know “{quoted}”	no conozco «{quoted}»
+“{quoted}” is missing	le falta «{quoted}»
+“{quoted}” appears twice	«{quoted}» está dos veces
+“{quoted}” isn't a valid option	«{quoted}» no es una opción válida
+it can't be understood (missing quotes?)	no se entiende (¿faltan comillas?)
+line {line}: {what}	línea {line}: {what}
+Tabs	Pestañas
+New tab	Pestaña nueva
+Close tab	Cerrar pestaña
+Reopen the closed one	Volver a abrir la cerrada
+Next tab	Pestaña siguiente
+Go to that tab	Ir a esa pestaña
+Last tab	Última pestaña
+Page	Página
+Go to the address bar	Ir a la barra de direcciones
+Find on page	Buscar en la página
+Reload	Recargar
+Add to favorites	Guardar en favoritos
+Normal size	Tamaño normal
+New window	Ventana nueva
+Private window	Ventana privada
+History	Historial
+Developer tools	Herramientas de desarrollo
+Move around	Moverse
+Parent folder	Carpeta de arriba
+Type a path	Escribir una ruta
+New folder	Carpeta nueva
+Properties	Propiedades
+Copy as path	Copiar como ruta
+Delete without recycle bin	Borrar sin papelera
+Undo	Deshacer
+View	Vista
+Preview pane	Panel de vista previa
+Details	Detalles
+Full screen	Pantalla completa
+Open file	Abrir archivo
+Command palette	Paleta de comandos
+Sidebar	Barra lateral
+Edit	Editar
+Next match	Siguiente coincidencia
+Move the line	Mover la línea
+Duplicate the line	Duplicar la línea
+Delete the line	Borrar la línea
+Comment	Comentar
+Format	Dar formato
+Code	Código
+Go to definition	Ir a la definición
+References	Referencias
+Quick fixes	Arreglos rápidos
+Search everywhere	Buscar en todo
+Text	Texto
+Bold	Negrita
+Italic	Cursiva
+Underline	Subrayado
+Paste text only	Pegar solo el texto
+Change case	Mayúsculas y minúsculas
+Document	Documento
+Save	Guardar
+Save as	Guardar como
+Replace	Reemplazar
+Print	Imprimir
+Undo / redo	Deshacer / rehacer
+Cells	Celdas
+Edit the cell	Editar la celda
+Line break in the cell	Salto de línea en la celda
+Today's date	Fecha de hoy
+Format cells	Formato de celdas
+AutoSum	Autosuma
+Lock the reference ($)	Fijar la referencia ($)
+To the end of the data	Hasta el final de los datos
+Cell A1	Celda A1
+Next sheet	Hoja siguiente
+Whole column	Columna entera
+Whole row	Fila entera
+Data	Datos
+Filters	Filtros
+Convert to table	Convertir en tabla
+Flash fill	Relleno rápido
+Split the pane	Dividir el panel
+Copy	Copiar
+Text size	Tamaño del texto
+Go to line	Ir a la línea
+Date and time	Fecha y hora
+Find or jump to a chat	Buscar o saltar a un chat
+Previous or next chat	Chat anterior o siguiente
+Line break	Salto de línea
+Mark as read	Marcar como leído
+Play or pause	Reproducir o pausar
+Previous	Anterior
+Shuffle	Aleatorio
+Repeat	Repetir
+Capture an area	Captura de una zona
+Emoji and symbols	Emojis y símbolos
+See the desktop	Ver el escritorio
+Snap the window	Colocar la ventana
+Window to the other screen	Ventana a la otra pantalla
+Virtual desktop	Escritorio virtual
+File Explorer|in a sentence	el Explorador
+Notepad|in a sentence	el Bloc de notas
+arrows	flechas
+wheel	rueda
+Paste in uppercase	Pegar en mayúsculas
+Paste in lowercase	Pegar en minúsculas
+Paste on one line	Pegar en una línea
+Pin the window on top	Fijar la ventana encima
+Crop and pin a window	Recortar y fijar una ventana
+Highlight clicks|shortcut	Resaltar los clics
+Window layouts	Distribuciones de ventanas
+The key is missing	Falta la tecla
+Also use Ctrl, Alt or Win	Usa también Ctrl, Alt o Win
+Windows uses almost all the Win + key ones: add Alt, Ctrl or Shift	Windows usa casi todas las de Win + una tecla: añade Alt, Ctrl o Shift
+Apps use it for their own features (copy, save…)	Las apps la usan para sus funciones (copiar, guardar…)
+Windows reserves it	Windows la reserva
+;date	;fecha
+;time	;hora
+;thanks	;gracias
+Now playing	Ahora suena
+Artist	Artista
+Alt+Q quits the app, like on a Mac	Alt+Q cierra la app, como en Mac
+Quick panel	Panel rápido
+General	General
+Compares the content. Nothing is deleted without asking	Compara el contenido. Nada se borra sin preguntar
+At 80% and 95% of the Claude Code or Codex limit	Al llegar al 80 % y al 95 % del límite de Claude Code o de Codex
+Alt + number	Alt + número
+App	App
+Drag to choose the area that stays floating. Esc cancels.	Arrastra para elegir la zona que se queda flotando. Esc cancela.
+Warn when running low	Avisar cuando queda poco
+Adds a status line to your Claude Code that tells Kyse how much is left	Añade una línea de estado a tu Claude Code que le cuenta a Kyse cuánto queda
+Lower the brightness	Bajar el brillo
+Side buttons	Botones laterales
+Mouse side buttons	Botones laterales del ratón
+Forward button	Botón de adelante
+Back button	Botón de atrás
+Brightness to {v}%	Brillo al {v} %
+Monitor brightness to 100%	Brillo del monitor al 100 %
+Monitor brightness to 30%	Brillo del monitor al 30 %
+Monitor brightness to 60%	Brillo del monitor al 60 %
+Brightness, contrast or input…	Brillo, contraste o entrada…
+Brightness, contrast and input	Brillo, contraste y entrada
+Brightness, contrast and input of external monitors, from the keyboard	Brillo, contraste y entrada de los monitores externos, desde el teclado
+Find headphones…	Busca unos auriculares…
+Find apps	Buscar apps
+Find files	Buscar archivos
+Previous track	Canción anterior
+Next track	Canción siguiente
+Pinned capture	Captura fijada
+Close the tab	Cerrar la pestaña
+Claude Code is back to how it was	Claude Code quedó como estaba
+With Everything if it is open; otherwise, with the Windows index	Con Everything si está abierto; si no, con el índice de Windows
+With a number, go to that desktop; add Shift to take the window along	Con un número, va a ese escritorio; con Mayús además, lleva la ventana
+Connected: choose to disconnect	Conectados: elige para soltarlos
+Connecting {name}…	Conectando {name}…
+Connect Bluetooth headphones	Conectar auriculares Bluetooth
+Contrast to {v}%	Contraste al {v} %
+Monitor control	Control del monitor
+Connect or disconnect them with a shortcut, without opening Settings	Conéctalos o desconéctalos con un atajo, sin abrir Configuración
+Copy codes with a click	Copiar códigos con un clic
+Code copied	Código copiado
+From phone	Del móvil
+Disconnect Claude Code	Desconectar Claude Code
+The one closest to your wrist	El de más cerca de la muñeca
+The farther one	El de más lejos
+The monitor does not allow changing that (DDC/CI)	El monitor no deja cambiar eso (DDC/CI)
+Choose photos or files	Elegir fotos o archivos
+Choose from a list what to change on each monitor	Elige en una lista lo que quieres cambiar de cada monitor
+Choose to connect	Elige para conectarlos
+Input {code}	Entrada {code}
+Sent	Enviado
+Send to the PC	Enviar al PC
+That window is on all desktops	Esa ventana está en todos los escritorios
+Scan it with your phone camera (same Wi-Fi) and choose what to send	Escanéalo con la cámara del móvil (misma wifi) y elige qué enviar
+Virtual desktops	Escritorios virtuales
+This version of Windows does not allow switching desktops	Esta versión de Windows no deja cambiar de escritorio
+This version of Windows does not allow moving windows between desktops	Esta versión de Windows no deja mover ventanas de escritorio
+Pin a capture	Fijar una captura
+Save to Kyse Captures	Guardar en Capturas de Kyse
+Enter: connect or disconnect   Esc: close	Intro: conectar o desconectar   Esc: cerrar
+Kyse puts the Claude Code status line back as it was	Kyse deja la línea de estado de Claude Code como estaba
+The Claude Code settings have something I do not understand: I left them alone	La configuración de Claude Code tiene algo que no entiendo: no la toqué
+The Windows ones, with codes ready to copy	Las de Windows, con los códigos listos para copiar
+The Start menu ones, in the launcher too	Las del menú Inicio, también en el buscador
+Done: the limits arrive with your next message in Claude Code	Listo: los límites llegan con tu próximo mensaje en Claude Code
+They arrive in the PC's Downloads folder.	Llegan a la carpeta Descargas del PC.
+Arrived from the phone: {name}	Llegó del móvil: {name}
+Move the window to the previous desktop	Llevar la ventana al escritorio anterior
+Move the window to the next desktop	Llevar la ventana al escritorio siguiente
+As usual	Lo de siempre
+PlayStation controller	Mando de PlayStation
+Xbox controller	Mando de Xbox
+Xbox controller {}	Mando de Xbox {}
+Monitor	Monitor
+Monitor to {name}	Monitor a {name}
+Monitor to {}	Monitor a {}
+Monitor {}	Monitor {}
+No monitor allows changing brightness or input (DDC/CI)	Ningún monitor deja cambiar el brillo ni la entrada (DDC/CI)
+I cannot find Claude Code on this PC	No encuentro Claude Code en este PC
+No headphones are paired with this PC	No hay auriculares emparejados con este PC
+There is no window in front	No hay ninguna ventana delante
+There is no other desktop to the right. Win+Ctrl+D creates one	No hay otro escritorio a la derecha. Win+Ctrl+D crea uno
+There is no other desktop to the left	No hay otro escritorio a la izquierda
+It did not arrive	No llegó
+I could not open it	No pude abrirlo
+I could not connect {name}: is it on and nearby?	No pude conectar {name}: ¿están encendidos y cerca?
+I could not pin the capture	No pude fijar la captura
+I could not save the Claude Code settings	No pude guardar la configuración de Claude Code
+I could not read the Claude Code settings	No pude leer la configuración de Claude Code
+I could not disconnect {name}	No pude soltar {name}
+Windows notifications	Notificaciones de Windows
+Notifications on the island	Notificaciones en la isla
+Another app uses the desktop keys: choose others in Settings › Windows	Otra app usa teclas de los escritorios: elige otras en Ajustes › Windows
+Switch to {}	Pasar a {}
+Asking the monitors…	Preguntando a los monitores…
+Make back and forward do something else: copy, pause, capture…	Que atrás y adelante hagan otra cosa: copiar, pausar, capturar…
+Receive from phone	Recibir del móvil
+A QR code appears: pick photos or files on the phone and they arrive in Downloads	Sale un QR: el móvil elige fotos o archivos y llegan a Descargas
+If the notification has a verification code, click it on the island	Si el aviso trae un código de verificación, tócalo en la isla
+There is only one desktop. Win+Ctrl+D creates another	Solo hay un escritorio. Win+Ctrl+D crea otro
+There are only {count} desktops. Win+Ctrl+D creates another	Solo hay {count} escritorios. Win+Ctrl+D crea otro
+Disconnecting {name}…	Soltando {name}…
+Raise the brightness	Subir el brillo
+Original size	Tamaño original
+On the island too: who they are from and what they say. They never leave this PC	También en la isla: de quién son y qué dicen. No salen de este PC
+Keys	Teclas
+All monitors	Todos los monitores
+An alert when a mouse, headphones or a controller drops below the limit	Un aviso cuando un ratón, unos auriculares o un mando baja del límite
+An app, a file, a sum or what to do…	Una app, un archivo, una cuenta o qué hacer…
+An area of the screen stays floating on top of everything	Una zona de la pantalla se queda flotando encima de todo
+Go to any desktop or take the window along, from the keyboard	Ve a cualquier escritorio o llévate la ventana, con el teclado
+Show Claude Code limits	Ver los límites de Claude Code
+Win + Ctrl + Alt + number	Win + Ctrl + Alt + número
+Windows does not allow reading notifications: Settings › Privacy › Notifications	Windows no deja ver las notificaciones: Configuración › Privacidad › Notificaciones
+brightness to {v}%	brillo al {v} %
+contrast to {v}%	contraste al {v} %
+until {}	hasta {}
+monitor to {}	monitor a {}
+monitor “{name}” to {input}	monitor «{name}» a {input}
+week	semana
+{name}, now at {now}%	{name}, ahora al {now} %
+{name}: connected	{name}: conectados
+{name}: disconnected	{name}: desconectados
+{} d	{} d
+{}: {}% used, {}	{}: llevas el {} %, {}
+{}connect or disconnect the ones already paired	{}conecta o desconecta los que ya emparejaste
+{}takes the window to the next one; with a number, go to any	{}lleva la ventana al siguiente; con un número, vas a cualquiera
+{}mark an area and it stays floating: the wheel enlarges it and a double click closes it	{}marca una zona y se queda flotando: la rueda la agranda y un doble clic la cierra
+{}raises the brightness of all of them. The monitor must support DDC/CI	{}sube el brillo de todos. Hace falta que el monitor admita DDC/CI
+Del	Supr
+PgUp	Re Pág
+PgDn	Av Pág
+The date	La fecha
+How busy the processor is	Cuánto trabaja el procesador
+How busy the graphics card is	Cuánto trabaja la tarjeta gráfica
+How much is in use	Cuánta está ocupada
+Network download	Bajada de red
+Network upload	Subida de red
+Laptops only	Solo en portátiles
+Accessory battery	Batería de accesorios
+The lowest of your headphones, mouse or controller	La más baja de tus auriculares, ratón o mando
+AI limit	Límite de IA
+Whichever is most used, from Claude Code or Codex	El que tengas más gastado, de Claude Code o Codex
+Today’s tokens	Tokens de hoy
+Claude Code and Codex combined	Los de Claude Code y Codex, sumados
+Speakers	Altavoces
+Headphones	Auriculares
+Photos	Fotos
+Song title	Título de la canción
+The line being sung	La línea que suena
+The last thing you copied	Lo último que copiaste
+Playback buttons	Botones de reproducción
+Limits	Límites
+Sessions	Sesiones
+{} tab	Pestaña {}
+Page {} of {}	Página {} de {}
+Next shortcuts	Atajos siguientes
+Previous shortcuts	Atajos anteriores
+Open island	Isla abierta
+Hidden	Escondido
+Nothing. Drag here whatever you don't want to see.	Nada. Arrastra aquí lo que no quieras ver.
+Nothing to show in this tab	Nada que mostrar en esta pestaña
+Choose what the quick panel shows	Elegir qué sale en el panel rápido
+Choose what the open island shows	Elegir qué sale en la isla abierta
+customize edit quick menu expanded sort reorder move hide show tabs buttons	personalizar editar menú rápido expandida ordenar mover esconder ocultar mostrar pestañas botones
+What the quick panel shows and in what order. You change it on the panel itself.	Qué sale en el panel rápido y en qué orden. Se cambia sobre el propio panel.
+Which tabs and items appear when you click the island open, and in what order.	Qué pestañas y elementos salen al abrir la isla con un clic, y en qué orden.
+Reset the quick panel	Restablecer el panel rápido
+Reset the open island	Restablecer la isla abierta
+Everything visible and in the default order	Todo a la vista y en el orden de fábrica
+Drag to change the order. The × hides, and clicking a hidden item brings it back. With the keyboard: Space hides or shows, and Ctrl with the arrows moves.	Arrastra para cambiar el orden. La × esconde y un clic en lo escondido lo trae de vuelta. Con el teclado: Espacio esconde o enseña, y Ctrl con las flechas mueve.
+Space hides or shows it; Ctrl with the arrows moves it	Espacio lo esconde o lo enseña; Ctrl con las flechas lo mueve
+This tab's feature is off or not set up, so it appears empty.	La función de esta pestaña está apagada o sin configurar, así que sale vacía.
+This tab's feature isn't installed, so it does nothing here. Install it in Settings › Features.	La función de esta pestaña no está instalada, así que aquí no hace nada. Se instala en Ajustes › Funciones.
+The island is off: you'll see the changes when you turn it on.	La isla está apagada: los cambios se verán cuando la enciendas.
+Without tabs, the panel is just these buttons.	Sin pestañas, el panel se queda en estos botones.
+Without tabs, clicking the island doesn't open it.	Sin pestañas, un clic en la isla no la abre.
+Use the Dynamic Island	Usar la Dynamic Island
+What's playing and alerts, at the top of the screen. It's optional	Lo que suena y los avisos, arriba en la pantalla. Es opcional
+Alerts in a small pill	Avisos en una píldora pequeña
+Volume or battery, for a moment and then gone	El volumen o la batería, un momento y se van
+Choose feature by feature	Elegir función por función
+{n} of {total} chosen. What you don't choose isn't loaded and uses nothing	{n} de {total} elegidas. Lo que no elijas no se carga ni gasta
+Click a shortcut to change it. Settings live in the Kyse icon next to the clock: double-click to open them.	Haz clic en un atajo para cambiarlo. Los Ajustes están en el icono de Kyse, junto al reloj: ábrelos con doble clic.
+Apps that open at startup and tweaks that lighten Windows	Apps que se abren al iniciar y ajustes que aligeran Windows
+Automation	Automatización
+Clears temporary files, caches and the Recycle Bin	Borra temporales, cachés y lo que hay en la papelera
+Search, processes, notes, timer, screen tools, monitor and quick actions.	Buscador, procesos, notas, temporizador, utilidades de pantalla, monitor y acciones rápidas.
+The language, when Kyse starts and how to pause it.	El idioma, cuándo arranca Kyse y cómo ponerlo en pausa.
+Finds repeated files, even under another name	Encuentra archivos repetidos, aunque tengan otro nombre
+Island	Isla
+Brings installed apps up to date, with winget	Pone al día las apps instaladas, con winget
+Keep the PC awake, light mode by day and dark by night, and monitor brightness.	Que el PC no se suspenda, modo claro de día y oscuro de noche, y el brillo de los monitores.
+Removes apps and what they leave behind	Quita apps y lo que dejan olvidado
+All settings go back to default, including shortcuts, and only the features in the “Essentials” list stay installed. You can export them first to keep a copy.\n\nReset?	Todos los ajustes vuelven a los de fábrica, atajos incluidos, y quedan solo las funciones de la lista «Esenciales». Antes puedes exportarlos para guardar una copia.\n\n¿Restablecer?
+A map of what takes up the most space	Un mapa de lo que más ocupa
+, yesterday	, ayer
+, tomorrow	, mañana
+1 image: a copy is saved next to it	1 imagen: sale una copia al lado
+{count} images: copies are saved next to them	{count} imágenes: salen copias al lado
+Shrink to {} pixels	Reducir a {} píxeles
+Now in {place}{}	Ahora en {place}{}
+Here, when it is {there} in {place}{}	Aquí, cuando en {place} son las {there}{}
+Files back in Downloads: {done}	Archivos de vuelta en Descargas: {done}
+Files tidied: {done}. Undo with the same shortcut	Archivos ordenados: {done}. Con el mismo atajo se deshace
+Nothing yet: come back in a while	Aún no hay nada: vuelve en un rato
+Delete the history	Borrar lo apuntado
+Close the File Explorer windows showing {name}	Cierra las ventanas del Explorador que muestren {name}
+Compressed	Comprimidos
+Convert to JPG	Convertir a JPG
+Convert to PNG	Convertir a PNG
+Convert images	Convertir imágenes
+Convert currencies	Convertir monedas
+Converting…	Convirtiendo…
+Math, units and times	Cuentas, medidas y horas
+How long you used each program today and this week. Stays on this PC	Cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC
+{}how long you used each program today and this week. Stays on this PC	{}cuánto usaste cada programa hoy y esta semana. Se guarda solo en este PC
+Undo the last time	Deshacer la última vez
+USB drive ({letter}:)	Disco USB ({letter}:)
+Documents	Documentos
+Pictures	Imágenes
+Installers	Instaladores
+Videos	Vídeos
+In 20 min take the pizza out, at 18 call Ana…	En 20 min sacar la pizza, a las 18 llamar a Ana…
+In total	En total
+Esc: close	Esc: cerrar
+Type 100 usd in euros. Downloads the day’s rates from exchangerate-api.com	Escribe 100 usd en euros. Descarga el cambio del día de exchangerate-api.com
+Type 15 % of 80, 10 mi in km or time in Tokyo	Escribe 15 % de 80, 10 mi en km o la hora en Tokio
+Type when and what: in 20 min take the pizza out	Escribe cuándo y qué: en 20 min sacar la pizza
+Type “in 20 min take the pizza out” in the finder and Kyse reminds you	Escribe en el buscador «en 20 min sacar la pizza» y Kyse te avisa
+Type “in 20 min take the pizza out” in the finder. {}shows the pending ones	Escribe en el buscador «en 20 min sacar la pizza». {}muestra los pendientes
+Ejects a USB drive and, if it won’t go, says which program is using it	Expulsa un disco USB y, si no se deja, dice qué programa lo usa
+Eject USB	Expulsar USB
+Eject	Expulsar
+{}ejects the drive and, if it won’t go, says which program is using it	{}expulsa el disco y, si no se deja, dice qué programa lo está usando
+Today {}, in 7 days {}	Hoy {}, en 7 días {}
+Image ready, next to the original	Imagen lista, al lado de la original
+{done} images ready, next to the originals	{done} imágenes listas, al lado de las originales
+{done} ready, {n} could not be converted	{done} listas, {n} no se pudieron convertir
+Enter: save the new one   Del: delete   Esc: close	Intro: guardar el nuevo   Supr: borrar   Esc: cerrar
+Moves each loose file to the folder for its type, and you can undo it	Lleva cada archivo suelto a la carpeta de su tipo, y se puede deshacer
+{}each loose file goes to the folder for its type; you see it first and can undo it	{}cada archivo suelto a la carpeta de su tipo; se ve antes y se puede deshacer
+Moved: {done}. Not moved because they are in use: {failed}	Movidos: {done}. Sin mover, por estar en uso: {failed}
+Nothing pending: type when and what, like in 20 min take the pizza out	Nada pendiente: escribe cuándo y qué, como en 20 min sacar la pizza
+Nothing to tidy: files from the last hour stay where they are	Nada que ordenar: lo de la última hora se queda donde está
+Can’t find the Downloads folder	No encuentro la carpeta Descargas
+No USB drives connected	No hay discos USB conectados
+Tidy Downloads	Ordenar Descargas
+Tidy everything	Ordenar todo
+To open HEIC, install “HEIF Image Extensions” from the Microsoft Store	Para abrir HEIC, instala «Extensiones de imagen HEIF» de la Microsoft Store
+Turns the images selected in File Explorer into JPG or PNG, or shrinks them	Pasa a JPG o PNG, o reduce, las imágenes seleccionadas en el Explorador
+{}with images selected in File Explorer: to JPG, PNG or smaller, originals untouched	{}con imágenes seleccionadas en el Explorador: a JPG, a PNG o más pequeñas, sin tocar las originales
+Which USB drive to eject…	Qué disco USB expulsar…
+What to do with the images…	Qué hacer con las imágenes…
+What to tidy in Downloads…	Qué ordenar en Descargas…
+Remind me	Recordar
+Remind me: {what}	Recordar: {what}
+Reminder	Recordatorio
+Reminders	Recordatorios
+Kept for 30 days, only on this PC	Se guarda 30 días, solo en este PC
+Select images in File Explorer	Selecciona imágenes en el Explorador
+Only {}: {}	Solo {}: {}
+I’ll remind you: {}	Te aviso: {}
+Time per app	Tiempo por app
+Using {name} (PID {})	Usando {name} (PID {})
+Windows won’t let {name} go yet	Windows no deja expulsar {name} todavía
+Already like that: nothing to change	Ya eran así: no hizo falta cambiar nada
+You can unplug {name} now	Ya puedes desenchufar {name}
+{asked}. Enter copies it	{asked}. Intro lo copia
+{name} is in use	{name} está en uso
+{n} files	{n} archivos
+{} to their folder; the last hour stays	{} a su carpeta; lo de la última hora se queda
+{} back to Downloads	{} de vuelta a Descargas
+{} h {} min	{} h {} min
+{} {}, from exchangerate-api.com. Enter copies it	{} {}, según exchangerate-api.com. Intro lo copia
+{}\n\nRemind you again in 10 minutes?	{}\n\n¿Te lo recuerdo otra vez en 10 minutos?
+“{}” deleted|reminder	«{}» borrado
+Delete the recorded time of every program? This can’t be undone.	¿Borrar el tiempo apuntado de todos los programas? No se puede deshacer.
+Buenos Aires	Buenos Aires
+Montevideo	Montevideo
+Santiago	Santiago
+São Paulo	São Paulo
+Asunción	Asunción
+La Paz	La Paz
+Lima	Lima
+Bogotá	Bogotá
+Quito	Quito
+Caracas	Caracas
+Mexico City	Ciudad de México
+New York	Nueva York
+Toronto	Toronto
+Chicago	Chicago
+Denver	Denver
+Los Angeles	Los Ángeles
+London	Londres
+Lisbon	Lisboa
+Madrid	Madrid
+Paris	París
+Rome	Roma
+Berlin	Berlín
+Amsterdam	Ámsterdam
+Zurich	Zúrich
+Athens	Atenas
+Kyiv	Kiev
+Istanbul	Estambul
+Moscow	Moscú
+Cairo	El Cairo
+Tel Aviv	Tel Aviv
+Dubai	Dubái
+Delhi	Delhi
+Bangkok	Bangkok
+Singapore	Singapur
+Beijing	Pekín
+Hong Kong	Hong Kong
+Seoul	Seúl
+Tokyo	Tokio
+Sydney	Sídney
+Auckland	Auckland
+always on top pin window stay above float	siempre visible arriba encima adelante chincheta sujetar anclar
+crop window thumbnail pip picture in picture live part floating	miniatura trozo parte ventana flotante pip video en vivo recorte
+quit close exit app program mac alt q kill	salir terminar matar mac cmd q alt q cerrar programa ventana
+snap tile layout split screen fancyzones columns grid arrange windows	dividir pantalla organizar acomodar mosaico columnas snap fancyzones mitad partir
+remember window positions monitor dock undock restore layout sleep	monitor pantalla recolocar posicion recordar volver acomodar desconectar suspender
+workspaces spaces switch desktop move window	espacios trabajo mover ventana cambiar escritorio spaces
+mouse extra side buttons remap assign x1 x2 back forward	mouse botones extra remapear asignar x1 x2 atras adelante gaming
+headphones earbuds airpods pair wireless connect speaker headset	cascos audifonos parlantes emparejar airpods inalambrico sonido vincular
+brightness contrast external display ddc hdmi displayport input dim screen	brillo contraste pantalla externa ddc hdmi displayport entrada subir bajar oscurecer luz
+pin screenshot float image reference snipaste on top	captura pantalla pantallazo flotante referencia pegar imagen encima screenshot snipaste
+notifications messages alerts whatsapp mail verification code otp 2fa	avisos mensajes whatsapp correo codigo verificacion sms otp alertas dos pasos
+snippets text expander abbreviation template autotext signature replace typing	abreviaturas plantillas frases atajos autocompletar texto rapido firma reemplazo escribir
+mouse acceleration precision double click chatter debounce focus follows keyboard	mouse aceleracion precision doble clic rebote teclas repetidas foco gaming raton
+accents diacritics special characters symbols umlaut tilde euro letters	tildes enie dieresis simbolos caracteres especiales euro idiomas letras
+find mouse pointer cursor lost locate spotlight	puntero cursor perdido ubicar localizar mouse donde esta
+highlight clicks presentation recording tutorial mouse demo screencast	presentacion grabar tutorial mouse circulo mostrar clic demo ensenar
+paste plain text without formatting clipboard unformatted	sin formato plano pegar copiar portapapeles limpio word
+uppercase lowercase case convert transform join lines paste	mayusculas minusculas transformar convertir texto saltos linea unir pegar
+url link privacy tracking utm clean share strip	url link privacidad rastreo utm seguimiento limpiar enlace compartir
+clipboard history copied previous paste manager ditto	copiado copiar pegar anteriores ditto lista guardado
+file shelf drag drop tray temporary dropover hold move files	arrastrar soltar bandeja dejar temporal dropover guardar mover archivos
+quick look preview file space mac pdf image	quick look previsualizar ver archivo mac espacio pdf imagen foto rapido
+mute microphone mic call meeting zoom teams discord voice	mute microfono callar llamada reunion zoom teams discord meet voz
+audio output speakers headphones sound device switch change	parlantes cascos auriculares sonido dispositivo altavoz cambiar salida volumen
+automatic audio device plugged headphones speakers sound new default	automatico conectar auriculares cascos parlantes sonido usb hdmi
+caffeine keep awake prevent sleep screen on insomnia no suspend power	cafeina insomnio no dormir duerma suspender pantalla encendida bloquear reposo apagar energia
+dark mode light theme night sunset sunrise schedule appearance	dark mode noche claro apariencia atardecer amanecer horario vista color
+spotlight launcher search open apps files calculator command palette raycast currency units	spotlight launcher lanzador abrir programas buscar archivos calculadora comandos raycast powertoys monedas unidades hora
+task manager kill frozen hung not responding end process memory	administrador tareas matar colgado congelado no responde terminar cerrar programa memoria
+notes sticky note scratchpad write memo jot	bloc apuntes anotar sticky post it papel escribir recordar borrador
+locked file in use cannot delete unlock folder who uses unlocker	bloqueado en uso borrar eliminar no se puede mover desbloquear unlocker carpeta
+reminder alarm alert remember task todo later time	alarma aviso recordar despertador tarea pendiente pizza olvidar hora agenda
+photo resize compress jpg jpeg png webp heic format shrink picture	foto fotos jpg jpeg png webp heic achicar comprimir redimensionar tamano peso cambiar formato
+organize folder clean mess sort files declutter	organizar carpeta limpiar desorden acomodar clasificar archivos bajados
+safely remove flash drive pendrive external disk unplug eject	pendrive memoria flash disco externo desconectar quitar seguro extraer sacar
+screen time usage statistics productivity hours tracking	uso pantalla screen time estadisticas productividad horas cuanto programa control
+screenshot snip print screen printscreen grab image region	pantallazo screenshot recorte imprimir pantalla printscreen foto imagen
+translate search google selection calculate popclip ai count words	traducir buscar google seleccion calcular claude ia popclip definicion contar palabras
+move resize window alt drag linux anywhere altsnap	mover ventana cambiar tamano redimensionar linux arrastrar facil alt
+switch cycle windows same app alt tab mac next	alternar alt tab cambiar ventana misma aplicacion mac cmd siguiente
+cheat sheet keyboard shortcuts hotkeys help guide keys	teclas combinaciones ayuda guia cheat sheet teclado aprender hotkeys
+phone send files share qr wifi android iphone airdrop transfer photos receive	celular telefono enviar archivos compartir qr wifi android iphone airdrop fotos transferir recibir
+batch rename mass multiple files names number photos	renombrar masivo lote varios archivos nombres numerar fotos
+rules automatic when then ifttt trigger macro schedule	reglas automatico cuando entonces ifttt atajos macro programar disparador
+eyedropper hex rgb hsl design color code picker	cuentagotas gotero hex rgb hsl diseno codigo color pantalla tono
+measure pixels distance size width height design ruler	medir pixeles distancia tamano ancho alto diseno
+ocr recognize read extract text image video	ocr reconocer leer imagen extraer foto video texto
+empty trash recycle bin hide desktop icons theme toggle buttons	vaciar basura papelera reciclaje ocultar iconos tema oscuro botones
+clean keyboard mouse screen lock keys wipe dust	limpiar teclado raton pantalla bloquear teclas trapo polvo
+cpu ram gpu usage network speed resources stats performance	cpu ram gpu uso procesador temperatura velocidad red internet recursos rendimiento
+countdown stopwatch alarm pomodoro study focus minutes break	cronometro alarma cuenta regresiva pomodoro estudiar concentracion minutos descanso
+notch iphone mac music player spotify volume clock battery media	isla notch iphone mac musica spotify volumen reloj reproductor bateria
+browser file finished notification progress chrome	bajar archivo navegador chrome terminar notificacion progreso
+agenda meeting event appointment google outlook ical schedule	agenda reunion evento cita google outlook ical horario zoom meet
+lyrics karaoke song music spotify sing words	karaoke cancion musica spotify cantar letras verso
+hot corners edge gesture mac lock show desktop mouse	esquina borde gesto mac bloquear mostrar escritorio raton rincon
+translucenttb transparent glass blur acrylic color customize	translucenttb transparencia vidrio cristal color blur personalizar inicio acrilico
+mac app launcher icons favorites bar magnification rocketdock	mac barra aplicaciones iconos lanzador favoritos zoom inferior rocketdock
+junk temp files cache free space ccleaner delete trash disk full	basura temporales cache liberar espacio ccleaner borrar residuos papelera disco lleno
+storage full treesize windirstat large folders big files analyze	almacenamiento lleno treesize windirstat carpetas grandes pesadas ocupa analizar
+slow speed up optimize fast startup boot fps games tweak	lento acelerar optimizar rapido arranque inicio boot fps juegos aligerar
+update upgrade new version winget programs install	actualizar nueva version winget programas update al dia instalar
+duplicate files copies same photos free space identical	repetidos copias iguales fotos archivos dobles liberar espacio
+temperature smart hard drive ssd lifespan wear battery diagnostics heat	temperatura smart disco duro ssd vida util desgaste bateria diagnostico falla calor
+uninstall remove delete programs leftovers revo apps	eliminar borrar programas quitar restos revo residuos aplicaciones
+extensions plugins scripts powershell custom create import	extensiones plugins scripts powershell personalizar crear importar guion
+modes work gaming study night focus switch settings presets	modos trabajo juego clase estudio noche concentracion cambiar configuracion
+Matches	Coinciden
+Related	Relacionadas
+Try another word, such as “screenshot”, “sound” or “battery”	Prueba con otra palabra, como «captura», «sonido» o «batería»
+Search features	Buscar una función
+Also by similar words	También por palabras parecidas
+Search features: screenshot, sound, battery…	Buscar una función: captura, sonido, batería…
+Kyse dark	Kyse oscuro
+Kyse light	Kyse claro
+The theme's own	El del tema
+This is the only copy left, so it stays out of the Recycle Bin.	Es la única copia que queda: no se manda a la Papelera.
+Open an app or a link	Abrir una app o un enlace
+Right Ctrl	Ctrl derecho
+Menu key	Tecla de menú
+Copilot key	Tecla Copilot
+keyboard remap change assign button ai artificial intelligence right ctrl f23 microsoft	teclado remapear cambiar asignar boton ia inteligencia artificial ctrl derecho f23 microsoft tecla
+Make it open the search, an app or a link, or be right Ctrl again	Que abra el buscador, una app o un enlace, o que vuelva a ser Ctrl derecho
+Some keyboards release it at once, so it can't be held down there	Algunos teclados la sueltan al momento: ahí no se puede mantener pulsada
+The one on newer keyboards, next to the arrows	La de los teclados nuevos, junto a las flechas
+What the Copilot key opens	Qué abre la tecla Copilot
+Click to pick another app or type a link	Pulsa para elegir otra app o escribir un enlace
+Nothing yet: pick an app or type a link	Aún nada: elige una app o escribe un enlace
+It now opens {}.	Ahora abre {}.
+An app, or type a link or a path…	Una app, o escribe un enlace o una ruta…
+The Copilot key will open this   Enter: choose   Esc: cancel	La tecla Copilot abrirá esto   Intro: elegir   Esc: cancelar
+Open:	Abrir:
+A link, a program, a file or a folder	Un enlace, un programa, un archivo o una carpeta
+Couldn't open {}	No pude abrir {}
+The Copilot key opens {name}	La tecla Copilot abre {name}
+Go to the page	Ir a la página
+Inspired by Vorssaint	Inspirada en Vorssaint
+An app only for Mac, by someone else. Click to see it on GitHub	Una app solo para Mac, de otro autor. Pulsa para verla en GitHub
+Automatic	Automática
+At the start	Al principio
+In the center	En el centro
+Next to the clock	Junto al reloj
+Where you dropped it	Donde lo soltaste
+Button position	Posición del botón
+You can also drag it along the taskbar	También puedes arrastrarlo por la barra
+Notify me	Avisarme
+Install by itself	Instalarlas solas
+Never check	No buscarlas
+New versions of Kyse	Versiones nuevas de Kyse
+Install the new version	Instalar la versión nueva
+Downloads it from GitHub and reopens Kyse	La descarga de GitHub y vuelve a abrir Kyse
+Reopen Kyse	Volver a abrir Kyse
+To start using the new version	Para empezar a usar la versión nueva
+Check now	Buscar ahora
+Asks GitHub if there is a new version	Pregunta a GitHub si hay una versión nueva
+You have the latest version.	Tienes la última versión.
+There is a new version: {version}.	Hay una versión nueva: {version}.
+Downloading version {version}…	Descargando la versión {version}…
+Version {version} is ready.	La versión {version} está lista.
+Couldn't ask GitHub. Try again later.	No pude preguntar a GitHub. Prueba más tarde.
+Couldn't install version {version}: the current one stays. The log says why.	No pude instalar la versión {version}: sigue la de ahora. El registro dice por qué.
+GitHub is asked once a day, without sending anything of yours	Se pregunta a GitHub una vez al día, sin enviar nada tuyo
+Kyse was updated to version {version}	Kyse se actualizó a la versión {version}
+There is a new version of Kyse, {version}: see Settings › About	Hay una versión nueva de Kyse, la {version}: está en Ajustes › Acerca de
+Kyse {version} is installed: it will be used next time it opens	Kyse {version} está instalada: se usará la próxima vez que se abra
+Checking…	Buscando…
+Install Kyse	Instalar Kyse
+Installing Kyse…	Instalando Kyse…
+Kyse is ready	Kyse está listo
+Couldn't install	No se pudo instalar
+Update Kyse	Actualizar Kyse
+Updating Kyse…	Actualizando Kyse…
+Kyse is up to date	Kyse está al día
+Remove Kyse	Quitar Kyse
+Removing Kyse…	Quitando Kyse…
+Kyse is gone	Kyse ya no está
+Couldn't remove it	No se pudo quitar
+An island, a Dock, a launcher and many more tools for your desktop.	Una isla, un Dock, un buscador y muchas herramientas más para tu escritorio.
+Find it in the Start menu and, while it's open, next to the clock.	Lo encuentras en el menú Inicio y, mientras está abierto, junto al reloj.
+If Kyse is open, it closes for a moment. Your settings stay as they are.	Si Kyse está abierto, se cierra un momento. Tus ajustes se quedan como están.
+Your settings are just as you left them.	Tus ajustes están como los dejaste.
+Kyse closes and its files are deleted from this PC.	Kyse se cierra y sus archivos se borran de este PC.
+Thanks for giving it a try.	Gracias por haberlo probado.
+It only takes a few seconds.	Son unos segundos.
+Change	Cambiar
+Desktop icon	Icono en el escritorio
+It's always in the Start menu	En el menú Inicio aparece siempre
+Delete my settings too	Borrar también mis ajustes
+With your notes and pinned clipboard items	Con las notas y lo que fijaste del portapapeles
+Some changes from Settings › Performance stay in Windows. If you don't want them, turn them off before removing Kyse.	Hay cambios en Ajustes › Rendimiento que se quedan en Windows. Si no los quieres, apágalos antes de quitar Kyse.
+Version {version}. No administrator rights needed.	Versión {version}. No pide permisos de administrador.
+Try again	Probar otra vez
+Open Kyse	Abrir Kyse
+Change the folder	Cambiar la carpeta
+Folder	Carpeta
+Choose where to install Kyse	Elige dónde instalar Kyse
+That folder won't work. Choose another one.	Esa carpeta no vale. Elige otra.
+Couldn't write to the folder. Check that the disk has free space or choose another one.	No se pudo escribir en la carpeta. Mira si queda espacio en el disco o elige otra.
+Windows didn't allow adding Kyse to Installed apps.	Windows no dejó apuntar Kyse en Aplicaciones instaladas.
+Another program is using Kyse's files. Close it and try again.	Otro programa está usando los archivos de Kyse. Ciérralo y prueba otra vez.
+Kyse is still open. Close it from its icon next to the clock and try again.	Kyse sigue abierto. Ciérralo desde su icono, junto al reloj, y prueba otra vez.
+Remove from list	Quitar de la lista
+Removing from the list…	Quitando de la lista…
+No longer on the disk: only the list entry is left	Ya no está en el disco: solo queda en la lista
+Couldn't remove {} from the list.	No se pudo quitar {} de la lista.
+{} is still on the list: permission is needed.	{} sigue en la lista: hace falta dar permiso.
+I can't find the Downloads folder	No encontré la carpeta Descargas
+I can't find your home network	No encuentro la red de casa
+I couldn't start sharing	No pude abrir el servidor

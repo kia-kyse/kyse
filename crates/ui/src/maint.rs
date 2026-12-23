@@ -287,35 +287,35 @@ impl MaintRow {
         match self {
             MaintRow::CleanTotal { busy: None, selected, unknown, count, .. } => {
                 if *count > 0 && (*selected > 0 || *unknown) {
-                    text(&mut out, &mut right, 112.0, MaintAction::Clean, glyph::DELETE, t!("Limpiar"), true);
+                    text(&mut out, &mut right, 112.0, MaintAction::Clean, glyph::DELETE, t!("Clean"), true);
                 }
-                text(&mut out, &mut right, 112.0, MaintAction::ScanClean, glyph::REFRESH, t!("Analizar"), false);
+                text(&mut out, &mut right, 112.0, MaintAction::ScanClean, glyph::REFRESH, t!("Analyze"), false);
             }
             MaintRow::DiskHeader { can_up, scanning, .. } => {
                 if *scanning {
-                    text(&mut out, &mut right, 96.0, MaintAction::DiskStop, glyph::CLOSE, t!("Parar"), false);
+                    text(&mut out, &mut right, 96.0, MaintAction::DiskStop, glyph::CLOSE, t!("Stop"), false);
                 } else {
-                    text(&mut out, &mut right, 150.0, MaintAction::PickFolder, glyph::FOLDER, t!("Otra carpeta…"), false);
+                    text(&mut out, &mut right, 150.0, MaintAction::PickFolder, glyph::FOLDER, t!("Another folder…"), false);
                 }
                 if *can_up {
-                    text(&mut out, &mut right, 96.0, MaintAction::DiskUp, glyph::CHEVRON_UP, t!("Subir"), false);
+                    text(&mut out, &mut right, 96.0, MaintAction::DiskUp, glyph::CHEVRON_UP, t!("Up"), false);
                 }
             }
             MaintRow::UpdatesHeader { count, busy: None, .. } => {
                 if *count > 0 {
-                    text(&mut out, &mut right, 170.0, MaintAction::UpdateAll, glyph::DOWNLOAD, t!("Actualizar todas"), true);
+                    text(&mut out, &mut right, 170.0, MaintAction::UpdateAll, glyph::DOWNLOAD, t!("Update all"), true);
                 }
-                text(&mut out, &mut right, 112.0, MaintAction::CheckUpdates, glyph::REFRESH, t!("Buscar"), false);
+                text(&mut out, &mut right, 112.0, MaintAction::CheckUpdates, glyph::REFRESH, t!("Search"), false);
             }
             MaintRow::Update { index, row, busy: false } if row.status.is_none() => {
-                text(&mut out, &mut right, 124.0, MaintAction::Update(*index), glyph::DOWNLOAD, t!("Actualizar"), false);
+                text(&mut out, &mut right, 124.0, MaintAction::Update(*index), glyph::DOWNLOAD, t!("Update"), false);
             }
             MaintRow::DupHeader { busy, .. } => {
                 if busy.is_some() {
-                    text(&mut out, &mut right, 96.0, MaintAction::DupStop, glyph::CLOSE, t!("Parar"), false);
+                    text(&mut out, &mut right, 96.0, MaintAction::DupStop, glyph::CLOSE, t!("Stop"), false);
                 } else {
-                    text(&mut out, &mut right, 150.0, MaintAction::DupPick, glyph::FOLDER, t!("Otra carpeta…"), false);
-                    text(&mut out, &mut right, 150.0, MaintAction::DupHome, glyph::SEARCH, t!("Mis carpetas"), true);
+                    text(&mut out, &mut right, 150.0, MaintAction::DupPick, glyph::FOLDER, t!("Another folder…"), false);
+                    text(&mut out, &mut right, 150.0, MaintAction::DupHome, glyph::SEARCH, t!("My folders"), true);
                 }
             }
             MaintRow::DupFile { group, index, .. } => {
@@ -324,27 +324,27 @@ impl MaintRow {
                     *right -= 40.0;
                     out.push((b, action, ButtonKind::Icon { icon, name }));
                 };
-                icon(&mut out, &mut right, MaintAction::DupRecycle(*group, *index), glyph::DELETE, t!("Mandar esta copia a la Papelera"));
-                icon(&mut out, &mut right, MaintAction::DupReveal(*group, *index), glyph::FOLDER, t!("Mostrar en el Explorador"));
+                icon(&mut out, &mut right, MaintAction::DupRecycle(*group, *index), glyph::DELETE, t!("Move this copy to the recycle bin"));
+                icon(&mut out, &mut right, MaintAction::DupReveal(*group, *index), glyph::FOLDER, t!("Show in File Explorer"));
             }
             MaintRow::HealthHeader { busy: None } => {
-                text(&mut out, &mut right, 150.0, MaintAction::HealthDetails, glyph::SHIELD, t!("Más detalles"), false);
-                text(&mut out, &mut right, 124.0, MaintAction::HealthRefresh, glyph::REFRESH, t!("Actualizar"), false);
+                text(&mut out, &mut right, 150.0, MaintAction::HealthDetails, glyph::SHIELD, t!("More details"), false);
+                text(&mut out, &mut right, 124.0, MaintAction::HealthRefresh, glyph::REFRESH, t!("Update"), false);
             }
             MaintRow::AppsHeader { busy: None, .. } => {
-                text(&mut out, &mut right, 124.0, MaintAction::AppsRefresh, glyph::REFRESH, t!("Actualizar"), false);
+                text(&mut out, &mut right, 124.0, MaintAction::AppsRefresh, glyph::REFRESH, t!("Update"), false);
             }
             MaintRow::App { index, row, busy: false } if row.status.is_none() => {
                 if row.lost {
-                    text(&mut out, &mut right, 160.0, MaintAction::Uninstall(*index), glyph::CLOSE, t!("Quitar de la lista"), false);
+                    text(&mut out, &mut right, 160.0, MaintAction::Uninstall(*index), glyph::CLOSE, t!("Remove from list"), false);
                 } else {
-                    text(&mut out, &mut right, 130.0, MaintAction::Uninstall(*index), glyph::DELETE, t!("Desinstalar"), false);
+                    text(&mut out, &mut right, 130.0, MaintAction::Uninstall(*index), glyph::DELETE, t!("Uninstall"), false);
                 }
             }
             MaintRow::LeftoversHead { count, .. } => {
-                text(&mut out, &mut right, 96.0, MaintAction::LeftoversKeep, glyph::CLOSE, if *count > 0 { t!("Dejar") } else { t!("Cerrar") }, false);
+                text(&mut out, &mut right, 96.0, MaintAction::LeftoversKeep, glyph::CLOSE, if *count > 0 { t!("Keep") } else { t!("Close") }, false);
                 if *count > 0 {
-                    text(&mut out, &mut right, 160.0, MaintAction::LeftoversClean, glyph::DELETE, t!("A la Papelera"), true);
+                    text(&mut out, &mut right, 160.0, MaintAction::LeftoversClean, glyph::DELETE, t!("To the recycle bin"), true);
                 }
             }
             MaintRow::DiskEntry { index, .. } => {
@@ -353,8 +353,8 @@ impl MaintRow {
                     *right -= 40.0;
                     out.push((b, action, ButtonKind::Icon { icon, name }));
                 };
-                icon(&mut out, &mut right, MaintAction::DiskRecycle(*index), glyph::DELETE, t!("Mandar a la Papelera"));
-                icon(&mut out, &mut right, MaintAction::DiskReveal(*index), glyph::FOLDER, t!("Mostrar en el Explorador"));
+                icon(&mut out, &mut right, MaintAction::DiskRecycle(*index), glyph::DELETE, t!("Move to the recycle bin"));
+                icon(&mut out, &mut right, MaintAction::DiskReveal(*index), glyph::FOLDER, t!("Show in File Explorer"));
             }
             MaintRow::DiskMap { entries, total } => {
                 let area = map_area(r);
@@ -374,40 +374,40 @@ impl MaintRow {
     pub(crate) fn access(&self) -> (String, String) {
         match self {
             MaintRow::Clean { row, .. } => {
-                let state = if row.selected { t!("marcado") } else { t!("sin marcar") };
+                let state = if row.selected { t!("selected") } else { t!("not selected") };
                 (format!("{}: {}, {state}", row.label, size_text(row)), row.sub.clone())
             }
             MaintRow::CleanTotal { selected, count, busy, .. } => match busy {
                 Some(b) => (b.clone(), String::new()),
-                None => (tf!("Marcado: {} en {count} categorías", fmt_bytes(*selected)), String::new()),
+                None => (tf!("Selected: {} in {count} categories", fmt_bytes(*selected)), String::new()),
             },
-            MaintRow::Drive { row, .. } => (tf!("Analizar {}", row.label), drive_sub(row)),
+            MaintRow::Drive { row, .. } => (tf!("Analyze {}", row.label), drive_sub(row)),
             MaintRow::DiskHeader { path, sub, .. } => (path.clone(), sub.clone()),
-            MaintRow::DiskMap { .. } => (t!("Mapa del disco").into(), t!("Cada bloque mide lo que ocupa").into()),
+            MaintRow::DiskMap { .. } => (t!("Disk map").into(), t!("Each block is as big as what it takes up").into()),
             MaintRow::DiskEntry { entry, .. } => {
-                let kind = if entry.is_dir { t!("carpeta") } else { t!("archivo") };
+                let kind = if entry.is_dir { t!("folder") } else { t!("file") };
                 (format!("{}, {kind}, {}", entry.name, fmt_bytes(entry.size)), String::new())
             }
             MaintRow::Startup { row, .. } => {
-                (format!("{}: {}", row.name, if row.enabled { t!("se abre al iniciar") } else { t!("no se abre") }), row.command.clone())
+                (format!("{}: {}", row.name, if row.enabled { t!("opens at startup") } else { t!("doesn't open") }), row.command.clone())
             }
-            MaintRow::Tweak { row, .. } => (format!("{}: {}", row.label, if row.on { t!("activado") } else { t!("desactivado") }), row.sub.clone()),
+            MaintRow::Tweak { row, .. } => (format!("{}: {}", row.label, if row.on { t!("on") } else { t!("off") }), row.sub.clone()),
             MaintRow::UpdatesHeader { count, busy, .. } => match busy {
                 Some(b) => (b.clone(), String::new()),
-                None => (tf!("{count} apps con versión nueva"), String::new()),
+                None => (tf!("{count} apps with a new version"), String::new()),
             },
-            MaintRow::Update { row, .. } => (tf!("{}: {} a {}", row.name, row.version, row.available), row.status.clone().unwrap_or_default()),
+            MaintRow::Update { row, .. } => (tf!("{}: {} to {}", row.name, row.version, row.available), row.status.clone().unwrap_or_default()),
             MaintRow::DupHeader { busy, groups, wasted, .. } => match busy {
                 Some(b) => (b.clone(), String::new()),
-                None => (tf!("{groups} grupos de archivos repetidos, {} de sobra", fmt_bytes(*wasted)), String::new()),
+                None => (tf!("{groups} groups of repeated files, {} to spare", fmt_bytes(*wasted)), String::new()),
             },
-            MaintRow::DupGroupHead { size, count } => (tf!("{count} copias de {}", fmt_bytes(*size)), String::new()),
+            MaintRow::DupGroupHead { size, count } => (tf!("{count} copies of {}", fmt_bytes(*size)), String::new()),
             MaintRow::DupFile { file, .. } => (file.name.clone(), file.sub.clone()),
-            MaintRow::HealthHeader { busy } => (busy.clone().unwrap_or_else(|| t!("Salud del PC").into()), String::new()),
+            MaintRow::HealthHeader { busy } => (busy.clone().unwrap_or_else(|| t!("PC health").into()), String::new()),
             MaintRow::Health { row } => (format!("{}: {}", row.label, row.value), row.sub.clone()),
-            MaintRow::AppsHeader { count, busy } => (busy.clone().unwrap_or_else(|| tf!("{count} apps instaladas")), String::new()),
+            MaintRow::AppsHeader { count, busy } => (busy.clone().unwrap_or_else(|| tf!("{count} apps installed")), String::new()),
             MaintRow::App { row, .. } => (format!("{}, {}", row.name, fmt_bytes(row.size)), row.status.clone().unwrap_or_else(|| row.sub.clone())),
-            MaintRow::LeftoversHead { app, count, size } => (tf!("{app} dejó {count} restos, {}", fmt_bytes(*size)), String::new()),
+            MaintRow::LeftoversHead { app, count, size } => (tf!("{app} left {count} items behind, {}", fmt_bytes(*size)), String::new()),
             MaintRow::Leftover { path, size } => (format!("{path}, {}", fmt_bytes(*size)), String::new()),
         }
     }
@@ -415,10 +415,10 @@ impl MaintRow {
     /// Text it is found by in the Settings search.
     pub(crate) fn search_text(&self) -> Option<(String, String)> {
         match self {
-            MaintRow::Tweak { row, .. } => Some((row.label.clone(), tf!("{} rendimiento optimizar", row.sub))),
-            MaintRow::Clean { row, .. } => Some((row.label.clone(), tf!("{} limpiar borrar caché", row.sub))),
-            MaintRow::App { row, .. } => Some((row.name.clone(), tf!("{} desinstalar quitar", row.sub))),
-            MaintRow::Health { row } => Some((row.label.clone(), tf!("{} {} salud", row.value, row.sub))),
+            MaintRow::Tweak { row, .. } => Some((row.label.clone(), tf!("{} performance optimize", row.sub))),
+            MaintRow::Clean { row, .. } => Some((row.label.clone(), tf!("{} clean delete cache", row.sub))),
+            MaintRow::App { row, .. } => Some((row.name.clone(), tf!("{} uninstall remove", row.sub))),
+            MaintRow::Health { row } => Some((row.label.clone(), tf!("{} {} health", row.value, row.sub))),
             _ => None,
         }
     }
@@ -464,11 +464,11 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::BROOM.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 16.0 - 112.0 * 2.0 - 24.0;
             match busy {
-                Some(b) => two_lines(b, t!("Puedes seguir usando el PC mientras tanto"), right, true),
-                None if *count == 0 => two_lines(t!("Marca lo que quieras borrar"), t!("Nada se borra hasta que pulses Limpiar"), right, true),
+                Some(b) => two_lines(b, t!("You can keep using the PC in the meantime"), right, true),
+                None if *count == 0 => two_lines(t!("Select what you want to delete"), t!("Nothing is deleted until you press Clean"), right, true),
                 None => {
-                    let total = if *unknown && *selected == 0 { t!("tamaño por saber").to_string() } else { fmt_bytes(*selected) };
-                    two_lines(&tf!("Marcado: {total}"), &if *count == 1 { t!("1 categoría. Lo que esté en uso se salta").to_string() } else { tf!("{count} categorías. Lo que esté en uso se salta") }, right, true);
+                    let total = if *unknown && *selected == 0 { t!("size unknown").to_string() } else { fmt_bytes(*selected) };
+                    two_lines(&tf!("Selected: {total}"), &if *count == 1 { t!("1 category. Anything in use is skipped").to_string() } else { tf!("{count} categories. Anything in use is skipped") }, right, true);
                 }
             }
         }
@@ -519,7 +519,7 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             let size = fmt_bytes(entry.size);
             p.text(&size, Font::Label, rect(size_right - 110.0, r.top, size_right - 8.0, r.bottom), Align::Right, pal.text, 1.0);
             let right = size_right - 120.0;
-            let sub = if entry.is_dir { tf!("{} archivos", fmt_count(entry.items)) } else { t!("Archivo").to_string() };
+            let sub = if entry.is_dir { tf!("{} files", fmt_count(entry.items)) } else { t!("File").to_string() };
             two_lines(&entry.name, &sub, right - 90.0, true);
             let bar = rect(right - 80.0, cy - 3.0, right, cy + 3.0);
             p.fill_round_rect(bar, 3.0, pal.control_strong, 1.0);
@@ -540,11 +540,11 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::DOWNLOAD.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 16.0;
             match busy {
-                Some(b) => two_lines(b, t!("Puedes seguir usando el PC; algunas apps pedirán permiso"), right, true),
-                None if !checked => two_lines(t!("Buscando versiones nuevas…"), t!("Con winget, el gestor de apps de Windows"), right, true),
-                None if *count == 0 => two_lines(t!("Todo al día"), t!("Ninguna app de winget tiene versión nueva"), right, true),
+                Some(b) => two_lines(b, t!("You can keep using the PC; some apps will ask for permission"), right, true),
+                None if !checked => two_lines(t!("Looking for new versions…"), t!("With winget, the Windows app manager"), right, true),
+                None if *count == 0 => two_lines(t!("Everything is up to date"), t!("No winget app has a new version"), right, true),
                 None => {
-                    two_lines(&if *count == 1 { t!("1 app tiene versión nueva").to_string() } else { tf!("{count} apps tienen versión nueva") }, t!("Se actualizan sin ventanas; algunas pedirán permiso"), right, true);
+                    two_lines(&if *count == 1 { t!("1 app has a new version").to_string() } else { tf!("{count} apps have a new version") }, t!("They update without windows; some will ask for permission"), right, true);
                 }
             }
         }
@@ -561,14 +561,14 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::COPIES.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 16.0 - 150.0 * 2.0 - 24.0;
             match (busy, scope) {
-                (Some(b), _) => two_lines(b, t!("Puedes seguir usando el PC mientras tanto"), r.right - 16.0 - 96.0 - 12.0, true),
-                (None, None) => two_lines(t!("Busca archivos repetidos"), t!("Compara el contenido. Nada se borra sin preguntar"), right, true),
-                (None, Some(scope)) if *groups == 0 => two_lines(t!("Ningún archivo repetido"), scope, right, true),
-                (None, Some(scope)) => two_lines(&tf!("{} de sobra en {groups} grupos", fmt_bytes(*wasted)), scope, right, true),
+                (Some(b), _) => two_lines(b, t!("You can keep using the PC in the meantime"), r.right - 16.0 - 96.0 - 12.0, true),
+                (None, None) => two_lines(t!("Find repeated files"), t!("Compares the content. Nothing is deleted without asking"), right, true),
+                (None, Some(scope)) if *groups == 0 => two_lines(t!("No repeated files"), scope, right, true),
+                (None, Some(scope)) => two_lines(&tf!("{} to spare in {groups} groups", fmt_bytes(*wasted)), scope, right, true),
             }
         }
         MaintRow::DupGroupHead { size, count } => {
-            let text = tf!("{count} copias de {}", fmt_bytes(*size));
+            let text = tf!("{count} copies of {}", fmt_bytes(*size));
             p.text(&text, Font::Caption, rect(r.left + 16.0, r.top + 12.0, r.right - 16.0, r.bottom), Align::Left, pal.text_secondary, 1.0);
         }
         MaintRow::DupFile { file, .. } => {
@@ -579,8 +579,8 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::HEART.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 16.0;
             match busy {
-                Some(b) => two_lines(b, t!("Tarda unos segundos"), right, true),
-                None => two_lines(t!("Discos, batería y temperaturas"), t!("«Más detalles» pide permiso para leer el desgaste y la temperatura de los discos"), right, true),
+                Some(b) => two_lines(b, t!("Takes a few seconds"), right, true),
+                None => two_lines(t!("Disks, battery and temperatures"), t!("“More details” asks for permission to read disk wear and temperature"), right, true),
             }
         }
         MaintRow::Health { row: h } => {
@@ -593,8 +593,8 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::UNINSTALL.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 16.0;
             match busy {
-                Some(b) => two_lines(b, t!("Sigue los pasos del desinstalador de la app"), right, true),
-                None => two_lines(&tf!("{count} apps instaladas"), t!("Al acabar, Kyse busca las carpetas que dejan y te las enseña"), right, true),
+                Some(b) => two_lines(b, t!("Follow the steps in the app's uninstaller"), right, true),
+                None => two_lines(&tf!("{count} apps installed"), t!("When it's done, Kyse looks for the folders left behind and shows them to you"), right, true),
             }
         }
         MaintRow::App { row: a, busy, .. } => {
@@ -612,9 +612,9 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::WARNING.to_string(), Font::Icon, icon_r, Align::Center, pal.accent, 1.0);
             let right = r.right - 16.0;
             if *count == 0 {
-                two_lines(&tf!("{app} no dejó nada"), t!("Ni carpetas ni claves del registro"), right, true);
+                two_lines(&tf!("{app} left nothing behind"), t!("No folders or registry keys"), right, true);
             } else {
-                two_lines(&tf!("{app} dejó {count} restos ({})", fmt_bytes(*size)), t!("Las carpetas van a la Papelera; las claves del registro se guardan antes en un .reg"), right, true);
+                two_lines(&tf!("{app} left {count} items behind ({})", fmt_bytes(*size)), t!("Folders go to the recycle bin; registry keys are saved to a .reg file first"), right, true);
             }
         }
         MaintRow::Leftover { path, size } => {
@@ -680,18 +680,18 @@ fn map_area(r: Rect) -> Rect {
 
 fn size_text(c: &CleanRow) -> String {
     match (c.measuring, c.size) {
-        (true, _) => t!("Midiendo…").into(),
-        (false, None) => t!("Por saber").into(),
+        (true, _) => t!("Measuring…").into(),
+        (false, None) => t!("Unknown").into(),
         // Without permission to look inside, zero isn't a fact.
-        (false, Some(0)) if c.partial => t!("Por saber").into(),
-        (false, Some(0)) if !c.partial => t!("Vacío").into(),
+        (false, Some(0)) if c.partial => t!("Unknown").into(),
+        (false, Some(0)) if !c.partial => t!("Empty|folder").into(),
         (false, Some(b)) if c.partial => format!("≥ {}", fmt_bytes(b)),
         (false, Some(b)) => fmt_bytes(b),
     }
 }
 
 fn drive_sub(d: &DriveRow) -> String {
-    tf!("{} libres de {}", fmt_bytes(d.free), fmt_bytes(d.total))
+    tf!("{} free of {}", fmt_bytes(d.free), fmt_bytes(d.total))
 }
 
 /// "1.4 GB", "820 MB", "12 KB".
@@ -823,10 +823,10 @@ mod tests {
     #[test]
     fn sizes_and_counts_read_well() {
         assert_eq!(fmt_bytes(512), "512 bytes");
-        assert_eq!(fmt_bytes(1536), "1,5 KB");
-        assert_eq!(fmt_bytes(3 * 1024 * 1024 * 1024), "3,0 GB");
+        assert_eq!(fmt_bytes(1536), "1.5 KB");
+        assert_eq!(fmt_bytes(3 * 1024 * 1024 * 1024), "3.0 GB");
         assert_eq!(fmt_bytes(250 * 1024 * 1024), "250 MB");
-        assert_eq!(fmt_count(1234567), "1.234.567");
+        assert_eq!(fmt_count(1234567), "1,234,567");
         assert_eq!(fmt_count(12), "12");
     }
 }

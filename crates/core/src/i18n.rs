@@ -3,6 +3,10 @@
 //! placeholders, and `n!("…")` only marks a text that is translated later with
 //! [`tr`]. Each other language is a file in `crates/core/lang`, with one line
 //! per text, `English<TAB>translation`; a test tells which ones are missing.
+//!
+//! When the same English text needs two translations, one of the keys carries a
+//! note after a `|` (`t!("Left|side of the screen")`), and `en.tsv` says what is
+//! shown in English. It only has those.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicPtr, Ordering};
@@ -129,8 +133,8 @@ impl Language {
 
     fn file(self) -> &'static str {
         match self {
-            Language::Spanish => "",
             Language::English => include_str!("../lang/en.tsv"),
+            Language::Spanish => include_str!("../lang/es.tsv"),
             Language::Portuguese => include_str!("../lang/pt.tsv"),
             Language::French => include_str!("../lang/fr.tsv"),
             Language::German => include_str!("../lang/de.tsv"),
@@ -144,13 +148,13 @@ impl Language {
 
 type Table = HashMap<&'static str, &'static str>;
 
-static CURRENT: RwLock<Language> = RwLock::new(Language::Spanish);
-/// The table of the chosen language; null in English. The ones that are loaded
-/// are never freed: the texts already handed out point to them.
+static CURRENT: RwLock<Language> = RwLock::new(Language::English);
+/// The table of the chosen language; null until one is chosen. The ones that are
+/// loaded are never freed: the texts already handed out point to them.
 static TABLE: AtomicPtr<Table> = AtomicPtr::new(std::ptr::null_mut());
 
 pub fn language() -> Language {
-    CURRENT.read().map_or(Language::Spanish, |l| *l)
+    CURRENT.read().map_or(Language::English, |l| *l)
 }
 
 /// Changes the language of all the texts from now on.
@@ -158,10 +162,6 @@ pub fn set_language(language: Language) {
     static LOADED: RwLock<Vec<(Language, &'static Table)>> = RwLock::new(Vec::new());
     let Ok(mut current) = CURRENT.write() else { return };
     *current = language;
-    if language == Language::Spanish {
-        TABLE.store(std::ptr::null_mut(), Ordering::Release);
-        return;
-    }
     let Ok(mut loaded) = LOADED.write() else { return };
     let table = match loaded.iter().find(|(l, _)| *l == language) {
         Some((_, table)) => *table,
@@ -180,14 +180,14 @@ pub fn tr_in(language: Language, text: &'static str) -> &'static str {
     line.map_or(text, |(_, value)| value)
 }
 
-/// The text in the chosen language (or the same one, if its translation is
+/// The text in the chosen language (or the English one, if its translation is
 /// missing).
 pub fn tr(text: &'static str) -> &'static str {
     let table = TABLE.load(Ordering::Acquire);
     // Only pointers to tables that are never freed are stored.
     match unsafe { table.as_ref() } {
         Some(table) => table.get(text).copied().unwrap_or(text),
-        None => text,
+        None => tr_in(Language::English, text),
     }
 }
 
@@ -370,12 +370,17 @@ mod tests {
         out
     }
 
+    /// "Left|side of the screen": a letter on each side of the bar.
+    fn has_note(key: &str) -> bool {
+        key.split_once('|').is_some_and(|(text, note)| !text.ends_with(' ') && note.starts_with(char::is_alphabetic))
+    }
+
     /// The reminder examples that are shown have to work.
     #[test]
     fn reminder_examples_work_in_every_language() {
-        let key = "Escribe cuándo y qué: en 20 min sacar la pizza";
-        for language in Language::ALL.into_iter().filter(|l| *l != Language::Spanish) {
-            let text = parse(language.file())[key];
+        let key = "Type when and what: in 20 min take the pizza out";
+        for language in Language::ALL {
+            let text = tr_in(language, key);
             let example = text.split_once([':', '：']).unwrap().1;
             let found = crate::reminders::parse(example);
             assert!(matches!(found, Some((crate::reminders::When::In(1200), _))), "{}: {example:?} → {found:?}", language.code());
@@ -386,30 +391,32 @@ mod tests {
     fn every_text_has_every_language() {
         let marked = marked();
         let mut bad = Vec::new();
-        for language in Language::ALL.into_iter().filter(|l| *l != Language::Spanish) {
+        for language in Language::ALL {
             let table = parse(language.file());
             for key in &marked {
                 match table.get(key.as_str()) {
-                    None => bad.push(format!("{}: falta {key:?}", language.code())),
-                    Some(text) if holes(text) != holes(key) => bad.push(format!("{}: los huecos de {key:?} no coinciden: {text:?}", language.code())),
+                    // English only has the ones with a note.
+                    None if language == Language::English && !has_note(key) => {}
+                    None => bad.push(format!("{}: {key:?} is missing", language.code())),
+                    Some(text) if holes(text) != holes(key) => bad.push(format!("{}: the placeholders of {key:?} don't match: {text:?}", language.code())),
                     _ => {}
                 }
             }
             for key in table.keys().filter(|k| !marked.contains(**k)) {
-                bad.push(format!("{}: sobra {key:?}", language.code()));
+                bad.push(format!("{}: {key:?} isn't used", language.code()));
             }
         }
-        assert!(bad.is_empty(), "{} textos:\n{}", bad.len(), bad.join("\n"));
+        assert!(bad.is_empty(), "{} texts:\n{}", bad.len(), bad.join("\n"));
     }
 
     #[test]
     fn fills_by_name_and_by_order() {
         let args = [("0", "a".to_string()), ("n", "7".to_string())];
-        assert_eq!(fill("{} y {n}", &args), "a y 7");
+        assert_eq!(fill("{} and {n}", &args), "a and 7");
         assert_eq!(fill("{n:02} / {0} {{x}}", &args), "7 / a {x}");
         assert_eq!(fill("50 % }", &args), "50 % }");
         let n = 3;
-        assert_eq!(tf!("{n:02} de {}, {total}", "x", total = 2 + 2), "03 de x, 4");
+        assert_eq!(tf!("{n:02} of {}, {total}", "x", total = 2 + 2), "03 of x, 4");
     }
 
     #[test]

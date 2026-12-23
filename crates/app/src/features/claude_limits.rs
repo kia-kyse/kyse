@@ -122,22 +122,22 @@ fn without_kyse(now: &str) -> Option<String> {
 /// Connects it to or removes it from the Claude Code configuration, without
 /// touching anything else in that file.
 pub fn set_connected(on: bool) -> Result<()> {
-    let dir = claude_dir().filter(|d| d.is_dir()).context(t!("No encuentro Claude Code en este PC"))?;
+    let dir = claude_dir().filter(|d| d.is_dir()).context(t!("I cannot find Claude Code on this PC"))?;
     let file = dir.join("settings.json");
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound && on => "{}\n".into(),
-        Err(err) => return Err(err).context(t!("No pude leer la configuración de Claude Code")),
+        Err(err) => return Err(err).context(t!("I could not read the Claude Code settings")),
     };
     let exe = std::env::current_exe()?.display().to_string();
-    let Some(edited) = edit(&text, on, &exe) else { bail!(t!("La configuración de Claude Code tiene algo que no entiendo: no la toqué")) };
+    let Some(edited) = edit(&text, on, &exe) else { bail!(t!("The Claude Code settings have something I do not understand: I left them alone")) };
     if edited == text {
         return Ok(());
     }
     // All or nothing: first next to it and then in its place.
     let fresh = dir.join("settings.json.kyse-new");
-    std::fs::write(&fresh, edited).and_then(|()| std::fs::rename(&fresh, &file)).context(t!("No pude guardar la configuración de Claude Code"))?;
-    tracing::info!("límites de Claude Code: {}", if on { "conectados" } else { "desconectados" });
+    std::fs::write(&fresh, edited).and_then(|()| std::fs::rename(&fresh, &file)).context(t!("I could not save the Claude Code settings"))?;
+    tracing::info!("Claude Code limits: {}", if on { "connected" } else { "disconnected" });
     Ok(())
 }
 
@@ -177,15 +177,15 @@ mod tests {
     fn connecting_and_disconnecting_leaves_the_file_as_it_was() {
         for text in [
             "{\n  \"model\": \"opus\"\n}\n",
-            "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"~/linea.sh \\\"x\\\"\",\n    \"padding\": 0\n  },\n  \"a\": [1, 2]\n}\n",
+            "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"~/line.sh \\\"x\\\"\",\n    \"padding\": 0\n  },\n  \"a\": [1, 2]\n}\n",
         ] {
             let on = edit(text, true, EXE).unwrap();
             assert_ne!(on, text);
             assert!(on.contains("C:/Kyse/kyse.exe"));
-            assert_eq!(edit(&on, true, EXE).unwrap(), on, "dos veces es lo mismo");
+            assert_eq!(edit(&on, true, EXE).unwrap(), on, "twice is the same");
             assert_eq!(edit(&on, false, EXE).unwrap(), text);
         }
-        assert_eq!(edit("{ // nota\n}", true, EXE), None);
+        assert_eq!(edit("{ // note\n}", true, EXE), None);
         assert_eq!(edit("{}", false, EXE).unwrap(), "{}");
     }
 

@@ -51,7 +51,7 @@ impl Loader {
         let (tx, requests) = mpsc::channel::<Request>();
         let (done, rx) = mpsc::channel();
         let target = hwnd.0 as isize;
-        let _ = std::thread::Builder::new().name("dock-iconos".into()).spawn(move || {
+        let _ = std::thread::Builder::new().name("dock-icons".into()).spawn(move || {
             unsafe {
                 let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             }
@@ -233,10 +233,10 @@ mod tests {
         }
         let exe = format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap());
         let ask = |path: String, fallback| load(Request { key: "k".into(), path, fallback, size: 32 });
-        let got = ask(format!("{}Kyse.No.Existe", apps::APPS_FOLDER), Some(exe.clone()));
+        let got = ask(format!("{}Kyse.Does.Not.Exist", apps::APPS_FOLDER), Some(exe.clone()));
         assert_eq!(got.open.as_deref(), Some(exe.as_str()));
         assert!(got.icon.is_some() && !got.name.is_empty());
         // The one that is found doesn't change.
-        assert_eq!(ask(exe.clone(), Some("otra".into())).open, None);
+        assert_eq!(ask(exe.clone(), Some("another".into())).open, None);
     }
 }

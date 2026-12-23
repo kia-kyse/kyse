@@ -51,14 +51,14 @@ pub fn pictures(mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
 }
 
 pub fn rows(count: usize) -> Vec<PickerItem> {
-    let sub = if count == 1 { t!("1 imagen: sale una copia al lado").to_string() } else { tf!("{count} imágenes: salen copias al lado") };
+    let sub = if count == 1 { t!("1 image: a copy is saved next to it").to_string() } else { tf!("{count} images: copies are saved next to them") };
     JOBS.iter()
         .enumerate()
         .map(|(i, job)| {
             let title = match (job.jpeg, job.longest) {
-                (Some(true), _) => t!("Convertir a JPG").to_string(),
-                (Some(false), _) => t!("Convertir a PNG").to_string(),
-                (None, side) => tf!("Reducir a {} píxeles", side.unwrap_or_default()),
+                (Some(true), _) => t!("Convert to JPG").to_string(),
+                (Some(false), _) => t!("Convert to PNG").to_string(),
+                (None, side) => tf!("Shrink to {} pixels", side.unwrap_or_default()),
             };
             PickerItem::new(if job.jpeg.is_some() { glyph::PICTURE } else { glyph::CROP }, title, sub.clone(), i as u64)
         })
@@ -71,7 +71,7 @@ pub fn free_name(dir: &Path, stem: &str, extension: &str) -> PathBuf {
     (1..)
         .map(|n| dir.join(if n == 1 { format!("{stem}{tail}") } else { format!("{stem} ({n}){tail}") }))
         .find(|p| !p.exists())
-        .expect("algún número queda libre")
+        .expect("some number is free")
 }
 
 /// Converts an image and returns the new file. `None`: it already was like
@@ -214,9 +214,9 @@ mod tests {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
-        let dir = std::env::temp_dir().join(format!("kyse-imagenes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kyse-images-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let png = dir.join("foto.png");
+        let png = dir.join("photo.png");
         unsafe {
             let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
             // Half transparent, for the white background.
@@ -226,18 +226,18 @@ mod tests {
         }
         let before = std::fs::read(&png).unwrap();
         let jpg = convert(&png, JOBS[0]).unwrap().unwrap();
-        assert_eq!((jpg.file_name().unwrap().to_str().unwrap(), size(&jpg)), ("foto.jpg", (400, 200)));
-        assert_eq!(convert(&png, JOBS[0]).unwrap().unwrap().file_name().unwrap(), "foto (2).jpg", "no pisa lo que hay");
-        assert_eq!(convert(&png, JOBS[1]).unwrap(), None, "ya es PNG");
-        assert_eq!(convert(&png, JOBS[3]).unwrap(), None, "no agranda");
+        assert_eq!((jpg.file_name().unwrap().to_str().unwrap(), size(&jpg)), ("photo.jpg", (400, 200)));
+        assert_eq!(convert(&png, JOBS[0]).unwrap().unwrap().file_name().unwrap(), "photo (2).jpg", "it doesn't overwrite what is there");
+        assert_eq!(convert(&png, JOBS[1]).unwrap(), None, "it is PNG already");
+        assert_eq!(convert(&png, JOBS[3]).unwrap(), None, "it doesn't enlarge");
         let small = convert(&png, Job { jpeg: None, longest: Some(100) }).unwrap().unwrap();
-        assert_eq!((small.file_name().unwrap().to_str().unwrap(), size(&small)), ("foto 100px.png", (100, 50)));
+        assert_eq!((small.file_name().unwrap().to_str().unwrap(), size(&small)), ("photo 100px.png", (100, 50)));
         assert_eq!(std::fs::read(&png).unwrap(), before);
         // A file that isn't an image leaves nothing half done.
-        let bad = dir.join("rota.png");
-        std::fs::write(&bad, b"hola").unwrap();
-        assert!(convert(&bad, JOBS[0]).is_err() && !dir.join("rota.jpg").exists());
-        assert_eq!(pictures(vec![png, dir.join("nada.png"), dir.clone()]).len(), 1);
+        let bad = dir.join("broken.png");
+        std::fs::write(&bad, b"hello").unwrap();
+        assert!(convert(&bad, JOBS[0]).is_err() && !dir.join("broken.jpg").exists());
+        assert_eq!(pictures(vec![png, dir.join("nothing.png"), dir.clone()]).len(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -248,7 +248,7 @@ mod tests {
             let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
             let raw = vec![255u8; 40 * 20 * 4];
             let bitmap = factory.CreateBitmapFromMemory(40, 20, &GUID_WICPixelFormat32bppBGRA, 160, &raw).unwrap();
-            let path = std::env::temp_dir().join(format!("kyse-giro-{}.jpg", std::process::id()));
+            let path = std::env::temp_dir().join(format!("kyse-rotation-{}.jpg", std::process::id()));
             write(&factory, &bitmap.into(), orientation(6), &path, true).unwrap();
             assert_eq!(size(&path), (20, 40));
             std::fs::remove_file(&path).unwrap();

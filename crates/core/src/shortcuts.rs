@@ -87,42 +87,42 @@ impl Shortcut {
     /// What it does, in a few words.
     pub fn label(self) -> &'static str {
         match self {
-            Shortcut::PastePlain => t!("Pegar como texto plano"),
-            Shortcut::PasteUpper => t!("Pegar en mayúsculas"),
-            Shortcut::PasteLower => t!("Pegar en minúsculas"),
-            Shortcut::PasteSingleLine => t!("Pegar en una línea"),
-            Shortcut::PinWindow => t!("Fijar la ventana encima"),
-            Shortcut::MuteMic => t!("Silenciar el micrófono"),
-            Shortcut::SwitchOutput => t!("Cambiar la salida de audio"),
-            Shortcut::Bluetooth => t!("Conectar auriculares Bluetooth"),
-            Shortcut::CopyText => t!("Copiar texto de la pantalla"),
-            Shortcut::ColorPicker => t!("Selector de color"),
-            Shortcut::ScreenRuler => t!("Regla de pantalla"),
-            Shortcut::CropLock => t!("Recortar y fijar una ventana"),
-            Shortcut::Highlighter => t!("Resaltar los clics"),
-            Shortcut::QuitApp => t!("Cerrar la app activa"),
-            Shortcut::ClipboardHistory => t!("Historial del portapapeles"),
-            Shortcut::CommandBar => t!("Buscador rápido"),
-            Shortcut::Processes => t!("Procesos"),
-            Shortcut::Notes => t!("Nota rápida"),
-            Shortcut::FileLocks => t!("Quién usa este archivo"),
-            Shortcut::Capture => t!("Captura rápida"),
-            Shortcut::PinCapture => t!("Fijar una captura"),
-            Shortcut::TextActions => t!("Acciones con el texto"),
-            Shortcut::Layouts => t!("Distribuciones de ventanas"),
-            Shortcut::DesktopLeft => t!("Llevar la ventana al escritorio anterior"),
-            Shortcut::DesktopRight => t!("Llevar la ventana al escritorio siguiente"),
-            Shortcut::ShareToPhone => t!("Pasar al móvil"),
-            Shortcut::ReceiveFromPhone => t!("Recibir del móvil"),
-            Shortcut::BulkRename => t!("Cambiar el nombre a muchos"),
-            Shortcut::Reminders => t!("Recordatorios"),
-            Shortcut::ConvertImages => t!("Convertir imágenes"),
-            Shortcut::TidyDownloads => t!("Ordenar Descargas"),
-            Shortcut::EjectUsb => t!("Expulsar USB"),
-            Shortcut::AppTime => t!("Tiempo por app"),
-            Shortcut::Brighter => t!("Subir el brillo"),
-            Shortcut::Darker => t!("Bajar el brillo"),
-            Shortcut::Monitors => t!("Control del monitor"),
+            Shortcut::PastePlain => t!("Paste as plain text"),
+            Shortcut::PasteUpper => t!("Paste in uppercase"),
+            Shortcut::PasteLower => t!("Paste in lowercase"),
+            Shortcut::PasteSingleLine => t!("Paste on one line"),
+            Shortcut::PinWindow => t!("Pin the window on top"),
+            Shortcut::MuteMic => t!("Mute the microphone"),
+            Shortcut::SwitchOutput => t!("Switch audio output"),
+            Shortcut::Bluetooth => t!("Connect Bluetooth headphones"),
+            Shortcut::CopyText => t!("Copy text from the screen"),
+            Shortcut::ColorPicker => t!("Color picker"),
+            Shortcut::ScreenRuler => t!("Screen ruler"),
+            Shortcut::CropLock => t!("Crop and pin a window"),
+            Shortcut::Highlighter => t!("Highlight clicks|shortcut"),
+            Shortcut::QuitApp => t!("Close the active app"),
+            Shortcut::ClipboardHistory => t!("Clipboard history"),
+            Shortcut::CommandBar => t!("Quick search"),
+            Shortcut::Processes => t!("Processes"),
+            Shortcut::Notes => t!("Quick note"),
+            Shortcut::FileLocks => t!("Who's using this file"),
+            Shortcut::Capture => t!("Quick capture"),
+            Shortcut::PinCapture => t!("Pin a capture"),
+            Shortcut::TextActions => t!("Text actions"),
+            Shortcut::Layouts => t!("Window layouts"),
+            Shortcut::DesktopLeft => t!("Move the window to the previous desktop"),
+            Shortcut::DesktopRight => t!("Move the window to the next desktop"),
+            Shortcut::ShareToPhone => t!("Send to phone"),
+            Shortcut::ReceiveFromPhone => t!("Receive from phone"),
+            Shortcut::BulkRename => t!("Rename many files"),
+            Shortcut::Reminders => t!("Reminders"),
+            Shortcut::ConvertImages => t!("Convert images"),
+            Shortcut::TidyDownloads => t!("Tidy Downloads"),
+            Shortcut::EjectUsb => t!("Eject USB"),
+            Shortcut::AppTime => t!("Time per app"),
+            Shortcut::Brighter => t!("Raise the brightness"),
+            Shortcut::Darker => t!("Lower the brightness"),
+            Shortcut::Monitors => t!("Monitor control"),
         }
     }
 
@@ -381,16 +381,16 @@ pub fn combo_from_mods(mods: u8, key: &str) -> String {
 /// when trying to register it).
 pub fn problem(combo: &str) -> Option<&'static str> {
     let Some((mods, key)) = normalize(combo) else {
-        return Some(t!("Falta la tecla"));
+        return Some(t!("The key is missing"));
     };
     if mods & (CTRL | ALT | WIN) == 0 {
-        return Some(t!("Usa también Ctrl, Alt o Win"));
+        return Some(t!("Also use Ctrl, Alt or Win"));
     }
     if mods == WIN {
-        return Some(t!("Windows usa casi todas las de Win + una tecla: añade Alt, Ctrl o Shift"));
+        return Some(t!("Windows uses almost all the Win + key ones: add Alt, Ctrl or Shift"));
     }
     if (mods == CTRL || mods == CTRL | SHIFT) && (key.len() == 1 || key.starts_with('F')) {
-        return Some(t!("Las apps la usan para sus funciones (copiar, guardar…)"));
+        return Some(t!("Apps use it for their own features (copy, save…)"));
     }
     const RESERVED: [(u8, &str); 16] = [
         (ALT, "TAB"),
@@ -411,7 +411,7 @@ pub fn problem(combo: &str) -> Option<&'static str> {
         (WIN | ALT, "B"),
     ];
     if RESERVED.iter().any(|&(m, k)| m == mods && k == key) || (mods == WIN | ALT && matches!(key.as_str(), "PRINTSCREEN" | "D" | "K")) {
-        return Some(t!("Windows la reserva"));
+        return Some(t!("Windows reserves it"));
     }
     None
 }
@@ -447,7 +447,7 @@ mod tests {
             assert_eq!(problem(s.get(&c)), None, "{s:?}");
         }
         assert_eq!(Shortcut::PastePlain.clash(&c, "win+alt+p"), Some(Shortcut::PinWindow));
-        assert!(key_name(0x10).is_none(), "Shift solo no es una tecla");
+        assert!(key_name(0x10).is_none(), "Shift alone isn't a key");
         assert_eq!(key_name(0x71).as_deref(), Some("F2"));
     }
 }

@@ -21,19 +21,19 @@ struct Group {
 
 const GROUPS: [Group; 6] = [
     Group {
-        folder: n!("Imágenes"),
+        folder: n!("Pictures"),
         icon: glyph::PICTURE,
         extensions: &["jpg", "jpeg", "jfif", "png", "gif", "webp", "bmp", "svg", "heic", "heif", "avif", "tif", "tiff", "ico", "psd", "ai", "raw", "cr2", "nef"],
     },
     Group {
-        folder: n!("Documentos"),
+        folder: n!("Documents"),
         icon: glyph::DOCUMENT,
         extensions: &["pdf", "doc", "docx", "odt", "rtf", "txt", "md", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "epub", "mobi"],
     },
-    Group { folder: n!("Vídeos"), icon: glyph::PLAY, extensions: &["mp4", "mkv", "mov", "avi", "webm", "wmv", "m4v", "mpg", "mpeg"] },
-    Group { folder: n!("Música"), icon: glyph::MUSIC, extensions: &["mp3", "wav", "flac", "m4a", "ogg", "opus", "aac", "wma", "mid"] },
-    Group { folder: n!("Comprimidos"), icon: glyph::FOLDER, extensions: &["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "zst"] },
-    Group { folder: n!("Instaladores"), icon: glyph::APPS, extensions: &["exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "iso", "apk"] },
+    Group { folder: n!("Videos"), icon: glyph::PLAY, extensions: &["mp4", "mkv", "mov", "avi", "webm", "wmv", "m4v", "mpg", "mpeg"] },
+    Group { folder: n!("Music"), icon: glyph::MUSIC, extensions: &["mp3", "wav", "flac", "m4a", "ogg", "opus", "aac", "wma", "mid"] },
+    Group { folder: n!("Compressed"), icon: glyph::FOLDER, extensions: &["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "zst"] },
+    Group { folder: n!("Installers"), icon: glyph::APPS, extensions: &["exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "iso", "apk"] },
 ];
 
 /// What would be moved: the file and the position of its group.
@@ -77,21 +77,21 @@ impl Plan {
 
     pub fn rows(&self) -> Vec<PickerItem> {
         let mut rows = Vec::new();
-        let count = |n: usize| if n == 1 { t!("1 archivo").to_string() } else { tf!("{n} archivos") };
+        let count = |n: usize| if n == 1 { t!("1 file").to_string() } else { tf!("{n} files") };
         if !self.files.is_empty() {
-            rows.push(PickerItem::new(glyph::CHECK, t!("Ordenar todo"), tf!("{} a su carpeta; lo de la última hora se queda", count(self.files.len())), ALL));
+            rows.push(PickerItem::new(glyph::CHECK, t!("Tidy everything"), tf!("{} to their folder; the last hour stays", count(self.files.len())), ALL));
         }
         for (i, g) in GROUPS.iter().enumerate() {
             let mine: Vec<&PathBuf> = self.files.iter().filter(|(_, of)| *of == i).map(|(p, _)| p).collect();
             if !mine.is_empty() {
                 let some: Vec<String> = mine.iter().take(3).filter_map(|p| Some(p.file_name()?.to_string_lossy().into_owned())).collect();
-                let title = tf!("Solo {}: {}", kyse_core::i18n::tr(g.folder), count(mine.len()));
+                let title = tf!("Only {}: {}", kyse_core::i18n::tr(g.folder), count(mine.len()));
                 rows.push(PickerItem::new(g.icon, title, some.join(", "), i as u64));
             }
         }
         let undo = moved(&log_file()).len();
         if undo > 0 {
-            rows.push(PickerItem::new(glyph::HISTORY, t!("Deshacer la última vez"), tf!("{} de vuelta a Descargas", count(undo)), UNDO));
+            rows.push(PickerItem::new(glyph::HISTORY, t!("Undo the last time"), tf!("{} back to Downloads", count(undo)), UNDO));
         }
         rows
     }
@@ -110,7 +110,7 @@ impl Plan {
                 Ok(to) => done.push((from.clone(), to)),
                 // Open in a program, usually.
                 Err(err) => {
-                    tracing::info!("ordenar {}: {err}", from.display());
+                    tracing::info!("tidy up {}: {err}", from.display());
                     failed += 1;
                 }
             }
@@ -119,7 +119,7 @@ impl Plan {
             let text: String = done.iter().map(|(from, to)| format!("{}\t{}\n", from.display(), to.display())).collect();
             let saved = log.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| std::fs::write(log, text));
             if let Err(err) = saved {
-                tracing::warn!("apuntar lo ordenado: {err}");
+                tracing::warn!("note what was tidied up: {err}");
             }
         }
         (done.len(), failed)
@@ -175,26 +175,26 @@ mod tests {
 
     #[test]
     fn sorts_and_puts_everything_back() {
-        let dir = std::env::temp_dir().join(format!("kyse-ordenar-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("Imágenes")).unwrap();
+        let dir = std::env::temp_dir().join(format!("kyse-tidy-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("Pictures")).unwrap();
         let log = dir.join("log.tsv");
-        for name in ["a.JPG", "b.pdf", "c.xyz", "d.zip.crdownload", "sin extension", "Imágenes/a.JPG"] {
+        for name in ["a.JPG", "b.pdf", "c.xyz", "d.zip.crdownload", "no extension", "Pictures/a.JPG"] {
             std::fs::write(dir.join(name), name).unwrap();
         }
-        assert!(Plan::of(dir.clone(), SystemTime::now()).files.is_empty(), "lo recién llegado no se toca");
+        assert!(Plan::of(dir.clone(), SystemTime::now()).files.is_empty(), "what just arrived isn't touched");
         let plan = Plan::of(dir.clone(), SystemTime::now() + FRESH * 2);
         assert_eq!(plan.files.len(), 2);
         assert_eq!(plan.apply_to(Some(1), &log), (1, 0));
-        assert!(dir.join("Documentos/b.pdf").exists() && dir.join("a.JPG").exists());
+        assert!(dir.join("Documents/b.pdf").exists() && dir.join("a.JPG").exists());
         assert_eq!(undo_from(&log), (1, 0));
-        assert!(dir.join("b.pdf").exists() && !dir.join("Documentos").exists() && !log.exists());
+        assert!(dir.join("b.pdf").exists() && !dir.join("Documents").exists() && !log.exists());
         assert_eq!(plan.apply_to(None, &log), (2, 0));
         let read = |p: &str| std::fs::read_to_string(dir.join(p)).unwrap();
-        assert_eq!((read("Imágenes/a.JPG"), read("Imágenes/a (2).JPG")), ("Imágenes/a.JPG".into(), "a.JPG".into()), "no pisa");
+        assert_eq!((read("Pictures/a.JPG"), read("Pictures/a (2).JPG")), ("Pictures/a.JPG".into(), "a.JPG".into()), "it doesn't overwrite");
         // Meanwhile another one arrived with the same name.
-        std::fs::write(dir.join("a.JPG"), "nuevo").unwrap();
+        std::fs::write(dir.join("a.JPG"), "new").unwrap();
         assert_eq!(undo_from(&log), (2, 0));
-        assert_eq!((read("a.JPG"), read("a (2).JPG"), read("Imágenes/a.JPG")), ("nuevo".into(), "a.JPG".into(), "Imágenes/a.JPG".into()));
+        assert_eq!((read("a.JPG"), read("a (2).JPG"), read("Pictures/a.JPG")), ("new".into(), "a.JPG".into(), "Pictures/a.JPG".into()));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

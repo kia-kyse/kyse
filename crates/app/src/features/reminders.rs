@@ -53,7 +53,7 @@ impl Reminders {
     fn save(&self) {
         let text: String = self.list.iter().map(|r| format!("{}\t{}\n", r.due, r.text)).collect();
         if let Err(err) = kyse_core::paths::write_atomic(&file(), text) {
-            tracing::warn!("guardar los recordatorios: {err}");
+            tracing::warn!("save the reminders: {err}");
         }
     }
 
@@ -89,7 +89,7 @@ impl Reminders {
             .enumerate()
             .map(|(i, r)| PickerItem::new(glyph::BELL, r.text.clone(), calendar::day_clock(r.due, now), i as u64))
             .collect();
-        rows.push(PickerItem::new(glyph::ADD, t!("Recordar"), t!("Escribe cuándo y qué: en 20 min sacar la pizza"), PickerItem::CREATE));
+        rows.push(PickerItem::new(glyph::ADD, t!("Remind me"), t!("Type when and what: in 20 min take the pizza out"), PickerItem::CREATE));
         rows
     }
 }
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn reads_what_it_writes_and_skips_the_rest() {
-        let list = read("200\tb\nroto\n100\ta: con \u{f1}\nx\ty\n");
-        assert_eq!(list, [Reminder { due: 100, text: "a: con ñ".into() }, Reminder { due: 200, text: "b".into() }]);
+        let list = read("200\tb\nbroken\n100\ta: with \u{f1}\nx\ty\n");
+        assert_eq!(list, [Reminder { due: 100, text: "a: with ñ".into() }, Reminder { due: 200, text: "b".into() }]);
     }
 }

@@ -6,65 +6,65 @@ pub type Group = (&'static str, &'static [(&'static str, &'static str)]);
 
 const BROWSER: &[Group] = &[
     (
-        n!("Pestañas"),
+        n!("Tabs"),
         &[
-            ("Ctrl+T", n!("Pestaña nueva")),
-            ("Ctrl+W", n!("Cerrar pestaña")),
-            ("Ctrl+Mayús+T", n!("Volver a abrir la cerrada")),
-            ("Ctrl+Tab", n!("Pestaña siguiente")),
-            ("Ctrl+1…8", n!("Ir a esa pestaña")),
-            ("Ctrl+9", n!("Última pestaña")),
+            ("Ctrl+T", n!("New tab")),
+            ("Ctrl+W", n!("Close tab")),
+            ("Ctrl+Shift+T", n!("Reopen the closed one")),
+            ("Ctrl+Tab", n!("Next tab")),
+            ("Ctrl+1…8", n!("Go to that tab")),
+            ("Ctrl+9", n!("Last tab")),
         ],
     ),
     (
-        n!("Página"),
+        n!("Page"),
         &[
-            ("Ctrl+L", n!("Ir a la barra de direcciones")),
-            ("Ctrl+F", n!("Buscar en la página")),
-            ("Ctrl+R", n!("Recargar")),
-            ("Alt+←", n!("Atrás")),
-            ("Ctrl+D", n!("Guardar en favoritos")),
-            ("Ctrl+0", n!("Tamaño normal")),
+            ("Ctrl+L", n!("Go to the address bar")),
+            ("Ctrl+F", n!("Find on page")),
+            ("Ctrl+R", n!("Reload")),
+            ("Alt+←", n!("Back")),
+            ("Ctrl+D", n!("Add to favorites")),
+            ("Ctrl+0", n!("Normal size")),
         ],
     ),
     (
-        n!("Ventanas"),
+        n!("Windows|app windows"),
         &[
-            ("Ctrl+N", n!("Ventana nueva")),
-            ("Ctrl+Mayús+N", n!("Ventana privada")),
-            ("Ctrl+H", n!("Historial")),
-            ("Ctrl+J", n!("Descargas")),
-            ("F12", n!("Herramientas de desarrollo")),
+            ("Ctrl+N", n!("New window")),
+            ("Ctrl+Shift+N", n!("Private window")),
+            ("Ctrl+H", n!("History")),
+            ("Ctrl+J", n!("Downloads")),
+            ("F12", n!("Developer tools")),
         ],
     ),
 ];
 
 const EXPLORER: &[Group] = &[
     (
-        n!("Moverse"),
+        n!("Move around"),
         &[
-            ("Alt+↑", n!("Carpeta de arriba")),
-            ("Alt+←", n!("Atrás")),
-            ("Ctrl+L", n!("Escribir una ruta")),
-            ("Ctrl+F", n!("Buscar")),
-            ("Ctrl+T", n!("Pestaña nueva")),
-            ("Ctrl+W", n!("Cerrar pestaña")),
+            ("Alt+↑", n!("Parent folder")),
+            ("Alt+←", n!("Back")),
+            ("Ctrl+L", n!("Type a path")),
+            ("Ctrl+F", n!("Search")),
+            ("Ctrl+T", n!("New tab")),
+            ("Ctrl+W", n!("Close tab")),
         ],
     ),
     (
-        n!("Archivos"),
+        n!("Files"),
         &[
-            ("F2", n!("Cambiar el nombre")),
-            ("Ctrl+Mayús+N", n!("Carpeta nueva")),
-            ("Alt+Intro", n!("Propiedades")),
-            ("Ctrl+Mayús+C", n!("Copiar como ruta")),
-            ("Mayús+Supr", n!("Borrar sin papelera")),
-            ("Ctrl+Z", n!("Deshacer")),
+            ("F2", n!("Rename")),
+            ("Ctrl+Shift+N", n!("New folder")),
+            ("Alt+Enter", n!("Properties")),
+            ("Ctrl+Shift+C", n!("Copy as path")),
+            ("Shift+Del", n!("Delete without recycle bin")),
+            ("Ctrl+Z", n!("Undo")),
         ],
     ),
     (
-        n!("Vista"),
-        &[("Alt+P", n!("Panel de vista previa")), ("Ctrl+Mayús+6", n!("Detalles")), ("Ctrl+rueda", n!("Tamaño de los iconos")), ("F11", n!("Pantalla completa"))],
+        n!("View"),
+        &[("Alt+P", n!("Preview pane")), ("Ctrl+Shift+6", n!("Details")), ("Ctrl+wheel", n!("Icon size")), ("F11", n!("Full screen"))],
     ),
 ];
 
@@ -72,56 +72,56 @@ const VSCODE: &[Group] = &[
     (
         "General",
         &[
-            ("Ctrl+P", n!("Abrir archivo")),
-            ("Ctrl+Mayús+P", n!("Paleta de comandos")),
-            ("Ctrl+B", n!("Barra lateral")),
-            ("Ctrl+ñ", "Terminal"),
-            ("Ctrl+,", n!("Ajustes")),
+            ("Ctrl+P", n!("Open file")),
+            ("Ctrl+Shift+P", n!("Command palette")),
+            ("Ctrl+B", n!("Sidebar")),
+            ("Ctrl+`", "Terminal"),
+            ("Ctrl+,", n!("Settings")),
         ],
     ),
     (
-        n!("Editar"),
+        n!("Edit"),
         &[
-            ("Ctrl+D", n!("Siguiente coincidencia")),
-            ("Alt+↑ ↓", n!("Mover la línea")),
-            ("Mayús+Alt+↓", n!("Duplicar la línea")),
-            ("Ctrl+Mayús+K", n!("Borrar la línea")),
-            ("Ctrl+/", n!("Comentar")),
-            ("Mayús+Alt+F", n!("Dar formato")),
+            ("Ctrl+D", n!("Next match")),
+            ("Alt+↑ ↓", n!("Move the line")),
+            ("Shift+Alt+↓", n!("Duplicate the line")),
+            ("Ctrl+Shift+K", n!("Delete the line")),
+            ("Ctrl+/", n!("Comment")),
+            ("Shift+Alt+F", n!("Format")),
         ],
     ),
     (
-        n!("Código"),
+        n!("Code"),
         &[
-            ("F12", n!("Ir a la definición")),
-            ("Mayús+F12", n!("Referencias")),
-            ("F2", n!("Cambiar el nombre")),
-            ("Ctrl+.", n!("Arreglos rápidos")),
-            ("Ctrl+Mayús+F", n!("Buscar en todo")),
+            ("F12", n!("Go to definition")),
+            ("Shift+F12", n!("References")),
+            ("F2", n!("Rename")),
+            ("Ctrl+.", n!("Quick fixes")),
+            ("Ctrl+Shift+F", n!("Search everywhere")),
         ],
     ),
 ];
 
 const OFFICE: &[Group] = &[
     (
-        n!("Texto"),
+        n!("Text"),
         &[
-            ("Ctrl+N", n!("Negrita")),
-            ("Ctrl+K", n!("Cursiva")),
-            ("Ctrl+S", n!("Subrayado")),
-            ("Ctrl+Mayús+V", n!("Pegar solo el texto")),
-            ("Mayús+F3", n!("Mayúsculas y minúsculas")),
+            ("Ctrl+N", n!("Bold")),
+            ("Ctrl+K", n!("Italic")),
+            ("Ctrl+S", n!("Underline")),
+            ("Ctrl+Shift+V", n!("Paste text only")),
+            ("Shift+F3", n!("Change case")),
         ],
     ),
     (
-        n!("Documento"),
+        n!("Document"),
         &[
-            ("Ctrl+G", n!("Guardar")),
-            ("F12", n!("Guardar como")),
-            ("Ctrl+B", n!("Buscar")),
-            ("Ctrl+L", n!("Reemplazar")),
-            ("Ctrl+P", n!("Imprimir")),
-            ("Ctrl+Z / Ctrl+Y", n!("Deshacer / rehacer")),
+            ("Ctrl+S", n!("Save")),
+            ("F12", n!("Save as")),
+            ("Ctrl+B", n!("Search")),
+            ("Ctrl+L", n!("Replace")),
+            ("Ctrl+P", n!("Print")),
+            ("Ctrl+Z / Ctrl+Y", n!("Undo / redo")),
         ],
     ),
 ];
@@ -129,24 +129,24 @@ const OFFICE: &[Group] = &[
 /// In English (and in the languages that use its shortcuts).
 const OFFICE_EN: &[Group] = &[
     (
-        n!("Texto"),
+        n!("Text"),
         &[
-            ("Ctrl+B", n!("Negrita")),
-            ("Ctrl+I", n!("Cursiva")),
-            ("Ctrl+U", n!("Subrayado")),
-            ("Ctrl+Mayús+V", n!("Pegar solo el texto")),
-            ("Mayús+F3", n!("Mayúsculas y minúsculas")),
+            ("Ctrl+B", n!("Bold")),
+            ("Ctrl+I", n!("Italic")),
+            ("Ctrl+U", n!("Underline")),
+            ("Ctrl+Shift+V", n!("Paste text only")),
+            ("Shift+F3", n!("Change case")),
         ],
     ),
     (
-        n!("Documento"),
+        n!("Document"),
         &[
-            ("Ctrl+S", n!("Guardar")),
-            ("F12", n!("Guardar como")),
-            ("Ctrl+F", n!("Buscar")),
-            ("Ctrl+H", n!("Reemplazar")),
-            ("Ctrl+P", n!("Imprimir")),
-            ("Ctrl+Z / Ctrl+Y", n!("Deshacer / rehacer")),
+            ("Ctrl+S", n!("Save")),
+            ("F12", n!("Save as")),
+            ("Ctrl+F", n!("Search")),
+            ("Ctrl+H", n!("Replace")),
+            ("Ctrl+P", n!("Print")),
+            ("Ctrl+Z / Ctrl+Y", n!("Undo / redo")),
         ],
     ),
 ];
@@ -154,74 +154,74 @@ const OFFICE_EN: &[Group] = &[
 /// Office changes its shortcuts with the language: where they aren't known,
 /// only the ones that are the same in all.
 const OFFICE_ANY: &[Group] = &[(
-    n!("Documento"),
+    n!("Document"),
     &[
-        ("Ctrl+Mayús+V", n!("Pegar solo el texto")),
-        ("Mayús+F3", n!("Mayúsculas y minúsculas")),
-        ("F12", n!("Guardar como")),
-        ("Ctrl+P", n!("Imprimir")),
-        ("Ctrl+Z / Ctrl+Y", n!("Deshacer / rehacer")),
+        ("Ctrl+Shift+V", n!("Paste text only")),
+        ("Shift+F3", n!("Change case")),
+        ("F12", n!("Save as")),
+        ("Ctrl+P", n!("Print")),
+        ("Ctrl+Z / Ctrl+Y", n!("Undo / redo")),
     ],
 )];
 
 const EXCEL: &[Group] = &[
     (
-        n!("Celdas"),
+        n!("Cells"),
         &[
-            ("F2", n!("Editar la celda")),
-            ("Alt+Intro", n!("Salto de línea en la celda")),
-            ("Ctrl+;", n!("Fecha de hoy")),
-            ("Ctrl+1", n!("Formato de celdas")),
-            ("Alt+=", n!("Autosuma")),
-            ("F4", n!("Fijar la referencia ($)")),
+            ("F2", n!("Edit the cell")),
+            ("Alt+Enter", n!("Line break in the cell")),
+            ("Ctrl+;", n!("Today's date")),
+            ("Ctrl+1", n!("Format cells")),
+            ("Alt+=", n!("AutoSum")),
+            ("F4", n!("Lock the reference ($)")),
         ],
     ),
     (
-        n!("Moverse"),
+        n!("Move around"),
         &[
-            ("Ctrl+flechas", n!("Hasta el final de los datos")),
-            ("Ctrl+Inicio", n!("Celda A1")),
-            ("Ctrl+Av Pág", n!("Hoja siguiente")),
-            (n!("Ctrl+Espacio"), n!("Columna entera")),
-            ("Mayús+Espacio", n!("Fila entera")),
+            ("Ctrl+arrows", n!("To the end of the data")),
+            ("Ctrl+Home", n!("Cell A1")),
+            ("Ctrl+PgDn", n!("Next sheet")),
+            (n!("Ctrl+Space"), n!("Whole column")),
+            ("Shift+Space", n!("Whole row")),
         ],
     ),
     (
-        n!("Datos"),
-        &[("Ctrl+Mayús+L", n!("Filtros")), ("Ctrl+T", n!("Convertir en tabla")), ("Ctrl+E", n!("Relleno rápido"))],
+        n!("Data"),
+        &[("Ctrl+Shift+L", n!("Filters")), ("Ctrl+T", n!("Convert to table")), ("Ctrl+E", n!("Flash fill"))],
     ),
 ];
 
 const TERMINAL: &[Group] = &[
     (
-        n!("Pestañas"),
+        n!("Tabs"),
         &[
-            ("Ctrl+Mayús+T", n!("Pestaña nueva")),
-            ("Ctrl+Mayús+W", n!("Cerrar pestaña")),
-            ("Ctrl+Tab", n!("Pestaña siguiente")),
-            ("Alt+Mayús+D", n!("Dividir el panel")),
+            ("Ctrl+Shift+T", n!("New tab")),
+            ("Ctrl+Shift+W", n!("Close tab")),
+            ("Ctrl+Tab", n!("Next tab")),
+            ("Alt+Shift+D", n!("Split the pane")),
         ],
     ),
     (
-        n!("Texto"),
+        n!("Text"),
         &[
-            ("Ctrl+Mayús+C", n!("Copiar")),
-            ("Ctrl+Mayús+V", n!("Pegar")),
-            ("Ctrl+Mayús+F", n!("Buscar")),
-            ("Ctrl+rueda", n!("Tamaño del texto")),
-            ("Ctrl+,", n!("Ajustes")),
+            ("Ctrl+Shift+C", n!("Copy")),
+            ("Ctrl+Shift+V", n!("Paste")),
+            ("Ctrl+Shift+F", n!("Search")),
+            ("Ctrl+wheel", n!("Text size")),
+            ("Ctrl+,", n!("Settings")),
         ],
     ),
 ];
 
 const NOTEPAD: &[Group] = &[
     (
-        n!("Archivo"),
-        &[("Ctrl+N", n!("Pestaña nueva")), ("Ctrl+S", n!("Guardar")), ("Ctrl+Mayús+S", n!("Guardar como")), ("Ctrl+W", n!("Cerrar pestaña"))],
+        n!("File"),
+        &[("Ctrl+N", n!("New tab")), ("Ctrl+S", n!("Save")), ("Ctrl+Shift+S", n!("Save as")), ("Ctrl+W", n!("Close tab"))],
     ),
     (
-        n!("Editar"),
-        &[("Ctrl+F", n!("Buscar")), ("Ctrl+H", n!("Reemplazar")), ("Ctrl+G", n!("Ir a la línea")), ("F5", n!("Fecha y hora")), ("Ctrl+rueda", "Zoom")],
+        n!("Edit"),
+        &[("Ctrl+F", n!("Search")), ("Ctrl+H", n!("Replace")), ("Ctrl+S", n!("Go to line")), ("F5", n!("Date and time")), ("Ctrl+wheel", "Zoom")],
     ),
 ];
 
@@ -229,26 +229,26 @@ const CHAT: &[Group] = &[
     (
         "Chats",
         &[
-            ("Ctrl+K", n!("Buscar o saltar a un chat")),
-            ("Alt+↑ ↓", n!("Chat anterior o siguiente")),
-            ("Mayús+Intro", n!("Salto de línea")),
-            ("Ctrl+Mayús+M", n!("Silenciar el micrófono")),
-            ("Esc", n!("Marcar como leído")),
+            ("Ctrl+K", n!("Find or jump to a chat")),
+            ("Alt+↑ ↓", n!("Previous or next chat")),
+            ("Shift+Enter", n!("Line break")),
+            ("Ctrl+Shift+M", n!("Mute the microphone")),
+            ("Esc", n!("Mark as read")),
         ],
     ),
 ];
 
 const SPOTIFY: &[Group] = &[
     (
-        n!("Música"),
+        n!("Music"),
         &[
-            ("Espacio", n!("Reproducir o pausar")),
-            ("Ctrl+→", n!("Siguiente")),
-            ("Ctrl+←", n!("Anterior")),
-            ("Ctrl+↑ ↓", n!("Volumen")),
-            ("Ctrl+S", n!("Aleatorio")),
-            ("Ctrl+R", n!("Repetir")),
-            ("Ctrl+K", n!("Buscar")),
+            ("Space", n!("Play or pause")),
+            ("Ctrl+→", n!("Next")),
+            ("Ctrl+←", n!("Previous")),
+            ("Ctrl+↑ ↓", n!("Volume")),
+            ("Ctrl+S", n!("Shuffle")),
+            ("Ctrl+R", n!("Repeat")),
+            ("Ctrl+K", n!("Search")),
         ],
     ),
 ];
@@ -258,15 +258,15 @@ pub const WINDOWS: &[Group] = &[
     (
         "Windows",
         &[
-            ("Win+V", n!("Historial del portapapeles")),
-            ("Win+Mayús+S", n!("Captura de una zona")),
-            ("Win+.", n!("Emojis y símbolos")),
-            ("Win+D", n!("Ver el escritorio")),
-            ("Win+←→↑", n!("Colocar la ventana")),
-            ("Win+Mayús+←→", n!("Ventana a la otra pantalla")),
-            ("Alt+F4", n!("Cerrar la ventana")),
-            ("Win+Tab", n!("Vista de tareas")),
-            ("Ctrl+Win+←→", n!("Escritorio virtual")),
+            ("Win+V", n!("Clipboard history")),
+            ("Win+Shift+S", n!("Capture an area")),
+            ("Win+.", n!("Emoji and symbols")),
+            ("Win+D", n!("See the desktop")),
+            ("Win+←→↑", n!("Snap the window")),
+            ("Win+Shift+←→", n!("Window to the other screen")),
+            ("Alt+F4", n!("Close window")),
+            ("Win+Tab", n!("Task view")),
+            ("Ctrl+Win+←→", n!("Virtual desktop")),
         ],
     ),
 ];
@@ -280,13 +280,13 @@ pub fn for_app(exe_stem: &str) -> Option<(&'static str, &'static [Group])> {
         "brave" => ("Brave", BROWSER),
         "opera" | "opera_gx" => ("Opera", BROWSER),
         "vivaldi" => ("Vivaldi", BROWSER),
-        "explorer" => (t!("el Explorador"), EXPLORER),
+        "explorer" => (t!("File Explorer|in a sentence"), EXPLORER),
         "code" | "code - insiders" | "cursor" | "windsurf" => ("VS Code", VSCODE),
         "winword" => ("Word", office()),
         "powerpnt" => ("PowerPoint", office()),
         "excel" => ("Excel", EXCEL),
         "windowsterminal" | "wt" => ("Terminal", TERMINAL),
-        "notepad" => (t!("el Bloc de notas"), NOTEPAD),
+        "notepad" => (t!("Notepad|in a sentence"), NOTEPAD),
         "discord" => ("Discord", CHAT),
         "slack" => ("Slack", CHAT),
         "ms-teams" | "teams" => ("Teams", CHAT),
@@ -311,12 +311,12 @@ fn office() -> &'static [Group] {
 /// language.
 pub fn keys(text: &str) -> String {
     let mut out = text.to_string();
-    if crate::i18n::language() != crate::Language::Spanish {
-        for (from, to) in [("Mayús", "Shift"), ("Supr", "Del"), ("Intro", "Enter"), ("Inicio", "Home"), ("Av Pág", "PgDn"), ("ñ", "`")] {
+    if crate::i18n::language() == crate::Language::Spanish {
+        for (from, to) in [("Shift", "Mayús"), ("Del", "Supr"), ("Enter", "Intro"), ("Home", "Inicio"), ("PgDn", "Av Pág"), ("`", "ñ")] {
             out = out.replace(from, to);
         }
     }
-    out.replace("Espacio", t!("Espacio")).replace("flechas", t!("flechas")).replace("rueda", t!("rueda"))
+    out.replace("Space", t!("Space")).replace("arrows", t!("arrows")).replace("wheel", t!("wheel"))
 }
 
 /// The shortcut in a Win32 menu line ("&Save\tCtrl+S" → "Ctrl+S") and its text
@@ -345,9 +345,9 @@ mod tests {
 
     #[test]
     fn menu_items_give_their_accelerator() {
-        assert_eq!(from_menu_item("&Guardar\tCtrl+G"), Some(("Ctrl+G".into(), "Guardar".into())));
-        assert_eq!(from_menu_item("Buscar &y reemplazar...\tCtrl+H"), Some(("Ctrl+H".into(), "Buscar y reemplazar".into())));
-        assert_eq!(from_menu_item("Copiar && pegar\tCtrl+C"), Some(("Ctrl+C".into(), "Copiar & pegar".into())));
-        assert_eq!(from_menu_item("&Salir"), None);
+        assert_eq!(from_menu_item("&Save\tCtrl+S"), Some(("Ctrl+S".into(), "Save".into())));
+        assert_eq!(from_menu_item("Find &and replace...\tCtrl+H"), Some(("Ctrl+H".into(), "Find and replace".into())));
+        assert_eq!(from_menu_item("Copy && paste\tCtrl+C"), Some(("Ctrl+C".into(), "Copy & paste".into())));
+        assert_eq!(from_menu_item("&Quit"), None);
     }
 }

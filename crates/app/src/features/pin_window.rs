@@ -30,7 +30,7 @@ impl Pins {
         if hwnd.is_invalid() || hwnd == unsafe { GetShellWindow() } || super::quit_app::is_shell(hwnd) {
             return Outcome::Ignored;
         }
-        let name = window_app_name(hwnd).unwrap_or_else(|| t!("La ventana").into());
+        let name = window_app_name(hwnd).unwrap_or_else(|| t!("The window").into());
         if is_topmost(hwnd) {
             set_topmost(hwnd, false);
             if is_topmost(hwnd) {
@@ -66,7 +66,7 @@ impl Pins {
             .iter()
             .map(|&raw| {
                 let hwnd = HWND(raw as *mut _);
-                let app = window_app_name(hwnd).unwrap_or_else(|| t!("Ventana").into());
+                let app = window_app_name(hwnd).unwrap_or_else(|| t!("Window").into());
                 (raw, app, window_title(hwnd))
             })
             .collect();
@@ -84,7 +84,7 @@ impl Pins {
             return None;
         }
         set_topmost(hwnd, false);
-        Some(window_app_name(hwnd).unwrap_or_else(|| t!("La ventana").into()))
+        Some(window_app_name(hwnd).unwrap_or_else(|| t!("The window").into()))
     }
 
     pub fn count(&self) -> usize {
@@ -105,7 +105,7 @@ impl Pins {
 fn set_topmost(hwnd: HWND, on: bool) {
     let after = if on { HWND_TOPMOST } else { HWND_NOTOPMOST };
     if let Err(err) = unsafe { SetWindowPos(hwnd, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE) } {
-        tracing::warn!("no pude cambiar 'siempre encima': {err}");
+        tracing::warn!("couldn't change 'always on top': {err}");
     }
 }
 

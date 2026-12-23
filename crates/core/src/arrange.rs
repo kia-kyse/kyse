@@ -115,15 +115,15 @@ mod tests {
         a.toggle("a");
         assert_eq!(list(&a), ["d", "b", "c"]);
         a.toggle("a");
-        assert_eq!(list(&a), ["d", "a", "b", "c"], "vuelve a su sitio");
+        assert_eq!(list(&a), ["d", "a", "b", "c"], "it goes back to its place");
         a.move_next_to(&ALL, |t| t, "d", "c", true);
-        assert!(a.is_empty(), "como de fábrica, no se guarda nada");
+        assert!(a.is_empty(), "as by default, nothing is saved");
     }
 
     #[test]
     fn unknown_and_new_things() {
-        let a = Arrangement { order: vec!["c".into(), "vieja".into(), "a".into(), "c".into()], hidden: vec!["vieja".into()] };
-        assert_eq!(list(&a), ["c", "d", "a", "b"], "lo que falta va detrás de su vecino");
+        let a = Arrangement { order: vec!["c".into(), "old".into(), "a".into(), "c".into()], hidden: vec!["old".into()] };
+        assert_eq!(list(&a), ["c", "d", "a", "b"], "what is missing goes after its neighbor");
     }
 
     #[test]

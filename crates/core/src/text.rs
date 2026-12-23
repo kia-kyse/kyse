@@ -13,10 +13,10 @@ pub fn pretty_hotkey(hotkey: &str) -> String {
                 "alt" | "option" => "Alt".to_string(),
                 "shift" if german => "Umschalt".to_string(),
                 "shift" => "Shift".to_string(),
-                "space" => t!("Espacio").to_string(),
-                "delete" => t!("Supr").to_string(),
-                "pageup" => t!("Re Pág").to_string(),
-                "pagedown" => t!("Av Pág").to_string(),
+                "space" => t!("Space").to_string(),
+                "delete" => t!("Del").to_string(),
+                "pageup" => t!("PgUp").to_string(),
+                "pagedown" => t!("PgDn").to_string(),
                 "left" | "arrowleft" => "←".to_string(),
                 "right" | "arrowright" => "→".to_string(),
                 "up" | "arrowup" => "↑".to_string(),
@@ -58,7 +58,7 @@ mod tests {
     fn transforms() {
         assert_eq!(Transform::Upper.apply("árbol ñu"), "ÁRBOL ÑU");
         assert_eq!(Transform::Lower.apply("ÁRBOL Ñu"), "árbol ñu");
-        assert_eq!(Transform::SingleLine.apply("  uno\r\n dos\t\ttres \n"), "uno dos tres");
+        assert_eq!(Transform::SingleLine.apply("  one\r\n two\t\tthree \n"), "one two three");
         assert_eq!(Transform::Plain.apply("a\nb"), "a\nb");
     }
 

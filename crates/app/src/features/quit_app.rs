@@ -60,7 +60,7 @@ pub fn quit_foreground() -> Outcome {
             .iter()
             .filter(|&&hwnd| PostMessageW(hwnd, WM_CLOSE, WPARAM(0), LPARAM(0)).is_ok())
             .count();
-        tracing::info!("Alt+Q: {name} ({exe}, pid {pid}) — WM_CLOSE a {posted}/{} ventanas", targets.len());
+        tracing::info!("Alt+Q: {name} ({exe}, pid {pid}) — WM_CLOSE to {posted}/{} windows", targets.len());
         if posted == 0 {
             Outcome::Denied(name)
         } else {
@@ -141,7 +141,7 @@ unsafe fn window_title(hwnd: HWND) -> String {
     let n = GetWindowTextW(hwnd, &mut buf);
     let title = String::from_utf16_lossy(&buf[..n.max(0) as usize]);
     if title.is_empty() {
-        t!("la ventana").into()
+        t!("the window").into()
     } else {
         title
     }
@@ -170,7 +170,7 @@ pub fn pretty_name(stem: &str) -> String {
         "winword" => "Word".into(),
         "excel" => "Excel".into(),
         "powerpnt" => "PowerPoint".into(),
-        "notepad" => t!("Bloc de notas").into(),
+        "notepad" => t!("Notepad").into(),
         _ => {
             let mut chars = stem.chars();
             match chars.next() {

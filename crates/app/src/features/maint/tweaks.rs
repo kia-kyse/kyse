@@ -62,14 +62,14 @@ pub fn offered() -> Vec<&'static Tweak> {
 pub const TWEAKS: [Tweak; 8] = [
     Tweak {
         key: "end_task",
-        label: n!("«Finalizar tarea» en la barra de tareas"),
-        sub: n!("Clic derecho en una app de la barra para cerrarla aunque no responda"),
+        label: n!("“End task” in the taskbar"),
+        sub: n!("Right-click an app in the taskbar to close it even if it isn't responding"),
         ops: &[user(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings", "TaskbarEndTask", 1)],
     },
     Tweak {
         key: "background_apps",
-        label: n!("Sin apps en segundo plano"),
-        sub: n!("Las apps de la Tienda no siguen funcionando cuando las cierras"),
+        label: n!("No background apps"),
+        sub: n!("Store apps don't keep running when you close them"),
         ops: &[
             user(r"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled", 1),
             user(r"Software\Microsoft\Windows\CurrentVersion\Search", "BackgroundAppGlobalToggle", 0),
@@ -77,8 +77,8 @@ pub const TWEAKS: [Tweak; 8] = [
     },
     Tweak {
         key: "visual_effects",
-        label: n!("Efectos visuales al mínimo"),
-        sub: n!("Sin sombras, fundidos ni animaciones de menús y ventanas. Las de Kyse siguen"),
+        label: n!("Minimal visual effects"),
+        sub: n!("No shadows, fades or animations in menus and windows. Kyse's stay"),
         ops: &[
             Op::Spi { get: 0x1002, set: 0x1003 }, // menu animation
             Op::Spi { get: 0x1004, set: 0x1005 }, // drop-down lists
@@ -99,14 +99,14 @@ pub const TWEAKS: [Tweak; 8] = [
     },
     Tweak {
         key: "power_plan",
-        label: n!("Plan de alto rendimiento"),
-        sub: n!("El procesador baja menos de velocidad. En un portátil gasta más batería"),
+        label: n!("High performance plan"),
+        sub: n!("The processor slows down less. Uses more battery on a laptop"),
         ops: &[Op::PowerPlan],
     },
     Tweak {
         key: "ads",
-        label: n!("Sin anuncios ni sugerencias"),
-        sub: n!("Quita apps sugeridas, consejos de Inicio y el identificador de publicidad"),
+        label: n!("No ads or suggestions"),
+        sub: n!("Removes suggested apps, Start tips and the advertising ID"),
         ops: &[
             user(r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0),
             user(r"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0),
@@ -122,8 +122,8 @@ pub const TWEAKS: [Tweak; 8] = [
     },
     Tweak {
         key: "telemetry",
-        label: n!("Menos telemetría"),
-        sub: n!("Windows manda a Microsoft lo mínimo y no guarda tu historial de actividad"),
+        label: n!("Less telemetry"),
+        sub: n!("Windows sends Microsoft the minimum and doesn't keep your activity history"),
         ops: &[
             user(r"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", 0),
             machine(r"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0),
@@ -137,14 +137,14 @@ pub const TWEAKS: [Tweak; 8] = [
     },
     Tweak {
         key: "delivery_optimization",
-        label: n!("Sin compartir actualizaciones"),
-        sub: n!("Windows Update no sube trozos de actualizaciones a otros PC por internet"),
+        label: n!("Don't share updates"),
+        sub: n!("Windows Update doesn't upload pieces of updates to other PCs over the internet"),
         ops: &[machine(r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0)],
     },
     Tweak {
         key: "hibernate",
-        label: n!("Quitar la hibernación"),
-        sub: n!("Libera hiberfil.sys (varios GB del disco). Se pierde el inicio rápido"),
+        label: n!("Remove hibernation"),
+        sub: n!("Frees hiberfil.sys (several GB of disk). You lose fast startup"),
         ops: &[Op::Hibernate],
     },
 ];
@@ -176,7 +176,7 @@ impl Store {
     pub fn save(&self) {
         let text: String = self.entries.iter().map(|e| format!("{}\n", e.join("\t"))).collect();
         if let Err(err) = kyse_core::paths::write_atomic(&self.path, text) {
-            tracing::warn!("no pude guardar los valores originales: {err}");
+            tracing::warn!("couldn't save the original values: {err}");
         }
     }
 
@@ -443,7 +443,7 @@ mod tests {
         let es = "GUID del plan de energía: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)";
         assert_eq!(find_guid(es).as_deref(), Some(BALANCED));
         assert_eq!(find_guid("Power Scheme GUID: 8C5E7FDA-E8BF-4A96-9A85-A6E23A8C635C").as_deref(), Some(HIGH_PERFORMANCE));
-        assert_eq!(find_guid("sin guid 1234-5678"), None);
+        assert_eq!(find_guid("no guid 1234-5678"), None);
     }
 
     #[test]
@@ -460,7 +460,7 @@ mod tests {
 
     #[test]
     fn store_keeps_the_first_value_and_survives_a_reload() {
-        let path = std::env::temp_dir().join(format!("kyse-originales-{}.txt", std::process::id()));
+        let path = std::env::temp_dir().join(format!("kyse-originals-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let mut s = Store::load(&path);
         s.record("t", "reg", "HKCU|k|n", "dword:1".into());
@@ -476,10 +476,10 @@ mod tests {
     #[test]
     fn a_user_tweak_goes_on_and_comes_back_exactly() {
         // A test value in HKCU, not one of Windows'.
-        const KEY: &str = r"Software\Kyse\PruebaAjustes";
+        const KEY: &str = r"Software\Kyse\TweaksTest";
         static OPS: [Op; 1] = [Op::Reg { root: Root::User, key: KEY, name: "v", on: 1, default: None }];
-        let tweak = Tweak { key: "prueba", label: "", sub: "", ops: &OPS };
-        let path = std::env::temp_dir().join(format!("kyse-ajuste-{}.txt", std::process::id()));
+        let tweak = Tweak { key: "test", label: "", sub: "", ops: &OPS };
+        let path = std::env::temp_dir().join(format!("kyse-tweak-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let mut store = Store::load(&path);
         reg::set(Root::User, KEY, "v", &Value::Dword(7));
@@ -487,7 +487,7 @@ mod tests {
         assert!(run(&tweak, true, false, &mut store));
         assert!(is_on(&tweak, &store));
         assert!(run(&tweak, false, false, &mut store));
-        assert_eq!(reg::get_dword(Root::User, KEY, "v"), Some(7), "vuelve el valor de antes, no el de fábrica");
+        assert_eq!(reg::get_dword(Root::User, KEY, "v"), Some(7), "the previous value comes back, not the default one");
         unsafe {
             let _ = windows::Win32::System::Registry::RegDeleteTreeW(
                 windows::Win32::System::Registry::HKEY_CURRENT_USER,

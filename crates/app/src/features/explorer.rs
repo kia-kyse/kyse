@@ -25,7 +25,7 @@ pub fn selection() -> Vec<PathBuf> {
     match unsafe { selection_inner() } {
         Ok(paths) => paths,
         Err(err) => {
-            tracing::debug!("selección del Explorador: {err}");
+            tracing::debug!("Explorer selection: {err}");
             Vec::new()
         }
     }

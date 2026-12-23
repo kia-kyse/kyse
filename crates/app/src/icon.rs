@@ -14,5 +14,5 @@ pub fn tray_icon(light_taskbar: bool, paused: bool) -> tray_icon::Icon {
     };
     // The exact size Windows paints: without rescaling it stays sharp.
     let n = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, 64) as u32;
-    tray_icon::Icon::from_rgba(logo.rgba(n, tint), n, n).expect("icono válido")
+    tray_icon::Icon::from_rgba(logo.rgba(n, tint), n, n).expect("valid icon")
 }

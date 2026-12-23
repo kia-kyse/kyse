@@ -12,7 +12,7 @@ use windows::core::{w, PCWSTR};
 use windows::Win32::Storage::Compression::{CloseDecompressor, CreateDecompressor, Decompress, COMPRESS_ALGORITHM_LZMS, DECOMPRESSOR_HANDLE};
 use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
 
-static FILES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/archivos.lzms"));
+static FILES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/files.lzms"));
 
 fn main() {
     std::process::exit(match run() {
@@ -106,7 +106,7 @@ mod tests {
     #[test]
     fn files_come_out_as_they_went_in() {
         let mut all = Vec::new();
-        for (name, data) in [("a.txt", &b"hola"[..]), ("vac\u{ed}o", b"")] {
+        for (name, data) in [("a.txt", &b"hello"[..]), ("empt\u{fd}", b"")] {
             all.extend((name.len() as u32).to_le_bytes());
             all.extend(name.as_bytes());
             all.extend((data.len() as u32).to_le_bytes());
@@ -114,10 +114,10 @@ mod tests {
         }
         let folder = fresh_folder().unwrap();
         unpack(&all, &folder).unwrap();
-        assert_eq!(std::fs::read(folder.join("a.txt")).unwrap(), b"hola");
-        assert_eq!(std::fs::read(folder.join("vac\u{ed}o")).unwrap(), b"");
-        assert!(unpack(&all[..all.len() - 6], &folder).is_err(), "a medias");
+        assert_eq!(std::fs::read(folder.join("a.txt")).unwrap(), b"hello");
+        assert_eq!(std::fs::read(folder.join("empt\u{fd}")).unwrap(), b"");
+        assert!(unpack(&all[..all.len() - 6], &folder).is_err(), "halfway");
         std::fs::remove_dir_all(folder).unwrap();
-        assert!(decompress(b"esto no es").is_err());
+        assert!(decompress(b"this isn't it").is_err());
     }
 }

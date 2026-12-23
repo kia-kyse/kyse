@@ -317,7 +317,7 @@ pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
         // ShellExecute returns > 32 if it went well.
         let ok = result.0 as isize > 32;
         if !ok {
-            tracing::warn!("Dock: no pude abrir {path}");
+            tracing::warn!("Dock: couldn't open {path}");
         }
         ok
     }
@@ -397,7 +397,7 @@ pub fn taskbar_pins() -> Vec<kyse_core::DockItem> {
     }
     if items.is_empty() {
         let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
-        items.push(kyse_core::DockItem { path: format!(r"{windir}\explorer.exe"), name: t!("Explorador de archivos").into() });
+        items.push(kyse_core::DockItem { path: format!(r"{windir}\explorer.exe"), name: t!("File Explorer").into() });
     }
     items
 }
@@ -413,8 +413,8 @@ mod tests {
         let profile2 = AppId { aumid: Some("chrome.profile2".into()), exe: Some(r"c:\chrome.exe".into()) };
         let plain = AppId { aumid: None, exe: Some(r"c:\chrome.exe".into()) };
         assert!(chrome_link.matches(&chrome_window));
-        assert!(!chrome_link.matches(&profile2), "con AUMID distinto son apps distintas");
-        assert!(plain.matches(&profile2), "sin AUMID, el .exe");
+        assert!(!chrome_link.matches(&profile2), "with a different AUMID they are different apps");
+        assert!(plain.matches(&profile2), "without an AUMID, the .exe");
         assert!(!AppId::default().matches(&AppId::default()));
     }
 

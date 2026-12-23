@@ -132,7 +132,7 @@ impl Before {
         if *self == Self::default() {
             let _ = std::fs::remove_file(file);
         } else if let Err(err) = kyse_core::paths::write_atomic(&file, self.to_text()) {
-            tracing::warn!("no pude apuntar cómo estaba el PC: {err}");
+            tracing::warn!("couldn't note how the PC was: {err}");
         }
     }
 }
@@ -142,7 +142,7 @@ impl Before {
 pub fn undo_leftovers() {
     let Ok(text) = std::fs::read_to_string(Before::file()) else { return };
     let mut before = Before::parse(&text);
-    tracing::info!("dejo el PC como estaba antes de las automatizaciones");
+    tracing::info!("leaving the PC as it was before the automations");
     if let Some(effects) = before.effects.take() {
         restore_effects(effects);
     }
@@ -232,7 +232,7 @@ impl Automations {
             let holds = when.holds(&facts);
             let started = holds && !self.active[i];
             if started {
-                tracing::info!("automatización: {}", describe_rule(when, actions));
+                tracing::info!("automation: {}", describe_rule(when, actions));
             }
             self.active[i] = holds;
             for action in actions.iter().filter(|a| holds && !(when.instant() && a.lasting())) {
@@ -495,24 +495,24 @@ fn open_apps() -> Vec<(String, String, String)> {
 pub fn when_choices() -> Vec<RuleChoice> {
     use kyse_ui::glyph;
     let mut list = vec![
-        RuleChoice::new(glyph::HEADPHONES, t!("Con auriculares puestos"), t!("Con cable o Bluetooth, al ser la salida de audio"), "headphones"),
-        RuleChoice::new(glyph::FULLSCREEN, t!("Con un juego o vídeo a pantalla completa"), t!("Mientras tape toda la pantalla"), "fullscreen"),
-        RuleChoice::new(glyph::MOON, t!("Por la noche"), tf!("De {from} a {to}", from = "22:00", to = "07:00"), "time:22:00-07:00"),
-        RuleChoice::new(glyph::WORK, t!("En horario de trabajo"), tf!("De {from} a {to}", from = "09:00", to = "18:00"), "time:09:00-18:00"),
-        RuleChoice::new(glyph::MONITOR, t!("Con dos pantallas"), t!("Al conectar la segunda"), "screens:2"),
-        RuleChoice::new(glyph::USB, t!("Con una memoria USB conectada"), t!("También un disco externo"), "usb"),
-        RuleChoice::new(glyph::POINTER, t!("Al volver tras 10 minutos fuera"), t!("En cuanto tocas el ratón o el teclado"), "back:10"),
-        RuleChoice::new(glyph::TIMER, t!("Tras 10 minutos sin tocar el PC"), t!("Hasta que vuelvas"), "idle:10"),
+        RuleChoice::new(glyph::HEADPHONES, t!("With headphones on"), t!("Wired or Bluetooth, when they're the audio output"), "headphones"),
+        RuleChoice::new(glyph::FULLSCREEN, t!("With a full-screen game or video"), t!("While it covers the whole screen"), "fullscreen"),
+        RuleChoice::new(glyph::MOON, t!("At night"), tf!("From {from} to {to}", from = "22:00", to = "07:00"), "time:22:00-07:00"),
+        RuleChoice::new(glyph::WORK, t!("During work hours"), tf!("From {from} to {to}", from = "09:00", to = "18:00"), "time:09:00-18:00"),
+        RuleChoice::new(glyph::MONITOR, t!("With two screens"), t!("When you connect the second one"), "screens:2"),
+        RuleChoice::new(glyph::USB, t!("With a USB drive connected"), t!("Also an external disk"), "usb"),
+        RuleChoice::new(glyph::POINTER, t!("When you come back after 10 minutes away"), t!("As soon as you touch the mouse or keyboard"), "back:10"),
+        RuleChoice::new(glyph::TIMER, t!("After 10 minutes without touching the PC"), t!("Until you come back"), "idle:10"),
     ];
     let mut power = SYSTEM_POWER_STATUS::default();
     if unsafe { GetSystemPowerStatus(&mut power) }.is_ok() && power.BatteryFlag & 128 == 0 {
-        list.push(RuleChoice::new(glyph::BATTERY_LOW, t!("Con la batería por debajo del 20 %"), t!("Sin el cargador"), "battery<20"));
-        list.push(RuleChoice::new(glyph::BATTERY_CHARGING, t!("Con el cargador enchufado"), "", "plugged"));
-        list.push(RuleChoice::new(glyph::BATTERY_FULL, t!("Sin el cargador"), "", "unplugged"));
+        list.push(RuleChoice::new(glyph::BATTERY_LOW, t!("With the battery below 20%"), t!("Without the charger"), "battery<20"));
+        list.push(RuleChoice::new(glyph::BATTERY_CHARGING, t!("With the charger plugged in"), "", "plugged"));
+        list.push(RuleChoice::new(glyph::BATTERY_FULL, t!("Without the charger"), "", "unplugged"));
     }
-    list.extend(networks().into_iter().map(|name| RuleChoice::new(glyph::WIFI, tf!("En la red «{name}»"), t!("Conectada ahora"), format!("network:{name}"))));
-    list.extend(open_apps().into_iter().map(|(name, stem, _)| RuleChoice::new(glyph::SWITCH_APPS, tf!("Con {name} abierto"), t!("Está abierto ahora"), format!("app:{stem}"))));
-    list.extend(super::usb::devices().into_iter().map(|name| RuleChoice::new(glyph::USB, tf!("Con «{name}» conectado"), t!("Conectado ahora"), format!("usb:{name}"))));
+    list.extend(networks().into_iter().map(|name| RuleChoice::new(glyph::WIFI, tf!("On the “{name}” network"), t!("Connected now"), format!("network:{name}"))));
+    list.extend(open_apps().into_iter().map(|(name, stem, _)| RuleChoice::new(glyph::SWITCH_APPS, tf!("With {name} open"), t!("It's open now"), format!("app:{stem}"))));
+    list.extend(super::usb::devices().into_iter().map(|name| RuleChoice::new(glyph::USB, tf!("With “{name}” connected"), t!("Connected now|USB device"), format!("usb:{name}"))));
     list
 }
 
@@ -521,33 +521,33 @@ pub fn when_choices() -> Vec<RuleChoice> {
 pub fn do_choices(once: bool) -> Vec<RuleChoice> {
     use kyse_ui::glyph;
     let mut list = vec![
-        RuleChoice::new(glyph::MOON, t!("Modo concentración"), t!("No molestar mientras dure"), "focus"),
-        RuleChoice::new(glyph::MUTE, t!("Silenciar el sonido"), t!("Vuelve como estaba al acabar"), "mute"),
-        RuleChoice::new(glyph::COFFEE, t!("Mantener despierto el PC"), t!("Mientras dure"), "keep_awake"),
-        RuleChoice::new(glyph::SPEED, t!("Sin transparencias ni animaciones"), t!("Para que el PC vaya más suelto mientras dure"), "light_effects"),
-        RuleChoice::new(glyph::ISLAND, t!("Esconder la isla"), t!("Mientras dure"), "no_island"),
-        RuleChoice::new(glyph::DOCK, t!("Esconder el Dock"), t!("Mientras dure"), "no_dock"),
-        RuleChoice::new(glyph::TASKBAR, t!("Barra de tareas normal"), t!("Sin transparencia mientras dure"), "normal_taskbar"),
-        RuleChoice::new(glyph::THEME, t!("Modo oscuro"), t!("Vuelve como estaba al acabar"), "dark"),
-        RuleChoice::new(glyph::SUN, t!("Modo claro"), t!("Vuelve como estaba al acabar"), "light"),
-        RuleChoice::new(glyph::SPEAKERS, t!("Volumen al 30 %"), t!("Una vez, al empezar"), "volume:30"),
-        RuleChoice::new(glyph::VOLUME, t!("Volumen al 60 %"), t!("Una vez, al empezar"), "volume:60"),
-        RuleChoice::new(glyph::DIMMER, t!("Brillo del monitor al 30 %"), t!("Una vez, al empezar"), "brightness:30"),
-        RuleChoice::new(glyph::BRIGHTNESS, t!("Brillo del monitor al 60 %"), t!("Una vez, al empezar"), "brightness:60"),
-        RuleChoice::new(glyph::BRIGHTNESS, t!("Brillo del monitor al 100 %"), t!("Una vez, al empezar"), "brightness:100"),
+        RuleChoice::new(glyph::MOON, t!("Focus mode"), t!("Do not disturb while it lasts"), "focus"),
+        RuleChoice::new(glyph::MUTE, t!("Mute the sound"), t!("Goes back to how it was at the end"), "mute"),
+        RuleChoice::new(glyph::COFFEE, t!("Keep the PC awake"), t!("While it lasts"), "keep_awake"),
+        RuleChoice::new(glyph::SPEED, t!("No transparency or animations"), t!("So the PC runs more smoothly while it lasts"), "light_effects"),
+        RuleChoice::new(glyph::ISLAND, t!("Hide the island"), t!("While it lasts"), "no_island"),
+        RuleChoice::new(glyph::DOCK, t!("Hide the Dock"), t!("While it lasts"), "no_dock"),
+        RuleChoice::new(glyph::TASKBAR, t!("Normal taskbar"), t!("No transparency while it lasts"), "normal_taskbar"),
+        RuleChoice::new(glyph::THEME, t!("Dark mode"), t!("Goes back to how it was at the end"), "dark"),
+        RuleChoice::new(glyph::SUN, t!("Light mode"), t!("Goes back to how it was at the end"), "light"),
+        RuleChoice::new(glyph::SPEAKERS, t!("Volume at 30%"), t!("Once, at the start"), "volume:30"),
+        RuleChoice::new(glyph::VOLUME, t!("Volume at 60%"), t!("Once, at the start"), "volume:60"),
+        RuleChoice::new(glyph::DIMMER, t!("Monitor brightness to 30%"), t!("Once, at the start"), "brightness:30"),
+        RuleChoice::new(glyph::BRIGHTNESS, t!("Monitor brightness to 60%"), t!("Once, at the start"), "brightness:60"),
+        RuleChoice::new(glyph::BRIGHTNESS, t!("Monitor brightness to 100%"), t!("Once, at the start"), "brightness:100"),
     ];
     if kyse_core::modules::windows_10() {
         list.retain(|c| !matches!(c.value.as_str(), "focus" | "normal_taskbar"));
     }
     list.extend([0x11, 0x12, 0x0F, 0x1B].map(|code| {
         let name = kyse_core::automations::input_name(code);
-        RuleChoice::new(glyph::MONITOR, tf!("Monitor a {name}"), t!("Una vez, al empezar"), format!("input:{name}"))
+        RuleChoice::new(glyph::MONITOR, tf!("Monitor to {name}"), t!("Once, at the start"), format!("input:{name}"))
     }));
     list.retain(|c| !once || Do::parse(&c.value).is_some_and(|d| !d.lasting()));
     list.extend(open_apps().into_iter().map(|(name, _, path)| {
         // Store apps have the version in their path: they are opened by name.
         let target = if path.contains(r"\WindowsApps\") { std::path::Path::new(&path).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or(path) } else { path };
-        RuleChoice::new(glyph::OPEN, tf!("Abrir {name}"), target.clone(), format!("open:{target}"))
+        RuleChoice::new(glyph::OPEN, tf!("Open {name}"), target.clone(), format!("open:{target}"))
     }));
     list
 }
@@ -607,7 +607,7 @@ mod tests {
         assert_eq!(Before::parse(&before.to_text()), before);
         let absent = Before { effects: Some((None, Some(false), None)), ..Before::default() };
         assert_eq!(Before::parse(&absent.to_text()), absent);
-        assert_eq!(Before::parse("effects\nmute\tx\ty\nbasura"), Before::default());
+        assert_eq!(Before::parse("effects\nmute\tx\ty\ngarbage"), Before::default());
         assert!(Before::default().to_text().is_empty());
     }
 
@@ -624,8 +624,8 @@ mod tests {
 
     /// Only with actions the app applies (nothing in this module changes Windows).
     fn profiles(active: &str) -> ProfilesConfig {
-        let profile = |name: &str, action: &str| kyse_core::Profile { name: name.into(), actions: vec![action.into(), "notice:hola".into()], ..Default::default() };
-        ProfilesConfig { active: active.into(), list: vec![profile("Uno", "focus"), profile("Dos", "no_dock")] }
+        let profile = |name: &str, action: &str| kyse_core::Profile { name: name.into(), actions: vec![action.into(), "notice:hello".into()], ..Default::default() };
+        ProfilesConfig { active: active.into(), list: vec![profile("One", "focus"), profile("Two", "no_dock")] }
     }
 
     #[test]
@@ -636,28 +636,28 @@ mod tests {
             a.tick(&rules, false, p, true)
         };
         // It was already in use at startup: it lasts, but doesn't repeat the alert.
-        let w = go(&profiles("Uno")).unwrap();
-        assert!(w.focus && w.notices.is_empty() && w.profile.as_deref() == Some("Uno"));
-        assert_eq!(go(&profiles("Uno")), None);
-        let w = go(&profiles("Dos")).unwrap();
-        assert!(!w.focus && w.hide_dock && w.notices == ["hola"]);
+        let w = go(&profiles("One")).unwrap();
+        assert!(w.focus && w.notices.is_empty() && w.profile.as_deref() == Some("One"));
+        assert_eq!(go(&profiles("One")), None);
+        let w = go(&profiles("Two")).unwrap();
+        assert!(!w.focus && w.hide_dock && w.notices == ["hello"]);
         assert_eq!(go(&profiles("")).unwrap(), Wants::default());
     }
 
     #[test]
     fn a_hand_picked_profile_beats_the_rule() {
         // A single condition that always holds: all day.
-        let rule = Rule { enabled: true, when: "time:00:00-23:59".into(), actions: vec!["profile:Dos".into()] };
+        let rule = Rule { enabled: true, when: "time:00:00-23:59".into(), actions: vec!["profile:Two".into()] };
         let rules = AutomationsConfig { enabled: true, rules: vec![rule] };
         let mut a = Automations::default();
-        let w = a.tick(&rules, true, &profiles("Uno"), true);
-        if w.as_ref().and_then(|w| w.profile.as_deref()) == Some("Uno") {
+        let w = a.tick(&rules, true, &profiles("One"), true);
+        if w.as_ref().and_then(|w| w.profile.as_deref()) == Some("One") {
             return; // exactly at 23:59
         }
-        assert_eq!(w.unwrap().profile.as_deref(), Some("Dos"));
+        assert_eq!(w.unwrap().profile.as_deref(), Some("Two"));
         a.chosen();
-        assert_eq!(a.tick(&rules, true, &profiles("Uno"), true).unwrap().profile.as_deref(), Some("Uno"));
+        assert_eq!(a.tick(&rules, true, &profiles("One"), true).unwrap().profile.as_deref(), Some("One"));
         a.last = None;
-        assert_eq!(a.tick(&rules, true, &profiles("Uno"), true), None);
+        assert_eq!(a.tick(&rules, true, &profiles("One"), true), None);
     }
 }

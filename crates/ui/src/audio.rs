@@ -80,7 +80,7 @@ pub fn spawn(shared: SharedLevel, hwnd: isize, notify_msg: u32) -> std::io::Resu
     let client_tx = tx.clone();
     std::thread::Builder::new().name("island-audio".into()).spawn(move || {
         if let Err(err) = run(shared, rx, client_tx, hwnd, notify_msg) {
-            tracing::warn!("no pude escuchar el volumen: {err}");
+            tracing::warn!("couldn't listen to the volume: {err}");
         }
     })?;
     Ok(AudioWatcher { tx })
@@ -155,7 +155,7 @@ unsafe fn attach(enumerator: &IMMDeviceEnumerator, callback: &IAudioEndpointVolu
         Ok(volume) => Some(volume),
         Err(err) => {
             // No output device (e.g. none connected): wait for the next one.
-            tracing::debug!("sin dispositivo de salida de audio: {err}");
+            tracing::debug!("no audio output device: {err}");
             *CURRENT.lock().unwrap() = None;
             None
         }

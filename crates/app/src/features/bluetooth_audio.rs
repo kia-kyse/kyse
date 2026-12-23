@@ -111,11 +111,11 @@ pub fn set(headset: &Headset, connect: bool) -> Result<()> {
                 .and_then(|ks| ks.KsProperty(&property, std::mem::size_of::<KSIDENTIFIER>() as u32, std::ptr::null_mut(), 0, &mut returned));
             match result {
                 Ok(()) => asked += 1,
-                Err(err) => tracing::debug!("auriculares ({}): {err}", headset.name),
+                Err(err) => tracing::debug!("headphones ({}): {err}", headset.name),
             }
         }
         if asked == 0 {
-            bail!("ningún controlador lo admite");
+            bail!("no driver supports it");
         }
     }
     let start = Instant::now();
@@ -125,7 +125,7 @@ pub fn set(headset: &Headset, connect: bool) -> Result<()> {
             return Ok(());
         }
     }
-    bail!("no respondió a tiempo")
+    bail!("it didn't answer in time")
 }
 
 #[cfg(test)]
@@ -137,7 +137,7 @@ mod tests {
         assert_eq!(short_name("Auriculares (WH-1000XM4 Hands-Free AG Audio)"), "WH-1000XM4");
         assert_eq!(short_name("Headphones (AirPods Pro Stereo)"), "AirPods Pro");
         assert_eq!(short_name("Auriculares (AirPods de Ana (2))"), "AirPods de Ana (2)");
-        assert_eq!(short_name("Altavoz raro"), "Altavoz raro");
+        assert_eq!(short_name("Odd speaker"), "Odd speaker");
     }
 
     #[test]

@@ -194,37 +194,36 @@ mod tests {
     fn finds_by_name_meaning_and_typos() {
         let first = |q: &str| modules(q).first().map(|m| m.module);
         for (query, module) in [
-            ("captura rápida", Module::Capture),
-            ("pantallazo", Module::Capture),
+            ("quick capture", Module::Capture),
             ("screenshot", Module::Capture),
-            ("sacar pantallazos", Module::Capture),
+            ("take screenshots", Module::Capture),
             ("dark mode", Module::AutoTheme),
-            ("modo noche", Module::AutoTheme),
-            ("cafeina", Module::KeepAwake),
-            ("que no se duerma", Module::KeepAwake),
+            ("night mode", Module::AutoTheme),
+            ("caffeine", Module::KeepAwake),
+            ("stay awake", Module::KeepAwake),
             ("pendrive", Module::EjectUsb),
-            ("celular", Module::ShareToPhone),
+            ("cell phone", Module::ShareToPhone),
             ("OCR", Module::CopyText),
-            ("achicar fotos", Module::ConvertImages),
-            ("traducir", Module::TextActions),
+            ("shrink photos", Module::ConvertImages),
+            ("translate", Module::TextActions),
             ("karaoke", Module::Lyrics),
-            ("programa colgado", Module::Processes),
-            ("renombrar", Module::BulkRename),
-            ("cuentagotas", Module::ColorPicker),
-            ("silenciar", Module::MuteMic),
-            ("portapaples", Module::ClipboardHistory),
-            ("recordatroio", Module::Reminders),
+            ("frozen process", Module::Processes),
+            ("rename", Module::BulkRename),
+            ("eyedropper", Module::ColorPicker),
+            ("mute", Module::MuteMic),
+            ("clipbaord", Module::ClipboardHistory),
+            ("remidner", Module::Reminders),
             ("pomodoro", Module::Timer),
             ("Dock", Module::Dock),
         ] {
             assert_eq!(first(query), Some(module), "{query}: {:?}", modules(query));
         }
         // What is related comes up too, after.
-        let sound: Vec<Module> = modules("auriculares").iter().map(|m| m.module).collect();
+        let sound: Vec<Module> = modules("headphones").iter().map(|m| m.module).collect();
         assert!([Module::BluetoothAudio, Module::SwitchOutput, Module::FollowOutput].iter().all(|m| sound.contains(m)), "{sound:?}");
         assert!(sound.len() < 10, "{sound:?}");
-        assert_eq!(modules("brillo")[0], Match { module: Module::MonitorControl, exact: true });
-        assert!(modules("pantallazo").iter().all(|m| !m.exact));
+        assert_eq!(modules("brightness")[0], Match { module: Module::MonitorControl, exact: true });
+        assert!(modules("screenshot").iter().all(|m| !m.exact));
     }
 
     #[test]
@@ -252,7 +251,7 @@ mod tests {
             for module in Module::ALL {
                 let keywords = tr_in(language, module.keywords());
                 let tokens = words(keywords);
-                assert!(tokens.len() >= 4, "{language:?} {module:?}: pocas palabras");
+                assert!(tokens.len() >= 4, "{language:?} {module:?}: too few words");
                 let entry = Entry { module, tokens: tokens.iter().map(|w| (w.clone(), KEYWORD)).collect(), own: 0 };
                 assert!(tokens.iter().all(|w| cost(&entry, w, Care::Exact) == Some(KEYWORD)), "{language:?} {module:?}");
             }
