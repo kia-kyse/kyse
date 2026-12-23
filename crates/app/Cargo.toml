@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Utilidades para la bandeja de Windows con Dynamic Island"
+description = "Tray utilities for Windows with a Dynamic Island"
 
 [[bin]]
 name = "kyse"
@@ -17,18 +17,18 @@ tracing-subscriber.workspace = true
 kyse-core.workspace = true
 kyse-macros.workspace = true
 kyse-ui.workspace = true
-# Solo el formato del mensaje: la DLL se compila aparte y va junto al .exe.
+# Only the message format: the DLL is built separately and goes next to the .exe.
 kyse-taskbar.workspace = true
 tray-icon = "0.19"
 global-hotkey = "0.6"
 arboard = { version = "3", default-features = false }
-# La macro #[interface] de `windows` (IPolicyConfig) la necesita como dependencia directa.
+# The #[interface] macro in `windows` (IPolicyConfig) needs it as a direct dependency.
 windows-core = "0.58"
-# Códigos QR para pasar archivos al móvil.
+# QR codes to send files to the phone.
 qrcodegen = "1.8"
 
 [build-dependencies]
-# Para dibujar el icono del .exe con el mismo logo.
+# To draw the .exe icon with the same logo.
 kyse-core.workspace = true
 
 [dependencies.windows]
@@ -93,7 +93,7 @@ features = [
     "Win32_UI_WindowsAndMessaging",
 ]
 
-# Solo para la prueba que hace trabajar a la gráfica.
+# Only for the test that puts the graphics card to work.
 [dev-dependencies]
 windows = { version = "0.58", features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common"] }
 

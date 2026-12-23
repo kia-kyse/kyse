@@ -28,11 +28,11 @@ impl Logo {
 
     fn svg(self) -> &'static str {
         match self {
-            Self::Main => include_str!("../../../assets/principal.svg"),
-            Self::Dark => include_str!("../../../assets/oscuro.svg"),
-            Self::Black => include_str!("../../../assets/negro-sin-fondo.svg"),
-            Self::White => include_str!("../../../assets/blanco-sin-fondo.svg"),
-            Self::Paused => include_str!("../../../assets/pausa.svg"),
+            Self::Main => include_str!("../../../assets/main.svg"),
+            Self::Dark => include_str!("../../../assets/dark.svg"),
+            Self::Black => include_str!("../../../assets/black.svg"),
+            Self::White => include_str!("../../../assets/white.svg"),
+            Self::Paused => include_str!("../../../assets/paused.svg"),
         }
     }
 

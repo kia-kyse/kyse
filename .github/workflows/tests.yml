@@ -1,4 +1,4 @@
-name: Pruebas
+name: Tests
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component clippy
       - run: cargo +stable clippy --workspace --all-targets --locked -- -D warnings
 
-  pruebas:
+  tests:
     strategy:
       fail-fast: false
       matrix:
@@ -34,8 +34,8 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - run: cargo +stable test --workspace --locked
 
-  # La versión de Rust más antigua que promete Cargo.toml.
-  rust-minimo:
+  # The oldest Rust version Cargo.toml promises.
+  minimum-rust:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6

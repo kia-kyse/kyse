@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Instalador de Kyse: descomprime la app y le deja el resto a ella"
+description = "Kyse installer: unpacks the app and leaves the rest to it"
 
 [[bin]]
 name = "kyse-setup"
@@ -15,7 +15,7 @@ workspace = true
 features = ["Win32_Foundation", "Win32_Storage_Compression", "Win32_UI_WindowsAndMessaging"]
 
 [build-dependencies]
-# Para el icono del .exe.
+# For the .exe icon.
 kyse-core.workspace = true
 
 [build-dependencies.windows]

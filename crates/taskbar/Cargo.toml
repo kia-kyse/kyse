@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Fondo de la barra de tareas de Windows 11 (se carga en el Explorador)"
+description = "Windows 11 taskbar background (loaded into Explorer)"
 
 [lib]
 name = "kyse_taskbar"
@@ -29,7 +29,7 @@ features = [
 ]
 
 [features]
-# Para depurar: escribe en %TEMP%\kyse-arbol.txt los elementos que ve.
+# For debugging: writes the elements it sees to %TEMP%\kyse-arbol.txt.
 dump = []
 
 [lints]

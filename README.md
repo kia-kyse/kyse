@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/principal.svg" width="128" alt="Kyse logo">
+  <img src="assets/main.svg" width="128" alt="Kyse logo">
 </p>
 
 <h1 align="center">Kyse</h1>
@@ -45,10 +45,10 @@ Choose features one by one or start from a preset: *Essentials*, *Productivity* 
 disappears from Settings, the panel and the tray menu.
 
 <p align="center">
-  <img src="docs/img/funciones-en.png" width="720" alt="The Features page in Settings: each one with its button to remove or install it">
+  <img src="docs/img/features-en.png" width="720" alt="The Features page in Settings: each one with its button to remove or install it">
 </p>
 
-You can reorder or hide the panel's tabs and buttons, pick from fourteen colour themes besides light and dark, change every shortcut and
+You can reorder or hide the panel's tabs and buttons, pick from fourteen color themes besides light and dark, change every shortcut and
 export your settings. The app speaks English, Spanish, Brazilian Portuguese, French, German, Italian, Russian, Simplified Chinese
 and Japanese.
 
@@ -78,7 +78,7 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 - **Windows notifications.** On the island too, with one click to copy verification codes.
 
 <p align="center">
-  <img src="docs/img/isla-en.png" width="720" alt="The open island on four of its pages: music, system, calendar and timer">
+  <img src="docs/img/island-en.png" width="720" alt="The open island on four of its pages: music, system, calendar and timer">
 </p>
 
 ### Launcher
@@ -88,7 +88,7 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 - **Reminders.** Type `in 20 min take the pizza out` and the island tells you.
 
 <p align="center">
-  <img src="docs/img/buscador-en.png" width="560" alt="The launcher with a conversion result and several tools">
+  <img src="docs/img/launcher-en.png" width="560" alt="The launcher with a conversion result and several tools">
 </p>
 
 ### Windows, Dock and taskbar
@@ -100,7 +100,7 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 - **Alt + drag.** Move or resize a window from any point.
 - **Virtual desktops.** Jump to a desktop by number and take the window with you.
 - **Dock.** Your apps in a magnifying bar.
-- **Transparent taskbar.** Clear, a solid colour or frosted glass.
+- **Transparent taskbar.** Clear, a solid color or frosted glass.
 
 ### Keyboard and mouse
 
@@ -125,8 +125,8 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 ### Screen
 
 - **Quick capture.** Select an area, save it and drag it out of the island, or keep it floating on top of everything.
-- **Copy text from the screen.** Recognise the text in any area with Windows OCR.
-- **Colour picker and ruler.** Copy a colour or measure a gap in pixels.
+- **Copy text from the screen.** Recognize the text in any area with Windows OCR.
+- **Color picker and ruler.** Copy a color or measure a gap in pixels.
 - **External monitors.** Brightness, contrast and input, without reaching for the monitor's buttons.
 - **Automatic dark mode.** Light by day and dark by night.
 - **Keep awake.** For a set time or while a program is open.
@@ -146,17 +146,17 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 - **Profiles.** Several changes at once for work, games or class. Remove the profile and everything goes back.
 - **Your own functions.** Your scripts in PowerShell, Python or Node, in files you can share.
 
-The [full list](docs/funciones.md) explains how to use each one and which are off by default. It is in Spanish, like the rest of `docs`.
+The [full list](docs/features.md) explains how to use each one and which are off by default.
 
 ## Install
 
 <p align="center">
-  <img src="docs/img/instalador-en.png" width="560" alt="The Kyse installer, with the folder and the desktop icon">
+  <img src="docs/img/installer-en.png" width="560" alt="The Kyse installer, with the folder and the desktop icon">
 </p>
 
 1. Download `Kyse-Setup-x64.exe` from the [releases page](../../releases) and open it. It is about 3 MB and doesn't ask for administrator rights.
 2. Press *Install*, then *Open Kyse*.
-3. Choose the language, the colours and which features to start with.
+3. Choose the language, the colors and which features to start with.
 
 **Windows may say it protected your PC.** Kyse has no digital signature, which costs money, and SmartScreen warns about any new unsigned
 program. If you downloaded it from this page, press *More info* and *Run anyway*.
@@ -225,14 +225,12 @@ the taskbar background.
 
 ## Documentation
 
-These pages are in Spanish.
-
-- [Features](docs/funciones.md), how to use each one
-- [Configuration](docs/configuracion.md), the `config.toml` file
-- [Your own functions](docs/funciones-propias.md), how to create and share them
-- [How it is built](docs/arquitectura.md), the parts of the code
+- [Features](docs/features.md), how to use each one
+- [Configuration](docs/configuration.md), the `config.toml` file
+- [Custom functions](docs/custom-functions.md), how to create and share them
+- [How it is built](docs/architecture.md), the parts of the code
 - [Contributing](CONTRIBUTING.md), tests, style and translations
-- [Third-party licences](docs/licencias-de-terceros.txt), the libraries it uses
+- [Third-party licenses](docs/third-party-licenses.txt), the libraries it uses
 
 ## Acknowledgements
 
@@ -241,7 +239,7 @@ To [Vorssaint](https://github.com/vorssaint/vorssaint-utils), the Mac app that i
 ## License
 
 [GPL 3.0 or later](LICENSE), copyright 2026 Kia. You can use, study, change and share it. If you distribute a modified version,
-it has to carry the same licence and its source code. It comes with no warranty.
+it has to carry the same license and its source code. It comes with no warranty.
 
 <p align="center">
   <sub>Made by Kia</sub>

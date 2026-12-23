@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/principal.svg" width="128" alt="Logo de Kyse">
+  <img src="assets/main.svg" width="128" alt="Logo de Kyse">
 </p>
 
 <h1 align="center">Kyse</h1>
@@ -45,7 +45,7 @@ Elige funciones una a una o empieza con una lista preparada: *Esenciales*, *Prod
 de funcionar y desaparece de Ajustes, del panel y de la bandeja.
 
 <p align="center">
-  <img src="docs/img/funciones-es.png" width="720" alt="Ajustes, página Funciones: cada una con su botón para quitarla o instalarla">
+  <img src="docs/img/features-es.png" width="720" alt="Ajustes, página Funciones: cada una con su botón para quitarla o instalarla">
 </p>
 
 Puedes ordenar o esconder las pestañas y los botones del panel, elegir entre catorce temas de colores además del claro y el oscuro, cambiar
@@ -78,7 +78,7 @@ Sube mientras la usas, hasta unos 115 MB ese día, y depende de tu PC y de las f
 - **Notificaciones de Windows.** También en la isla, con un clic para copiar los códigos de verificación.
 
 <p align="center">
-  <img src="docs/img/isla-es.png" width="720" alt="La isla abierta en cuatro de sus páginas: música, sistema, calendario y temporizador">
+  <img src="docs/img/island-es.png" width="720" alt="La isla abierta en cuatro de sus páginas: música, sistema, calendario y temporizador">
 </p>
 
 ### Buscador
@@ -88,7 +88,7 @@ Sube mientras la usas, hasta unos 115 MB ese día, y depende de tu PC y de las f
 - **Recordatorios.** Escribe `en 20 min sacar la pizza` y la isla te avisa.
 
 <p align="center">
-  <img src="docs/img/buscador-es.png" width="560" alt="El buscador con el resultado de una conversión y varias herramientas">
+  <img src="docs/img/launcher-es.png" width="560" alt="El buscador con el resultado de una conversión y varias herramientas">
 </p>
 
 ### Ventanas, Dock y barra de tareas
@@ -146,12 +146,12 @@ Sube mientras la usas, hasta unos 115 MB ese día, y depende de tu PC y de las f
 - **Perfiles.** Varios cambios a la vez para trabajar, jugar o dar clase. Al quitarlos, todo vuelve a como estaba.
 - **Funciones propias.** Tus guiones en PowerShell, Python o Node, en archivos que puedes compartir.
 
-La [lista completa](docs/funciones.md) explica cómo se usa cada una y cuáles vienen apagadas.
+La [lista completa](docs/features.md) explica cómo se usa cada una y cuáles vienen apagadas. Está en inglés, como el resto de `docs`.
 
 ## Instalar
 
 <p align="center">
-  <img src="docs/img/instalador-es.png" width="560" alt="El instalador de Kyse, con la carpeta y el icono en el escritorio">
+  <img src="docs/img/installer-es.png" width="560" alt="El instalador de Kyse, con la carpeta y el icono en el escritorio">
 </p>
 
 1. Descarga `Kyse-Setup-x64.exe` de la [página de versiones](../../releases) y ábrelo. Pesa unos 3 MB y no pide permisos de administrador.
@@ -225,12 +225,14 @@ falta para cambiar el fondo de la barra de tareas.
 
 ## Documentación
 
-- [Funciones](docs/funciones.md), cómo se usa cada una
-- [Configuración](docs/configuracion.md), el archivo `config.toml`
-- [Funciones propias](docs/funciones-propias.md), cómo crear y compartir las tuyas
-- [Cómo está hecha](docs/arquitectura.md), las partes del código
+Estas páginas están en inglés.
+
+- [Funciones](docs/features.md), cómo se usa cada una
+- [Configuración](docs/configuration.md), el archivo `config.toml`
+- [Funciones propias](docs/custom-functions.md), cómo crear y compartir las tuyas
+- [Cómo está hecha](docs/architecture.md), las partes del código
 - [Colaborar](CONTRIBUTING.md), pruebas, estilo y traducciones
-- [Licencias de terceros](docs/licencias-de-terceros.txt), las bibliotecas que usa
+- [Licencias de terceros](docs/third-party-licenses.txt), las bibliotecas que usa
 
 ## Agradecimientos
 

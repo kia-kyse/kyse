@@ -1,6 +1,6 @@
-# Al subir una etiqueta (v0.1.0) compila y deja un borrador de la versión con el
-# instalador y el .zip. No se publica hasta que alguien lo revise y pulse «Publish».
-name: Publicar
+# When a tag (v0.1.0) is pushed, this builds Kyse and leaves a draft release with the
+# installer and the .zip. Nothing is public until someone reviews it and presses "Publish".
+name: Release
 
 on:
   push:
@@ -13,7 +13,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  compilar:
+  build:
     strategy:
       matrix:
         include:
@@ -25,41 +25,42 @@ jobs:
       ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v6
-      # Kyse busca las versiones nuevas por el número de la etiqueta.
-      - name: La etiqueta es la versión de Cargo.toml
+      # Kyse finds new versions by the number in the tag.
+      - name: The tag matches the version in Cargo.toml
         shell: pwsh
         run: |
           $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.+?)"').Groups[1].Value
-          if ($env:TAG -cne "v$version") { throw "La etiqueta es $env:TAG y Cargo.toml dice $version" }
+          if ($env:TAG -cne "v$version") { throw "The tag is $env:TAG and Cargo.toml says $version" }
       - run: rustup toolchain install stable --profile minimal
       - run: cargo +stable build --release -p kyse -p kyse-taskbar --locked
-      - name: Juntar los archivos
+      - name: Collect the files
         shell: pwsh
         run: |
-          New-Item -ItemType Directory Kyse, salida | Out-Null
-          Copy-Item target/release/kyse.exe, target/release/kyse_taskbar.dll, README.md, LICENSE, docs/licencias-de-terceros.txt Kyse
-      - name: Instalador
+          New-Item -ItemType Directory Kyse, dist | Out-Null
+          Copy-Item target/release/kyse.exe, target/release/kyse_taskbar.dll, README.md, LICENSE Kyse
+          Copy-Item docs/third-party-licenses.txt Kyse/licencias-de-terceros.txt
+      - name: Installer
         shell: pwsh
         run: |
           $env:KYSE_ARCHIVOS = (Resolve-Path Kyse).Path
           cargo +stable build --release -p kyse-setup --locked
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item target/release/kyse-setup.exe "salida/Kyse-Setup-$env:ARCH.exe"
-      - name: Portátil
+          Copy-Item target/release/kyse-setup.exe "dist/Kyse-Setup-$env:ARCH.exe"
+      - name: Portable
         shell: pwsh
         run: |
           $zip = "Kyse-$env:ARCH.zip"
-          Compress-Archive Kyse "salida/$zip"
-          $sum = (Get-FileHash "salida/$zip" -Algorithm SHA256).Hash.ToLower()
-          "$sum  $zip" | Out-File "salida/$zip.sha256" -Encoding ascii
+          Compress-Archive Kyse "dist/$zip"
+          $sum = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower()
+          "$sum  $zip" | Out-File "dist/$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.arch }}
-          path: salida/*
+          path: dist/*
           if-no-files-found: error
 
-  borrador:
-    needs: compilar
+  draft:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,6 +71,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          path: salida
+          path: dist
           merge-multiple: true
-      - run: gh release create "$TAG" salida/* --draft --verify-tag --generate-notes --title "Kyse $TAG"
+      - run: gh release create "$TAG" dist/* --draft --verify-tag --generate-notes --title "Kyse $TAG"

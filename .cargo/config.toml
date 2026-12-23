@@ -1,4 +1,4 @@
-# El runtime de C va dentro del programa: si no, Kyse pediría VCRUNTIME140.dll,
-# que un Windows recién instalado no tiene.
+# The C runtime goes inside the program: otherwise Kyse would ask for VCRUNTIME140.dll,
+# which a freshly installed Windows doesn't have.
 [target.'cfg(all(windows, target_env = "msvc"))']
 rustflags = ["-C", "target-feature=+crt-static"]

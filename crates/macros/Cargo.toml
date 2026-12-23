@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "tf!: format! con la plantilla traducida"
+description = "tf!: format! with the translated template"
 
 [lib]
 proc-macro = true

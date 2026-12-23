@@ -1,4 +1,4 @@
-Kyse incluye estas bibliotecas de Rust, cada una con su licencia.
+Kyse includes these Rust libraries, each under its own license.
 
 anyhow 1.0.105  (MIT OR Apache-2.0)  https://github.com/dtolnay/anyhow
 arboard 3.7.0  (MIT OR Apache-2.0)  https://github.com/1Password/arboard

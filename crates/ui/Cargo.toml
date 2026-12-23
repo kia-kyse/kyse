@@ -10,7 +10,7 @@ anyhow.workspace = true
 tracing.workspace = true
 kyse-core.workspace = true
 kyse-macros.workspace = true
-# La macro #[implement] de `windows` la necesita como dependencia directa.
+# The #[implement] macro in `windows` needs it as a direct dependency.
 windows-core = "0.58"
 
 [dependencies.windows]

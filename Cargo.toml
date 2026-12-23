@@ -21,8 +21,8 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 windows = "0.58"
 
 [workspace.lints.clippy]
-# Avisos de estilo que aquí no aportan: las funciones de dibujo llevan muchos
-# argumentos a propósito, y `chunks_exact` se lee mejor.
+# Style warnings that don't help here: the drawing functions take many arguments
+# on purpose, and `chunks_exact` reads better.
 too_many_arguments = "allow"
 type_complexity = "allow"
 enum_variant_names = "allow"
