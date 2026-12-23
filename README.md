@@ -34,6 +34,8 @@
 A Dynamic Island, a Dock, a launcher, window zones, clipboard history, screenshots, disk cleanup and more than sixty features
 in one app. No account, no telemetry and no subscription.
 
+**Light on your PC: less than 0.1 % CPU and about 44 MB of memory in the background.** [How it was measured](#light-on-your-pc).
+
 Kyse is **inspired by [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for Mac, but designed for Windows**. It is an independent
 project, written in Rust. *Kyse* means "knife" in Guarani.
 
@@ -49,6 +51,19 @@ disappears from Settings, the panel and the tray menu.
 You can reorder or hide the panel's tabs and buttons, pick from fourteen colour themes besides light and dark, change every shortcut and
 export your settings. The app speaks English, Spanish, Brazilian Portuguese, French, German, Italian, Russian, Simplified Chinese
 and Japanese.
+
+## Light on your PC
+
+Kyse is a native Windows program: no Electron and no browser inside. The installer is about 3 MB.
+
+| In the background | Kyse 0.1.0 |
+| --- | --- |
+| CPU | 0.05 to 0.06 % of the processor (less than 1 % of one core) |
+| Memory of its own | 44 MB |
+| Memory counting what it shares with Windows | 74 MB |
+
+Measured on Windows 11 with a Ryzen 5 5500X3D, over two separate minutes, with the island, the Dock and the taskbar button on.
+It goes up while you use it, about 115 MB at most that day, and it depends on your PC and on the features you turn on.
 
 ## Everything it does
 
