@@ -37,7 +37,7 @@ in one app. No account, no telemetry and no subscription.
 **Light on your PC: less than 0.1 % CPU and about 44 MB of memory in the background.** [How it was measured](#light-on-your-pc).
 
 Kyse is **inspired by [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for Mac, but designed for Windows**. It is an independent
-project, written in Rust. *Kyse* means "knife" in Guarani.
+project, written in Rust.
 
 ## Install only what you use
 
