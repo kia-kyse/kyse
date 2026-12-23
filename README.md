@@ -1,231 +1,233 @@
 <p align="center">
-  <img src="assets/principal.svg" width="128" alt="Logo de Kyse">
+  <img src="assets/principal.svg" width="128" alt="Kyse logo">
 </p>
 
 <h1 align="center">Kyse</h1>
 
 <p align="center">
-  La navaja suiza de tu barra de tareas.<br>
-  Instala solo lo que usas.
+  The Swiss army knife in your taskbar.<br>
+  Install only what you use.
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> ·
-  <a href="#instalar">Instalar</a> ·
-  <a href="#todo-lo-que-hace">Funciones</a> ·
-  <a href="#privada-de-fábrica">Privacidad</a> ·
-  <a href="#documentación">Documentación</a> ·
-  <a href="CONTRIBUTING.md">Colaborar</a>
+  <a href="README.es.md">Español</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#everything-it-does">Features</a> ·
+  <a href="#private-by-default">Privacy</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 <p align="center">
-  <a href="#qué-necesitas"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-15140F" alt="Windows 10 y 11, 64 bits"></a>
-  <a href="#qué-necesitas"><img src="https://img.shields.io/badge/Rust-1.88%2B-E44849" alt="Rust 1.88 o posterior"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--or--later-FDAD10" alt="Licencia GPL 3.0 o posterior"></a>
+  <a href="#what-you-need"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-15140F" alt="Windows 10 and 11, 64-bit"></a>
+  <a href="#what-you-need"><img src="https://img.shields.io/badge/Rust-1.88%2B-E44849" alt="Rust 1.88 or later"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-FDAD10" alt="License GPL 3.0 or later"></a>
 </p>
 
 <p align="center">
-  <img src="docs/img/panel-island-es.png" width="196" alt="El panel rápido en la pestaña de la isla">
-  <img src="docs/img/panel-input-es.png" width="196" alt="El panel rápido en la pestaña de ratón y teclado">
-  <img src="docs/img/panel-desktop-es.png" width="196" alt="El panel rápido en la pestaña de escritorio">
-  <img src="docs/img/panel-tools-es.png" width="196" alt="El panel rápido en la pestaña de herramientas, con el monitor del sistema">
+  <img src="docs/img/panel-island-en.png" width="196" alt="The quick panel on its island tab">
+  <img src="docs/img/panel-input-en.png" width="196" alt="The quick panel on its mouse and keyboard tab">
+  <img src="docs/img/panel-desktop-en.png" width="196" alt="The quick panel on its desktop tab">
+  <img src="docs/img/panel-tools-en.png" width="196" alt="The quick panel on its tools tab, with the system monitor">
 </p>
 
-Una Dynamic Island, un Dock, un buscador, zonas para ventanas, historial del portapapeles, capturas, limpieza del disco y
-más de sesenta funciones en una sola app. Sin cuenta, sin telemetría y sin suscripción.
+A Dynamic Island, a Dock, a launcher, window zones, clipboard history, screenshots, disk cleanup and more than sixty features
+in one app. No account, no telemetry and no subscription.
 
-Kyse está **inspirada en [Vorssaint](https://github.com/vorssaint/vorssaint-utils), para Mac, pero diseñada para Windows**. Es un proyecto
-independiente, escrito en Rust. *Kyse* significa «cuchillo» en guaraní.
+Kyse is **inspired by [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for Mac, but designed for Windows**. It is an independent
+project, written in Rust. *Kyse* means "knife" in Guarani.
 
-## Instala solo lo que usas
+## Install only what you use
 
-Elige funciones una a una o empieza con una lista preparada: *Esenciales*, *Productividad* o *Completo*. Lo que quitas deja
-de funcionar y desaparece de Ajustes, del panel y de la bandeja.
+Choose features one by one or start from a preset: *Essentials*, *Productivity* or *Everything*. What you remove stops running and
+disappears from Settings, the panel and the tray menu.
 
 <p align="center">
-  <img src="docs/img/funciones-es.png" width="720" alt="Ajustes, página Funciones: cada una con su botón para quitarla o instalarla">
+  <img src="docs/img/funciones-en.png" width="720" alt="The Features page in Settings: each one with its button to remove or install it">
 </p>
 
-Puedes ordenar o esconder las pestañas y los botones del panel, elegir entre catorce temas de colores además del claro y el oscuro, cambiar
-cada atajo y exportar tus ajustes. Está en español, inglés, portugués de Brasil, francés, alemán, italiano, ruso, chino
-simplificado y japonés.
+You can reorder or hide the panel's tabs and buttons, pick from fourteen colour themes besides light and dark, change every shortcut and
+export your settings. The app speaks English, Spanish, Brazilian Portuguese, French, German, Italian, Russian, Simplified Chinese
+and Japanese.
 
-## Todo lo que hace
+## Everything it does
 
 ### Dynamic Island
 
-- **Música.** Lo que suena, con carátula, controles, salida de audio y la letra sincronizada, si la enciendes.
-- **Avisos.** Volumen, Bloq Mayús, micrófono y cámara en uso, auriculares que se conectan, batería baja y descargas que terminan.
-- **Calendario.** Tu próxima reunión y cuánto falta, desde la dirección iCal de tu calendario.
-- **Temporizador.** Cuenta atrás o pomodoro, con la concentración de Windows mientras trabajas.
-- **Estante.** Suelta archivos en la isla y sácalos después en otra carpeta o app.
-- **Agentes de IA.** Tokens de hoy de Claude Code y Codex, lo que llevas de tus límites y cuándo se renuevan.
-- **Notificaciones de Windows.** También en la isla, con un clic para copiar los códigos de verificación.
+- **Music.** What is playing, with cover art, controls, audio output and synced lyrics if you turn them on.
+- **Alerts.** Volume, Caps Lock, microphone and camera in use, headphones connecting, low battery and finished downloads.
+- **Calendar.** Your next meeting and how long until it starts, from your calendar's iCal address.
+- **Timer.** A countdown or a pomodoro, with Windows focus on while you work.
+- **Shelf.** Drop files on the island and drag them out later into another folder or app.
+- **AI agents.** Today's tokens for Claude Code and Codex, how much of your limits is gone and when they reset.
+- **Windows notifications.** On the island too, with one click to copy verification codes.
 
 <p align="center">
-  <img src="docs/img/isla-es.png" width="720" alt="La isla abierta en cuatro de sus páginas: música, sistema, calendario y temporizador">
+  <img src="docs/img/isla-en.png" width="720" alt="The open island on four of its pages: music, system, calendar and timer">
 </p>
 
-### Buscador
+### Launcher
 
-- **Todo desde un campo.** `Win+Alt+Espacio` abre apps, archivos, herramientas y ajustes.
-- **Cuentas y medidas.** `200 * 15%`, `10 mi en km`, `hora en Tokio` y, si lo enciendes, `100 usd en euros`.
-- **Recordatorios.** Escribe `en 20 min sacar la pizza` y la isla te avisa.
+- **Everything from one field.** `Win+Alt+Space` opens apps, files, tools and settings.
+- **Sums and units.** `200 * 15%`, `10 mi in km`, `time in Tokyo` and, if you turn it on, `100 usd in euros`.
+- **Reminders.** Type `in 20 min take the pizza out` and the island tells you.
 
 <p align="center">
-  <img src="docs/img/buscador-es.png" width="560" alt="El buscador con el resultado de una conversión y varias herramientas">
+  <img src="docs/img/buscador-en.png" width="560" alt="The launcher with a conversion result and several tools">
 </p>
 
-### Ventanas, Dock y barra de tareas
+### Windows, Dock and taskbar
 
-- **Zonas.** Arrastra una ventana con Mayús y suéltala en su sitio.
-- **Ventanas en su sitio.** Cada una vuelve a donde estaba al cambiar de pantallas o salir de la suspensión.
-- **Distribuciones con nombre.** Guarda cómo están las ventanas y vuelve a ponerlas así cuando quieras.
-- **Fijar encima.** Deja una ventana siempre a la vista, o solo un recorte de ella en vivo.
-- **Alt + arrastrar.** Mueve o cambia de tamaño una ventana desde cualquier punto.
-- **Escritorios virtuales.** Ve a un escritorio por su número y llévate la ventana.
-- **Dock.** Tus apps en una barra con ampliación.
-- **Barra de tareas transparente.** Transparente, de un color o de cristal esmerilado.
+- **Zones.** Drag a window while holding Shift and drop it into place.
+- **Windows stay put.** Each one goes back to where it was when your displays change or the PC wakes up.
+- **Named layouts.** Save how your windows are arranged and bring them back whenever you want.
+- **Always on top.** Keep a window in view, or just a live crop of it.
+- **Alt + drag.** Move or resize a window from any point.
+- **Virtual desktops.** Jump to a desktop by number and take the window with you.
+- **Dock.** Your apps in a magnifying bar.
+- **Transparent taskbar.** Clear, a solid colour or frosted glass.
 
-### Teclado y ratón
+### Keyboard and mouse
 
-- **Expansión de texto.** Escribe `;fecha` y sale la fecha. Los atajos los pones tú.
-- **Acentos rápidos.** Mantén una letra y elige su variante.
-- **Tecla Copilot y botones laterales.** Ponles la acción que quieras.
-- **Chuleta de atajos.** Mantén Ctrl y verás los atajos de la app que tienes delante.
-- **Cerrar la app activa.** `Alt+Q`, manteniéndolo un momento para no cerrar nada sin querer.
-- **Ratón.** Sin aceleración, foco que sigue al puntero, filtro de clics repetidos y esquinas activas.
+- **Text expansion.** Type `;date` and get the date. You choose the triggers.
+- **Quick accents.** Hold a letter and pick its variant.
+- **Copilot key and side buttons.** Give them the action you want.
+- **Shortcut sheet.** Hold Ctrl to see the shortcuts of the app in front.
+- **Quit the active app.** `Alt+Q`, held for a moment so nothing closes by accident.
+- **Mouse.** No acceleration, focus follows the pointer, a filter for repeated clicks and hot corners.
 
-### Portapapeles y archivos
+### Clipboard and files
 
-- **Historial.** Busca entre los textos y las imágenes que copiaste, y fija lo que más uses.
-- **Pegar transformado.** Sin formato, en mayúsculas, en minúsculas o en una sola línea.
-- **Acciones con el texto.** Traduce, busca, calcula o cambia el texto seleccionado en cualquier app.
-- **Limpiar enlaces.** Quita el rastreo de los enlaces que copias.
-- **Vista previa con Espacio.** Mira imágenes, PDF, vídeos y texto sin abrirlos.
-- **Pasar al móvil y recibir.** Con un código QR, por la red de casa y sin instalar nada en el teléfono.
-- **Archivos en lote.** Cambia nombres, convierte imágenes y ordena Descargas.
-- **Quién usa este archivo.** Descubre qué programa no te deja borrarlo o expulsar el USB.
+- **History.** Search the text and images you copied, and pin what you use most.
+- **Paste transformed.** Plain, in capitals, in lower case or on a single line.
+- **Text actions.** Translate, search, calculate or change the selected text in any app.
+- **Clean links.** Remove tracking from the links you copy.
+- **Preview with Space.** Look at images, PDFs, videos and text without opening them.
+- **Send to your phone and receive.** With a QR code, over your home network, with nothing to install on the phone.
+- **Files in bulk.** Rename, convert images and tidy Downloads.
+- **Who is using this file.** Find the program that stops you deleting it or ejecting the USB drive.
 
-### Pantalla
+### Screen
 
-- **Captura rápida.** Marca una zona, guárdala y arrástrala desde la isla, o déjala flotando encima de todo.
-- **Copiar texto de la pantalla.** Reconoce el texto de cualquier zona con el OCR de Windows.
-- **Selector de color y regla.** Copia un color o mide un hueco en píxeles.
-- **Monitores externos.** Brillo, contraste y entrada, sin tocar los botones del monitor.
-- **Modo oscuro automático.** Claro de día y oscuro de noche.
-- **Mantener despierto.** Con duración o mientras un programa esté abierto.
+- **Quick capture.** Select an area, save it and drag it out of the island, or keep it floating on top of everything.
+- **Copy text from the screen.** Recognise the text in any area with Windows OCR.
+- **Colour picker and ruler.** Copy a colour or measure a gap in pixels.
+- **External monitors.** Brightness, contrast and input, without reaching for the monitor's buttons.
+- **Automatic dark mode.** Light by day and dark by night.
+- **Keep awake.** For a set time or while a program is open.
 
-### Mantenimiento
+### Maintenance
 
-- **Limpieza.** Mide temporales, cachés y Papelera, y no borra nada hasta que lo pides.
-- **Espacio en disco y duplicados.** Mira qué ocupa más y qué está repetido.
-- **Desinstalar.** Quita una app y revisa lo que dejó atrás.
-- **Actualizaciones.** Las apps con versión nueva, según winget.
-- **Rendimiento.** Apps de inicio y ajustes de Windows que se pueden deshacer.
-- **Salud del PC.** El estado de los discos y de la batería.
+- **Cleanup.** Measures temporary files, caches and the Recycle Bin, and deletes nothing until you ask.
+- **Disk space and duplicates.** See what takes the most room and what is repeated.
+- **Uninstall.** Remove an app and review what it left behind.
+- **Updates.** Apps with a newer version, according to winget.
+- **Performance.** Startup apps and Windows tweaks you can undo.
+- **PC health.** The state of your drives and battery.
 
-### Automatizar
+### Automate
 
-- **Automatizaciones.** «Cuando pase esto, haz aquello»: auriculares, batería, wifi, USB, horas, pantallas o apps.
-- **Perfiles.** Varios cambios a la vez para trabajar, jugar o dar clase. Al quitarlos, todo vuelve a como estaba.
-- **Funciones propias.** Tus guiones en PowerShell, Python o Node, en archivos que puedes compartir.
+- **Automations.** "When this happens, do that": headphones, battery, Wi-Fi, USB, time, displays or apps.
+- **Profiles.** Several changes at once for work, games or class. Remove the profile and everything goes back.
+- **Your own functions.** Your scripts in PowerShell, Python or Node, in files you can share.
 
-La [lista completa](docs/funciones.md) explica cómo se usa cada una y cuáles vienen apagadas.
+The [full list](docs/funciones.md) explains how to use each one and which are off by default. It is in Spanish, like the rest of `docs`.
 
-## Instalar
+## Install
 
 <p align="center">
-  <img src="docs/img/instalador-es.png" width="560" alt="El instalador de Kyse, con la carpeta y el icono en el escritorio">
+  <img src="docs/img/instalador-en.png" width="560" alt="The Kyse installer, with the folder and the desktop icon">
 </p>
 
-1. Descarga `Kyse-Setup-x64.exe` de la [página de versiones](../../releases) y ábrelo. Pesa unos 3 MB y no pide permisos de administrador.
-2. Pulsa *Instalar* y después *Abrir Kyse*.
-3. Elige el idioma, los colores y con qué funciones empezar.
+1. Download `Kyse-Setup-x64.exe` from the [releases page](../../releases) and open it. It is about 3 MB and doesn't ask for administrator rights.
+2. Press *Install*, then *Open Kyse*.
+3. Choose the language, the colours and which features to start with.
 
-**Windows puede decir que protegió tu PC.** Kyse no tiene firma digital, que es de pago, y SmartScreen avisa con cualquier programa nuevo
-sin firmar. Si lo descargaste de esta página, pulsa *Más información* y *Ejecutar de todas formas*.
+**Windows may say it protected your PC.** Kyse has no digital signature, which costs money, and SmartScreen warns about any new unsigned
+program. If you downloaded it from this page, press *More info* and *Run anyway*.
 
-¿Prefieres no instalar nada? Descarga `Kyse-x64.zip`, descomprímelo donde quieras y abre `kyse.exe`. Junto a cada `.zip` hay un `.sha256`
-para comprobar que llegó entero.
+Would you rather not install anything? Download `Kyse-x64.zip`, unzip it anywhere and open `kyse.exe`. Next to each `.zip` there is a
+`.sha256` to check that it arrived complete.
 
-Kyse busca versiones nuevas una vez al día y te avisa. En Ajustes › Acerca de puedes elegir que se instalen solas o que no las busque.
+Kyse looks for new versions once a day and tells you. In Settings › About you can have them installed automatically or turn the check off.
 
-Después, `Win+Alt+Espacio` abre el buscador, y el botón de la barra de tareas o el icono de la bandeja abren el panel rápido.
-*Pausar*, en el pie del panel, lo apaga todo sin cerrar la app ni tocar tus ajustes.
+After that, `Win+Alt+Space` opens the launcher, and the taskbar button or the tray icon opens the quick panel. *Pause*, at the bottom
+of the panel, turns everything off without closing the app or touching your settings.
 
-## Quitarla
+## Uninstall
 
-Si cambiaste algo de Windows en Ajustes › Rendimiento, deshazlo antes desde ahí. Después quita Kyse como cualquier otra app, en
-Configuración de Windows › Aplicaciones. Tus ajustes se conservan si no eliges borrarlos.
+If you changed anything in Settings › Performance, undo it there first. Then remove Kyse like any other app, from Windows Settings › Apps.
+Your settings are kept unless you choose to delete them.
 
-Con la versión portátil: apaga *Iniciar con Windows* en Ajustes › General, cierra Kyse y borra su carpeta, `%APPDATA%\Kyse` (ajustes, notas
-y lo fijado) y `%LOCALAPPDATA%\Kyse` (registro y datos locales).
+With the portable version: turn off starting with Windows in Settings › General, quit Kyse and delete its folder, `%APPDATA%\Kyse` (settings,
+notes, pinned clips) and `%LOCALAPPDATA%\Kyse` (log and local data).
 
-## Privada de fábrica
+## Private by default
 
-Kyse no tiene cuentas, ni telemetría, ni servidor propio. Solo usa la red en estos casos:
+Kyse has no accounts, no telemetry and no server of its own. It only uses the network in these cases:
 
-| Cuándo | Con quién habla |
+| When | Who it talks to |
 |---|---|
-| Pones la dirección de tu calendario | El servidor de ese calendario |
-| Enciendes *Buscar la letra en internet* (apagado de fábrica) | lrclib.net recibe el título, el artista, el álbum y la duración |
-| Enciendes las monedas del buscador (apagadas de fábrica) | open.er-api.com, para el cambio del día |
-| Pasas archivos al móvil o los recibes | Tu móvil, por la red de casa, con una clave al azar |
-| Buscas o instalas actualizaciones de otras apps | winget, el gestor de paquetes de Windows |
-| Una vez al día, si hay una versión nueva de Kyse (se puede apagar) | api.github.com, sin enviar nada tuyo. La descarga, si la aceptas, viene de github.com |
+| You add your calendar's address | That calendar's server |
+| You turn on looking up lyrics online (off by default) | lrclib.net gets the title, artist, album and length |
+| You turn on currencies in the launcher (off by default) | open.er-api.com, for the day's rates |
+| You send files to your phone or receive them | Your phone, over your home network, with a random key |
+| You look for or install updates for other apps | winget, the Windows package manager |
+| Once a day, to see if there is a new version of Kyse (you can turn it off) | api.github.com, without sending anything of yours. The download, if you accept it, comes from github.com |
 
-El historial del portapapeles vive en memoria. Solo se guarda en disco lo que fijas.
+Clipboard history lives in memory. Only what you pin is written to disk.
 
-Para los atajos, la expansión de texto o las zonas hacen falta ganchos globales de teclado y ratón. Se instalan
-solo si alguna función encendida los necesita, y lo que escribes no se guarda ni se envía. La barra de tareas
-transparente carga `kyse_taskbar.dll` en el Explorador mientras está encendida.
+Shortcuts, text expansion and zones need global keyboard and mouse hooks. They are installed only while a feature
+that needs them is on, and what you type is neither stored nor sent. The transparent taskbar loads `kyse_taskbar.dll` into
+Explorer while it is on.
 
-## Qué necesitas
+## What you need
 
-Windows 11 de 64 bits. Kyse también está adaptada a Windows 10 de 64 bits, pero todavía no se ha probado en un equipo con Windows 10: si lo
-usas, [cuenta cómo te va](../../issues). Allí no están el fondo de la barra de tareas ni la concentración, que dependen de Windows 11.
+64-bit Windows 11. Kyse is also adapted to 64-bit Windows 10, but it hasn't been tested on a real Windows 10 PC yet: if you use it,
+[tell us how it goes](../../issues). The taskbar background and focus sessions aren't available there, because they depend on Windows 11.
 
-Para PC con procesador ARM (Snapdragon X y similares) hay descargas propias, las que acaban en `arm64`. Se compilan y pasan las pruebas
-automáticas, pero nadie las ha usado todavía en un PC con ARM.
+PCs with an ARM processor (Snapdragon X and similar) have their own downloads, the ones ending in `arm64`. They are built and pass the
+automated tests, but nobody has used them on an ARM PC yet.
 
-### Compilarla
+### Build it yourself
 
-Con [Rust](https://rustup.rs) 1.88 o posterior (toolchain MSVC) y las Visual Studio Build Tools con el paquete de C++:
+With [Rust](https://rustup.rs) 1.88 or later (MSVC toolchain) and the Visual Studio Build Tools with the C++ workload:
 
 ```powershell
 cargo build --release --workspace --locked
 ```
 
-Copia `target\release\kyse.exe` y `target\release\kyse_taskbar.dll`, juntos, a la carpeta que quieras. La DLL solo hace
-falta para cambiar el fondo de la barra de tareas.
+Copy `target\release\kyse.exe` and `target\release\kyse_taskbar.dll` together into any folder. The DLL is only needed to change
+the taskbar background.
 
-## Si algo falla
+## When something misbehaves
 
-- El registro está en `%LOCALAPPDATA%\Kyse\kyse.log`, y el de la vez anterior en `kyse.old.log`. Míralo antes de adjuntarlo:
-  puede llevar nombres de programas y rutas de tu PC.
-- Si `config.toml` no se puede leer, Kyse lo aparta como `config.broken.toml` y empieza con los ajustes de fábrica.
-- El brillo solo funciona con monitores externos que admitan DDC/CI. La pantalla de un portátil no responde.
-- Los atajos no actúan sobre ventanas abiertas como administrador, porque Windows no lo permite.
+- The log is in `%LOCALAPPDATA%\Kyse\kyse.log`, and the previous one in `kyse.old.log`. Read it before you attach it: it can
+  contain program names and paths from your PC.
+- If `config.toml` can't be read, Kyse sets it aside as `config.broken.toml` and starts with the default settings.
+- Brightness only works with external monitors that support DDC/CI. Laptop screens don't respond.
+- Shortcuts don't act on windows running as administrator, because Windows doesn't allow it.
 
-## Documentación
+## Documentation
 
-- [Funciones](docs/funciones.md), cómo se usa cada una
-- [Configuración](docs/configuracion.md), el archivo `config.toml`
-- [Funciones propias](docs/funciones-propias.md), cómo crear y compartir las tuyas
-- [Cómo está hecha](docs/arquitectura.md), las partes del código
-- [Colaborar](CONTRIBUTING.md), pruebas, estilo y traducciones
-- [Licencias de terceros](docs/licencias-de-terceros.txt), las bibliotecas que usa
+These pages are in Spanish.
 
-## Agradecimientos
+- [Features](docs/funciones.md), how to use each one
+- [Configuration](docs/configuracion.md), the `config.toml` file
+- [Your own functions](docs/funciones-propias.md), how to create and share them
+- [How it is built](docs/arquitectura.md), the parts of the code
+- [Contributing](CONTRIBUTING.md), tests, style and translations
+- [Third-party licences](docs/licencias-de-terceros.txt), the libraries it uses
 
-A [Vorssaint](https://github.com/vorssaint/vorssaint-utils), la app para Mac que inspiró a Kyse.
+## Acknowledgements
 
-## Licencia
+To [Vorssaint](https://github.com/vorssaint/vorssaint-utils), the Mac app that inspired Kyse.
 
-[GPL 3.0 o posterior](LICENSE), copyright 2026 Kia. Puedes usarla, estudiarla, cambiarla y compartirla. Si repartes una versión
-cambiada, tiene que llevar la misma licencia y su código. Se ofrece sin ninguna garantía.
+## License
+
+[GPL 3.0 or later](LICENSE), copyright 2026 Kia. You can use, study, change and share it. If you distribute a modified version,
+it has to carry the same licence and its source code. It comes with no warranty.
 
 <p align="center">
-  <sub>Hecha por Kia</sub>
+  <sub>Made by Kia</sub>
 </p>
