@@ -1,10 +1,10 @@
-//! Lo justo de JSON para leer un dato suelto o cambiar un campo de un archivo
-//! ajeno sin tocar el resto: ni el orden, ni los espacios, ni lo que no se
-//! entiende.
+//! Just enough JSON to read a single value or change one field in someone
+//! else's file without touching the rest: not the order, the spaces or anything
+//! it doesn't understand.
 
 use std::ops::Range;
 
-/// Un campo de un objeto: dónde está su nombre y dónde su valor.
+/// A field of an object: where its name is and where its value is.
 struct Member {
     name: Range<usize>,
     value: Range<usize>,
@@ -42,7 +42,7 @@ impl Scan<'_> {
         }
     }
 
-    /// Salta un valor entero.
+    /// Skips a whole value.
     fn value(&mut self) -> Option<Range<usize>> {
         self.space();
         let start = self.at;
@@ -96,7 +96,8 @@ impl Scan<'_> {
     }
 }
 
-/// Los campos de un objeto que ocupa todo el texto; `None` si no es JSON.
+/// The fields of an object that takes up the whole text; `None` if it isn't
+/// JSON.
 fn object(text: &str) -> Option<Vec<Member>> {
     let mut scan = Scan { text: text.as_bytes(), at: 0 };
     let members = scan.members()?;
@@ -104,19 +105,19 @@ fn object(text: &str) -> Option<Vec<Member>> {
     (scan.at == text.len()).then_some(members)
 }
 
-/// El valor de un campo, tal como está escrito.
+/// The value of a field, as it is written.
 pub fn get<'a>(text: &'a str, key: &str) -> Option<&'a str> {
     let text = text.trim_start_matches('\u{feff}');
     let member = object(text)?.into_iter().find(|m| string(&text[m.name.clone()]).as_deref() == Some(key))?;
     Some(&text[member.value])
 }
 
-/// Un campo dentro de otros: `["rate_limits", "five_hour"]`.
+/// A field inside others: `["rate_limits", "five_hour"]`.
 pub fn path<'a>(text: &'a str, keys: &[&str]) -> Option<&'a str> {
     keys.iter().try_fold(text, |t, key| get(t, key))
 }
 
-/// Un texto JSON (con sus comillas) sin escapar.
+/// A JSON text (with its quotes), unescaped.
 pub fn string(raw: &str) -> Option<String> {
     let inside = raw.strip_prefix('"')?.strip_suffix('"')?;
     let mut out = String::new();
@@ -151,7 +152,7 @@ pub fn string(raw: &str) -> Option<String> {
     Some(out)
 }
 
-/// Un texto como cadena JSON, con comillas.
+/// A text as a JSON string, with quotes.
 pub fn quote(text: &str) -> String {
     let mut out = String::from('"');
     for c in text.chars() {
@@ -169,8 +170,8 @@ pub fn quote(text: &str) -> String {
     out
 }
 
-/// El mismo texto con ese campo cambiado, añadido al final o (`None`) quitado.
-/// `None` si no es un objeto JSON válido: entonces mejor no tocarlo.
+/// The same text with that field changed, added at the end or (`None`) removed.
+/// `None` if it isn't a valid JSON object: then it is better not to touch it.
 pub fn set(text: &str, key: &str, value: Option<&str>) -> Option<String> {
     let bom = if text.starts_with('\u{feff}') { "\u{feff}" } else { "" };
     let text = &text[bom.len()..];
@@ -190,7 +191,7 @@ pub fn set(text: &str, key: &str, value: Option<&str>) -> Option<String> {
                 }
             }
         }
-        // Se va con la coma que lo separa de su vecino.
+        // It goes together with the comma that separates it from its neighbor.
         (Some(i), None) => {
             let range = match (i.checked_sub(1).map(|p| &members[p]), members.get(i + 1)) {
                 (Some(before), _) => before.value.end..members[i].value.end,
@@ -208,7 +209,7 @@ fn replace(text: &str, range: Range<usize>, with: &str) -> String {
     format!("{}{with}{}", &text[..range.start], &text[range.end..])
 }
 
-/// El salto de línea y la sangría que hay justo antes de `at`.
+/// The line break and indentation right before `at`.
 fn indent(text: &str, at: usize) -> &str {
     let start = text[..at].trim_end().len();
     if start == at { " " } else { &text[start..at] }
@@ -238,7 +239,7 @@ mod tests {
         assert_eq!(set(&with, "statusLine", None).unwrap(), SETTINGS);
         let other = set(&with, "statusLine", Some("1")).unwrap();
         assert_eq!(get(&other, "statusLine"), Some("1"));
-        // El primero, el único y el vacío.
+        // The first one, the only one and the empty one.
         assert_eq!(get(&set(SETTINGS, "model", None).unwrap(), "model"), None);
         assert_eq!(set("{\"a\": 1}", "a", None).unwrap(), "{}");
         assert_eq!(set("{}", "a", Some("1")).unwrap(), "{\n  \"a\": 1\n}");

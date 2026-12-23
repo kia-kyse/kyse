@@ -1,7 +1,7 @@
-//! Controles dibujados que comparten el panel rápido y la ventana de Ajustes:
-//! interruptor, botón desplegable y su menú, anillo de foco, sombra y la
-//! pantalla en miniatura del selector de posición. Solo dibujan; la lógica de
-//! clic y foco la lleva cada ventana.
+//! Drawn controls shared by the quick panel and the Settings window: switch,
+//! drop-down button and its menu, focus ring, shadow and the miniature screen
+//! of the position picker. They only draw; the click and focus logic belongs to
+//! each window.
 
 use kyse_core::IslandPosition;
 
@@ -9,27 +9,28 @@ use crate::gfx::{inflate, lines, mix, rect, width, Align, Color, Font, Painter, 
 use crate::glyph;
 use crate::theme::{size, Palette};
 
-/// Anillo de foco de teclado alrededor de `r`.
+/// Keyboard focus ring around `r`.
 pub fn focus_ring(p: &Painter, pal: &Palette, r: Rect) {
     let ring = inflate(r, size::FOCUS_WIDTH);
     p.stroke_round_rect(inflate(ring, -size::FOCUS_WIDTH / 2.0), size::RADIUS_CONTROL + 1.0, pal.focus, 1.0, size::FOCUS_WIDTH);
 }
 
-/// Ancho de un botón con icono: el de diseño, o más si la palabra lo pide.
+/// Width of a button with an icon: the designed one, or more if the word needs
+/// it.
 pub fn button_width(label: &str, at_least: f32) -> f32 {
     (width(Font::Body, label) + 22.0 + 20.0).ceil().max(at_least)
 }
 
-/// Lo que crece una fila cuando su descripción ocupa dos líneas.
+/// How much a row grows when its description takes two lines.
 pub const SECOND_LINE: f32 = 14.0;
 
-/// Si la descripción necesita la segunda línea en ese ancho.
+/// Whether the description needs the second line at that width.
 pub fn sub_wraps(sub: &str, width: f32) -> bool {
     lines(Font::Caption, sub, width) > 1
 }
 
-/// Título y descripción de una fila, centrados en `cy`. La descripción pasa a
-/// una segunda línea antes que cortarse.
+/// Title and description of a row, centered at `cy`. The description goes to a
+/// second line before being cut.
 pub fn row_text(p: &Painter, label: &str, sub: &str, (left, right): (f32, f32), cy: f32, fg: Color, fg_sub: Color) {
     if sub_wraps(sub, right - left) {
         p.text(label, Font::Label, rect(left, cy - 29.0, right, cy - 8.0), Align::Left, fg, 1.0);
@@ -40,7 +41,7 @@ pub fn row_text(p: &Painter, label: &str, sub: &str, (left, right): (f32, f32), 
     }
 }
 
-/// Botón desplegable de Fluent: valor y chevron dentro de un control.
+/// Fluent drop-down button: value and chevron inside a control.
 pub fn dropdown(p: &Painter, pal: &Palette, field: Rect, value: &str, enabled: bool, open: bool) {
     let fg_value = if enabled { pal.text_secondary } else { pal.text_disabled };
     p.fill_round_rect(field, size::RADIUS_CONTROL, pal.control, 1.0);
@@ -51,7 +52,7 @@ pub fn dropdown(p: &Painter, pal: &Palette, field: Rect, value: &str, enabled: b
     p.text(&chevron.to_string(), Font::IconSmall, rect(field.right - 28.0, field.top, field.right - 8.0, field.bottom), Align::Center, fg_value, 1.0);
 }
 
-/// Botón secundario de Fluent: icono y texto dentro de un control.
+/// Fluent secondary button: icon and text inside a control.
 pub fn button(p: &Painter, pal: &Palette, r: Rect, icon: char, label: &str, hovered: bool) {
     p.fill_round_rect(r, size::RADIUS_CONTROL, if hovered { pal.control_strong } else { pal.control }, 1.0);
     p.stroke_round_rect(inflate(r, -0.5), size::RADIUS_CONTROL - 0.5, pal.stroke, 1.0, 1.0);
@@ -61,8 +62,8 @@ pub fn button(p: &Painter, pal: &Palette, r: Rect, icon: char, label: &str, hove
     p.text(label, Font::Body, rect(start + 22.0, r.top, r.right, r.bottom), Align::Left, pal.text, 1.0);
 }
 
-/// Menú desplegable abierto: caja con sombra y una fila por opción, con la
-/// marca de Fluent (barrita de énfasis y check) en la elegida.
+/// Open drop-down menu: a box with a shadow and one row per option, with the
+/// Fluent mark (small accent bar and check) on the chosen one.
 #[allow(clippy::too_many_arguments)]
 pub fn menu(
     p: &Painter,
@@ -74,7 +75,7 @@ pub fn menu(
     highlight: Option<usize>,
     keyboard: bool,
     alpha: f32,
-    // Fondo y color de la muestra que lleva cada opción, si lleva.
+    // Background and color of the sample each option has, if it has one.
     sample: impl Fn(usize) -> Option<(Color, Color)>,
 ) {
     let radius = size::RADIUS_PANEL - 4.0;
@@ -106,7 +107,7 @@ pub fn menu(
     }
 }
 
-/// Sombra difusa y desplazada hacia abajo, como los menús de Windows 11.
+/// Diffuse shadow shifted downward, like Windows 11 menus.
 pub fn shadow(p: &Painter, pal: &Palette, r: Rect, radius: f32, strength: f32) {
     for i in 1..=10 {
         let t = i as f32 / 10.0;
@@ -116,7 +117,7 @@ pub fn shadow(p: &Painter, pal: &Palette, r: Rect, radius: f32, strength: f32) {
     }
 }
 
-/// Interruptor de Fluent: contorno apagado, relleno de énfasis encendido.
+/// Fluent switch: outline when off, accent fill when on.
 pub fn toggle_switch(p: &Painter, pal: &Palette, t: Rect, k: f32, enabled: bool) {
     let r = (t.bottom - t.top) / 2.0;
     let cy = t.top + r;
@@ -132,8 +133,8 @@ pub fn toggle_switch(p: &Painter, pal: &Palette, t: Rect, k: f32, enabled: bool)
     p.fill_circle(t.left + r + k * travel, cy, 5.0 + k, knob, 1.0);
 }
 
-/// Slider de Windows 11: barra con la parte hecha en énfasis y un pomo
-/// blanco con el centro de color, que crece al señalarlo o arrastrarlo.
+/// Windows 11 slider: a bar with the done part in the accent color and a white
+/// knob with a colored center, which grows when pointed at or dragged.
 pub fn slider(p: &Painter, pal: &Palette, track: Rect, t: f32, enabled: bool, active: bool) {
     let t = t.clamp(0.0, 1.0);
     let r = (track.bottom - track.top) / 2.0;
@@ -149,14 +150,14 @@ pub fn slider(p: &Painter, pal: &Palette, track: Rect, t: f32, enabled: bool, ac
     p.fill_circle(x, cy, if active && enabled { 6.0 } else { 5.0 }, fill, 1.0);
 }
 
-/// Pantalla en miniatura con la isla donde quedaría.
+/// Miniature screen with the island where it would go.
 pub fn position_preview(p: &Painter, pal: &Palette, s: Rect, pos: IslandPosition, selected: bool, hovered: bool, enabled: bool) {
     let r = size::RADIUS_CONTROL;
     p.fill_round_rect(s, r, pal.control, 1.0);
     if hovered {
         p.fill_round_rect(s, r, pal.hover, 1.0);
     }
-    // Barra de tareas.
+    // Taskbar.
     let bar = rect(s.left, s.bottom - 9.0, s.right, s.bottom);
     p.push_clip(bar);
     p.fill_round_rect(s, r, pal.control_strong, 1.0);

@@ -1,5 +1,5 @@
-//! Lo seleccionado en el Explorador de archivos (o en el escritorio) que está
-//! delante. Lo usan la vista previa y "quién usa este archivo".
+//! What is selected in the File Explorer window (or on the desktop) in front.
+//! Used by the preview and by "who's using this file".
 
 use std::path::PathBuf;
 
@@ -19,7 +19,8 @@ fn class(hwnd: HWND) -> String {
 }
 
 
-/// Rutas de lo seleccionado en el Explorador de delante (vacío si no hay).
+/// Paths of what is selected in the File Explorer window in front (empty if
+/// there is none).
 pub fn selection() -> Vec<PathBuf> {
     match unsafe { selection_inner() } {
         Ok(paths) => paths,
@@ -62,8 +63,8 @@ unsafe fn desktop_browser(windows: &IShellWindows) -> windows::core::Result<IShe
     provider.QueryService(&SID_STopLevelBrowser)
 }
 
-/// La pestaña activa de la ventana del Explorador `fg` (Windows 11 tiene
-/// pestañas: varias comparten la misma ventana).
+/// The active tab of the File Explorer window `fg` (Windows 11 has tabs:
+/// several share the same window).
 unsafe fn explorer_browser(windows: &IShellWindows, fg: HWND) -> windows::core::Result<IShellBrowser> {
     let active_tab = FindWindowExW(fg, None, windows::core::w!("ShellTabWindowClass"), None).unwrap_or_default();
     let mut fallback = None;

@@ -1,6 +1,6 @@
-//! Conversiones del buscador: «15 km en millas», «200 usd en ars» y
-//! «15 h en Madrid». Aquí se entiende lo escrito, en cualquiera de los
-//! idiomas de Kyse; el cambio de monedas y los husos los pone la app.
+//! The launcher's conversions: "15 km in miles", "200 usd in ars" and "15 h in
+//! Madrid". What was typed is understood here, in any of Kyse's languages; the
+//! currency exchange and the time zones are provided by the app.
 
 use crate::i18n::language;
 
@@ -18,9 +18,9 @@ enum Kind {
 struct Unit {
     kind: Kind,
     symbol: &'static str,
-    /// Cuánto vale en la unidad base (las temperaturas van aparte).
+    /// What it is worth in the base unit (temperatures are handled apart).
     factor: f64,
-    /// Otras formas de escribirla, sin tildes y en minúsculas.
+    /// Other ways of writing it, without accents and in lower case.
     names: &'static [&'static str],
 }
 
@@ -62,7 +62,7 @@ const UNITS: &[Unit] = &[
     unit(Speed, "mph", 0.447_04, &["mi/h", "millas por hora", "miles per hour"]),
     unit(Speed, "m/s", 1.0, &["м/с"]),
     unit(Speed, "kn", 0.514_444_444_444, &["nudo", "nudos", "knot", "knots", "noeud", "noeuds", "knoten", "nodo", "nodi"]),
-    // Los de siempre: 1 GB son mil MB; los que cuenta Windows son GiB.
+    // The usual ones: 1 GB is a thousand MB; the ones Windows counts are GiB.
     unit(Data, "B", 1.0, &["byte", "bytes"]),
     unit(Data, "KB", 1e3, &["kilobyte", "kilobytes"]),
     unit(Data, "MB", 1e6, &["mega", "megas", "megabyte", "megabytes"]),
@@ -77,7 +77,7 @@ const UNITS: &[Unit] = &[
     unit(Temperature, "K", 0.0, &["kelvin"]),
 ];
 
-/// Lo que va entre lo que se tiene y lo que se quiere.
+/// What goes between what you have and what you want.
 const LINKS: &[&str] = &["en", "a", "in", "to", "em", "para", "nach", "zu", "в", "到", "→", "=", "->", "を", "は"];
 
 fn find(name: &str) -> Option<&'static Unit> {
@@ -101,8 +101,8 @@ fn from_celsius(unit: &Unit, c: f64) -> f64 {
     }
 }
 
-/// El número del principio y lo que sigue. Con una sola coma o un solo punto
-/// es el decimal; con varios, los de antes separan los miles.
+/// The number at the start and what follows. A single comma or a single period
+/// is the decimal one; with several, the earlier ones separate thousands.
 fn leading_number(text: &str) -> Option<(f64, &str)> {
     let text = text.trim_start();
     let negative = text.starts_with('-');
@@ -111,7 +111,8 @@ fn leading_number(text: &str) -> Option<(f64, &str)> {
     let raw = body[..end].trim_end_matches(['.', ',']);
     let last = raw.rfind(['.', ',']);
     let same = last.map_or(0, |i| raw.matches(&raw[i..=i]).count());
-    // «1.500» son mil quinientos donde el decimal es la coma (y al revés).
+    // "1.500" is one thousand five hundred where the decimal mark is the comma (and
+    // the other way round).
     let thousands = last.is_some_and(|i| {
         let sep = raw.as_bytes()[i] as char;
         let decimal = if language().decimal_comma() { ',' } else { '.' };
@@ -129,7 +130,7 @@ fn leading_number(text: &str) -> Option<(f64, &str)> {
     Some((if negative { -v } else { v }, body[end..].trim_start()))
 }
 
-/// Un número corto, con la coma y los miles del idioma.
+/// A short number, with the language's decimal mark and thousands.
 pub fn pretty(v: f64) -> String {
     let abs = v.abs();
     let digits = if abs == 0.0 || abs >= 1000.0 {
@@ -151,7 +152,7 @@ pub fn pretty(v: f64) -> String {
     }
 }
 
-/// «A en B»: las dos mitades alrededor de la palabra que las une.
+/// "A in B": the two halves around the word that joins them.
 fn halves(text: &str) -> Vec<(String, String)> {
     let words: Vec<&str> = text.split_whitespace().collect();
     (1..words.len().saturating_sub(1))
@@ -160,7 +161,7 @@ fn halves(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// «15 km en millas» → («15 km», «9,32 mi»).
+/// "15 km in miles" → ("15 km", "9.32 mi").
 pub fn units(text: &str) -> Option<(String, String)> {
     let text = crate::fold(text);
     halves(&text).into_iter().find_map(|(from, to)| {
@@ -174,7 +175,7 @@ pub fn units(text: &str) -> Option<(String, String)> {
     })
 }
 
-/// Una cantidad de dinero que pasar a otra moneda (códigos ISO).
+/// An amount of money to convert to another currency (ISO codes).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Money {
     pub amount: f64,
@@ -197,10 +198,10 @@ const CURRENCIES: &[(&str, &[&str])] = &[
     ("COP", &["pesos colombianos"]),
     ("ARS", &["pesos argentinos"]),
 ];
-/// Los países que llaman peso a su moneda.
+/// The countries that call their currency peso.
 const PESOS: &[&str] = &["ARS", "UYU", "CLP", "MXN", "COP", "DOP", "PHP", "CUP"];
 
-/// `home`: la moneda del país configurado en Windows («pesos» es la suya).
+/// `home`: the currency of the country set in Windows ("pesos" is its own).
 fn currency(name: &str, home: &str) -> Option<String> {
     let name = name.trim();
     if matches!(name, "peso" | "pesos") {
@@ -212,14 +213,14 @@ fn currency(name: &str, home: &str) -> Option<String> {
     (name.len() == 3 && name.chars().all(|c| c.is_ascii_lowercase())).then(|| name.to_uppercase())
 }
 
-/// «200 usd en ars», «50 euros en pesos». Los códigos pueden no existir: lo
-/// dice la tabla de cambios.
+/// "200 usd in ars", "50 euros in pesos". The codes may not exist: the exchange
+/// table says so.
 pub fn money(text: &str, home: &str) -> Option<Money> {
     let text = crate::fold(text);
     halves(&text).into_iter().find_map(|(from, to)| {
         let (amount, name) = match leading_number(&from) {
             Some(found) => found,
-            // «$200», «€ 50».
+            // "$200", "€ 50".
             None => {
                 let at = from.find(|c: char| c.is_ascii_digit())?;
                 let (amount, rest) = leading_number(&from[at..])?;
@@ -231,18 +232,18 @@ pub fn money(text: &str, home: &str) -> Option<Money> {
     })
 }
 
-/// Qué hora es (o será) en otro sitio.
+/// What time it is (or will be) somewhere else.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Clock {
-    /// El nombre, como se enseña.
+    /// The name, as shown.
     pub place: &'static str,
-    /// La zona, con el nombre que le da Windows.
+    /// The zone, with the name Windows gives it.
     pub zone: &'static str,
-    /// Una hora de allí (minutos desde medianoche); sin ella, la de ahora.
+    /// A time there (minutes since midnight); without it, the current one.
     pub minutes: Option<u32>,
 }
 
-/// Ciudad y país, cómo se escriben, y su zona en Windows.
+/// City and country, how they are written, and their zone in Windows.
 pub const PLACES: &[(&str, &[&str], &str)] = &[
     (n!("Buenos Aires"), &["argentina", "布宜诺斯艾利斯"], "Argentina Standard Time"),
     (n!("Montevideo"), &["uruguay"], "Montevideo Standard Time"),
@@ -287,8 +288,8 @@ pub const PLACES: &[(&str, &[&str], &str)] = &[
     ("UTC", &["gmt"], "UTC"),
 ];
 
-/// «15:30», «15 h», «3 pm» al principio, y lo que sigue. Un número solo no
-/// es una hora.
+/// "15:30", "15 h", "3 pm" at the start, and what follows. A number alone isn't
+/// a time.
 pub fn clock(text: &str) -> Option<(u32, &str)> {
     let end = text.find(|c: char| !c.is_ascii_digit()).unwrap_or(text.len());
     let hour: u32 = text[..end].parse().ok()?;
@@ -323,14 +324,14 @@ pub fn clock(text: &str) -> Option<(u32, &str)> {
     (sure && hour < 24 && minute < 60).then_some((hour * 60 + minute, rest))
 }
 
-/// «hora en Tokio», «time in Madrid», «15 h en Londres», «18:30 madrid».
+/// "hora en Tokio", "time in Madrid", "15 h en Londres", "18:30 madrid".
 pub fn place(text: &str) -> Option<Clock> {
     let text = crate::fold(text);
     let (minutes, rest) = match clock(&text) {
         Some((minutes, rest)) => (Some(minutes), rest),
         None => {
             let asked = ["que hora es", "hora", "what time is it", "time", "heure", "uhrzeit", "ora", "che ora e", "время", "时间", "時間"];
-            // En chino y japonés va detrás: «东京时间».
+            // In Chinese and Japanese it goes after: "东京时间".
             let behind = ["时间", "の時間", "の時刻", "時間"];
             (None, asked.into_iter().find_map(|a| text.strip_prefix(a)).or_else(|| behind.into_iter().find_map(|a| text.strip_suffix(a)))?)
         }
@@ -360,7 +361,7 @@ mod tests {
         assert_eq!(of("2,5 kg em libras").as_deref(), Some("5,512 lb"));
         assert_eq!(of("1.500 m en km").as_deref(), Some("1,5 km"), "en español el punto separa miles");
         assert_eq!(of("10 дюймов в см").as_deref(), Some("25,4 cm"));
-        // Pulgadas: «in» es la unidad y también la palabra de en medio.
+        // Inches: "in" is the unit and also the word in the middle.
         assert_eq!(of("10 in in cm").as_deref(), Some("25,4 cm"));
         assert_eq!(of("15 km en kg"), None);
         assert_eq!(of("15 km en km"), None);

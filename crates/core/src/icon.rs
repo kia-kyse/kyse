@@ -1,25 +1,25 @@
-//! El logo de Kyse. Los dibujos son los SVG de `assets/`, incrustados en el
-//! programa: aquí se leen y se pintan al tamaño que haga falta (bandeja,
-//! ventanas, icono del .exe). Solo entiende lo que esos archivos usan:
-//! `rect` con esquinas, `path` con M, L, H, V, C y Z en absoluto, relleno
-//! liso y trazo por dentro de la forma. Un hueco (el remache del mango) va en
-//! el mismo `path`, y los dos contornos tienen que acabar en su primer punto.
+//! The Kyse logo. The drawings are the SVGs in `assets/`, embedded in the
+//! program: here they are read and painted at whatever size is needed (tray,
+//! windows, .exe icon). It only understands what those files use: `rect` with
+//! corners, `path` with absolute M, L, H, V, C and Z, solid fill and a stroke
+//! inside the shape. A hole (the rivet in the handle) goes in the same `path`,
+//! and both outlines have to end at their first point.
 //!
-//! El dibujo es una navaja abierta que forma la K: kyse es «cuchillo» en
-//! guaraní. En pausa, la navaja está cerrada.
+//! The drawing is an open pocket knife that forms the K: kyse means "knife" in
+//! Guarani. When paused, the knife is closed.
 
-/// Cada versión del logo y dónde va.
+/// Each version of the logo and where it goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Logo {
-    /// A color sobre crema: el .exe y las ventanas en modo claro.
+    /// In color on cream: the .exe and the windows in light mode.
     Main,
-    /// A color sobre negro: las ventanas en modo oscuro.
+    /// In color on black: the windows in dark mode.
     Dark,
-    /// Negro sin fondo: bandeja con la barra de tareas clara.
+    /// Black without background: tray with a light taskbar.
     Black,
-    /// Blanco sin fondo: bandeja con la barra oscura y botón de la barra.
+    /// White without background: tray with a dark taskbar, and the taskbar button.
     White,
-    /// La navaja cerrada: Kyse en pausa.
+    /// The closed knife: Kyse paused.
     Paused,
 }
 
@@ -36,19 +36,19 @@ impl Logo {
         }
     }
 
-    /// Píxeles RGBA (alfa sin premultiplicar) de `n`×`n`. `tint` cambia el
-    /// color de todo (para la pausa sobre una barra clara).
+    /// RGBA pixels (alpha not premultiplied) of `n`×`n`. `tint` changes the color
+    /// of everything (for the pause on a light taskbar).
     pub fn rgba(self, n: u32, tint: Option<[u8; 3]>) -> Vec<u8> {
         render(self.svg(), n, tint)
     }
 
-    /// Las piezas del dibujo, de atrás adelante, sobre un lienzo de 128: cada
-    /// una con su contorno y su color (el instalador abre la navaja).
+    /// The pieces of the drawing, back to front, on a canvas of 128: each with its
+    /// outline and its color (the installer opens the knife).
     pub fn pieces(self) -> Vec<(Vec<(f32, f32)>, [u8; 3])> {
         parse(self.svg()).2.into_iter().filter(|s| s.inner.is_none()).map(|s| (s.points, s.color)).collect()
     }
 
-    /// BGRA premultiplicado, como lo quieren Direct2D y GDI.
+    /// Premultiplied BGRA, the way Direct2D and GDI want it.
     pub fn bgra_premultiplied(self, n: u32, tint: Option<[u8; 3]>) -> Vec<u8> {
         let mut px = self.rgba(n, tint);
         for c in px.as_chunks_mut::<4>().0 {
@@ -60,13 +60,13 @@ impl Logo {
     }
 }
 
-/// Muestras por lado de cada píxel (4×4).
+/// Samples per side of each pixel (4×4).
 const SAMPLES: usize = 4;
 
 struct Shape {
     points: Vec<(f32, f32)>,
     color: [u8; 3],
-    /// Trazo por dentro de este grosor; `None` es relleno.
+    /// Inner stroke of this width; `None` is a fill.
     inner: Option<f32>,
 }
 
@@ -75,7 +75,7 @@ impl Shape {
         inside(&self.points, p) && self.inner.is_none_or(|w| edge_distance(&self.points, p) <= w)
     }
 
-    /// Izquierda, arriba, derecha y abajo.
+    /// Left, top, right and bottom.
     fn bounds(&self) -> (f32, f32, f32, f32) {
         self.points.iter().fold((f32::MAX, f32::MAX, f32::MIN, f32::MIN), |b, p| (b.0.min(p.0), b.1.min(p.1), b.2.max(p.0), b.3.max(p.1)))
     }
@@ -83,7 +83,7 @@ impl Shape {
 
 fn render(svg: &str, n: u32, tint: Option<[u8; 3]>) -> Vec<u8> {
     let (w, h, shapes) = parse(svg);
-    // Cabe entero y centrado.
+    // It fits whole and centered.
     let scale = n as f32 / w.max(h);
     let (dx, dy) = ((n as f32 - w * scale) / 2.0, (n as f32 - h * scale) / 2.0);
     let shapes: Vec<Shape> = shapes
@@ -91,7 +91,7 @@ fn render(svg: &str, n: u32, tint: Option<[u8; 3]>) -> Vec<u8> {
         .map(|s| Shape {
             points: s.points.iter().map(|&(x, y)| (x * scale + dx, y * scale + dy)).collect(),
             color: tint.unwrap_or(s.color),
-            // En pequeño, el contorno no baja de un píxel.
+            // At small sizes, the outline doesn't go below one pixel.
             inner: s.inner.map(|w| (w * scale).max(1.0)),
         })
         .collect();
@@ -109,7 +109,7 @@ fn render(svg: &str, n: u32, tint: Option<[u8; 3]>) -> Vec<u8> {
             for sy in 0..SAMPLES {
                 for sx in 0..SAMPLES {
                     let p = (x as f32 + (sx as f32 + 0.5) / SAMPLES as f32, y as f32 + (sy as f32 + 0.5) / SAMPLES as f32);
-                    // La última forma que lo cubre es la de encima.
+                    // The last shape that covers it is the one on top.
                     let hit = shapes.iter().rev().find(|(s, b)| p.0 >= b.0 && p.0 <= b.2 && p.1 >= b.1 && p.1 <= b.3 && s.covers(p));
                     if let Some((s, _)) = hit {
                         for (total, c) in sum.iter_mut().zip(s.color) {
@@ -189,7 +189,7 @@ fn parse(svg: &str) -> (f32, f32, Vec<Shape>) {
         } else if tag.starts_with("path") && !in_mask {
             let Some(points) = attr(tag, "d").map(flatten).filter(|p| p.len() > 2) else { continue };
             if let Some(c) = attr(tag, "stroke").and_then(color) {
-                // La máscara deja solo la mitad de dentro del trazo.
+                // The mask leaves only the inner half of the stroke.
                 shapes.push(Shape { points, color: c, inner: Some(num(tag, "stroke-width") / 2.0) });
             } else if let Some(c) = attr(tag, "fill").and_then(color) {
                 shapes.push(Shape { points, color: c, inner: None });
@@ -210,7 +210,7 @@ fn round_rect(w: f32, h: f32, r: f32) -> Vec<(f32, f32)> {
     out
 }
 
-/// El trazado como polígono; las curvas, en 24 tramos.
+/// The path as a polygon; curves, in 24 segments.
 fn flatten(d: &str) -> Vec<(f32, f32)> {
     let mut out: Vec<(f32, f32)> = Vec::new();
     let mut rest = d.trim();

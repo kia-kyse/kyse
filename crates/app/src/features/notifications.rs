@@ -1,8 +1,8 @@
-//! Las notificaciones de Windows, también en la isla. Se le pregunta al
-//! centro de notificaciones cada poco (el aviso de "hay una nueva" no llega a
-//! los programas sin empaquetar) y solo se cuenta lo que no estaba antes.
+//! Windows notifications, on the island too. The notification center is asked
+//! every so often (the "there is a new one" event doesn't reach unpackaged
+//! programs) and only what wasn't there before is reported.
 //!
-//! Lo que dicen no se guarda ni se apunta en el registro.
+//! What they say isn't saved or written to the log.
 
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,22 +14,21 @@ use windows::UI::Notifications::Management::{UserNotificationListener, UserNotif
 use windows::UI::Notifications::{NotificationKinds, ToastNotificationManager, ToastNotificationMode, UserNotification};
 
 const EVERY: Duration = Duration::from_millis(1500);
-/// Fallos seguidos antes de darlo por imposible (el Explorador puede estar
-/// reiniciándose).
+/// Failures in a row before giving up (Explorer may be restarting).
 const PATIENCE: u32 = 40;
-/// Si llegan muchas de golpe (al despertar el PC), solo las últimas.
+/// If many arrive at once (when the PC wakes up), only the last ones.
 const AT_ONCE: usize = 2;
 
 pub struct Toast {
     pub app: String,
-    /// Cómo la conoce Windows, para su icono.
+    /// How Windows knows it, for its icon.
     pub id: String,
     pub title: String,
     pub body: String,
 }
 
 impl Toast {
-    /// Una línea para la isla: quién y qué.
+    /// One line for the island: who and what.
     pub fn line(&self) -> String {
         let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
         let (title, body) = (one(&self.title), one(&self.body));
@@ -51,14 +50,14 @@ impl Toast {
     }
 }
 
-/// Cómo se le llama a un código en los avisos que los traen.
+/// What a code is called in the notifications that carry one.
 const CODE_WORDS: [&str; 20] = [
     "código", "codigo", "code", "clave", "pin", "otp", "passcode", "verific", "2fa", "senha", "kennwort", "codice", "код", "пароль", "验证码",
     "校验码", "動態碼", "認証", "確認", "コード",
 ];
 
-/// El código de verificación que trae un aviso, si lo trae: de 4 a 8 cifras
-/// ("123456", "123 456", "G-123456") cerca de una palabra que lo anuncie.
+/// The verification code a notification carries, if it does: 4 to 8 digits
+/// ("123456", "123 456", "G-123456") near a word that announces it.
 pub fn code_in(text: &str) -> Option<String> {
     let lower: Vec<char> = text.chars().flat_map(|c| c.to_lowercase().next()).collect();
     let words: Vec<usize> = CODE_WORDS
@@ -66,7 +65,7 @@ pub fn code_in(text: &str) -> Option<String> {
         .flat_map(|w| {
             let w: Vec<char> = w.chars().collect();
             let found: Vec<usize> = lower.windows(w.len()).enumerate().filter(|(_, x)| *x == w).map(|(i, _)| i).collect();
-            // "pin" suelto, no dentro de "opinión"; las largas valen con cola.
+            // "pin" on its own, not inside "opinión"; long ones may have a tail.
             let whole = w.len() <= 4 && w[0].is_ascii();
             let edge = |at: Option<usize>| at.and_then(|i| lower.get(i)).is_none_or(|c| !c.is_alphabetic());
             let len = w.len();
@@ -88,18 +87,18 @@ pub fn code_in(text: &str) -> Option<String> {
             at
         };
         i = run(i);
-        // "123 456" o "123-456".
+        // "123 456" or "123-456".
         if i - start == 3 && lower.get(i).is_some_and(|c| " -\u{a0}".contains(*c)) && run(i + 1) == i + 4 {
             i += 4;
         }
         let digits: String = lower[start..i].iter().filter(|c| c.is_ascii_digit()).collect();
         let before = start.checked_sub(1).map(|b| lower[b]);
         let after = |n: usize| lower.get(i + n).copied();
-        // Ni precios, ni horas, ni teléfonos, ni trozos de algo más largo.
+        // Not prices, times, phone numbers or pieces of something longer.
         let glued = before.is_some_and(|c| "+$€£¥#/.,:".contains(c) || c.is_alphanumeric())
             || after(0).is_some_and(|c| "%$€£¥/".contains(c) || c.is_alphanumeric())
             || (after(0).is_some_and(|c| ".,:-".contains(c)) && after(1).is_some_and(|c| c.is_ascii_digit()));
-        // En chino y en japonés las letras van pegadas a las cifras.
+        // In Chinese and Japanese the letters go right next to the digits.
         let glued = glued && !(before.is_none_or(cjk) || after(0).is_some_and(cjk)) || digits.len() < 4 || digits.len() > 8;
         if !glued {
             let far = words.iter().map(|w| w.abs_diff(start)).min().unwrap_or(usize::MAX);
@@ -115,18 +114,18 @@ fn cjk(c: char) -> bool {
     ('\u{3000}'..='\u{9fff}').contains(&c) || ('\u{ff00}'..='\u{ffef}').contains(&c)
 }
 
-/// "No molestar" de Windows (o una sesión de concentración) encendido.
+/// Windows "Do not disturb" (or a focus session) on.
 fn quiet() -> bool {
     ToastNotificationManager::GetDefault().and_then(|m| m.NotificationMode()).is_ok_and(|m| m != ToastNotificationMode::Unrestricted)
 }
 
 pub enum Event {
     Arrived(Toast),
-    /// Windows no deja leerlas.
+    /// Windows doesn't allow reading them.
     Denied,
 }
 
-/// `enabled` se puede encender y apagar en marcha.
+/// `enabled` can be switched on and off while it runs.
 pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'static) {
     let _ = std::thread::Builder::new().name("notificaciones".into()).spawn(move || {
         let mut seen: Option<HashSet<u32>> = None;
@@ -144,7 +143,7 @@ pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'st
             match poll(&mut seen) {
                 Ok(new) => {
                     failures = 0;
-                    // Con "No molestar", solo lo que se está esperando: un código.
+                    // With "Do not disturb", only what is being waited for: a code.
                     let quiet = !new.is_empty() && quiet();
                     let new: Vec<Toast> = new.into_iter().filter(|t| !quiet || t.code().is_some()).collect();
                     let skip = new.len().saturating_sub(AT_ONCE);
@@ -172,7 +171,7 @@ pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'st
     });
 }
 
-/// Las que no estaban la última vez, la más vieja primero.
+/// The ones that weren't there last time, oldest first.
 fn poll(seen: &mut Option<HashSet<u32>>) -> windows::core::Result<Vec<Toast>> {
     let listener = UserNotificationListener::Current()?;
     if seen.is_none() && listener.GetAccessStatus()? != UserNotificationListenerAccessStatus::Allowed {
@@ -240,7 +239,8 @@ mod tests {
         }
     }
 
-    /// Con las de este PC: la primera vez solo aprende, y no se enseña nada.
+    /// With the ones on this PC: the first time it only learns, and nothing is
+    /// shown.
     #[test]
     fn the_first_look_only_learns() {
         let status = UserNotificationListener::Current().and_then(|l| l.GetAccessStatus());

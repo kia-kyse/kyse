@@ -1,8 +1,8 @@
-//! Conectar o soltar auriculares Bluetooth ya emparejados sin abrir
-//! Configuración. Windows los conserva como dispositivos de audio aunque no
-//! estén conectados; a su controlador se le puede pedir que lo haga
-//! (`KSPROPERTY_ONESHOT_RECONNECT`), igual que el botón «Conectar» del
-//! panel de Sonido.
+//! Connect or disconnect Bluetooth headphones that are already paired without
+//! opening Settings. Windows keeps them as audio devices even when they aren't
+//! connected; their driver can be asked to do it
+//! (`KSPROPERTY_ONESHOT_RECONNECT`), just like the "Connect" button in the
+//! Sound panel.
 
 use std::time::{Duration, Instant};
 
@@ -20,9 +20,10 @@ use windows::Win32::UI::Shell::PropertiesSystem::PROPERTYKEY;
 const BT_AUDIO: GUID = GUID::from_u128(0x7fa06c40_b8f6_4c7e_8556_e8c33a12e54d);
 const RECONNECT: u32 = 0;
 const DISCONNECT: u32 = 1;
-/// `PKEY_Device_ContainerId`: el mismo en todo lo de un aparato.
+/// `PKEY_Device_ContainerId`: the same in everything that belongs to one
+/// device.
 const CONTAINER: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0x8c7ed206_3f8a_4827_b3ab_ae9e1faefc6c), pid: 2 };
-/// Lo que se le da para conectarse.
+/// How long it is given to connect.
 const PATIENCE: Duration = Duration::from_secs(9);
 
 #[derive(Debug, Clone, PartialEq)]
@@ -30,11 +31,11 @@ pub struct Headset {
     pub name: String,
     pub connected: bool,
     container: GUID,
-    /// Los controladores a los que se les pide (música y llamadas).
+    /// The drivers that are asked (music and calls).
     drivers: Vec<String>,
 }
 
-/// Los que están emparejados, los conectados primero.
+/// The paired ones, connected ones first.
 pub fn list() -> Result<Vec<Headset>> {
     let mut out: Vec<Headset> = Vec::new();
     unsafe {
@@ -63,14 +64,14 @@ pub fn list() -> Result<Vec<Headset>> {
     Ok(out)
 }
 
-/// El dispositivo que hay detrás de una salida o un micrófono.
+/// The device behind an output or a microphone.
 unsafe fn driver_of(device: &IMMDevice) -> Option<String> {
     let topology: IDeviceTopology = device.Activate(CLSCTX_ALL, None).ok()?;
     let id = topology.GetConnector(0).ok()?.GetDeviceIdConnectedTo().ok()?;
     Some(super::audio_devices::take_pwstr(id))
 }
 
-/// Los controladores de audio Bluetooth cuelgan de `BTHENUM` o `BTHHFENUM`.
+/// Bluetooth audio drivers hang from `BTHENUM` or `BTHHFENUM`.
 fn is_bluetooth(driver: &str) -> bool {
     let id = driver.to_ascii_lowercase();
     id.contains("bthenum") || id.contains("bthhfenum") || id.contains("bthleaudio")
@@ -81,7 +82,7 @@ unsafe fn container_of(device: &IMMDevice) -> Result<GUID> {
     Ok(PropVariantToGUID(&value)?)
 }
 
-/// "Auriculares (WH-1000XM4 Hands-Free AG Audio)" → "WH-1000XM4".
+/// "Headphones (WH-1000XM4 Hands-Free AG Audio)" → "WH-1000XM4".
 fn short_name(name: &str) -> String {
     let inside = name.split_once('(').and_then(|(_, rest)| rest.trim_end().strip_suffix(')')).unwrap_or(name);
     let mut short = inside.trim();
@@ -91,7 +92,8 @@ fn short_name(name: &str) -> String {
     if short.is_empty() { name.to_string() } else { short.to_string() }
 }
 
-/// Lo conecta o lo suelta y espera a que pase. Tarda: en un hilo con COM.
+/// Connects or disconnects it and waits for it to happen. It is slow: on a
+/// thread with COM.
 pub fn set(headset: &Headset, connect: bool) -> Result<()> {
     unsafe {
         let enumerator: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
@@ -145,13 +147,13 @@ mod tests {
         assert!(!is_bluetooth(r"{2}.\\?\hdaudio#func_01&ven_10ec#{6994ad04}\elineouttopo"));
     }
 
-    /// Solo pregunta; no conecta nada.
+    /// It only asks; it doesn't connect anything.
     #[test]
     fn listing_works_on_this_pc() {
         unsafe {
             let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
         }
-        // Un PC sin audio no tiene enumerador que preguntar.
+        // A PC without audio has no enumerator to ask.
         if let Ok(list) = list() {
             assert!(list.iter().all(|h| !h.name.is_empty() && !h.drivers.is_empty()));
         }

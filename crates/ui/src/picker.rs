@@ -1,7 +1,6 @@
-//! Buscador flotante: una caja de texto y una lista que se filtra al
-//! escribir. Lo usan el buscador de comandos, el historial del portapapeles
-//! y la lista de procesos. Flechas para moverse, Intro para elegir, Esc o un
-//! clic fuera para cerrar.
+//! Floating launcher: a text box and a list that is filtered while typing. It
+//! is used by the command launcher, the clipboard history and the process list.
+//! Arrows to move, Enter to choose, Esc or a click outside to close.
 
 use anyhow::Result;
 use kyse_core::shortcuts::Shortcut;
@@ -15,43 +14,43 @@ use crate::panel::{Field, QuickAction};
 use crate::theme::{size, Palette};
 use crate::widgets;
 
-/// Qué lista muestra el buscador.
+/// Which list the launcher shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PickerKind {
     Commands,
     Clipboard,
     Processes,
-    /// Programas que usan un archivo.
+    /// Programs using a file.
     Locks,
-    /// Qué hacer con el texto seleccionado.
+    /// What to do with the selected text.
     Text,
-    /// Distribuciones de ventanas con nombre.
+    /// Named window layouts.
     Layouts,
-    /// Cambiar el nombre a varios archivos (lo escrito es el patrón).
+    /// Rename several files (what is typed is the pattern).
     Rename,
-    /// Regla nueva: cuándo actúa y qué hace.
+    /// New rule: when it acts and what it does.
     RuleWhen,
     RuleDo,
-    /// El texto para una función propia que lo pregunta.
+    /// The text for a custom function that asks for it.
     Ask,
-    /// Lo que hace un perfil (se queda abierto) y su nombre.
+    /// What a profile does (it stays open) and its name.
     Profile,
     ProfileName,
-    /// Brillo, contraste y entrada de cada monitor.
+    /// Brightness, contrast and input of each monitor.
     Monitors,
-    /// Auriculares emparejados, para conectarlos o soltarlos.
+    /// Paired headphones, to connect or release them.
     Bluetooth,
-    /// Recordatorios pendientes (lo escrito es uno nuevo).
+    /// Pending reminders (what is typed is a new one).
     Reminders,
-    /// A qué convertir las imágenes seleccionadas.
+    /// What to convert the selected images to.
     Images,
-    /// Lo que se ordenaría en Descargas.
+    /// What would be tidied up in Downloads.
     Tidy,
-    /// Discos USB para expulsar.
+    /// USB drives to eject.
     Eject,
-    /// Cuánto se usó cada programa.
+    /// How long each program was used.
     AppTime,
-    /// La app que abre la tecla Copilot (lo escrito es un enlace o una ruta).
+    /// The app the Copilot key opens (what is typed is a link or a path).
     CopilotApp,
 }
 
@@ -123,18 +122,18 @@ impl PickerKind {
         }
     }
 
-    /// La lista la manda la app según lo escrito (no se filtra aquí) e
-    /// Intro aplica lo escrito.
+    /// The app sends the list according to what was typed (it isn't filtered here)
+    /// and Enter applies what was typed.
     pub fn live(self) -> bool {
         self == PickerKind::Rename
     }
 
-    /// La app también quiere saber lo escrito (busca apps y archivos).
+    /// The app also wants to know what was typed (it looks for apps and files).
     pub fn listens(self) -> bool {
         self.live() || self == PickerKind::Commands
     }
 
-    /// Lo escrito es un dato, no una búsqueda.
+    /// What is typed is a value, not a search.
     fn icon(self) -> char {
         match self {
             PickerKind::Ask | PickerKind::ProfileName | PickerKind::Rename => crate::glyph::EDIT,
@@ -147,10 +146,10 @@ impl PickerKind {
     }
 }
 
-/// Una miniatura cuadrada (BGRA premultiplicado).
+/// A square thumbnail (premultiplied BGRA).
 #[derive(Clone)]
 pub struct Thumb {
-    /// Dos con el mismo son la misma.
+    /// Two with the same one are the same.
     pub id: u64,
     pub side: u32,
     pub pixels: std::sync::Arc<[u8]>,
@@ -177,35 +176,35 @@ impl Thumb {
 }
 
 impl PickerItem {
-    /// La fila de una app, con su icono.
+    /// An app's row, with its icon.
     pub fn of_app(self, app: impl Into<AppIcon>) -> Self {
         Self { app: app.into(), ..self }
     }
 }
 
-/// Una fila que manda la app (portapapeles o procesos).
+/// A row the app sends (clipboard or processes).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PickerItem {
     pub icon: char,
     pub title: String,
     pub sub: String,
-    /// Lo que la app reconoce al elegirla (índice, PID…).
+    /// What the app recognizes when it is chosen (index, PID…).
     pub id: u64,
-    /// Fijada arriba (portapapeles).
+    /// Pinned at the top (clipboard).
     pub pinned: bool,
-    /// En lugar del icono (imágenes del portapapeles).
+    /// Instead of the icon (clipboard images).
     pub thumb: Option<Thumb>,
-    /// La app que enseña: sale su icono.
+    /// The app it shows: its icon appears.
     pub app: AppIcon,
-    /// Antes (negativo) o después que las filas de siempre.
+    /// Before (negative) or after the usual rows.
     pub rank: i8,
-    /// Sale aunque no contenga lo escrito (el resultado de una cuenta).
+    /// It appears even if it doesn't contain what was typed (the result of a sum).
     pub loose: bool,
 }
 
 impl PickerItem {
-    /// `id` de la fila "crear con lo escrito": solo sale si hay algo escrito,
-    /// y su título lleva detrás lo escrito entre comillas.
+    /// `id` of the "create with what was typed" row: it only appears if something
+    /// is typed, and its title is followed by what was typed in quotes.
     pub const CREATE: u64 = u64::MAX;
 
     pub fn new(icon: char, title: impl Into<String>, sub: impl Into<String>, id: u64) -> Self {
@@ -213,7 +212,7 @@ impl PickerItem {
     }
 }
 
-/// Qué hace una fila al elegirla.
+/// What a row does when it is chosen.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Pick {
     Toggle(Field),
@@ -238,7 +237,7 @@ pub(crate) struct Row {
     pub app: AppIcon,
     pub rank: i8,
     pub loose: bool,
-    /// Texto en el que se busca, ya plegado.
+    /// Text that is searched, already folded.
     key: String,
 }
 
@@ -250,13 +249,13 @@ impl Row {
     }
 }
 
-/// Lo que pide el teclado o el ratón.
+/// What the keyboard or the mouse asks for.
 pub(crate) enum Outcome {
-    /// Se eligió una fila: el buscador ya se cerró.
+    /// A row was chosen: the launcher has already closed.
     Chosen(PickerKind, Pick),
-    /// Intro con lo escrito (fila "crear" o buscador `live`).
+    /// Enter with what was typed ("create" row or `live` launcher).
     Created(PickerKind, String),
-    /// Acción secundaria sobre una fila (fijar o borrar en el portapapeles).
+    /// Secondary action on a row (pin or delete in the clipboard).
     Secondary(PickerKind, u64, Secondary),
 }
 
@@ -267,7 +266,7 @@ pub enum Secondary {
 }
 
 const W: f32 = 620.0;
-/// Margen para la sombra alrededor de la tarjeta.
+/// Margin for the shadow around the card.
 const SH: f32 = 24.0;
 const SEARCH_H: f32 = 56.0;
 const ROW_H: f32 = 52.0;
@@ -281,7 +280,7 @@ pub(crate) struct Picker {
     kind: PickerKind,
     rows: Vec<Row>,
     query: String,
-    /// Índices de `rows` que coinciden con `query`.
+    /// Indices of `rows` that match `query`.
     shown: Vec<usize>,
     selected: usize,
     first: usize,
@@ -294,7 +293,7 @@ pub(crate) struct Picker {
     pos: POINT,
     scale: f32,
     zoom: f32,
-    /// Ventana activa antes de abrir: vuelve a ella al elegir (para pegar).
+    /// Active window before opening: it goes back to it when choosing (to paste).
     previous: HWND,
 }
 
@@ -327,7 +326,7 @@ impl Picker {
         self.open.then_some(self.kind)
     }
 
-    /// Abre el buscador centrado en la pantalla de `monitor`.
+    /// Opens the launcher centered on the screen of `monitor`.
     pub fn show(&mut self, kind: PickerKind, rows: Vec<Row>, geo: &crate::screen::Geometry) -> Result<()> {
         if !self.open {
             self.previous = unsafe { GetForegroundWindow() };
@@ -360,13 +359,14 @@ impl Picker {
         Ok(())
     }
 
-    /// La app manda la lista de nuevo (tras fijar o borrar): se conserva lo escrito.
+    /// The app sends the list again (after pinning or deleting): what was typed is
+    /// kept.
     pub fn query(&self) -> &str {
         &self.query
     }
 
     pub fn replace_rows(&mut self, rows: Vec<Row>) {
-        // Lo que llega tarde (los archivos) no mueve la fila en la que estabas.
+        // What arrives late (the files) doesn't move the row you were on.
         let pick = |p: &Self| Some(p.rows[*p.shown.get(p.selected)?].pick);
         let was = pick(self).filter(|_| self.selected > 0);
         self.rows = rows;
@@ -403,7 +403,7 @@ impl Picker {
                 _ => live || self.rows[i].loose || words.iter().all(|w| self.rows[i].key.contains(w.as_str())),
             })
             .collect();
-        // Las fijadas primero, el resto en su orden.
+        // The pinned ones first, the rest in their order.
         self.shown.sort_by_key(|&i| (!self.rows[i].pinned, self.rows[i].rank));
         self.selected = self.selected.min(self.shown.len().saturating_sub(1));
         self.scroll_into_view();
@@ -419,8 +419,8 @@ impl Picker {
     }
 
     fn card(&self) -> Rect {
-        // Tan alta como lo que enseña: un hueco enorme para pedir un nombre
-        // parece que falta algo.
+        // As tall as what it shows: with a huge gap just to ask for a name it seems
+        // something is missing.
         let slots = self.shown.len().clamp(1, VISIBLE) as f32;
         rect(SH, SH, SH + W, SH + SEARCH_H + slots * ROW_H + FOOT_H + 8.0)
     }
@@ -462,7 +462,7 @@ impl Picker {
         self.dirty = true;
     }
 
-    /// Mover la selección `delta` filas (página = ±VISIBLE).
+    /// Move the selection `delta` rows (page = ±VISIBLE).
     pub fn move_by(&mut self, delta: isize) {
         if self.shown.is_empty() {
             return;
@@ -507,7 +507,7 @@ impl Picker {
         self.choose()
     }
 
-    /// Intro: elegir la fila seleccionada.
+    /// Enter: choose the selected row.
     pub fn choose(&mut self) -> Option<Outcome> {
         let outcome = if self.kind.live() {
             Outcome::Created(self.kind, self.query.trim().to_string())
@@ -519,7 +519,7 @@ impl Picker {
             }
         };
         self.close();
-        // Devolver el foco antes de que la app pegue o actúe.
+        // Give the focus back before the app pastes or acts.
         unsafe {
             let _ = ShowWindow(self.hwnd, SW_HIDE);
             self.window_visible = false;
@@ -601,7 +601,7 @@ impl Picker {
         p.fill_round_rect(card, size::RADIUS_PANEL, pal.surface, 1.0);
         p.stroke_round_rect(card, size::RADIUS_PANEL, pal.stroke, 1.0, 1.0);
 
-        // Caja de búsqueda: icono, texto y cursor.
+        // Search box: icon, text and cursor.
         let cy = card.top + SEARCH_H / 2.0;
         p.text(&self.kind.icon().to_string(), Font::Icon, rect(card.left + 14.0, cy - 14.0, card.left + 46.0, cy + 14.0), Align::Center, pal.text_secondary, 1.0);
         let text_l = card.left + 52.0;
@@ -627,7 +627,7 @@ impl Picker {
             let r = self.row_rect(slot);
             if index == self.selected {
                 p.fill_round_rect(r, size::RADIUS_CONTROL, pal.pressed, 1.0);
-                // Barra de énfasis a la izquierda de la fila elegida.
+                // Accent bar on the left of the chosen row.
                 let mid = (r.top + r.bottom) / 2.0;
                 p.fill_round_rect(rect(r.left, mid - 9.0, r.left + 3.0, mid + 9.0), 1.5, pal.accent, 1.0);
             } else if self.hover == Some(index) {
@@ -658,7 +658,7 @@ impl Picker {
             }
         }
 
-        // Pie con las teclas.
+        // Footer with the keys.
         let foot = rect(card.left, card.bottom - FOOT_H, card.right, card.bottom);
         p.fill_round_rect(rect(foot.left, foot.top, foot.right, foot.top + 1.0), 0.0, pal.divider, 1.0);
         p.text(self.kind.hint(), Font::Caption, rect(foot.left + 16.0, foot.top, foot.right - 16.0, foot.bottom), Align::Left, pal.text_tertiary, 1.0);
@@ -669,9 +669,9 @@ impl Picker {
     }
 }
 
-/// Los interruptores del panel, como comandos. Si la herramienta del mismo
-/// nombre ya está en la lista, sobra: serían dos filas iguales, una que la usa
-/// y otra que la apaga.
+/// The panel's switches, as commands. If the tool of the same name is already
+/// in the list, it isn't needed: there would be two equal rows, one that uses
+/// it and another that turns it off.
 pub(crate) fn add_toggles(rows: &mut Vec<Row>, cfg: &kyse_core::Config) {
     for (field, icon, label) in crate::panel::toggle_commands(cfg) {
         if rows.iter().any(|r| r.title == label) {
@@ -697,14 +697,16 @@ mod tests {
         let ids: Vec<Pick> = p.shown.iter().map(|&i| p.rows[i].pick).collect();
         assert_eq!(ids, [4, 1, 2, 3].map(Pick::Item));
         assert_eq!(p.selected, 2, "sigue en «nota dos»");
-        // Una cuenta sale aunque no contenga lo escrito, y se va al seguir escribiendo.
+        // A sum appears even if it doesn't contain what was typed, and goes away when
+        // typing goes on.
         p.replace_rows(vec![Row { loose: true, rank: -3, ..row("42", 9, 0) }]);
         assert_eq!(p.shown.len(), 1);
         p.on_char('s');
         assert!(p.shown.is_empty());
     }
 
-    /// Nada se corta en ningún idioma (aparte: cambia el idioma del proceso).
+    /// Nothing is cut in any language (apart: it changes the language of the
+    /// process).
     #[test]
     #[ignore]
     fn every_language_fits_the_picker() {
@@ -725,7 +727,7 @@ mod tests {
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
-    /// La foto del buscador que sale en el README: en target/fotos
+    /// The picture of the launcher in the README: in target/fotos
     /// (`photo_for_the_readme -- --ignored --test-threads=1`).
     #[test]
     #[ignore]
@@ -741,7 +743,7 @@ mod tests {
             let mut cfg = kyse_core::Config::default();
             cfg.removed.clear();
             let mut p = Picker::new(HWND::default()).unwrap();
-            // Lo mismo que saldría al escribirlo.
+            // The same that would appear when typing it.
             p.rows = kyse_core::shortcuts::Shortcut::ALL
                 .into_iter()
                 .map(|s| Row::new(crate::settings::shortcut_glyph(s), s.label(), crate::pretty_hotkey(s.get(&cfg)), Pick::Shortcut(s), false))
@@ -764,7 +766,7 @@ mod tests {
         let mut rows = vec![Row::new('a', ruler.label(), "", Pick::Shortcut(ruler), false)];
         add_toggles(&mut rows, &cfg);
         assert_eq!(rows.iter().filter(|r| r.title == ruler.label()).count(), 1);
-        // Apagada no sale como herramienta, y entonces se puede encender.
+        // When off it doesn't appear as a tool, and then it can be turned on.
         let mut rows = Vec::new();
         add_toggles(&mut rows, &cfg);
         assert!(rows.iter().any(|r| r.title == ruler.label()));

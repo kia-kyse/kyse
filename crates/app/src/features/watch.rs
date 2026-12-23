@@ -1,6 +1,6 @@
-//! Vigilar: lee cada pocos segundos el texto de una zona de la pantalla
-//! (con el OCR de Windows) y avisa cuando cambia. Sirve para una barra de
-//! progreso, un marcador, una cola de espera…
+//! Watch: every few seconds it reads the text in an area of the screen (with
+//! Windows OCR) and tells when it changes. Good for a progress bar, a
+//! scoreboard, a waiting queue…
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -22,7 +22,7 @@ pub struct Watch {
     stop: Arc<AtomicBool>,
     shared: Arc<Mutex<Snapshot>>,
     seen: u64,
-    /// Texto de la última lectura (normalizado para comparar).
+    /// Text of the last read (normalized for comparing).
     last: Option<String>,
     text: String,
     changed_at: Option<Instant>,
@@ -55,7 +55,7 @@ impl Watch {
         Self { stop, shared, seen: 0, last: None, text: String::new(), changed_at: None }
     }
 
-    /// Mira la última lectura. Devuelve el texto nuevo si cambió.
+    /// Looks at the last read. Returns the new text if it changed.
     pub fn poll(&mut self) -> Option<String> {
         let (seq, text) = {
             let s = self.shared.lock().unwrap();
@@ -100,7 +100,7 @@ impl Drop for Watch {
     }
 }
 
-/// Sin espacios de más: el OCR baila un poco entre lecturas.
+/// Without extra spaces: OCR wavers a little between reads.
 fn normalize(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }

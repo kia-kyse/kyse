@@ -1,31 +1,31 @@
-//! Qué ocupa espacio: recorre una carpeta o una unidad en varios hilos y
-//! arma un árbol de carpetas con sus tamaños.
+//! What is taking up space: goes through a folder or a drive on several threads
+//! and builds a tree of folders with their sizes.
 //!
-//! Para no gastar memoria con millones de archivos, el árbol guarda todas
-//! las carpetas pero, de los archivos, solo los más grandes de cada una; el
-//! resto cuenta en el tamaño pero no se lista. No sigue enlaces ni uniones
-//! (en C:\ hay varias que apuntan a otras carpetas y se contarían dos veces).
+//! To avoid using memory with millions of files, the tree keeps every folder
+//! but only the largest files in each one; the rest count in the size but
+//! aren't listed. It doesn't follow links or junctions (C:\ has several that
+//! point to other folders and would count twice).
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
-/// Archivos que se guardan por carpeta (los más grandes).
+/// Files kept per folder (the largest ones).
 const FILES_PER_DIR: usize = 24;
 
 #[derive(Debug, Clone)]
 pub struct Node {
     pub name: Box<str>,
-    /// Tamaño total (archivos y subcarpetas).
+    /// Total size (files and subfolders).
     pub size: u64,
-    /// Archivos que contiene, contando subcarpetas.
+    /// Files it contains, counting subfolders.
     pub files: u64,
     pub parent: u32,
     pub children: Vec<u32>,
-    /// Los archivos más grandes de esta carpeta (no de las de dentro).
+    /// The largest files in this folder (not in the ones inside).
     pub top_files: Vec<(Box<str>, u64)>,
-    /// No se pudo leer (sin permiso).
+    /// It couldn't be read (no permission).
     pub denied: bool,
 }
 
@@ -35,7 +35,7 @@ pub struct Tree {
 }
 
 impl Tree {
-    /// Ruta completa de un nodo.
+    /// Full path of a node.
     pub fn path(&self, mut id: u32) -> PathBuf {
         let mut parts = Vec::new();
         while id != 0 {
@@ -50,8 +50,8 @@ impl Tree {
         p
     }
 
-    /// Lo que hay dentro de una carpeta, de mayor a menor: (nombre, tamaño,
-    /// es carpeta, archivos, id de la carpeta si lo es).
+    /// What is inside a folder, largest first: (name, size, is a folder, files, id
+    /// of the folder if it is one).
     pub fn entries(&self, id: u32) -> Vec<Entry> {
         let n = &self.nodes[id as usize];
         let mut out: Vec<Entry> = n
@@ -67,7 +67,7 @@ impl Tree {
         out
     }
 
-    /// Carpetas sin permiso dentro de esta (para avisar).
+    /// Folders without permission inside this one (to mention it).
     pub fn denied_inside(&self, id: u32) -> u64 {
         let mut count = 0;
         let mut stack = vec![id];
@@ -79,7 +79,7 @@ impl Tree {
         count
     }
 
-    /// Quita una entrada mandada a la Papelera (y resta su tamaño arriba).
+    /// Removes an entry sent to the Recycle Bin (and subtracts its size above).
     pub fn remove(&mut self, parent: u32, entry: &Entry) {
         let (size, files) = (entry.size, if entry.dir.is_some() { entry.files } else { 1 });
         match entry.dir {
@@ -107,7 +107,7 @@ pub struct Entry {
     pub files: u64,
 }
 
-/// Un análisis en marcha (o terminado).
+/// A scan in progress (or finished).
 pub struct Scan {
     pub files: Arc<AtomicU64>,
     pub bytes: Arc<AtomicU64>,
@@ -117,7 +117,7 @@ pub struct Scan {
 }
 
 impl Scan {
-    /// Empieza a analizar `root` en hilos aparte; `wake` avisa al acabar.
+    /// Starts scanning `root` on separate threads; `wake` tells when it ends.
     pub fn start(root: PathBuf, wake: impl Fn() + Send + 'static) -> Self {
         let files = Arc::new(AtomicU64::new(0));
         let bytes = Arc::new(AtomicU64::new(0));
@@ -138,7 +138,7 @@ impl Scan {
         self.cancel.store(true, Ordering::Relaxed);
     }
 
-    /// El árbol, cuando ha terminado.
+    /// The tree, once it has finished.
     pub fn take(&self) -> Option<Tree> {
         self.result.lock().ok()?.take()
     }
@@ -147,13 +147,13 @@ impl Scan {
 struct Shared {
     nodes: Vec<Node>,
     queue: VecDeque<(PathBuf, u32)>,
-    /// Carpetas sacadas de la cola que aún se están leyendo.
+    /// Folders taken from the queue that are still being read.
     busy: usize,
 }
 
-/// Recorre `root` con varios hilos. Cada hilo saca una carpeta de la cola,
-/// la lee entera sin bloquear y luego, de una vez, añade sus subcarpetas al
-/// árbol y a la cola.
+/// Goes through `root` with several threads. Each thread takes a folder from
+/// the queue, reads it whole without locking and then adds its subfolders to
+/// the tree and the queue in one go.
 pub fn scan(root: &Path, files: &AtomicU64, bytes: &AtomicU64, cancel: &AtomicBool) -> Tree {
     let root_node = Node { name: "".into(), size: 0, files: 0, parent: 0, children: Vec::new(), top_files: Vec::new(), denied: false };
     let shared = Mutex::new(Shared { nodes: vec![root_node], queue: VecDeque::from([(root.to_path_buf(), 0)]), busy: 0 });
@@ -207,8 +207,8 @@ pub fn scan(root: &Path, files: &AtomicU64, bytes: &AtomicU64, cancel: &AtomicBo
         }
     });
     let mut nodes = shared.into_inner().unwrap().nodes;
-    // Los hijos siempre van después del padre: de atrás adelante, cada uno
-    // suma lo suyo al de arriba.
+    // Children always come after the parent: from back to front, each one adds its
+    // share to the one above.
     for i in (1..nodes.len()).rev() {
         let (size, count, parent) = (nodes[i].size, nodes[i].files, nodes[i].parent as usize);
         nodes[parent].size += size;
@@ -244,7 +244,7 @@ fn read_dir(dir: &Path, files: &AtomicU64, bytes: &AtomicU64) -> Read {
             out.dirs.push(name);
             continue;
         }
-        // En Windows el tamaño viene con la lista: no abre el archivo.
+        // On Windows the size comes with the listing: it doesn't open the file.
         let len = entry.metadata().map(|m| m.len()).unwrap_or(0);
         out.bytes += len;
         out.files += 1;
@@ -255,7 +255,7 @@ fn read_dir(dir: &Path, files: &AtomicU64, bytes: &AtomicU64) -> Read {
     out
 }
 
-/// Guarda solo los `FILES_PER_DIR` archivos más grandes.
+/// Keeps only the `FILES_PER_DIR` largest files.
 fn keep_top(top: &mut Vec<(Box<str>, u64)>, name: String, len: u64) {
     if top.len() < FILES_PER_DIR {
         top.push((name.into_boxed_str(), len));
@@ -268,7 +268,7 @@ fn keep_top(top: &mut Vec<(Box<str>, u64)>, name: String, len: u64) {
     }
 }
 
-/// Las unidades de disco fijas y extraíbles: (letra, nombre, libre, total).
+/// The fixed and removable drives: (letter, name, free, total).
 pub fn drives() -> Vec<(PathBuf, String, u64, u64)> {
     use windows::core::HSTRING;
     use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW};
@@ -326,7 +326,7 @@ mod tests {
         assert_eq!(tree.path(a), dir.join("a"));
         let inner = tree.entries(a);
         assert_eq!(inner[0].name, "x.bin");
-        // Quitar una entrada resta su tamaño hasta arriba.
+        // Removing an entry subtracts its size all the way up.
         let mut tree = tree;
         let b_entry = inner.iter().find(|e| e.name == "b").unwrap().clone();
         tree.remove(a, &b_entry);

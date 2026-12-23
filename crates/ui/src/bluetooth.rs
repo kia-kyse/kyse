@@ -1,9 +1,9 @@
-//! Auriculares Bluetooth: avisa al conectarlos y desconectarlos, con la
-//! batería que Windows conoce (la que muestra Configuración › Bluetooth).
+//! Bluetooth headphones: tells when they connect and disconnect, with the
+//! battery Windows knows (the one shown in Settings › Bluetooth).
 //!
-//! Un `DeviceWatcher` de WinRT vigila los dispositivos emparejados de audio;
-//! la batería sale de la propiedad PnP `{104EA319-…} 2` de algún nodo del
-//! mismo contenedor (normalmente el de manos libres).
+//! A WinRT `DeviceWatcher` watches the paired audio devices; the battery comes
+//! from the PnP property `{104EA319-…} 2` of some node of the same container
+//! (usually the hands-free one).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -23,9 +23,9 @@ const CONNECTED: &str = "System.Devices.Aep.IsConnected";
 const CONTAINER: &str = "System.Devices.Aep.ContainerId";
 const MAJOR_CLASS: &str = "System.Devices.Aep.Bluetooth.Cod.Major";
 const BATTERY: &str = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
-/// Bluetooth clásico emparejado.
+/// Paired classic Bluetooth.
 const SELECTOR: &str = "System.Devices.Aep.ProtocolId:=\"{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}\" AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True";
-/// Clase "Audio/Vídeo" del Bluetooth clásico.
+/// "Audio/Video" class of classic Bluetooth.
 const AUDIO: u32 = 4;
 
 struct Device {
@@ -38,7 +38,8 @@ struct Device {
 #[derive(Default)]
 struct State {
     devices: HashMap<String, Device>,
-    /// Hasta terminar la primera enumeración no se avisa (son los ya conectados).
+    /// Nothing is announced until the first enumeration ends (they are the ones
+    /// already connected).
     ready: bool,
 }
 
@@ -77,7 +78,8 @@ pub fn spawn(notices: Notices) -> windows::core::Result<BluetoothWatcher> {
         Ok(())
     }))?;
 
-    // Sin escuchar también las bajas, Windows no promete avisar de lo demás.
+    // Without listening to removals too, Windows doesn't promise to report the
+    // rest.
     let s = state.clone();
     watcher.Removed(&TypedEventHandler::<DeviceWatcher, DeviceInformationUpdate>::new(move |_, gone| {
         if let Some(gone) = gone.as_ref() {
@@ -106,7 +108,7 @@ pub fn spawn(notices: Notices) -> windows::core::Result<BluetoothWatcher> {
         if ready && device.audio {
             let (name, container) = (device.name.clone(), device.container);
             let notices = notices.clone();
-            // La batería tarda un momento en aparecer tras conectar.
+            // The battery takes a moment to appear after connecting.
             std::thread::spawn(move || {
                 let battery = if connected { wait_for_battery(container) } else { None };
                 notices.push(Notice::Device { name, connected, battery });
@@ -130,7 +132,7 @@ fn wait_for_battery(container: Option<GUID>) -> Option<u8> {
     None
 }
 
-/// Batería (0–100) de algún nodo PnP del contenedor del dispositivo.
+/// Battery (0–100) of some PnP node of the device's container.
 fn battery(container: GUID) -> Option<u8> {
     let props = IIterable::<HSTRING>::try_from(vec![HSTRING::from(BATTERY)]).ok()?;
     let filter = HSTRING::from(format!("System.Devices.ContainerId:=\"{{{container:?}}}\""));
@@ -170,7 +172,7 @@ fn prop_u32(props: &IMapView<HSTRING, IInspectable>, key: &str) -> Option<u32> {
     }
 }
 
-/// Icono de batería de Segoe Fluent para un nivel 0–100.
+/// Segoe Fluent battery icon for a level 0–100.
 pub fn battery_glyph(level: u8) -> char {
     match level / 10 {
         10.. => '\u{E83F}',

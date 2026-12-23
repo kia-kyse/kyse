@@ -1,6 +1,6 @@
-//! Quién usa un archivo: los programas que lo tienen abierto (y por eso no
-//! dejan borrarlo, moverlo o renombrarlo). Lo pregunta al Administrador de
-//! reinicio de Windows, el mismo que usan los instaladores.
+//! Who is using a file: the programs that have it open (and so don't let you
+//! delete, move or rename it). It asks the Windows Restart Manager, the same
+//! one installers use.
 
 use std::path::{Path, PathBuf};
 
@@ -11,18 +11,18 @@ use windows::Win32::System::RestartManager::{
     RmEndSession, RmGetList, RmRegisterResources, RmStartSession, CCH_RM_SESSION_KEY, RM_PROCESS_INFO, RmService,
 };
 
-/// Como mucho se miran estos archivos de una carpeta (y sus subcarpetas).
+/// At most this many files of a folder (and its subfolders) are looked at.
 const MAX_FILES: usize = 1500;
 
 #[derive(Debug, Clone)]
 pub struct Locker {
     pub pid: u32,
     pub name: String,
-    /// Un servicio de Windows (cerrarlo a la fuerza no suele ser buena idea).
+    /// A Windows service (force-closing it usually isn't a good idea).
     pub service: bool,
 }
 
-/// Los programas que usan alguno de estos archivos o lo que hay en estas carpetas.
+/// The programs using any of these files or what is inside these folders.
 pub fn who_uses(paths: &[PathBuf]) -> Result<Vec<Locker>> {
     let mut files = Vec::new();
     for path in paths {
@@ -116,7 +116,7 @@ mod tests {
     fn finds_who_holds_an_open_file() {
         let path = std::env::temp_dir().join(format!("kyse-bloqueo-{}.txt", std::process::id()));
         let file = std::fs::File::create(&path).unwrap();
-        // Este mismo proceso lo tiene abierto, y se excluye a sí mismo.
+        // This very process has it open, and leaves itself out.
         let lockers = who_uses(std::slice::from_ref(&path)).unwrap();
         assert!(lockers.iter().all(|l| l.pid != std::process::id()));
         drop(file);

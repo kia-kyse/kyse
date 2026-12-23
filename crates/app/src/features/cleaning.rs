@@ -1,6 +1,6 @@
-//! Modo limpieza: pantalla negra (se ven mejor las marcas) y teclado y ratón
-//! bloqueados por los ganchos durante un rato. Se sale solo al acabar el
-//! tiempo o manteniendo los dos Ctrl.
+//! Cleaning mode: a black screen (marks are easier to see) with the keyboard
+//! and mouse locked by the hooks for a while. It ends only when time runs out
+//! or by holding both Ctrl keys.
 
 use std::cell::Cell;
 use std::time::{Duration, Instant};
@@ -57,7 +57,7 @@ impl Drop for Cleaning {
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
         WM_SETCURSOR => {
-            // Sin puntero: la pantalla queda toda negra.
+            // No pointer: the whole screen stays black.
             SetCursor(None);
             LRESULT(1)
         }
@@ -74,7 +74,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             FillRect(dc, &client, black);
             let _ = DeleteObject(black);
             let left = ENDS.with(Cell::get).map(|t| t.saturating_duration_since(Instant::now()).as_secs() + 1).unwrap_or(0);
-            // Texto en el centro del monitor principal, discreto.
+            // Text in the center of the main monitor, discreet.
             let (vx, vy) = (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN));
             let (cx, cy) = (-vx + GetSystemMetrics(SM_CXSCREEN) / 2, -vy + GetSystemMetrics(SM_CYSCREEN) / 2);
             let font = overlay::font(26, 400);

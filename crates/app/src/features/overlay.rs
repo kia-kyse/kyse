@@ -1,5 +1,5 @@
-//! Ventanas a pantalla completa (sobre todos los monitores) que pinta la app
-//! con GDI: elegir una zona para copiar su texto y el modo limpieza.
+//! Full-screen windows (over all monitors) the app paints with GDI: choosing an
+//! area to copy its text, and cleaning mode.
 
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, RECT};
@@ -11,7 +11,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WNDCLASSW, WNDPROC, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
-/// Rectángulo de todos los monitores juntos, en píxeles físicos.
+/// Rectangle of all the monitors together, in physical pixels.
 pub fn virtual_screen() -> RECT {
     unsafe {
         let (x, y) = (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN));
@@ -19,7 +19,7 @@ pub fn virtual_screen() -> RECT {
     }
 }
 
-/// Crea (sin activar todavía) una ventana que tapa toda la pantalla.
+/// Creates (without activating it yet) a window that covers the whole screen.
 pub fn create(class: PCWSTR, wndproc: WNDPROC) -> Option<HWND> {
     unsafe {
         let instance = GetModuleHandleW(None).ok()?;
@@ -57,7 +57,7 @@ pub fn show(hwnd: HWND) {
     }
 }
 
-/// Segoe UI del tamaño pedido (px físicos; negativo = altura del carácter).
+/// Segoe UI at the requested size (physical px; negative = character height).
 pub fn font(height: i32, weight: i32) -> HFONT {
     let mut lf = LOGFONTW { lfHeight: -height, lfWeight: weight, ..Default::default() };
     for (slot, unit) in lf.lfFaceName.iter_mut().zip("Segoe UI".encode_utf16()) {

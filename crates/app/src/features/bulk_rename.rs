@@ -1,5 +1,5 @@
-//! Cambiar el nombre a varios archivos del Explorador: vista previa en el
-//! buscador mientras se escribe el patrón y, con Intro, se aplica.
+//! Rename several files from File Explorer: a preview in the launcher while the
+//! pattern is typed and, with Enter, it is applied.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use kyse_ui::PickerItem;
 
 use kyse_ui::glyph;
 
-/// Filas que se enseñan a la vez como vista previa.
+/// Rows shown at once as a preview.
 const SHOWN: usize = 60;
 
 pub struct Pending {
@@ -18,10 +18,10 @@ pub struct Pending {
 impl Pending {
     pub fn new(mut paths: Vec<PathBuf>) -> Option<Self> {
         paths.retain(|p| p.file_name().is_some() && p.parent().is_some());
-        // Solo los de una carpeta (en resultados de búsqueda pueden venir de varias).
+        // Only those in one folder (search results can come from several).
         let dir = paths.first()?.parent()?.to_path_buf();
         paths.retain(|p| p.parent() == Some(dir.as_path()));
-        // Como se ven en el Explorador ordenado por nombre.
+        // The way File Explorer shows them sorted by name.
         paths.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()));
         (!paths.is_empty()).then_some(Self { paths })
     }
@@ -47,7 +47,7 @@ impl Pending {
         }
     }
 
-    /// Filas del buscador para lo escrito.
+    /// Launcher rows for what was typed.
     pub fn rows(&self, pattern: &str) -> Vec<PickerItem> {
         let names = self.names();
         let new = self.new_names(pattern);
@@ -70,7 +70,7 @@ impl Pending {
         rows
     }
 
-    /// Aplica el patrón. Devuelve cuántos cambió o por qué no pudo.
+    /// Applies the pattern. Returns how many it changed or why it couldn't.
     pub fn apply(&self, pattern: &str) -> Result<usize, String> {
         let new = self.check(pattern)?;
         let moves: Vec<(PathBuf, PathBuf)> = self
@@ -84,8 +84,8 @@ impl Pending {
     }
 }
 
-/// Primero a nombres temporales y luego a los definitivos, para que
-/// intercambiar nombres (a → b, b → a) funcione. Si algo falla, deshace.
+/// First to temporary names and then to the final ones, so that swapping names
+/// (a → b, b → a) works. If something fails, it is undone.
 fn rename_all(moves: &[(PathBuf, PathBuf)]) -> std::io::Result<usize> {
     let stamp = std::process::id();
     let temps: Vec<PathBuf> = moves.iter().enumerate().map(|(i, (from, _))| from.with_file_name(format!(".kyse-{stamp}-{i}.tmp"))).collect();
@@ -144,7 +144,7 @@ mod tests {
         assert_eq!(pending.apply("a>z"), Ok(1));
         assert!(dir.join("z.txt").exists());
         let pending = Pending::new(vec![dir.join("z.txt"), dir.join("b.txt")]).unwrap();
-        // b.txt, z.txt → "foto 1", "foto 2" en orden de nombre.
+        // b.txt, z.txt → "foto 1", "foto 2" in name order.
         assert_eq!(pending.apply("foto #"), Ok(2));
         assert_eq!(std::fs::read_to_string(dir.join("foto 1.txt")).unwrap(), "b.txt");
         assert_eq!(std::fs::read_to_string(dir.join("foto 2.txt")).unwrap(), "a.txt");

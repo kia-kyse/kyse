@@ -1,7 +1,7 @@
-//! Capturas fijadas: una zona de la pantalla que se queda flotando encima de
-//! todo. Se arrastra desde cualquier punto; la rueda la agranda o la achica
-//! (con Ctrl, la hace más o menos transparente), un doble clic o Esc la
-//! cierran y el botón derecho abre su menú.
+//! Pinned captures: an area of the screen that stays floating on top of
+//! everything. It is dragged from any point; the wheel makes it bigger or
+//! smaller (with Ctrl, more or less transparent), a double click or Esc close
+//! it and the right button opens its menu.
 
 use std::cell::RefCell;
 
@@ -22,18 +22,18 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
-/// Lo que crece o encoge cada muesca de la rueda.
+/// How much each notch of the wheel grows or shrinks it.
 const STEP: f32 = 1.1;
 const ALPHA_STEP: i32 = 20;
 const ALPHA_MIN: i32 = 60;
-/// Tamaños entre los que se mueve, respecto al original.
+/// Sizes it moves between, relative to the original.
 const ZOOM: (f32, f32) = (0.2, 6.0);
-/// Nunca más pequeña que esto: no se podría agarrar.
+/// Never smaller than this: it couldn't be grabbed.
 const MIN_SIDE: f32 = 24.0;
 
 struct PinnedShot {
     hwnd: isize,
-    /// BGRA opaco, de arriba abajo.
+    /// Opaque BGRA, top-down.
     pixels: Vec<u8>,
     w: u32,
     h: u32,
@@ -50,7 +50,7 @@ fn with<R>(hwnd: HWND, f: impl FnOnce(&mut PinnedShot) -> R) -> Option<R> {
     SHOTS.with(|c| c.borrow_mut().iter_mut().find(|s| s.hwnd == hwnd.0 as isize).map(f))
 }
 
-/// Deja los píxeles flotando en `at` (coordenadas de pantalla).
+/// Leaves the pixels floating at `at` (screen coordinates).
 pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, accent_rgb: u32) -> Result<()> {
     unsafe {
         let instance = GetModuleHandleW(None)?;
@@ -79,7 +79,7 @@ pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, accent_rgb: u32) -> Resu
             None,
         )?;
         SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA)?;
-        // GDI escribe los colores al revés (0xBBGGRR).
+        // GDI writes colors backwards (0xBBGGRR).
         let accent = accent_rgb.swap_bytes() >> 8;
         SHOTS.with(|c| c.borrow_mut().push(PinnedShot { hwnd: hwnd.0 as isize, pixels, w, h, zoom: 1.0, alpha: 255, accent }));
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
@@ -87,7 +87,7 @@ pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, accent_rgb: u32) -> Resu
     Ok(())
 }
 
-/// Cierra todas (al desinstalar la función).
+/// Closes all of them (when the feature is removed).
 pub fn close_all() {
     let all: Vec<isize> = SHOTS.with(|c| c.borrow().iter().map(|s| s.hwnd).collect());
     for hwnd in all {
@@ -97,13 +97,13 @@ pub fn close_all() {
     }
 }
 
-/// El tamaño siguiente al girar la rueda.
+/// The next size when turning the wheel.
 fn zoomed(zoom: f32, notches: f32, w: u32, h: u32) -> f32 {
     let least = (MIN_SIDE / w.min(h).max(1) as f32).max(ZOOM.0).min(1.0);
     (zoom * STEP.powf(notches)).clamp(least, ZOOM.1)
 }
 
-/// Cambia el tamaño dejando quieto el punto `keep` de la pantalla.
+/// Changes the size keeping the point `keep` of the screen still.
 unsafe fn resize(hwnd: HWND, keep: POINT, to: impl Fn(&PinnedShot) -> f32) {
     let Some((w, h)) = with(hwnd, |s| {
         s.zoom = to(s);
@@ -189,7 +189,7 @@ fn point(lparam: LPARAM) -> POINT {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
-        // Toda ella se agarra como si fuera la barra de título.
+        // All of it can be grabbed as if it were the title bar.
         WM_NCHITTEST => LRESULT(HTCAPTION as isize),
         WM_NCLBUTTONDBLCLK => {
             let _ = DestroyWindow(hwnd);
@@ -239,7 +239,7 @@ mod tests {
         assert!((zoomed(1.0, 1.0, 400, 300) - 1.1).abs() < 0.001);
         assert_eq!(zoomed(1.0, 99.0, 400, 300), ZOOM.1);
         assert_eq!(zoomed(1.0, -99.0, 400, 300), ZOOM.0);
-        // Una tira fina: se queda agarrable, y una diminuta no se encoge.
+        // A thin strip: it stays grabbable, and a tiny one doesn't shrink.
         assert_eq!(zoomed(1.0, -99.0, 800, 48), 0.5);
         assert_eq!(zoomed(1.0, -99.0, 10, 10), 1.0);
     }

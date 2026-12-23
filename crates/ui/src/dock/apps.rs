@@ -1,9 +1,9 @@
-//! Las apps del Dock en Windows: qué ventanas hay abiertas y de qué app son,
-//! abrir, traer al frente, minimizar y cerrar.
+//! The Dock's apps in Windows: which windows are open and which app they belong
+//! to, opening, bringing to the front, minimizing and closing.
 //!
-//! Una app se reconoce por su AUMID (el identificador que usa la barra de
-//! tareas para agrupar; lo tienen las apps de la Tienda y muchas otras, como
-//! Chrome) o, si no lo tiene, por la ruta de su .exe.
+//! An app is recognized by its AUMID (the identifier the taskbar uses for
+//! grouping; Store apps and many others, such as Chrome, have it) or, if it has
+//! none, by the path of its .exe.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -29,10 +29,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 const AUMID: PROPERTYKEY =
     PROPERTYKEY { fmtid: windows::core::GUID::from_u128(0x9f4c2855_9f79_4b39_a8d0_e1d42de1d5f3), pid: 5 };
 
-/// Prefijo para abrir una app por su AUMID.
+/// Prefix for opening an app by its AUMID.
 pub const APPS_FOLDER: &str = "shell:AppsFolder\\";
 
-/// Quién es una app: su AUMID, su .exe, o los dos (en minúsculas).
+/// Who an app is: its AUMID, its .exe, or both (in lower case).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct AppId {
     pub aumid: Option<String>,
@@ -40,7 +40,8 @@ pub struct AppId {
 }
 
 impl AppId {
-    /// ¿Es la misma app? Si las dos tienen AUMID, manda el AUMID; si no, el .exe.
+    /// Is it the same app? If both have an AUMID, the AUMID decides; if not, the
+    /// .exe.
     pub fn matches(&self, other: &AppId) -> bool {
         if let (Some(a), Some(b)) = (&self.aumid, &other.aumid) {
             return a == b;
@@ -52,7 +53,7 @@ impl AppId {
         self.aumid.is_none() && self.exe.is_none()
     }
 
-    /// Clave estable para las apps abiertas que no están fijadas.
+    /// Stable key for open apps that aren't pinned.
     pub fn key(&self) -> String {
         match (&self.aumid, &self.exe) {
             (Some(a), _) => format!("aumid:{a}"),
@@ -62,19 +63,19 @@ impl AppId {
     }
 }
 
-/// Una app con ventanas abiertas.
+/// An app with open windows.
 #[derive(Debug, Clone)]
 pub struct Running {
     pub id: AppId,
-    /// Sus ventanas, de la de más arriba a la de más abajo.
+    /// Its windows, from top to bottom.
     pub windows: Vec<isize>,
-    /// Para abrir otra ventana y sacar el icono: el AUMID tal cual o el .exe.
+    /// To open another window and get the icon: the AUMID as is, or the .exe.
     pub aumid: Option<String>,
     pub exe: Option<String>,
 }
 
 impl Running {
-    /// Cómo se abre otra (o se pide su icono y nombre).
+    /// How another one is opened (or its icon and name are requested).
     pub fn launch_path(&self) -> Option<String> {
         match (&self.aumid, &self.exe) {
             (Some(a), _) => Some(format!("{APPS_FOLDER}{a}")),
@@ -83,23 +84,24 @@ impl Running {
         }
     }
 
-    /// Su .exe, para las que tienen identificador pero no acceso directo (las
-    /// portátiles): Windows no sabe abrirlas por él. En las de la Tienda, el
-    /// proceso puede ser el marco común a todas.
+    /// Its .exe, for the ones with an identifier but no shortcut (portable ones):
+    /// Windows can't open them by it. For Store apps, the process may be the frame
+    /// they all share.
     pub fn fallback(&self) -> Option<String> {
         self.aumid.as_ref()?;
         self.exe.clone().filter(|e| !e.to_lowercase().ends_with("applicationframehost.exe"))
     }
 }
 
-/// Recuerda de qué app es cada ventana (abrir el proceso cuesta algo).
+/// Remembers which app each window belongs to (opening the process costs
+/// something).
 #[derive(Default)]
 pub struct Cache {
     windows: HashMap<isize, (AppId, Option<String>, Option<String>)>,
 }
 
-/// Las apps con ventanas que saldrían en la barra de tareas, agrupadas y en
-/// el orden de su ventana más reciente.
+/// The apps with windows that would show in the taskbar, grouped and in the
+/// order of their most recent window.
 pub fn scan(cache: &mut Cache) -> Vec<Running> {
     let mut hwnds: Vec<isize> = Vec::new();
     unsafe {
@@ -123,7 +125,7 @@ pub fn scan(cache: &mut Cache) -> Vec<Running> {
             None => apps.push(Running { id, windows: vec![hwnd], aumid, exe }),
         }
     }
-    // Lo de ventanas que ya no están, fuera.
+    // Out with what belongs to windows that are gone.
     cache.windows.retain(|h, _| seen.contains(h));
     apps
 }
@@ -134,8 +136,8 @@ unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
     BOOL(1)
 }
 
-/// Las mismas reglas que la barra de tareas: visible, sin dueña, que no sea de
-/// herramientas ni esté oculta (escritorios virtuales, apps suspendidas).
+/// The same rules as the taskbar: visible, without an owner, not a tool window
+/// and not hidden (virtual desktops, suspended apps).
 fn is_app_window(hwnd: HWND, own_pid: u32) -> bool {
     unsafe {
         if !IsWindowVisible(hwnd).as_bool() || GetWindow(hwnd, GW_OWNER).is_ok_and(|o| !o.is_invalid()) {
@@ -163,7 +165,7 @@ fn is_app_window(hwnd: HWND, own_pid: u32) -> bool {
     }
 }
 
-/// De qué app es una ventana: (identidad, AUMID tal cual, ruta del .exe).
+/// Which app a window belongs to: (identity, AUMID as is, path of the .exe).
 pub(crate) fn identify(hwnd: HWND) -> (AppId, Option<String>, Option<String>) {
     let aumid = unsafe { SHGetPropertyStoreForWindow::<_, IPropertyStore>(hwnd) }.ok().and_then(|store| read_aumid(&store));
     let exe = process_path(hwnd);
@@ -187,7 +189,7 @@ fn process_path(hwnd: HWND) -> Option<String> {
     program_path(pid)
 }
 
-/// La ruta del .exe de un proceso.
+/// The path of a process's .exe.
 pub(crate) fn program_path(pid: u32) -> Option<String> {
     unsafe {
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
@@ -199,9 +201,9 @@ pub(crate) fn program_path(pid: u32) -> Option<String> {
     }
 }
 
-/// Quién es lo fijado en `path`: un acceso directo (su destino y su AUMID),
-/// una app de la Tienda o un .exe. Una carpeta o un documento no es una app.
-/// Llamar desde un hilo con COM.
+/// Who is pinned at `path`: a shortcut (its target and its AUMID), a Store app
+/// or an .exe. A folder or a document isn't an app. Call from a thread with
+/// COM.
 pub fn identify_path(path: &str) -> AppId {
     if let Some(aumid) = path.strip_prefix(APPS_FOLDER) {
         return AppId { aumid: Some(aumid.to_lowercase()), exe: None };
@@ -231,7 +233,7 @@ fn resolve_link(path: &str) -> Option<AppId> {
     }
 }
 
-/// `%ProgramFiles%\...` → la ruta de verdad.
+/// `%ProgramFiles%\...` → the real path.
 fn expand_env(path: &str) -> String {
     let mut out = String::new();
     let mut rest = path;
@@ -261,7 +263,7 @@ fn expand_env(path: &str) -> String {
     out
 }
 
-/// Nombre bonito de un .exe ("Google Chrome"), de su información de versión.
+/// Nice name of an .exe ("Google Chrome"), from its version information.
 pub fn exe_description(path: &str) -> Option<String> {
     unsafe {
         let wide = HSTRING::from(path);
@@ -289,7 +291,7 @@ pub fn exe_description(path: &str) -> Option<String> {
     }
 }
 
-/// Nombre de algo fijado a partir de su ruta: el del archivo sin extensión.
+/// Name of something pinned from its path: the file's, without extension.
 pub fn file_name(path: &str) -> String {
     if let Some(aumid) = path.strip_prefix(APPS_FOLDER) {
         return aumid.split('!').next().unwrap_or(aumid).split('_').next().unwrap_or(aumid).to_string();
@@ -298,8 +300,8 @@ pub fn file_name(path: &str) -> String {
     p.file_stem().or_else(|| p.file_name()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| path.to_string())
 }
 
-/// Abre algo (app, acceso directo, carpeta, archivo o `shell:AppsFolder\…`),
-/// con estos archivos como argumentos si los hay.
+/// Opens something (app, shortcut, folder, file or `shell:AppsFolder\…`), with
+/// these files as arguments if there are any.
 pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
     let params: String = files.iter().map(|f| format!("\"{}\" ", f.display())).collect();
     let params = HSTRING::from(params.trim_end());
@@ -312,7 +314,7 @@ pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
             PCWSTR::null(),
             SW_SHOWNORMAL,
         );
-        // ShellExecute devuelve > 32 si fue bien.
+        // ShellExecute returns > 32 if it went well.
         let ok = result.0 as isize > 32;
         if !ok {
             tracing::warn!("Dock: no pude abrir {path}");
@@ -321,8 +323,8 @@ pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
     }
 }
 
-/// Clic en una app abierta: si está delante, se minimiza; si tiene varias
-/// ventanas y una ya está delante, pasa a la siguiente; si no, la trae.
+/// Click on an open app: if it is in front, it is minimized; if it has several
+/// windows and one is already in front, go to the next; if not, bring it.
 pub fn activate(windows: &[isize]) {
     if windows.is_empty() {
         return;
@@ -334,7 +336,7 @@ pub fn activate(windows: &[isize]) {
                 let _ = ShowWindow(HWND(windows[i] as _), SW_MINIMIZE);
                 return;
             }
-            // Varias: la siguiente (la última que se usó queda abajo).
+            // Several: the next one (the last one used ends up at the bottom).
             Some(_) => windows[windows.len() - 1],
             None => windows[0],
         };
@@ -342,21 +344,21 @@ pub fn activate(windows: &[isize]) {
     }
 }
 
-/// Trae una ventana al frente (restaurándola si está minimizada).
+/// Brings a window to the front (restoring it if it is minimized).
 pub fn bring(hwnd: HWND) {
     unsafe {
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
         }
-        // Acabamos de recibir el clic, así que Windows deja cambiar el primer
-        // plano; si aun así se niega, SwitchToThisWindow lo consigue.
+        // We just received the click, so Windows allows changing the foreground; if it
+        // still refuses, SwitchToThisWindow manages.
         if !SetForegroundWindow(hwnd).as_bool() {
             SwitchToThisWindow(hwnd, true);
         }
     }
 }
 
-/// Pide a las ventanas que se cierren (como la X: la app puede preguntar).
+/// Asks the windows to close (like the X: the app may ask).
 pub fn close(windows: &[isize]) {
     for w in windows {
         unsafe {
@@ -365,8 +367,8 @@ pub fn close(windows: &[isize]) {
     }
 }
 
-/// Rectángulo de la ventana activa si es de una app (para "cuando una
-/// ventana lo tapa"); el escritorio y las ventanas de Kyse no cuentan.
+/// Rectangle of the active window if it belongs to an app (for "when a window
+/// covers it"); the desktop and Kyse's windows don't count.
 pub fn foreground_rect() -> Option<RECT> {
     unsafe {
         let fg = GetForegroundWindow();
@@ -379,8 +381,8 @@ pub fn foreground_rect() -> Option<RECT> {
     }
 }
 
-/// Las apps ancladas a la barra de tareas (para llenar el Dock la primera
-/// vez). Si no hay ninguna, el Explorador.
+/// The apps pinned to the taskbar (to fill the Dock the first time). If there
+/// are none, File Explorer.
 pub fn taskbar_pins() -> Vec<kyse_core::DockItem> {
     let mut items = Vec::new();
     if let Some(appdata) = std::env::var_os("APPDATA") {

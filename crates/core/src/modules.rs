@@ -1,6 +1,7 @@
-//! Funciones instalables: cada una se puede quitar desde Ajustes › Funciones.
-//! Quitada, desaparece del panel, de Ajustes y de la bandeja, y no se carga
-//! (sus interruptores se apagan, así que ni su gancho ni su atajo se registran).
+//! Installable features: each one can be removed from Settings › Features. Once
+//! removed, it disappears from the panel, from Settings and from the tray, and
+//! isn't loaded (its switches are turned off, so neither its hook nor its
+//! shortcut are registered).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -8,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::Config;
 
-/// Lo dice la app al arrancar: `core` no le pregunta nada a Windows.
+/// The app says it at startup: `core` doesn't ask Windows anything.
 static WINDOWS_10: AtomicBool = AtomicBool::new(false);
 
 pub fn set_windows_10(yes: bool) {
@@ -22,14 +23,14 @@ pub fn windows_10() -> bool {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Module {
-    // Ventanas
+    // Windows
     PinWindow,
     CropLock,
     QuitApp,
     Zones,
     RestoreWindows,
     VirtualDesktops,
-    // Ratón y teclado
+    // Mouse and keyboard
     Snippets,
     MouseTweaks,
     QuickAccent,
@@ -37,23 +38,23 @@ pub enum Module {
     Highlighter,
     MouseButtons,
     CopilotKey,
-    // Portapapeles y archivos
+    // Clipboard and files
     PastePlain,
     TextTools,
     CleanUrls,
     ClipboardHistory,
     Shelf,
     Peek,
-    // Sonido
+    // Sound
     MuteMic,
     SwitchOutput,
     FollowOutput,
     BluetoothAudio,
-    // Energía y pantalla
+    // Power and screen
     KeepAwake,
     AutoTheme,
     MonitorControl,
-    // Herramientas
+    // Tools
     CommandBar,
     Processes,
     Notes,
@@ -85,11 +86,11 @@ pub enum Module {
     Calendar,
     Lyrics,
     Notifications,
-    // Escritorio
+    // Desktop
     HotCorners,
     TaskbarLook,
     Dock,
-    // Mantenimiento: cada herramienta, por separado.
+    // Maintenance: each tool, separately.
     CleanUp,
     DiskSpace,
     Performance,
@@ -97,8 +98,8 @@ pub enum Module {
     Duplicates,
     PcHealth,
     Uninstaller,
-    // Automatización
-    /// Las que escribe o importa cada uno.
+    // Automation
+    /// The ones each person writes or imports.
     Functions,
     Profiles,
 }
@@ -175,15 +176,15 @@ impl Module {
         Module::Uninstaller,
     ];
 
-    /// Grupo en la página de funciones: el nombre de su página en la barra
-    /// lateral o, si tiene una propia, el de su grupo.
-    /// Si este Windows puede con ella: la barra de tareas transparente entra en
-    /// la barra de Windows 11, y la de Windows 10 es otra cosa.
+    /// Group in the features page: the name of its page in the sidebar or, if it
+    /// has one of its own, its group's. Whether this Windows can handle it: the
+    /// transparent taskbar gets into the Windows 11 taskbar, and the Windows 10 one
+    /// is something else.
     pub fn available(self) -> bool {
         self != Module::TaskbarLook || !windows_10()
     }
 
-    /// Las que se ofrecen en este Windows.
+    /// The ones offered on this Windows.
     pub fn offered() -> impl Iterator<Item = Module> {
         Module::ALL.into_iter().filter(|m| m.available())
     }
@@ -280,9 +281,9 @@ impl Module {
         }
     }
 
-    /// Palabras con las que alguien la buscaría y que no están en su nombre:
-    /// sinónimos, para qué sirve y programas parecidos. Sin traducir: la clave
-    /// que se pasa a `tr` o `tr_in`.
+    /// Words someone would search for it with and that aren't in its name:
+    /// synonyms, what it is for and similar programs. Untranslated: the key passed
+    /// to `tr` or `tr_in`.
     pub(crate) fn keywords(self) -> &'static str {
         use Module::*;
         match self {
@@ -431,7 +432,7 @@ impl Module {
         }
     }
 
-    /// Apaga sus interruptores (al quitarla).
+    /// Turns off its switches (when it is removed).
     pub fn turn_off(self, c: &mut Config) {
         use Module::*;
         match self {
@@ -504,12 +505,12 @@ impl Module {
             HotCorners => c.hot_corners.enabled = false,
             TaskbarLook => c.bar.enabled = false,
             Dock => c.dock.enabled = false,
-            // Solo hace algo cuando se le pide: no hay nada que apagar.
+            // It only does something when asked: there is nothing to turn off.
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => {}
         }
     }
 
-    /// Enciende su interruptor principal (al instalarla otra vez).
+    /// Turns on its main switch (when it is installed again).
     pub fn turn_on(self, c: &mut Config) {
         use Module::*;
         let defaults = Config::default();
@@ -575,9 +576,9 @@ impl Module {
     }
 }
 
-/// Lee las funciones quitadas. Hasta la 2026-12-22 el mantenimiento era una
-/// sola (`maintenance`): pasa a ser las siete. Un nombre que no se conoce se
-/// ignora, en vez de dar por rota la configuración entera.
+/// Reads the removed features. Until 2026-12-22 maintenance was a single one
+/// (`maintenance`): it becomes the seven. An unknown name is ignored, instead
+/// of treating the whole configuration as broken.
 pub(crate) fn read_removed<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Module>, D::Error> {
     use serde::de::{value, IntoDeserializer};
     use Module::*;
@@ -598,7 +599,7 @@ pub(crate) fn read_removed<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec
     Ok(removed)
 }
 
-/// Listas preparadas de funciones, para no tener que elegir una a una.
+/// Presets of features, so they don't have to be chosen one by one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Preset {
     Essentials,
@@ -684,13 +685,13 @@ impl Preset {
 }
 
 impl Config {
-    /// La lista que coincide con lo instalado, si hay alguna.
+    /// The preset that matches what is installed, if any.
     pub fn preset(&self) -> Option<Preset> {
         Preset::ALL.into_iter().find(|p| Module::offered().all(|m| p.has(m) == self.installed(m)))
     }
 
-    /// Deja instalado justo lo de la lista. Lo que ya estaba se queda como
-    /// está; lo que vuelve se enciende solo si de fábrica viene encendido.
+    /// Leaves exactly what is in the preset installed. What was already there stays
+    /// as is; what comes back is turned on only if it is on by default.
     pub fn use_preset(&mut self, preset: Preset) {
         let factory = Config::default();
         for module in Module::offered() {
@@ -713,7 +714,7 @@ impl Config {
         module.available() && !self.removed.contains(&module)
     }
 
-    /// Instala o quita una función.
+    /// Installs or removes a feature.
     pub fn set_installed(&mut self, module: Module, installed: bool) {
         self.removed.retain(|&m| m != module);
         if installed {
@@ -724,7 +725,7 @@ impl Config {
         }
     }
 
-    /// Por si se editó el archivo a mano: lo quitado sigue apagado.
+    /// In case the file was edited by hand: what was removed stays off.
     pub fn enforce_removed(&mut self) {
         for module in self.removed.clone() {
             module.turn_off(self);
@@ -746,13 +747,13 @@ mod tests {
             assert_eq!(c.removed.len(), Module::ALL.len() - preset.count());
         }
         assert!(c.island.enabled && !c.tools.notes);
-        // Vuelve lo que venía encendido; el Dock, apagado de fábrica, no.
+        // What was on by default comes back; the Dock, off by default, doesn't.
         c.use_preset(Preset::Everything);
         assert!(c.tools.notes && !c.dock.enabled && c.installed(Module::Dock));
         assert!(Module::ALL.into_iter().all(|m| !Preset::Essentials.has(m) || Preset::Productivity.has(m)));
     }
 
-    /// Lo de todo el proceso no se toca aquí: estropearía las otras pruebas.
+    /// Process-wide things aren't touched here: it would spoil the other tests.
     #[test]
     fn everything_is_offered_on_windows_11() {
         assert!(!windows_10());
@@ -768,7 +769,7 @@ mod tests {
         assert!(one.installed(Module::PcHealth));
         one.set_installed(Module::Duplicates, false);
         assert!(one.installed(Module::CleanUp) && !one.installed(Module::Duplicates));
-        // De fábrica no viene ninguna.
+        // None come by default.
         assert!(Module::ALL.into_iter().all(|m| m.category() != Module::CleanUp.category() || !Preset::Essentials.has(m)));
     }
 

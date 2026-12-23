@@ -1,6 +1,6 @@
-//! Avisos de descargas: mira la carpeta Descargas cada dos segundos y avisa
-//! cuando aparece un archivo nuevo que ya terminó de llegar (los temporales
-//! del navegador, como `.crdownload`, se ignoran hasta que cambian de nombre).
+//! Download alerts: looks at the Downloads folder every two seconds and tells
+//! when a new file has finished arriving (the browser's temporary ones, such as
+//! `.crdownload`, are ignored until they change name).
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ pub(super) fn downloads_dir() -> Option<PathBuf> {
     }
 }
 
-/// ¿Es un archivo a medias o uno que no interesa?
+/// Is it an unfinished file or one that isn't of interest?
 pub fn ignored(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     lower.starts_with('.')
@@ -34,8 +34,8 @@ pub fn ignored(name: &str) -> bool {
         || Path::new(&lower).extension().and_then(|e| e.to_str()).is_some_and(|e| TEMPORARY.contains(&e))
 }
 
-/// `None` si ahora no se puede leer: no es lo mismo que una carpeta vacía
-/// (al volver, todo parecería recién descargado).
+/// `None` if it can't be read now: not the same as an empty folder (when it
+/// came back, everything would look newly downloaded).
 fn snapshot(dir: &Path) -> Option<HashMap<String, u64>> {
     let entries = std::fs::read_dir(dir).ok()?;
     let files = entries
@@ -49,7 +49,7 @@ fn snapshot(dir: &Path) -> Option<HashMap<String, u64>> {
     Some(files)
 }
 
-/// Manda el nombre de cada archivo que termina de descargarse.
+/// Sends the name of each file that finishes downloading.
 pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
     let spawned = std::thread::Builder::new().name("descargas".into()).spawn(move || {
         let Some(dir) = downloads_dir() else {
@@ -67,7 +67,7 @@ pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<Atomi
             }
             let Some(now) = snapshot(&dir) else { continue };
             if !watching {
-                // Al encender: lo que ya había no es nuevo.
+                // When turned on: what was already there isn't new.
                 known = now.keys().cloned().collect();
                 pending.clear();
                 watching = true;
@@ -78,7 +78,7 @@ pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<Atomi
                 if known.contains(name) {
                     continue;
                 }
-                // Nuevo: se avisa cuando su tamaño deja de cambiar.
+                // New: it is announced when its size stops changing.
                 match pending.insert(name.clone(), *size) {
                     Some(before) if before == *size && *size > 0 => {
                         pending.remove(name);

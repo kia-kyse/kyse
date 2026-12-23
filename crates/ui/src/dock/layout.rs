@@ -1,32 +1,31 @@
-//! Matemáticas del Dock, sin Windows: ampliación, colocación y rebotes.
+//! The Dock's math, without Windows: magnification, placement and bounces.
 //!
-//! Todo va en DIPs a lo largo del eje del Dock ("principal": x si está
-//! abajo, y si está a un lado), con 0 en el centro del Dock en reposo.
+//! Everything is in DIPs along the Dock's axis ("main": x if it is at the
+//! bottom, y if it is on a side), with 0 in the center of the Dock at rest.
 //!
-//! La ampliación sigue el modelo de macOS: cada icono crece con una curva de
-//! campana según su distancia al ratón (hasta unos 3 iconos por lado), los
-//! vecinos se apartan y el punto que está bajo el ratón no se mueve: lo que
-//! queda a su izquierda crece hacia la izquierda y lo de la derecha, hacia la
-//! derecha.
+//! Magnification follows the macOS model: each icon grows with a bell curve
+//! according to its distance to the mouse (up to about 3 icons per side), its
+//! neighbors move away and the point under the mouse doesn't move: what is to
+//! its left grows to the left and what is to its right, to the right.
 
 use std::f32::consts::PI;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Slot {
     Icon,
-    /// La raya entre lo fijado y lo abierto.
+    /// The line between what is pinned and what is open.
     Separator,
-    /// El hueco de un icono que se está arrastrando.
+    /// The gap of an icon being dragged.
     Hole,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Params {
-    /// Tamaño de los iconos en reposo.
+    /// Size of the icons at rest.
     pub base: f32,
-    /// Tamaño máximo con el ratón encima (igual a `base` sin ampliación).
+    /// Largest size with the mouse on top (equal to `base` without magnification).
     pub max: f32,
-    /// Separación entre iconos.
+    /// Spacing between icons.
     pub gap: f32,
 }
 
@@ -36,7 +35,7 @@ impl Params {
         Self { base, max: max.min(160.0).max(base), gap: (base * 0.12).round().max(3.0) }
     }
 
-    /// Distancia a la que la ampliación deja de notarse.
+    /// Distance at which magnification is no longer noticeable.
     pub fn reach(&self) -> f32 {
         3.0 * (self.base + self.gap)
     }
@@ -48,18 +47,19 @@ impl Params {
         }
     }
 
-    /// Margen del fondo alrededor de los iconos.
+    /// Margin of the background around the icons.
     pub fn pad(&self) -> f32 {
         (self.base * 0.16).round().max(4.0)
     }
 
-    /// Grosor del fondo (en reposo).
+    /// Thickness of the background (at rest).
     pub fn thickness(&self) -> f32 {
         self.base + 2.0 * self.pad()
     }
 }
 
-/// Peso de la ampliación a una distancia `d` del ratón: 1 encima, 0 lejos.
+/// Weight of the magnification at a distance `d` from the mouse: 1 on top, 0
+/// far away.
 pub fn falloff(d: f32, reach: f32) -> f32 {
     if d >= reach {
         0.0
@@ -68,8 +68,8 @@ pub fn falloff(d: f32, reach: f32) -> f32 {
     }
 }
 
-/// Borde izquierdo de cada hueco en reposo y el largo total (sin el margen
-/// del fondo), con el conjunto centrado en 0.
+/// Left edge of each slot at rest and the total length (without the background
+/// margin), with the whole centered at 0.
 pub fn rest(slots: &[Slot], p: &Params) -> (Vec<f32>, f32) {
     let total: f32 = slots.iter().map(|s| p.slot_width(*s)).sum::<f32>() + p.gap * slots.len().saturating_sub(1) as f32;
     let mut x = -total / 2.0;
@@ -84,9 +84,9 @@ pub fn rest(slots: &[Slot], p: &Params) -> (Vec<f32>, f32) {
     (lefts, total)
 }
 
-/// Dónde va cada hueco y de qué tamaño, con el ratón en `cursor` (en
-/// coordenadas de reposo) y la ampliación a `amount` (0–1, para entrar y
-/// salir suave).
+/// Where each slot goes and what size it is, with the mouse at `cursor` (in
+/// rest coordinates) and the magnification at `amount` (0–1, to go in and out
+/// smoothly).
 pub fn layout(slots: &[Slot], p: &Params, cursor: Option<f32>, amount: f32) -> Vec<(f32, f32)> {
     let (lefts, _) = rest(slots, p);
     let widths: Vec<f32> = slots.iter().map(|s| p.slot_width(*s)).collect();
@@ -104,7 +104,7 @@ pub fn layout(slots: &[Slot], p: &Params, cursor: Option<f32>, amount: f32) -> V
             .collect(),
         _ => vec![0.0; slots.len()],
     };
-    // Lo que crece a la izquierda del ratón empuja hacia la izquierda.
+    // What grows to the left of the mouse pushes to the left.
     let left_growth: f32 = match cursor {
         Some(c) => extra
             .iter()
@@ -125,7 +125,7 @@ pub fn layout(slots: &[Slot], p: &Params, cursor: Option<f32>, amount: f32) -> V
         .collect()
 }
 
-/// Lo máximo que puede crecer el Dock a lo largo (para el tamaño de la ventana).
+/// The most the Dock can grow lengthwise (for the size of the window).
 pub fn max_growth(p: &Params) -> f32 {
     let step = p.base + p.gap;
     let mut sum = 0.0;
@@ -141,8 +141,8 @@ pub fn max_growth(p: &Params) -> f32 {
     (p.max - p.base) * sum
 }
 
-/// El hueco en el que caería un icono arrastrado con el ratón en `cursor`
-/// (índice entre los `n` iconos que quedan).
+/// The slot a dragged icon would fall into with the mouse at `cursor` (index
+/// among the `n` icons that are left).
 pub fn insert_index(slots_without: &[Slot], p: &Params, cursor: f32) -> usize {
     let (lefts, _) = rest(slots_without, p);
     lefts
@@ -152,8 +152,8 @@ pub fn insert_index(slots_without: &[Slot], p: &Params, cursor: f32) -> usize {
         .count()
 }
 
-/// Rebote: altura (DIPs) a los `t` segundos, con rebotes de `period` s.
-/// Cada rebote es una parábola: sube rápido, se para arriba y cae.
+/// Bounce: height (DIPs) after `t` seconds, with bounces of `period` s. Each
+/// bounce is a parabola: it goes up fast, stops at the top and falls.
 pub fn bounce(t: f32, period: f32, height: f32) -> f32 {
     let x = (t / period).fract();
     height * 4.0 * x * (1.0 - x)
@@ -182,7 +182,7 @@ mod tests {
         let (lefts, _) = rest(&slots, &p);
         for c in [lefts[1] + 10.0, lefts[4] + 24.0, lefts[7] + 40.0] {
             let placed = layout(&slots, &p, Some(c), 1.0);
-            // El icono bajo el ratón y la fracción en la que está.
+            // The icon under the mouse and the fraction it is at.
             let k = lefts.iter().rposition(|l| *l <= c).unwrap();
             let t = (c - lefts[k]) / p.base;
             let (left, size) = placed[k];
@@ -200,10 +200,10 @@ mod tests {
         assert!((placed[3].1 - p.max).abs() < 0.01, "el de debajo llega al máximo");
         assert!(placed[2].1 > placed[1].1 && placed[1].1 > placed[0].1);
         assert!((placed[2].1 - placed[4].1).abs() < 0.01, "simétrico");
-        // Sin ampliación (o a medio entrar) no crece / crece menos.
+        // Without magnification (or halfway in) it doesn't grow / grows less.
         assert_eq!(layout(&slots, &p, None, 1.0)[3].1, p.base);
         assert!(layout(&slots, &p, Some(c), 0.5)[3].1 < p.max);
-        // Los iconos no se pisan.
+        // The icons don't overlap.
         for w in placed.windows(2) {
             assert!(w[0].0 + w[0].1 <= w[1].0 + 0.01);
         }

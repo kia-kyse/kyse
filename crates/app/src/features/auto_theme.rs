@@ -1,8 +1,10 @@
-//! Modo claro/oscuro automático: con el sol (coordenadas de la config o, si
-//! no hay, el centro del país configurado en Windows) o a horas fijas.
+//! Automatic light/dark mode: with the sun (coordinates from the configuration
+//! or, if there are none, the center of the country set in Windows) or at fixed
+//! times.
 //!
-//! Solo cambia el tema al cruzar una frontera (o al activarlo): si el usuario
-//! lo cambia a mano entre medias, se respeta hasta el siguiente cambio.
+//! It only changes the theme when crossing a boundary (or when turned on): if
+//! the user changes it by hand in between, that is respected until the next
+//! change.
 
 use kyse_core::sun::{is_light, parse_hhmm, sunrise_sunset};
 use kyse_core::AutoThemeConfig;
@@ -18,12 +20,12 @@ const KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Pe
 
 #[derive(Default)]
 pub struct AutoTheme {
-    /// Última fase aplicada (`true` = claro).
+    /// Last phase applied (`true` = light).
     last: Option<bool>,
 }
 
 impl AutoTheme {
-    /// Comprueba la hora; si toca cambiar, lo hace y devuelve el modo nuevo.
+    /// Checks the time; if a change is due, makes it and returns the new mode.
     pub fn tick(&mut self, cfg: &AutoThemeConfig) -> Option<bool> {
         if !cfg.enabled {
             self.last = None;
@@ -52,7 +54,7 @@ fn wants_light(cfg: &AutoThemeConfig) -> bool {
     is_light(minutes(&now), light, dark)
 }
 
-/// Minutos del día en que empieza el modo claro y el oscuro.
+/// Minutes of the day at which light and dark mode begin.
 fn schedule(cfg: &AutoThemeConfig, now: &SYSTEMTIME) -> (u32, u32) {
     let fixed = (parse_hhmm(&cfg.light_at).unwrap_or(7 * 60), parse_hhmm(&cfg.dark_at).unwrap_or(20 * 60));
     if !cfg.follow_sun {
@@ -75,7 +77,7 @@ fn day_of_year(t: &SYSTEMTIME) -> u32 {
     BEFORE[m - 1] + t.wDay as u32 + u32::from(leap && m > 2)
 }
 
-/// Diferencia entre la hora local y UTC (con el horario de verano).
+/// Difference between local time and UTC (with daylight saving time).
 fn utc_offset_minutes() -> i32 {
     unsafe {
         let (local, utc) = (GetLocalTime(), GetSystemTime());
@@ -88,7 +90,7 @@ fn utc_offset_minutes() -> i32 {
     }
 }
 
-/// Centro del país elegido en Configuración › Hora e idioma › Región.
+/// Center of the country chosen in Settings › Time & language › Region.
 fn country_center() -> Option<(f64, f64)> {
     unsafe {
         let mut name = [0u16; 16];
@@ -133,7 +135,7 @@ pub fn apply(light: bool) {
             tracing::warn!("no pude cambiar el tema: {result:?}");
         }
     }
-    // Avisa a la barra de tareas, al Explorador y a las apps.
+    // Tells the taskbar, Explorer and the apps.
     unsafe {
         SendMessageTimeoutW(
             HWND_BROADCAST,

@@ -1,8 +1,8 @@
-//! Botón flotante dentro de la barra de tareas que abre el panel de ajustes.
-//! Va donde se elija en Ajustes o donde se suelte al arrastrarlo; de fábrica,
-//! al principio de la barra, o junto al reloj si ahí está el botón de Inicio.
-//! Al principio y con la isla también en la barra, se coloca a su lado y la
-//! sigue con un resorte cuando ella cambia de ancho.
+//! Floating button inside the taskbar that opens the settings panel. It goes
+//! where Settings says or where it is dropped when dragged; by default, at the
+//! start of the taskbar, or next to the clock if the Start button is there. At
+//! the start and with the island in the taskbar too, it goes next to it and
+//! follows it with a spring when its width changes.
 
 use anyhow::Result;
 use kyse_core::{Config, LauncherPlace};
@@ -16,18 +16,19 @@ use crate::island::pill_background;
 use crate::screen::{self, Geometry};
 use crate::theme::island::{AWAKE, BORDER, BORDER_HOVER, FILL, FILL_HOVER, TEXT};
 
-/// Separación entre la isla y el botón.
+/// Spacing between the island and the button.
 const GAP: f32 = 8.0;
-/// La opacidad más baja que todavía recibe el ratón en toda la superficie.
+/// The lowest opacity that still receives the mouse on the whole surface.
 const CLICKABLE: f32 = 0.01;
 const PILL_H: f32 = 30.0;
-/// Lo que ocupa el botón con su separación (la isla va detrás si está a la izquierda).
+/// What the button takes up with its spacing (the island goes after it if it is
+/// on the left).
 pub const SLOT: f32 = PILL_H + GAP;
 
-/// Lo que hay que mover el ratón (DIPs) para que sea arrastrar y no un clic.
+/// How far the mouse has to move (DIPs) for it to be a drag and not a click.
 const DRAG: f32 = 5.0;
 
-/// Dónde va de verdad: resuelve la posición automática.
+/// Where it really goes: resolves the automatic position.
 fn place(cfg: &Config) -> LauncherPlace {
     match cfg.taskbar.launcher_place {
         LauncherPlace::Auto if screen::start_button_first() => LauncherPlace::Tray,
@@ -36,25 +37,25 @@ fn place(cfg: &Config) -> LauncherPlace {
     }
 }
 
-/// ¿Está al principio de la barra, donde también va la isla?
+/// Is it at the start of the taskbar, where the island goes too?
 pub fn at_start(cfg: &Config) -> bool {
     cfg.taskbar.launcher && place(cfg) == LauncherPlace::Start
 }
 
-/// Lo que la isla deja libre antes del reloj: solo aire, o también el botón.
+/// What the island leaves free before the clock: only space, or the button too.
 pub fn room_at_tray(cfg: &Config) -> f32 {
     GAP + if cfg.taskbar.launcher && place(cfg) == LauncherPlace::Tray { SLOT } else { 0.0 }
 }
 
-/// Un tramo de la barra: de dónde a dónde va, dónde empieza la zona del reloj
-/// y lo que ocupa el botón (px).
+/// A stretch of the taskbar: where it starts and ends, where the clock area
+/// starts and what the button takes up (px).
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Track {
     start: f32,
     end: f32,
     tray: Option<f32>,
     size: f32,
-    /// Separación del borde de la barra, y del reloj.
+    /// Distance from the edge of the taskbar, and from the clock.
     margin: f32,
     gap: f32,
 }
@@ -71,17 +72,17 @@ impl Track {
         spot.clamp(self.start, last)
     }
 
-    /// Al revés: la parte de la barra en la que cae ese punto.
+    /// The other way round: the part of the taskbar that point falls in.
     fn part(&self, spot: f32) -> f32 {
         let room = self.end - self.size - self.start;
         if room > 0.0 { ((spot - self.start) / room).clamp(0.0, 1.0) } else { 0.0 }
     }
 }
 
-/// El botón, mientras se tiene pulsado.
+/// The button, while it is held down.
 #[derive(Debug, Clone, Copy)]
 struct Press {
-    /// Dónde estaba el ratón, y cuánto había de ahí al principio del botón.
+    /// Where the mouse was, and how far from there to the start of the button.
     from: i32,
     grab: f32,
     moved: bool,
@@ -93,31 +94,31 @@ pub struct Launcher {
     scale: f32,
     bar_left: i32,
     top: i32,
-    /// Barra vertical: `x` recorre la barra de arriba abajo.
+    /// Vertical taskbar: `x` goes along the taskbar from top to bottom.
     vertical: bool,
     pill_w: f32,
-    /// Dónde va y por dónde se puede mover.
+    /// Where it goes and where it can move.
     place: LauncherPlace,
     at: f32,
     track: Track,
     press: Option<Press>,
-    /// El botón va detrás de la isla (si no, antes que ella).
+    /// The button goes after the island (if not, before it).
     after_island: bool,
 
     x: Spring,
     placed: bool,
     hovered: bool,
-    /// Kyse en pausa: el botón muestra el icono de pausa.
+    /// Kyse paused: the button shows the pause icon.
     paused: bool,
-    /// El panel está abierto (el botón se queda resaltado).
+    /// The panel is open (the button stays highlighted).
     pub open: bool,
     keep_awake: bool,
-    /// Lo que se elige en Ajustes: mostrarlo, icono, fondo y color.
+    /// What is chosen in Settings: whether to show it, icon, background and color.
     enabled: bool,
     icon: char,
     background: bool,
     color: Color,
-    /// Tiempo que queda de "mantener despierto" ("45 min"), si tiene duración.
+    /// Time left of "keep awake" ("45 min"), if it has a duration.
     awake_left: Option<String>,
     tips: Option<crate::tooltip::Tooltips>,
     highlight: f32,
@@ -175,7 +176,7 @@ impl Launcher {
         }
     }
 
-    /// Cuenta atrás de "mantener despierto", para el tooltip.
+    /// "Keep awake" countdown, for the tooltip.
     pub fn set_awake_left(&mut self, left: Option<String>) {
         if self.awake_left != left {
             self.awake_left = left;
@@ -183,8 +184,8 @@ impl Launcher {
         }
     }
 
-    /// El botón solo tiene un icono (y un punto ámbar): el tooltip dice qué es
-    /// y qué significa el punto.
+    /// The button only has an icon (and an amber dot): the tooltip says what it is
+    /// and what the dot means.
     fn update_tooltip(&mut self) {
         let text = match (self.keep_awake, &self.awake_left) {
             _ if self.paused => t!("Kyse en pausa\nAbre el panel para reanudarlo").to_string(),
@@ -209,7 +210,7 @@ impl Launcher {
             Some(rgb) => rgba(((rgb >> 16) & 0xFF) as f32 / 255.0, ((rgb >> 8) & 0xFF) as f32 / 255.0, (rgb & 0xFF) as f32 / 255.0, 1.0),
             None => crate::theme::accent_on_dark(),
         };
-        // Solo la rueda: un círculo del alto de la píldora.
+        // Only the wheel: a circle as tall as the pill.
         self.pill_w = PILL_H;
         let vertical = geo.edge.vertical();
         let along = ((self.pill_w + 2.0) * s).ceil() as i32;
@@ -218,7 +219,7 @@ impl Launcher {
             self.surface = Surface::new(w_px, h_px.max(1))?;
         }
         if self.scale != s || self.bar_left != geo.bar.left || self.vertical != vertical {
-            self.placed = false; // reubicar sin animación
+            self.placed = false; // place it again without animation
         }
         self.vertical = vertical;
         self.scale = s;
@@ -242,18 +243,18 @@ impl Launcher {
     }
 
     fn tray(&self) -> Option<f32> {
-        // Solo hace falta saberlo si va ahí.
+        // It only needs to be known if it goes there.
         (self.place == LauncherPlace::Tray).then(|| screen::tray_start(self.vertical)).flatten().map(|x| x as f32)
     }
 
-    /// La zona del reloj crece y encoge con sus iconos: el botón la sigue.
+    /// The clock area grows and shrinks with its icons: the button follows it.
     pub fn follow_tray(&mut self) -> bool {
         let tray = self.tray();
         std::mem::replace(&mut self.track.tray, tray) != tray
     }
 
-    /// Dónde empieza el botón a lo largo de la barra (px de pantalla): su
-    /// borde izquierdo o, con la barra vertical, el de arriba.
+    /// Where the button starts along the taskbar (screen px): its left edge or,
+    /// with a vertical taskbar, its top one.
     pub fn start_px(&self) -> i32 {
         self.x.value.round() as i32
     }
@@ -263,7 +264,7 @@ impl Launcher {
             Some(edge) => edge + GAP * self.scale,
             None => self.track.spot(self.place, self.at),
         };
-        // Al arrastrarlo va pegado al ratón.
+        // When dragged it goes with the mouse.
         let dragged = self.press.filter(|p| p.moved).and_then(|p| Some(self.pointer()? as f32 + p.grab));
         if let Some(x) = dragged {
             self.x = Spring::new(x.clamp(self.track.start, (self.track.end - self.track.size).max(self.track.start)));
@@ -307,7 +308,7 @@ impl Launcher {
             rect(1.0, top, 1.0 + self.pill_w, top + PILL_H)
         };
         let (highlight, open, keep_awake) = (self.highlight, self.open, self.keep_awake);
-        // En pausa, la navaja cerrada aunque el botón lleve otro icono.
+        // When paused, the closed knife even if the button has another icon.
         let logo = match (self.paused, self.icon == kyse_core::LauncherIcon::LOGO) {
             (true, _) => Some(kyse_core::icon::Logo::Paused),
             (false, true) => Some(kyse_core::icon::Logo::White),
@@ -319,9 +320,9 @@ impl Launcher {
             if background {
                 pill_background(p, pill, PILL_H / 2.0, mix(FILL, FILL_HOVER, highlight), mix(BORDER, BORDER_HOVER, highlight));
             } else {
-                // Sin fondo: solo un círculo tenue al pasar el ratón o con el panel abierto.
-                // En reposo queda uno que no se ve: por lo transparente del todo,
-                // Windows deja pasar los clics a la barra.
+                // Without a background: only a faint circle when the mouse goes over it or the
+                // panel is open. At rest one is left that can't be seen: Windows lets clicks
+                // through fully transparent parts to the taskbar.
                 p.fill_round_rect(pill, PILL_H / 2.0, FILL_HOVER, (0.55 * highlight).max(CLICKABLE));
             }
             let strength = if open { 1.0 } else { 0.85 + 0.15 * highlight };
@@ -333,7 +334,7 @@ impl Launcher {
                 p.text(&icon.to_string(), Font::Icon, pill, Align::Center, color, strength);
             }
             if keep_awake {
-                // Insignia ámbar arriba a la derecha, con aro oscuro para separarla.
+                // Amber badge at the top right, with a dark ring to separate it.
                 let (bx, by) = (pill.right - 5.0, pill.top + 5.0);
                 p.fill_circle(bx, by, 4.5, FILL, 1.0);
                 p.fill_circle(bx, by, 3.2, AWAKE, 1.0);
@@ -365,7 +366,7 @@ impl Launcher {
         self.dirty = true;
     }
 
-    /// El ratón a lo largo de la barra (px de pantalla).
+    /// The mouse along the taskbar (screen px).
     fn pointer(&self) -> Option<i32> {
         let mut p = POINT::default();
         unsafe { GetCursorPos(&mut p) }.ok()?;
@@ -379,8 +380,8 @@ impl Launcher {
         }
     }
 
-    /// Al soltar: `Some` con la parte de la barra si se arrastró, `None` si
-    /// fue un clic.
+    /// On release: `Some` with the part of the taskbar if it was dragged, `None` if
+    /// it was a click.
     pub fn on_release(&mut self) -> Option<f32> {
         unsafe {
             let _ = ReleaseCapture();
@@ -389,7 +390,7 @@ impl Launcher {
         press.moved.then(|| self.track.part(self.x.value))
     }
 
-    /// `held`: con el botón izquierdo pulsado.
+    /// `held`: with the left button pressed.
     pub fn on_mouse_move(&mut self, held: bool) {
         if !held {
             self.press = None;
@@ -428,15 +429,15 @@ mod tests {
         assert_eq!(track.spot(P::Start, 0.0), 10.0);
         assert_eq!(track.spot(P::Center, 0.0), 945.0);
         assert_eq!(track.spot(P::Tray, 0.0), 1596.0);
-        // Sin saber dónde está el reloj, al final.
+        // Without knowing where the clock is, at the end.
         assert_eq!(Track { tray: None, ..track }.spot(P::Tray, 0.0), 1882.0);
-        // Donde se suelta es donde vuelve a salir, también en otra pantalla.
+        // Where it is dropped is where it comes back, on another display too.
         assert_eq!(track.spot(P::Custom, track.part(700.0)).round(), 700.0);
         for at in [-3.0, 0.0, 0.5, 1.0, 9.0, f32::NAN] {
             let x = track.spot(P::Custom, at);
             assert!((0.0..=1890.0).contains(&x), "{at}: {x}");
         }
-        // Una barra más corta que el botón no lo rompe.
+        // A taskbar shorter than the button doesn't break it.
         let short = Track { end: 20.0, tray: None, ..track };
         assert_eq!(short.spot(P::Tray, 0.0), 0.0);
         assert_eq!(short.part(5.0), 0.0);
@@ -448,7 +449,7 @@ mod tests {
         let surface = Surface::new(40, 40).unwrap();
         gfx.frame(&surface, |p| p.fill_round_rect(rect(0.0, 0.0, 40.0, 40.0), 0.0, FILL_HOVER, CLICKABLE)).unwrap();
         assert!(surface.pixels().chunks(4).all(|p| p[3] > 0), "Windows deja pasar los clics");
-        // Y no se ve.
+        // And it can't be seen.
         assert!(surface.pixels().chunks(4).all(|p| p[3] < 5));
     }
 

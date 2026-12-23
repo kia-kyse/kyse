@@ -1,15 +1,15 @@
-//! Ordenar Descargas: cada archivo suelto a la carpeta de su tipo. Se enseña
-//! antes de hacerlo, no borra ni pisa nada y se puede deshacer (también otro
-//! día: lo movido queda apuntado en un archivo).
+//! Tidy Downloads: each loose file to the folder for its type. It is shown
+//! before doing it, it doesn't delete or overwrite anything and it can be
+//! undone (on another day too: what was moved is written to a file).
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use kyse_ui::{glyph, PickerItem};
 
-/// Lo recién llegado se queda donde se espera encontrarlo.
+/// What just arrived stays where you expect to find it.
 const FRESH: Duration = Duration::from_secs(3600);
-/// Filas del buscador que no son un tipo.
+/// Launcher rows that aren't a type.
 pub const ALL: u64 = 100;
 pub const UNDO: u64 = 101;
 
@@ -36,7 +36,7 @@ const GROUPS: [Group; 6] = [
     Group { folder: n!("Instaladores"), icon: glyph::APPS, extensions: &["exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "iso", "apk"] },
 ];
 
-/// Lo que se movería: el archivo y el puesto de su grupo.
+/// What would be moved: the file and the position of its group.
 pub struct Plan {
     dir: PathBuf,
     files: Vec<(PathBuf, usize)>,
@@ -96,7 +96,8 @@ impl Plan {
         rows
     }
 
-    /// Mueve los de un grupo (o todos). Devuelve cuántos movió y cuántos no.
+    /// Moves the ones in a group (or all). Returns how many it moved and how many
+    /// not.
     pub fn apply(&self, only: Option<usize>) -> (usize, usize) {
         self.apply_to(only, &log_file())
     }
@@ -107,7 +108,7 @@ impl Plan {
             let folder = self.dir.join(kyse_core::i18n::tr(GROUPS[*group].folder));
             match std::fs::create_dir_all(&folder).and_then(|()| relocate(from, &folder)) {
                 Ok(to) => done.push((from.clone(), to)),
-                // Abierto en un programa, normalmente.
+                // Open in a program, usually.
                 Err(err) => {
                     tracing::info!("ordenar {}: {err}", from.display());
                     failed += 1;
@@ -125,7 +126,7 @@ impl Plan {
     }
 }
 
-/// A `folder` con su nombre, o con «(2)» si ya hay uno.
+/// To `folder` with its name, or with "(2)" if there already is one.
 fn relocate(from: &Path, folder: &Path) -> std::io::Result<PathBuf> {
     let part = |p: Option<&std::ffi::OsStr>| p.map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let to = super::images::free_name(folder, &part(from.file_stem()), &part(from.extension()));
@@ -143,8 +144,8 @@ fn moved(log: &Path) -> Vec<(PathBuf, PathBuf)> {
         .collect()
 }
 
-/// Devuelve lo de la última vez a donde estaba. Las carpetas que queden
-/// vacías se quitan.
+/// Puts what was moved last time back where it was. Folders left empty are
+/// removed.
 pub fn undo() -> (usize, usize) {
     undo_from(&log_file())
 }
@@ -157,7 +158,7 @@ fn undo_from(log: &Path) -> (usize, usize) {
             Some(Ok(_)) => {
                 done += 1;
                 if let Some(folder) = to.parent() {
-                    // Solo se deja quitar si no hay nada dentro.
+                    // It can only be removed if there is nothing inside.
                     let _ = std::fs::remove_dir(folder);
                 }
             }
@@ -190,7 +191,7 @@ mod tests {
         assert_eq!(plan.apply_to(None, &log), (2, 0));
         let read = |p: &str| std::fs::read_to_string(dir.join(p)).unwrap();
         assert_eq!((read("Imágenes/a.JPG"), read("Imágenes/a (2).JPG")), ("Imágenes/a.JPG".into(), "a.JPG".into()), "no pisa");
-        // Mientras tanto llegó otro con el mismo nombre.
+        // Meanwhile another one arrived with the same name.
         std::fs::write(dir.join("a.JPG"), "nuevo").unwrap();
         assert_eq!(undo_from(&log), (2, 0));
         assert_eq!((read("a.JPG"), read("a (2).JPG"), read("Imágenes/a.JPG")), ("nuevo".into(), "a.JPG".into(), "Imágenes/a.JPG".into()));

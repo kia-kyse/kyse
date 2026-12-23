@@ -1,8 +1,8 @@
-//! Automatizaciones y perfiles: cada dos segundos se mira lo que pide cada
-//! regla (auriculares, batería, red, USB, apps abiertas, hora…) y el perfil
-//! elegido, y se hace lo suyo. Lo que dura mientras se cumple la condición
-//! (silencio, efectos mínimos, concentración, sin Dock…) se deshace al
-//! acabar, al apagar las automatizaciones o al pausar Kyse.
+//! Automations and profiles: every two seconds it looks at what each rule asks
+//! for (headphones, battery, network, USB, open apps, time…) and at the chosen
+//! profile, and does its part. What lasts while the condition holds (mute,
+//! minimal effects, focus, no Dock…) is undone when it ends, when automations
+//! are turned off or when Kyse is paused.
 
 use std::time::{Duration, Instant};
 
@@ -23,7 +23,7 @@ use super::maint::tweaks::{animation_get, animation_set, spi_get, spi_set};
 const EVERY: Duration = Duration::from_secs(2);
 const PERSONALIZE: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
-/// Lo que la app tiene que hacer (lo demás lo hace este módulo).
+/// What the app has to do (this module does the rest).
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Wants {
     pub focus: bool,
@@ -31,20 +31,20 @@ pub struct Wants {
     pub hide_island: bool,
     pub normal_bar: bool,
     pub keep_awake: bool,
-    /// Modo claro u oscuro mientras dure (el automático, en espera).
+    /// Light or dark mode for as long as it lasts (the automatic one waits).
     pub theme: Option<bool>,
-    /// El perfil puesto ahora, a mano o por una regla.
+    /// The profile in use now, by hand or by a rule.
     pub profile: Option<String>,
-    // De una vez, al empezar:
+    // Once, at the start:
     pub notices: Vec<String>,
     pub functions: Vec<String>,
     pub windows: Vec<String>,
-    /// Lo que se le cambia a un monitor: el del nombre o el principal.
+    /// What is changed on a monitor: the one with that name or the main one.
     pub monitors: Vec<(Option<String>, kyse_ui::MonitorSet)>,
 }
 
 impl Wants {
-    /// Solo lo que dura, sin lo de una vez.
+    /// Only what lasts, without the one-time things.
     pub fn lasting(&self) -> Self {
         Self { notices: Vec::new(), functions: Vec::new(), windows: Vec::new(), monitors: Vec::new(), ..self.clone() }
     }
@@ -52,38 +52,39 @@ impl Wants {
 
 #[derive(Default)]
 pub struct Automations {
-    /// Reglas con las que se calculó `active`.
+    /// Rules `active` was worked out with.
     rules: Option<AutomationsConfig>,
     active: Vec<bool>,
     last: Option<Instant>,
-    /// Cómo estaban antes de los efectos mínimos: animaciones de ventanas,
-    /// de controles y transparencias.
+    /// How things were before minimal effects: window animations, control
+    /// animations and transparency.
     effects_saved: Option<Effects>,
-    /// La salida que se silenció y si ya lo estaba antes.
+    /// The output that was muted and whether it already was before.
     mute_saved: Option<(String, bool)>,
-    /// Si el modo era claro antes de cambiarlo.
+    /// Whether the mode was light before changing it.
     theme_saved: Option<bool>,
-    /// Perfil puesto la última vez que se miró (`None`: aún no se ha mirado).
+    /// Profile in use the last time it looked (`None`: hasn't looked yet).
     profile: Option<Option<String>>,
-    /// Lo que pide una regla, pero la persona eligió otra cosa a mano: no se
-    /// le hace caso hasta que deje de pedirlo.
+    /// What a rule asks for, but the person chose something else by hand: it is
+    /// ignored until the rule stops asking.
     overruled: Option<String>,
     input: Input,
     usb: super::usb::Usb,
     wants: Wants,
 }
 
-/// Animaciones de ventanas, de controles y transparencias.
+/// Window animations, control animations and transparency.
 type Effects = (Option<bool>, Option<bool>, Option<u32>);
 
-/// Cómo estaba el PC antes de lo que dura. Va también a un archivo: si Windows
-/// se apaga o Kyse se cierra de golpe, se deshace igual (al apagarse o al
-/// volver a abrirla) en vez de quedarse sin sonido o sin animaciones.
+/// How the PC was before the things that last. It also goes to a file: if
+/// Windows shuts down or Kyse closes suddenly, it is still undone (at shutdown
+/// or when Kyse opens again) instead of leaving the PC without sound or
+/// animations.
 #[derive(Debug, Default, Clone, PartialEq)]
 struct Before {
     effects: Option<Effects>,
     mute: Option<(String, bool)>,
-    /// Si era claro, y qué se puso.
+    /// Whether it was light, and what was set.
     theme: Option<(bool, bool)>,
 }
 
@@ -136,7 +137,8 @@ impl Before {
     }
 }
 
-/// Deshace lo que quedó puesto de otra vez, o lo de ahora si Windows se apaga.
+/// Undoes what was left from another time, or the current things if Windows
+/// shuts down.
 pub fn undo_leftovers() {
     let Ok(text) = std::fs::read_to_string(Before::file()) else { return };
     let mut before = Before::parse(&text);
@@ -144,7 +146,7 @@ pub fn undo_leftovers() {
     if let Some(effects) = before.effects.take() {
         restore_effects(effects);
     }
-    // Si esa salida no está ahora (auriculares sin conectar), a la próxima.
+    // If that output isn't there now (headphones not connected), next time.
     if before.mute.as_ref().is_some_and(|(id, was)| super::audio_devices::set_mute_of(id, *was)) {
         before.mute = None;
     }
@@ -166,7 +168,7 @@ fn restore_effects((windows_anim, controls, transparency): Effects) {
     broadcast_colors();
 }
 
-/// Si lo cambió alguien mientras tanto, se respeta.
+/// If someone changed it meanwhile, that is respected.
 fn restore_theme(was: bool, set: Option<bool>) {
     use super::auto_theme::{apply, current_light};
     if current_light() == set && current_light() != Some(was) {
@@ -174,14 +176,15 @@ fn restore_theme(was: bool, set: Option<bool>) {
     }
 }
 
-/// Cuándo se tocó el PC por última vez.
+/// When the PC was last touched.
 #[derive(Default)]
 struct Input {
     last: Option<u32>,
 }
 
 impl Input {
-    /// Segundos sin tocarlo y, si se acaba de volver, los que se estuvo fuera.
+    /// Seconds without touching it and, if someone just came back, how long they
+    /// were away.
     fn read(&mut self) -> (u32, Option<u32>) {
         use windows::Win32::System::SystemInformation::GetTickCount;
         use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
@@ -196,8 +199,9 @@ impl Input {
 }
 
 impl Automations {
-    /// Cada segundo (mira cada dos). `None` si no hay nada nuevo. `rules_on` y
-    /// `profiles_on` dicen si esas funciones están instaladas y encendidas.
+    /// Every second (it looks every two). `None` if there is nothing new.
+    /// `rules_on` and `profiles_on` say whether those features are installed and
+    /// on.
     pub fn tick(&mut self, cfg: &AutomationsConfig, rules_on: bool, profiles: &ProfilesConfig, profiles_on: bool) -> Option<Wants> {
         let rules_on = rules_on && cfg.enabled;
         if !rules_on && (!profiles_on || profiles.active.is_empty() && self.wants == Wants::default()) {
@@ -217,7 +221,7 @@ impl Automations {
         let parsed: Vec<Option<(When, Vec<Do>)>> =
             cfg.rules.iter().map(|r| if r.enabled && rules_on { parse_rule(&r.when, &r.actions) } else { None }).collect();
         let facts = self.facts(&parsed);
-        // Lo que toca hacer ahora, y si acaba de empezar.
+        // What has to be done now, and whether it just began.
         let mut todo: Vec<(&Do, bool)> = Vec::new();
         let mut asked: Option<&str> = None;
         for (i, rule) in parsed.iter().enumerate() {
@@ -238,15 +242,16 @@ impl Automations {
                 }
             }
         }
-        // El perfil: lo que pida una regla manda sobre el elegido, salvo que
-        // se haya elegido otro mientras tanto.
+        // The profile: what a rule asks for wins over the chosen one, unless another
+        // was chosen meanwhile.
         if self.overruled.as_deref() != asked {
             self.overruled = None;
         }
         let by_rule = asked.filter(|_| self.overruled.is_none()).and_then(|name| profiles.find(name));
         let current = by_rule.or_else(|| profiles.find(&profiles.active)).filter(|_| profiles_on);
         let name = current.map(|p| p.name.clone());
-        // Al arrancar con un perfil ya puesto no se repite lo de una vez.
+        // When starting with a profile already in use, the one-time things aren't
+        // repeated.
         let changed = self.profile.as_ref().is_some_and(|last| *last != name);
         self.profile = Some(name.clone());
         let own: Vec<Do> = current.map(|p| p.actions.iter().filter_map(|a| Do::parse(a)).collect()).unwrap_or_default();
@@ -281,7 +286,7 @@ impl Automations {
         self.publish(wants)
     }
 
-    /// Se eligió un perfil (o ninguno) a mano: vale más que el de una regla.
+    /// A profile (or none) was chosen by hand: it counts more than a rule's.
     pub fn chosen(&mut self) {
         self.overruled = self.rules.as_ref().and_then(|cfg| {
             let on = cfg.rules.iter().zip(&self.active).filter(|(_, on)| **on);
@@ -293,7 +298,7 @@ impl Automations {
         self.last = None;
     }
 
-    /// Deshace lo que dura (al apagar, pausar o salir).
+    /// Undoes what lasts (when turning off, pausing or quitting).
     pub fn stop(&mut self) -> Option<Wants> {
         self.set_effects(false);
         self.set_mute(false);
@@ -322,7 +327,7 @@ impl Automations {
                     apply(light);
                 }
             }
-            // Dos seguidas (otro perfil): se guarda la de antes de la primera.
+            // Two in a row (another profile): the state before the first one is kept.
             (Some(light), Some(_)) if self.wants.theme != Some(light) => {
                 self.remember(Some(light));
                 apply(light);
@@ -339,7 +344,7 @@ impl Automations {
     fn set_effects(&mut self, on: bool) {
         match (on, self.effects_saved.is_some()) {
             (true, false) => {
-                // Primero se apunta y luego se cambia.
+                // First write it down, then change it.
                 let saved = (animation_get(), spi_get(SPI_GETCLIENTAREAANIMATION.0), reg::get_dword(Root::User, PERSONALIZE, "EnableTransparency"));
                 self.effects_saved = Some(saved);
                 self.remember(self.wants.theme);
@@ -374,7 +379,7 @@ impl Automations {
         }
     }
 
-    /// Apunta en disco cómo estaba todo; `set` es el modo que hay puesto.
+    /// Writes to disk how everything was; `set` is the mode that is in use.
     fn remember(&self, set: Option<bool>) {
         Before { effects: self.effects_saved, mute: self.mute_saved.clone(), theme: self.theme_saved.zip(set) }.write();
     }
@@ -388,15 +393,15 @@ impl Drop for Automations {
     }
 }
 
-/// Las reglas que no se tocaron siguen como estaban: cambiar una no vuelve a
-/// disparar las demás.
+/// Rules that weren't touched stay as they were: changing one doesn't trigger
+/// the others again.
 fn carry_over(old: &[Rule], active: &[bool], new: &[Rule]) -> Vec<bool> {
     let mut left: Vec<(&Rule, bool)> = old.iter().zip(active.iter().copied()).collect();
     new.iter().map(|rule| left.iter().position(|(o, _)| *o == rule).is_some_and(|i| left.remove(i).1)).collect()
 }
 
 impl Automations {
-/// Solo se mira lo que alguna regla necesita.
+/// Only what some rule needs is looked at.
 fn facts(&mut self, rules: &[Option<(When, Vec<Do>)>]) -> Facts {
     let needs = |f: &dyn Fn(&When) -> bool| rules.iter().flatten().any(|(w, _)| f(w));
     let mut facts = Facts::default();
@@ -409,7 +414,7 @@ fn facts(&mut self, rules: &[Option<(When, Vec<Do>)>]) -> Facts {
     if needs(&|w| matches!(w, When::BatteryBelow(_) | When::Plugged | When::Unplugged)) {
         let mut status = SYSTEM_POWER_STATUS::default();
         if unsafe { GetSystemPowerStatus(&mut status) }.is_ok() {
-            // 128 = sin batería; 255 = desconocido.
+            // 128 = no battery; 255 = unknown.
             facts.battery = (status.BatteryFlag & 128 == 0 && status.BatteryLifePercent <= 100).then_some(status.BatteryLifePercent);
             facts.plugged = status.ACLineStatus == 1;
         }
@@ -442,7 +447,7 @@ fn facts(&mut self, rules: &[Option<(When, Vec<Do>)>]) -> Facts {
 }
 }
 
-/// Las redes conectadas, por el nombre que les da Windows (el del wifi).
+/// The connected networks, by the name Windows gives them (the Wi-Fi's).
 fn networks() -> Vec<String> {
     use windows::Networking::Connectivity::{NetworkConnectivityLevel, NetworkInformation};
     let Ok(profiles) = NetworkInformation::GetConnectionProfiles() else { return Vec::new() };
@@ -456,13 +461,13 @@ fn networks() -> Vec<String> {
     names
 }
 
-/// Una opción al crear una regla en Kyse.
+/// A choice when creating a rule in Kyse.
 #[derive(Debug, Clone)]
 pub struct RuleChoice {
     pub icon: char,
     pub title: String,
     pub sub: String,
-    /// Lo que se escribe en la configuración.
+    /// What is written in the configuration.
     pub value: String,
 }
 
@@ -472,7 +477,7 @@ impl RuleChoice {
     }
 }
 
-/// Las apps con ventana abierta: nombre bonito y ruta del programa.
+/// The apps with an open window: nice name and program path.
 fn open_apps() -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = Vec::new();
     for (_, pid) in super::window_layout::app_windows() {
@@ -486,7 +491,7 @@ fn open_apps() -> Vec<(String, String, String)> {
     out
 }
 
-/// Cuándo puede actuar una regla. Lo de la batería, solo en portátiles.
+/// When a rule can act. The battery ones, only on laptops.
 pub fn when_choices() -> Vec<RuleChoice> {
     use kyse_ui::glyph;
     let mut list = vec![
@@ -511,8 +516,8 @@ pub fn when_choices() -> Vec<RuleChoice> {
     list
 }
 
-/// Qué puede hacer una regla o un perfil. Con `once`, solo lo que se hace de
-/// una vez (la condición no dura).
+/// What a rule or a profile can do. With `once`, only what is done one time
+/// (the condition doesn't last).
 pub fn do_choices(once: bool) -> Vec<RuleChoice> {
     use kyse_ui::glyph;
     let mut list = vec![
@@ -540,14 +545,14 @@ pub fn do_choices(once: bool) -> Vec<RuleChoice> {
     }));
     list.retain(|c| !once || Do::parse(&c.value).is_some_and(|d| !d.lasting()));
     list.extend(open_apps().into_iter().map(|(name, _, path)| {
-        // Las apps de la Tienda llevan la versión en la ruta: se abren por su nombre.
+        // Store apps have the version in their path: they are opened by name.
         let target = if path.contains(r"\WindowsApps\") { std::path::Path::new(&path).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or(path) } else { path };
         RuleChoice::new(glyph::OPEN, tf!("Abrir {name}"), target.clone(), format!("open:{target}"))
     }));
     list
 }
 
-/// Nombres de los programas en marcha, en minúsculas y sin ".exe".
+/// Names of the running programs, in lower case and without ".exe".
 fn running() -> Vec<String> {
     let mut out = Vec::new();
     unsafe {
@@ -568,7 +573,7 @@ fn running() -> Vec<String> {
     out
 }
 
-/// Abre una ruta, una app (por su nombre registrado) o un enlace (`spotify:`).
+/// Opens a path, an app (by its registered name) or a link (`spotify:`).
 fn open(what: &str) {
     crate::platform::open(&super::text_actions::expand_env(what), None);
 }
@@ -590,7 +595,8 @@ mod tests {
     fn touching_a_rule_leaves_the_others_as_they_were() {
         let rule = |when: &str| Rule { when: when.into(), enabled: true, ..Rule::default() };
         let old = [rule("a"), rule("b"), rule("c")];
-        // Se borra «a» y se cambia «c»: solo «b» seguía en marcha y así queda.
+        // "a" was deleted and "c" was changed: only "b" was still running and stays
+        // that way.
         assert_eq!(carry_over(&old, &[true, true, true], &[rule("b"), rule("d")]), [true, false]);
         assert_eq!(carry_over(&[], &[], &[rule("a")]), [false]);
     }
@@ -616,7 +622,7 @@ mod tests {
         assert!(do_choices(true).iter().all(|c| !Do::parse(&c.value).unwrap().lasting()));
     }
 
-    /// Solo con acciones que la app aplica (nada de este módulo cambia Windows).
+    /// Only with actions the app applies (nothing in this module changes Windows).
     fn profiles(active: &str) -> ProfilesConfig {
         let profile = |name: &str, action: &str| kyse_core::Profile { name: name.into(), actions: vec![action.into(), "notice:hola".into()], ..Default::default() };
         ProfilesConfig { active: active.into(), list: vec![profile("Uno", "focus"), profile("Dos", "no_dock")] }
@@ -629,7 +635,7 @@ mod tests {
             a.last = None;
             a.tick(&rules, false, p, true)
         };
-        // Ya estaba puesto al arrancar: dura, pero no repite el aviso.
+        // It was already in use at startup: it lasts, but doesn't repeat the alert.
         let w = go(&profiles("Uno")).unwrap();
         assert!(w.focus && w.notices.is_empty() && w.profile.as_deref() == Some("Uno"));
         assert_eq!(go(&profiles("Uno")), None);
@@ -640,13 +646,13 @@ mod tests {
 
     #[test]
     fn a_hand_picked_profile_beats_the_rule() {
-        // Una sola condición que siempre se cumple: todo el día.
+        // A single condition that always holds: all day.
         let rule = Rule { enabled: true, when: "time:00:00-23:59".into(), actions: vec!["profile:Dos".into()] };
         let rules = AutomationsConfig { enabled: true, rules: vec![rule] };
         let mut a = Automations::default();
         let w = a.tick(&rules, true, &profiles("Uno"), true);
         if w.as_ref().and_then(|w| w.profile.as_deref()) == Some("Uno") {
-            return; // justo a las 23:59
+            return; // exactly at 23:59
         }
         assert_eq!(w.unwrap().profile.as_deref(), Some("Dos"));
         a.chosen();

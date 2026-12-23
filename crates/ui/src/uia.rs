@@ -1,15 +1,15 @@
-//! UI Automation para la ventana de Ajustes, para que el Narrador (y
-//! cualquier lector de pantalla) vea sus controles.
+//! UI Automation for the Settings window, so Narrator (and any screen reader)
+//! sees its controls.
 //!
-//! La ventana se dibuja a mano con Direct2D, así que no tiene controles de
-//! Windows que UIA pueda leer. Cada vez que se dibuja guarda una foto de lo que
-//! hay ([`Node`]: nombre, tipo, estado y rectángulo) en un [`Shared`]. Los
-//! proveedores solo leen esa foto, así que da igual desde qué hilo los llame
-//! UIA. Lo que el lector pide hacer (activar, alternar, desplegar, enfocar)
-//! llega a la ventana como un mensaje [`WM_UIA_ACTION`] y se ejecuta en el
-//! hilo de la UI, igual que un clic.
+//! The window is drawn by hand with Direct2D, so it has no Windows controls UIA
+//! could read. Each time it is drawn it saves a snapshot of what there is
+//! ([`Node`]: name, type, state and rectangle) in a [`Shared`]. The providers
+//! only read that snapshot, so it doesn't matter which thread UIA calls them
+//! from. What the reader asks to do (activate, toggle, expand, focus) reaches
+//! the window as a [`WM_UIA_ACTION`] message and runs on the UI thread, just
+//! like a click.
 
-// Las constantes de UIA se llaman como en el SDK de Windows.
+// The UIA constants are named as in the Windows SDK.
 #![allow(non_upper_case_globals)]
 
 use std::sync::{Arc, Mutex};
@@ -23,27 +23,27 @@ use windows::Win32::System::Variant::VT_I4;
 use windows::Win32::UI::Accessibility::*;
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
-/// Mensaje que piden los proveedores: `wparam` es el índice del nodo y
-/// `lparam` uno de [`ACT`], [`FOCUS`] o [`COLLAPSE`].
+/// Message the providers send: `wparam` is the node's index and `lparam` one of
+/// [`ACT`], [`FOCUS`] or [`COLLAPSE`].
 pub const WM_UIA_ACTION: u32 = WM_APP + 0x41;
-/// Activar: pulsar, alternar, desplegar o elegir.
+/// Activate: press, toggle, expand or choose.
 pub const ACT: isize = 0;
 pub const FOCUS: isize = 1;
 pub const COLLAPSE: isize = 2;
 
-/// Qué es un control para UIA.
+/// What a control is for UIA.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Role {
     Button,
-    /// Interruptor (botón con patrón de alternancia), con su estado.
+    /// Switch (button with the toggle pattern), with its state.
     Toggle(bool),
-    /// Menú desplegable: valor elegido y si está abierto.
+    /// Drop-down menu: chosen value and whether it is open.
     Combo { value: String, expanded: bool },
-    /// El buscador, con lo escrito.
+    /// The search box, with what was typed.
     Edit(String),
-    /// Página de la barra lateral, resultado de búsqueda u opción de un menú.
+    /// Sidebar page, search result or menu option.
     ListItem { selected: bool },
-    /// Posición de la isla.
+    /// Position of the island.
     Radio { selected: bool },
     Text,
     Heading,
@@ -54,7 +54,7 @@ pub struct Node {
     pub name: String,
     pub help: String,
     pub role: Role,
-    /// En px del área cliente.
+    /// In px of the client area.
     pub rect: RECT,
     pub enabled: bool,
     pub offscreen: bool,
@@ -62,7 +62,7 @@ pub struct Node {
 
 #[derive(Default)]
 pub struct Tree {
-    /// HWND de la ventana (como entero: los HWND no son `Send`).
+    /// HWND of the window (as an integer: HWNDs aren't `Send`).
     pub hwnd: isize,
     pub nodes: Vec<Node>,
     pub focus: Option<usize>,
@@ -80,7 +80,7 @@ fn lock(tree: &Shared) -> std::sync::MutexGuard<'_, Tree> {
     tree.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// "Nulo" para los métodos que devuelven una interfaz opcional.
+/// "Null" for the methods that return an optional interface.
 fn none<T>() -> Result<T> {
     Err(Error::empty())
 }
@@ -102,12 +102,12 @@ fn root(tree: &Shared) -> IRawElementProviderFragmentRoot {
     Root { tree: tree.clone() }.into()
 }
 
-/// Proveedor raíz: la propia ventana (UIA saca nombre y tipo del HWND).
+/// Root provider: the window itself (UIA gets name and type from the HWND).
 pub fn root_provider(tree: &Shared) -> IRawElementProviderSimple {
     Root { tree: tree.clone() }.into()
 }
 
-/// Avisa a los lectores de que el foco pasó al nodo `index`.
+/// Tells readers that the focus went to node `index`.
 pub fn raise_focus(tree: &Shared, index: usize) {
     if !unsafe { UiaClientsAreListening() }.as_bool() {
         return;
@@ -118,7 +118,7 @@ pub fn raise_focus(tree: &Shared, index: usize) {
     }
 }
 
-/// Avisa de que un interruptor cambió (el Narrador lee "activado"/"desactivado").
+/// Tells that a switch changed (Narrator reads "on"/"off").
 pub fn raise_toggled(tree: &Shared, index: usize, on: bool) {
     if !unsafe { UiaClientsAreListening() }.as_bool() {
         return;
@@ -149,7 +149,7 @@ impl IRawElementProviderSimple_Impl for Root_Impl {
     }
 
     fn GetPropertyValue(&self, _id: UIA_PROPERTY_ID) -> Result<VARIANT> {
-        // Nombre, tipo y demás los pone el proveedor del HWND.
+        // Name, type and the rest are set by the HWND's provider.
         Ok(VARIANT::default())
     }
 
@@ -170,7 +170,7 @@ impl IRawElementProviderFragment_Impl for Root_Impl {
     }
 
     fn GetRuntimeId(&self) -> Result<*mut SAFEARRAY> {
-        // La raíz alojada en un HWND no tiene id propio.
+        // A root hosted in an HWND has no id of its own.
         Ok(std::ptr::null_mut())
     }
 
@@ -200,7 +200,7 @@ impl IRawElementProviderFragmentRoot_Impl for Root_Impl {
                 let _ = ScreenToClient(tree.hwnd(), &mut p);
             }
             let inside = |r: &RECT| p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom;
-            // El último que contiene el punto es el que está encima (menús).
+            // The last one that contains the point is the one on top (menus).
             tree.nodes.iter().rposition(|n| !n.offscreen && inside(&n.rect))
         };
         match found {
@@ -245,7 +245,7 @@ impl Element_Impl {
     }
 }
 
-/// `Element` → cualquiera de sus interfaces.
+/// `Element` → any of its interfaces.
 trait IntoInterface {
     fn into_interface<I: Interface>(self) -> I;
 }

@@ -1,11 +1,10 @@
-//! Qué apps usan el micrófono o la cámara. Windows lo anota en el registro
-//! (`CapabilityAccessManager\ConsentStore`): una entrada con
-//! `LastUsedTimeStart` y `LastUsedTimeStop = 0` está en uso ahora. Vigilamos
-//! la clave con `RegNotifyChangeKeyValue`, sin sondear.
+//! Which apps are using the microphone or the camera. Windows notes it in the
+//! registry (`CapabilityAccessManager\ConsentStore`): an entry with
+//! `LastUsedTimeStart` and `LastUsedTimeStop = 0` is in use now. We watch the
+//! key with `RegNotifyChangeKeyValue`, without polling.
 //!
-//! Si una app se cierra de golpe con el micrófono abierto, su entrada se
-//! queda "en uso" para siempre: por eso solo cuentan las apps que siguen
-//! abiertas.
+//! If an app closes abruptly with the microphone open, its entry stays "in use"
+//! forever: that is why only apps that are still open count.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -72,9 +71,9 @@ fn run(notices: Notices, quit: Arc<AtomicBool>) {
                 std::thread::sleep(std::time::Duration::from_secs(2));
                 continue;
             }
-            // Despierta al cambiar algo, o cada segundo para comprobar si salimos.
-            // Con algo en uso se vuelve a mirar cada pocos segundos: si la app
-            // se cierra de golpe, el registro no cambia y el aviso se quedaría.
+            // Wakes when something changes, or every second to check whether we are
+            // quitting. With something in use it looks again every few seconds: if the app
+            // closes abruptly, the registry doesn't change and the alert would stay.
             let mut seconds = 0;
             while !quit.load(Ordering::Relaxed) && WaitForSingleObject(event, 1000) != WAIT_OBJECT_0 {
                 seconds += 1;
@@ -155,7 +154,7 @@ unsafe fn in_use(key: HKEY, sub: &str) -> bool {
     qword(key, sub, w!("LastUsedTimeStart")) != 0 && qword(key, sub, w!("LastUsedTimeStop")) == 0
 }
 
-/// Rutas completas (en minúsculas) de los procesos abiertos.
+/// Full paths (in lower case) of the open processes.
 fn process_paths() -> Vec<String> {
     let mut paths = Vec::new();
     unsafe {
@@ -183,7 +182,7 @@ fn is_running_exe(running: &[String], path: &str) -> bool {
     running.contains(&path)
 }
 
-/// Las apps empaquetadas viven en `…\WindowsApps\<Nombre>_<versión>_…_<editor>\`.
+/// Packaged apps live in `…\WindowsApps\<Name>_<version>_…_<publisher>\`.
 fn is_running_package(running: &[String], family: &str) -> bool {
     let family = family.to_lowercase();
     let Some((name, publisher)) = family.rsplit_once('_') else { return false };
@@ -191,7 +190,7 @@ fn is_running_package(running: &[String], family: &str) -> bool {
     running.iter().any(|p| p.split('\\').any(|seg| seg.starts_with(&prefix) && seg.ends_with(&suffix)))
 }
 
-/// Nombre visible de una app de la Store (`"Slack"`), o uno sacado del identificador.
+/// Visible name of a Store app (`"Slack"`), or one taken from the identifier.
 fn package_display_name(family: &str) -> String {
     let found = PackageManager::new().ok().and_then(|pm| {
         let packages = pm.FindPackagesByUserSecurityIdPackageFamilyName(&HSTRING::new(), &HSTRING::from(family)).ok()?;
@@ -206,7 +205,7 @@ pub fn packaged_app_name(family: &str) -> String {
     base.rsplit('.').next().unwrap_or(base).to_string()
 }
 
-/// Descripción del ejecutable (`"Discord"`, `"Google Chrome"`) o su nombre.
+/// Description of the executable (`"Discord"`, `"Google Chrome"`) or its name.
 fn desktop_app_name(path: &str) -> String {
     file_description(path).unwrap_or_else(|| {
         let stem = Path::new(path).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
@@ -224,7 +223,7 @@ fn file_description(path: &str) -> Option<String> {
         }
         let mut data = vec![0u8; size as usize];
         GetFileVersionInfoW(&path, 0, size, data.as_mut_ptr() as *mut _).ok()?;
-        // Primera traducción disponible.
+        // First translation available.
         let mut ptr = std::ptr::null_mut();
         let mut len = 0u32;
         if !VerQueryValueW(data.as_ptr() as *const _, w!("\\VarFileInfo\\Translation"), &mut ptr, &mut len).as_bool() || len < 4 {

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use crate::APP_NAME;
 
-/// Nombre anterior de la app: sus carpetas se mueven a las nuevas.
+/// Previous name of the app: its folders are moved to the new ones.
 pub const LEGACY_NAME: &str = "Boris";
 
 fn env_dir(var: &str) -> PathBuf {
@@ -12,9 +12,9 @@ fn env_dir(var: &str) -> PathBuf {
         .join(APP_NAME)
 }
 
-/// La app se llamaba Boris: si sus carpetas existen y las de Kyse no, se
-/// renombran (configuración, notas, entradas fijadas y log se conservan).
-/// Llamar una vez al arrancar, antes de leer la configuración.
+/// The app was called Boris: if its folders exist and Kyse's don't, they are
+/// renamed (configuration, notes, pinned entries and log are kept). Call once
+/// at startup, before reading the configuration.
 pub fn migrate_legacy() {
     for var in ["APPDATA", "LOCALAPPDATA"] {
         let Some(base) = std::env::var_os(var).map(PathBuf::from) else { continue };
@@ -31,15 +31,15 @@ pub fn migrate_legacy() {
     }
 }
 
-/// El núcleo no depende de `tracing`: el aviso va a la salida de errores.
+/// The core doesn't depend on `tracing`: the warning goes to standard error.
 fn tracing_free_warn(text: &str) {
     eprintln!("{text}");
 }
 
-/// Dónde está de verdad en el disco. Si a Kyse lo abrió una app empaquetada
-/// (de la Tienda, MSIX), Windows le da una copia privada de AppData que el
-/// Bloc de notas o el Explorador no ven con la ruta de siempre: con la ruta
-/// real la encuentra cualquiera, también la copia de administrador.
+/// Where it really is on the disk. If Kyse was opened by a packaged app (from
+/// the Store, MSIX), Windows gives it a private copy of AppData that Notepad or
+/// File Explorer don't see at the usual path: with the real path anyone can
+/// find it, the administrator copy included.
 pub fn real(path: PathBuf) -> PathBuf {
     let Ok(full) = path.canonicalize() else { return path };
     let text = full.to_string_lossy();
@@ -49,18 +49,18 @@ pub fn real(path: PathBuf) -> PathBuf {
     }
 }
 
-/// `%APPDATA%\Kyse`: configuración (se sincroniza con el perfil móvil).
+/// `%APPDATA%\Kyse`: configuration (synced with the roaming profile).
 pub fn config_dir() -> PathBuf {
     real(env_dir("APPDATA"))
 }
 
-/// `%LOCALAPPDATA%\Kyse`: logs y datos locales de la máquina.
+/// `%LOCALAPPDATA%\Kyse`: logs and data local to the machine.
 pub fn data_dir() -> PathBuf {
     real(env_dir("LOCALAPPDATA"))
 }
 
-/// Escribe por un archivo temporal: un corte a medias deja el de antes, no
-/// uno vacío.
+/// Writes through a temporary file: an interruption halfway leaves the previous
+/// one, not an empty one.
 pub fn write_atomic(path: &std::path::Path, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;

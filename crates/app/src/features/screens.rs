@@ -1,5 +1,5 @@
-//! Las pantallas conectadas, con un identificador que no cambia al
-//! desenchufarlas y el nombre que les pone el fabricante.
+//! The connected displays, with an identifier that doesn't change when they are
+//! unplugged and the name the manufacturer gives them.
 
 use windows::Win32::Devices::Display::{
     DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
@@ -10,13 +10,13 @@ use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, HMONITOR, MONITORINFO, MONI
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Screen {
-    /// `\\\\.\\DISPLAY1`: vale mientras no cambien las pantallas.
+    /// `\\\\.\\DISPLAY1`: valid while the displays don't change.
     pub device: String,
     pub id: String,
     pub name: String,
 }
 
-/// Las que hay ahora. Tarda unos milisegundos.
+/// The ones there are now. It takes a few milliseconds.
 pub fn list() -> Vec<Screen> {
     unsafe { query() }.unwrap_or_default()
 }
@@ -51,7 +51,7 @@ unsafe fn query() -> Option<Vec<Screen>> {
             continue;
         }
         let device = text(&source.viewGdiDeviceName);
-        // Duplicadas: es un solo escritorio, aunque salga por dos pantallas.
+        // Duplicated: it is a single desktop, even if it shows on two displays.
         if !out.iter().any(|s| s.device == device) {
             out.push(Screen { device, id: text(&target.monitorDevicePath), name: text(&target.monitorFriendlyDeviceName) });
         }
@@ -60,7 +60,7 @@ unsafe fn query() -> Option<Vec<Screen>> {
     Some(out)
 }
 
-/// El nombre de dispositivo (`\\\\.\\DISPLAY1`) de un monitor.
+/// The device name (`\\\\.\\DISPLAY1`) of a monitor.
 pub fn device_of(monitor: HMONITOR) -> Option<String> {
     let mut info = MONITORINFOEXW { monitorInfo: MONITORINFO { cbSize: std::mem::size_of::<MONITORINFOEXW>() as u32, ..Default::default() }, ..Default::default() };
     unsafe { GetMonitorInfoW(monitor, &mut info as *mut _ as *mut MONITORINFO) }.as_bool().then(|| text(&info.szDevice))
@@ -80,7 +80,7 @@ mod tests {
     fn the_main_screen_is_in_the_list() {
         let device = device_of(unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY) }).unwrap();
         let list = list();
-        // En una sesión remota o sin pantalla no hay nada que listar.
+        // In a remote session or without a display there is nothing to list.
         if !list.is_empty() {
             assert!(list.iter().any(|s| s.device == device && !s.id.is_empty()), "{device}: {list:?}");
         }

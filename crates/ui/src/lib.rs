@@ -1,9 +1,9 @@
-//! Interfaz flotante de la app: la Dynamic Island, el botón de ajustes en la
-//! barra de tareas y el panel de ajustes. Las tres son ventanas por capas
-//! dibujadas con Direct2D y comparten un único bucle de animación.
+//! Floating interface of the app: the Dynamic Island, the settings button in
+//! the taskbar and the settings panel. The three are layered windows drawn with
+//! Direct2D and share a single animation loop.
 //!
-//! Todo corre en el hilo de la UI (el del bucle de mensajes de la app),
-//! salvo la lectura multimedia, que vive en su propio hilo.
+//! Everything runs on the UI thread (the one with the app's message loop),
+//! except reading media, which lives on its own thread.
 
 #[macro_use]
 extern crate kyse_core;
@@ -73,37 +73,38 @@ use theme::Palette;
 use screen::Geometry;
 pub use screen::fullscreen_active;
 
-/// Cómo va lo de tener la última versión de Kyse.
+/// How having the latest version of Kyse is going.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum UpdateState {
-    /// No se ha preguntado, o no hizo falta decir nada.
+    /// Not checked, or there was no need to say anything.
     #[default]
     Idle,
     Checking,
     UpToDate,
-    /// Hay una nueva, con este número.
+    /// There is a new one, with this number.
     Available(String),
     Installing(String),
-    /// Instalada: falta volver a abrir Kyse.
+    /// Installed: Kyse has to be opened again.
     Ready(String),
-    /// No se pudo preguntar.
+    /// It couldn't be checked.
     Offline,
-    /// No se pudo instalar.
+    /// It couldn't be installed.
     Failed(String),
 }
 
-/// Una función propia, tal como se enseña.
+/// A custom function, as it is shown.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FunctionRow {
     pub icon: char,
     pub name: String,
-    /// Descripción y atajo o, si el archivo está mal, qué le pasa.
+    /// Description and shortcut or, if the file is wrong, what is the matter with
+    /// it.
     pub sub: String,
     pub on: bool,
     pub ok: bool,
 }
 
-/// Lo que se puede hacer con ellas; el número es su puesto en la lista.
+/// What can be done with them; the number is their position in the list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FunctionAction {
     Create,
@@ -111,7 +112,8 @@ pub enum FunctionAction {
     Examples,
     OpenFolder,
     Run(usize),
-    /// Ejecutarla sin tocar otras ventanas: pregunta el texto y enseña el resultado.
+    /// Run it without touching other windows: asks for the text and shows the
+    /// result.
     Try(usize),
     Toggle(usize),
     Edit(usize),
@@ -125,7 +127,7 @@ pub use media::MediaInfo;
 pub use brightness::{list as list_monitors, MonitorInfo, MonitorSet, Which as WhichMonitor};
 pub use picker::{PickerItem, PickerKind, Secondary, Thumb};
 
-/// Lo último copiado, en la isla abierta.
+/// The last thing copied, on the open island.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Clip {
     pub id: u64,
@@ -135,9 +137,9 @@ pub struct Clip {
 pub use card::{QrView, SheetGroup, SheetView};
 use picker::{Pick, Picker};
 
-/// Iconos de Segoe Fluent Icons.
+/// Segoe Fluent Icons icons.
 pub mod glyph {
-    /// Una app cualquiera, cuando no se encuentra la suya: "AppIconDefault".
+    /// Any app, when its own isn't found: "AppIconDefault".
     pub const APP: char = '\u{ECAA}';
     pub const USB: char = '\u{E88E}';
     pub const WIFI: char = '\u{E701}';
@@ -222,7 +224,7 @@ pub mod glyph {
     pub const CPU: char = '\u{E950}';
     pub const SPARKLE: char = '\u{E945}';
     pub const REPAIR: char = '\u{E90F}';
-    /// Una píldora: no hay glifo de isla.
+    /// A pill: there is no island glyph.
     pub const ISLAND: char = '\u{EC12}';
     pub const DOCK: char = '\u{E75A}';
     pub const TASKBAR: char = '\u{E90E}';
@@ -246,11 +248,11 @@ pub mod glyph {
     pub const COLOR: char = '\u{E790}';
     pub const RULER: char = '\u{ED5E}';
     pub const CROP: char = '\u{E7A8}';
-    /// "Characters": los acentos.
+    /// "Characters": the accents.
     pub const ACCENT: char = '\u{E8C1}';
     pub const LOCATE: char = '\u{E81D}';
     pub const HIGHLIGHT: char = '\u{E7E6}';
-    /// Una ventana suelta.
+    /// A single window.
     pub const WINDOW: char = '\u{E737}';
     pub const GRID: char = '\u{E80A}';
     pub const LAYOUT: char = '\u{ED35}';
@@ -263,7 +265,7 @@ pub mod glyph {
     pub const TODAY: char = '\u{E8BF}';
     pub const CONTRAST: char = '\u{E7A1}';
     pub const IDEA: char = '\u{EA80}';
-    /// El cursor de texto.
+    /// The text cursor.
     pub const CARET: char = '\u{E933}';
     pub const TEXT_SIZE: char = '\u{E8E9}';
     pub const UPPERCASE: char = '\u{E8E8}';
@@ -278,7 +280,7 @@ pub mod glyph {
     pub const ARROW_RIGHT: char = '\u{E72A}';
     pub const ARROW_UP: char = '\u{E74A}';
     pub const ARROW_DOWN: char = '\u{E74B}';
-    /// El estante.
+    /// The shelf.
     pub const BOOKSHELF: char = '\u{E8F1}';
     pub const MOVE_TO_FOLDER: char = '\u{E8DE}';
     pub const BLUETOOTH: char = '\u{E702}';
@@ -332,152 +334,153 @@ pub fn profile_glyph(icon: kyse_core::ProfileIcon) -> char {
     }
 }
 
-/// Botones de Ajustes › Perfiles; el número es su puesto en la lista.
+/// Buttons in Settings › Profiles; the number is their position in the list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProfileAction {
     New,
     Edit(usize),
     Delete(usize),
-    /// Volver a poner los tres de fábrica.
+    /// Put the three default ones back.
     Samples,
 }
 
-/// Una ventana que Kyse dejó siempre encima.
+/// A window Kyse left always on top.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PinnedWindow {
-    /// HWND de la ventana.
+    /// HWND of the window.
     pub id: isize,
-    /// Nombre de la app ("Bloc de notas").
+    /// Name of the app ("Notepad").
     pub app: String,
-    /// Título de la ventana.
+    /// Title of the window.
     pub title: String,
 }
 
-/// Lo que la UI le pide a la app.
+/// What the UI asks of the app.
 #[derive(Debug, Clone)]
 pub enum UiEvent {
-    /// El usuario cambió algo en el panel; la app debe aplicarlo y guardarlo.
+    /// The user changed something in the panel; the app has to apply it and save
+    /// it.
     ConfigChanged(Config),
     OpenConfigFile,
     OpenLogFile,
-    /// Abrir una página web.
+    /// Open a web page.
     OpenLink(&'static str),
     OpenDataFolder,
     NewRule,
     AddRuleAction(usize),
-    /// Funciones propias (Ajustes o el buscador).
+    /// Custom functions (Settings or the launcher).
     Function(FunctionAction),
-    /// Poner el perfil que ocupa ese puesto, o quitar el que haya.
+    /// Apply the profile in that position, or remove the current one.
     SetProfile(Option<usize>),
     Profile(ProfileAction),
-    /// Dejar solo las funciones de una lista preparada.
+    /// Leave only the features of a preset.
     UsePreset(kyse_core::modules::Preset),
     ExportConfig,
     ImportConfig,
     ResetConfig,
-    /// Soltar una ventana fijada (o todas, con `None`).
+    /// Release a pinned window (or all of them, with `None`).
     Unpin(Option<isize>),
-    /// Un botón de acción rápida (panel o Ajustes).
+    /// A quick action button (panel or Settings).
     Quick(QuickAction),
-    /// Ajustes espera un atajo nuevo (`true`): la app debe soltar los suyos
-    /// hasta que llegue `false`, para que las teclas lleguen a la ventana.
+    /// Settings is waiting for a new shortcut (`true`): the app has to release its
+    /// own until `false` arrives, so the keys reach the window.
     PauseHotkeys(bool),
-    /// Pausar todo Kyse o reanudarlo (sin cerrarlo).
+    /// Pause all of Kyse or resume it (without closing it).
     TogglePause,
-    /// Usar como calendario el enlace del portapapeles.
+    /// Use the link in the clipboard as the calendar.
     PasteCalendar,
-    /// Elegir la app que abre la tecla Copilot.
+    /// Choose the app the Copilot key opens.
     PickCopilotApp,
-    /// El botón de las versiones nuevas de Kyse.
+    /// The button for new versions of Kyse.
     SelfUpdate,
-    /// Conectar (o soltar) los límites de Claude Code.
+    /// Connect (or disconnect) the Claude Code limits.
     ClaudeLimits,
-    /// Isla abierta › Vigilar: elegir una zona de la pantalla, o dejarla.
+    /// Open island › Watch: choose an area of the screen, or stop.
     WatchPick,
     WatchStop,
-    /// Algo de las páginas de mantenimiento de Ajustes.
+    /// Something from the maintenance pages in Settings.
     Maint(MaintAction),
-    /// Devolver las ventanas a donde estaban con estas pantallas.
+    /// Put the windows back where they were with these displays.
     RestoreWindows,
-    /// Lo mismo que pulsar el atajo (desde el buscador).
+    /// The same as pressing the shortcut (from the launcher).
     RunShortcut(kyse_core::shortcuts::Shortcut),
-    /// Se eligió una fila del portapapeles o de procesos.
+    /// A clipboard or process row was chosen.
     Picked(PickerKind, u64),
-    /// Intro con lo escrito en el buscador (crear o aplicar un patrón).
+    /// Enter with what was typed in the launcher (create or apply a pattern).
     PickerCreated(PickerKind, String),
-    /// Lo escrito cambió en un buscador `live`: la app manda filas nuevas.
+    /// What was typed changed in a `live` launcher: the app sends new rows.
     PickerQuery(PickerKind, String),
-    /// Se pulsó "Dejar de compartir" en la tarjeta del QR.
+    /// "Stop sharing" was pressed on the QR card.
     StopSharing,
-    /// Clic en un aviso con un código de verificación.
+    /// Click on an alert with a verification code.
     CopyCode(String),
-    /// Clic en el botón de un recordatorio: que vuelva en un rato.
+    /// Click on a reminder's button: bring it back in a while.
     Snooze(String),
-    /// "Al móvil" en el estante de la isla.
+    /// "To phone" on the island's shelf.
     ShareFiles(Vec<std::path::PathBuf>),
-    /// Fijar o borrar una entrada del portapapeles.
+    /// Pin or delete a clipboard entry.
     PickerSecondary(PickerKind, u64, Secondary),
     Quit,
 }
 
-/// Una reunión para la pestaña Calendario de la isla.
+/// A meeting for the island's Calendar tab.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EventView {
     pub title: String,
-    /// "Hoy 9:00–9:15", "Ahora, hasta las 10:45"…
+    /// "Today 9:00–9:15", "Now, until 10:45"…
     pub when: String,
-    /// Está en curso.
+    /// It is going on now.
     pub now: bool,
 }
 
-/// Una sesión de un agente de IA (Claude Code, Codex) de hoy.
+/// A session of an AI agent (Claude Code, Codex) from today.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AgentSession {
     pub tool: String,
     pub project: String,
-    /// Escribió hace menos de dos minutos.
+    /// It wrote less than two minutes ago.
     pub active: bool,
     pub tokens: u64,
 }
 
-/// Un límite de uso de un agente de IA.
+/// A usage limit of an AI agent.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AgentLimit {
     /// "Claude Code · 5 h".
     pub label: String,
-    /// Porcentaje gastado.
+    /// Percentage used.
     pub used: f32,
-    /// Cuándo se renueva (segundos UTC) y cómo se dice ("16:30").
+    /// When it resets (UTC seconds) and how it is said ("16:30").
     pub resets_at: i64,
     pub resets: String,
 }
 
-/// Uso de hoy de los agentes de IA, leído de sus registros locales.
+/// Today's use of the AI agents, read from their local logs.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AgentsView {
-    /// Lo gastado de cada límite, si se sabe.
+    /// How much of each limit is used, if known.
     pub limits: Vec<AgentLimit>,
     pub today_tokens: u64,
-    /// Lo que costaría a precio de API (dólares), aproximado.
+    /// What it would cost at API prices (dollars), approximately.
     pub today_cost: f64,
     pub sessions: Vec<AgentSession>,
 }
 
-/// Una zona de la pantalla vigilada.
+/// An area of the screen being watched.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WatchView {
     pub active: bool,
-    /// Lo que pone ahora (OCR).
+    /// What it says now (OCR).
     pub text: String,
-    /// "Cambió hace 2 min".
+    /// "Changed 2 min ago".
     pub changed: Option<String>,
 }
 
-/// Lo que muestra la isla del temporizador en marcha.
+/// What the island shows of the running timer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimerView {
     pub ends: Instant,
-    /// "Descanso", "Trabajo"… (pomodoro); `None` en una cuenta atrás normal.
+    /// "Break", "Work"… (pomodoro); `None` in a normal countdown.
     pub phase: Option<String>,
 }
 
@@ -487,17 +490,19 @@ const WM_APP_MEDIA: u32 = WM_APP + 1;
 const WM_APP_LEVEL: u32 = WM_APP + 2;
 const WM_APP_NOTICE: u32 = WM_APP + 3;
 const MK_LBUTTON: usize = 0x0001;
-/// Vive en `Win32::UI::Controls`; lo definimos para no arrastrar esa feature.
+/// It lives in `Win32::UI::Controls`; we define it so as not to pull in that
+/// feature.
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const VK_ESCAPE: usize = 0x1B;
 const WM_PICKER_CHAR: u32 = 0x0102; // WM_CHAR
-/// Tras cerrar el panel con un clic fuera, ignorar un clic inmediato en el botón.
+/// After closing the panel with a click outside, ignore an immediate click on
+/// the button.
 const REOPEN_GUARD: Duration = Duration::from_millis(250);
 
 // ---------------------------------------------------------------------------
-// API pública
+// Public API
 
-/// Manejador de la interfaz. Créalo y úsalo en el hilo del bucle de mensajes.
+/// Handle to the interface. Create it and use it on the message loop's thread.
 pub struct Ui {
     windows: [HWND; 7],
     hook: HWINEVENTHOOK,
@@ -557,7 +562,7 @@ impl Ui {
             s.relayout_dock();
             s.kick();
         });
-        // Estante: la isla acepta archivos soltados encima.
+        // Shelf: the island accepts files dropped on it.
         if let Err(err) = shelf::register(island_hwnd, |event| {
             with_state(|s| {
                 s.island.on_drop(event);
@@ -566,7 +571,8 @@ impl Ui {
         }) {
             tracing::warn!("sin estante de archivos: {err}");
         }
-        // Dock: soltar apps las fija; soltar documentos sobre una app los abre con ella.
+        // Dock: dropping apps pins them; dropping documents on an app opens them with
+        // it.
         if let Err(err) = shelf::register(dock_hwnd, |event| {
             with_state(|s| {
                 if let Some(action) = s.dock.on_drop(event) {
@@ -581,7 +587,7 @@ impl Ui {
         let hook = unsafe {
             SetTimer(island_hwnd, TIMER_SLOW, 500, None);
             vsync::start(island_hwnd);
-            // La barra de tareas se pone encima al activarse: reaccionamos al instante.
+            // The taskbar goes on top when activated: we react at once.
             SetWinEventHook(
                 EVENT_SYSTEM_FOREGROUND,
                 EVENT_SYSTEM_FOREGROUND,
@@ -599,12 +605,12 @@ impl Ui {
         Ok(Self { windows: [island_hwnd, launcher_hwnd, panel_hwnd, picker_hwnd, dock_hwnd, dock_trigger_hwnd, card_hwnd], hook, events: rx })
     }
 
-    /// Refleja una configuración nueva (cambiada desde la bandeja o recargada).
+    /// Reflects a new configuration (changed from the tray or reloaded).
     pub fn set_config(&self, cfg: &Config) {
         with_state(|s| s.apply_config(cfg.clone()));
     }
 
-    /// Muestra un aviso breve en la isla (icono de [`glyph`] + texto).
+    /// Shows a brief alert on the island (icon from [`glyph`] + text).
     pub fn notify(&self, icon: char, text: impl Into<String>) {
         let text = text.into();
         with_state(|s| {
@@ -613,7 +619,7 @@ impl Ui {
         });
     }
 
-    /// Un aviso de una app: con su icono y, si no se encuentra, `icon`.
+    /// An alert about an app: with its icon and, if it isn't found, `icon`.
     pub fn notify_app(&self, app: AppIcon, icon: char, text: impl Into<String>) {
         let text = text.into();
         with_state(|s| {
@@ -622,7 +628,7 @@ impl Ui {
         });
     }
 
-    /// Un aviso con un código: un clic en él lo copia.
+    /// An alert with a code: a click on it copies it.
     pub fn notify_code(&self, app: AppIcon, icon: char, text: String, code: String) {
         with_state(|s| {
             s.island.notify_code(app, icon, text, code);
@@ -630,8 +636,8 @@ impl Ui {
         });
     }
 
-    /// Un recordatorio: se queda hasta que se cierra (o un buen rato) y
-    /// ofrece posponerlo.
+    /// A reminder: it stays until it is closed (or a good while) and offers to put
+    /// it off.
     pub fn remind(&self, text: String) {
         with_state(|s| {
             s.island.remind(text);
@@ -639,7 +645,7 @@ impl Ui {
         });
     }
 
-    /// (nombre, nivel) de los accesorios con batería, para la isla abierta.
+    /// (name, level) of the accessories with a battery, for the open island.
     pub fn set_accessories(&self, levels: Vec<(String, u8)>) {
         with_state(|s| {
             s.island.set_accessories(levels);
@@ -647,7 +653,7 @@ impl Ui {
         });
     }
 
-    /// Hay (o deja de haber) un arrastre con el botón izquierdo en curso.
+    /// There is (or there is no longer) a drag with the left button in progress.
     pub fn set_dragging(&self, active: bool) {
         with_state(|s| {
             s.island.set_dragging(active);
@@ -655,7 +661,7 @@ impl Ui {
         });
     }
 
-    /// Fin del "mantener despierto" con duración (para la cuenta atrás).
+    /// End of the "keep awake" with a duration (for the countdown).
     pub fn set_awake_until(&self, until: Option<Instant>) {
         with_state(|s| {
             s.island.set_awake_until(until);
@@ -664,7 +670,7 @@ impl Ui {
         });
     }
 
-    /// Próxima reunión del calendario (o `None`), para la isla.
+    /// Next calendar meeting (or `None`), for the island.
     pub fn set_event(&self, event: Option<String>) {
         with_state(|s| {
             s.island.set_event(event);
@@ -672,7 +678,7 @@ impl Ui {
         });
     }
 
-    /// Próximas reuniones, para la pestaña Calendario de la isla.
+    /// Next meetings, for the island's Calendar tab.
     pub fn set_events(&self, events: Vec<EventView>) {
         with_state(|s| {
             s.island.set_events(events);
@@ -680,7 +686,7 @@ impl Ui {
         });
     }
 
-    /// Lo último del portapapeles, para la isla abierta.
+    /// The latest from the clipboard, for the open island.
     pub fn set_clips(&self, clips: Vec<Clip>) {
         with_state(|s| {
             s.island.set_clips(clips);
@@ -688,7 +694,7 @@ impl Ui {
         });
     }
 
-    /// Uso de los agentes de IA, para la isla abierta.
+    /// Use of the AI agents, for the open island.
     pub fn set_agents(&self, agents: Option<AgentsView>) {
         with_state(|s| {
             s.island.set_agents(agents);
@@ -696,7 +702,7 @@ impl Ui {
         });
     }
 
-    /// Las funciones propias, para Ajustes y el buscador.
+    /// The custom functions, for Settings and the launcher.
     pub fn set_functions(&self, rows: Vec<FunctionRow>) {
         with_state(|s| {
             if let Some(settings) = &mut s.settings {
@@ -707,7 +713,7 @@ impl Ui {
         });
     }
 
-    /// Lo que dice Acerca de sobre las versiones nuevas.
+    /// What About says about new versions.
     pub fn set_update(&self, state: UpdateState) {
         with_state(|s| {
             if let Some(settings) = &mut s.settings {
@@ -718,7 +724,7 @@ impl Ui {
         });
     }
 
-    /// Lo que enseñan las páginas de mantenimiento de Ajustes.
+    /// What the maintenance pages in Settings show.
     pub fn set_maint(&self, view: MaintView) {
         with_state(|s| {
             if let Some(settings) = &mut s.settings {
@@ -728,7 +734,7 @@ impl Ui {
         });
     }
 
-    /// La zona vigilada, para la isla (abierta y cerrada).
+    /// The watched area, for the island (open and closed).
     pub fn set_watch(&self, watch: Option<WatchView>) {
         with_state(|s| {
             s.island.set_watch(watch);
@@ -736,17 +742,17 @@ impl Ui {
         });
     }
 
-    /// ¿La isla abierta enseña el sistema? (Entonces hay que medirlo.)
+    /// Is the open island showing the system? (Then it has to be measured.)
     pub fn island_wants_stats(&self) -> bool {
         with_state(|s| s.island.wants_stats()).unwrap_or(false)
     }
 
-    /// ¿La isla abierta enseña esta pestaña? (Para leer sus datos solo entonces.)
+    /// Is the open island showing this tab? (To read its data only then.)
     pub fn island_showing(&self, page: kyse_core::IslandPage) -> bool {
         with_state(|s| s.island.showing(page)).unwrap_or(false)
     }
 
-    /// Cuenta atrás de la reunión en la isla cerrada (o `None`).
+    /// Countdown to the meeting on the closed island (or `None`).
     pub fn set_event_badge(&self, badge: Option<String>) {
         with_state(|s| {
             s.island.set_badge(badge);
@@ -754,7 +760,7 @@ impl Ui {
         });
     }
 
-    /// Deja archivos en el estante de la isla (p. ej. una captura recién hecha).
+    /// Leaves files on the island's shelf (e.g. a capture just taken).
     pub fn add_to_shelf(&self, paths: Vec<std::path::PathBuf>) {
         with_state(|s| {
             s.island.on_drop(shelf::DropEvent::Drop(paths));
@@ -762,7 +768,7 @@ impl Ui {
         });
     }
 
-    /// Temporizador en marcha (o `None` al pararlo), para la isla.
+    /// Timer running (or `None` when stopping it), for the island.
     pub fn set_timer(&self, timer: Option<TimerView>) {
         with_state(|s| {
             s.island.set_timer(timer);
@@ -770,7 +776,7 @@ impl Ui {
         });
     }
 
-    /// Dato del monitor del sistema (cada segundo) para el panel y la isla.
+    /// System monitor values (every second) for the panel and the island.
     pub fn set_stats(&self, stats: SystemStats) {
         with_state(|s| {
             s.panel.set_stats(stats);
@@ -779,7 +785,7 @@ impl Ui {
         });
     }
 
-    /// Ventanas fijadas encima ahora mismo (para la isla y Ajustes).
+    /// Windows pinned on top right now (for the island and Settings).
     pub fn set_pinned(&self, pinned: Vec<PinnedWindow>) {
         with_state(|s| {
             s.island.set_pinned(pinned.len());
@@ -792,7 +798,7 @@ impl Ui {
         });
     }
 
-    /// Abre o cierra el panel rápido (desde la bandeja, si el botón está apagado).
+    /// Opens or closes the quick panel (from the tray, if the button is off).
     pub fn toggle_panel(&self) {
         with_state(|s| {
             s.toggle_panel();
@@ -800,7 +806,7 @@ impl Ui {
         });
     }
 
-    /// Atajos que la app no pudo registrar porque otra app los usa.
+    /// Shortcuts the app couldn't register because another app uses them.
     pub fn set_hotkey_conflicts(&self, conflicts: Vec<kyse_core::shortcuts::Shortcut>) {
         with_state(|s| {
             if let Some(settings) = &mut s.settings {
@@ -811,7 +817,7 @@ impl Ui {
         });
     }
 
-    /// Kyse en pausa: la isla se esconde y el botón lo indica.
+    /// Kyse paused: the island hides and the button shows it.
     pub fn set_paused(&self, paused: bool) {
         panel::PAUSED.store(paused, std::sync::atomic::Ordering::Relaxed);
         with_state(|s| {
@@ -828,7 +834,7 @@ impl Ui {
         });
     }
 
-    /// Abre el buscador de comandos (o lo cierra si ya estaba abierto).
+    /// Opens the command launcher (or closes it if it was already open).
     pub fn toggle_commands(&self) {
         with_state(|s| {
             if s.picker.kind() == Some(PickerKind::Commands) {
@@ -841,7 +847,8 @@ impl Ui {
         });
     }
 
-    /// Abre el buscador con una lista de la app (o lo cierra si ya mostraba esa).
+    /// Opens the launcher with a list from the app (or closes it if it was already
+    /// showing that one).
     pub fn toggle_picker(&self, kind: PickerKind, items: Vec<PickerItem>) {
         with_state(|s| {
             if s.picker.kind() == Some(kind) {
@@ -853,7 +860,7 @@ impl Ui {
         });
     }
 
-    /// Nueva lista para el buscador abierto (tras fijar o borrar).
+    /// New list for the open launcher (after pinning or deleting).
     pub fn update_picker(&self, kind: PickerKind, items: Vec<PickerItem>) {
         with_state(|s| {
             if s.picker.kind() == Some(kind) {
@@ -863,8 +870,8 @@ impl Ui {
         });
     }
 
-    /// Las apps, los archivos y la cuenta que casan con lo escrito en el
-    /// buscador, junto a lo de siempre. `false` si ya está cerrado.
+    /// The apps, the files and the sum that match what was typed in the launcher,
+    /// along with the usual. `false` if it is already closed.
     pub fn set_found(&self, items: Vec<PickerItem>) -> bool {
         with_state(|s| {
             let open = s.picker.kind() == Some(PickerKind::Commands);
@@ -879,7 +886,7 @@ impl Ui {
         .unwrap_or(false)
     }
 
-    /// Sube o baja el brillo de todos los monitores externos (en puntos).
+    /// Raises or lowers the brightness of all the external monitors (in points).
     pub fn step_brightness(&self, delta: i32) {
         with_state(|s| s.island.step_brightness(delta));
     }
@@ -888,7 +895,7 @@ impl Ui {
         with_state(|s| s.island.set_monitor(which, set));
     }
 
-    /// Claude Code le cuenta a Kyse sus límites (o ya no).
+    /// Claude Code tells Kyse its limits (or no longer does).
     pub fn set_claude_limits(&self, on: bool) {
         panel::CLAUDE_LIMITS.store(on, std::sync::atomic::Ordering::Relaxed);
         with_state(|s| {
@@ -899,7 +906,7 @@ impl Ui {
         });
     }
 
-    /// Enseña el QR de lo que se comparte con el móvil.
+    /// Shows the QR code of what is being shared with the phone.
     pub fn show_qr(&self, view: QrView) {
         with_state(|s| {
             if let Err(err) = s.card.show_qr(view, &s.geo) {
@@ -909,7 +916,7 @@ impl Ui {
         });
     }
 
-    /// Chuleta de atajos de la app de delante (`None` la cierra).
+    /// Shortcut cheat sheet for the app in front (`None` closes it).
     pub fn show_sheet(&self, view: Option<SheetView>) {
         with_state(|s| {
             match view {
@@ -925,7 +932,7 @@ impl Ui {
         });
     }
 
-    /// El perfil puesto ahora (también si lo puso una regla).
+    /// The profile in use now (also if a rule applied it).
     pub fn set_profile(&self, name: Option<String>) {
         panel::set_active_profile(name);
         with_state(|s| {
@@ -937,7 +944,7 @@ impl Ui {
         });
     }
 
-    /// Las pantallas conectadas (identificador y nombre), para Ajustes.
+    /// The connected displays (identifier and name), for Settings.
     pub fn set_screens(&self, screens: Vec<(String, String)>) {
         panel::set_screens(screens);
         with_state(|s| {
@@ -948,7 +955,7 @@ impl Ui {
         });
     }
 
-    /// Esconde la isla (o la vuelve a enseñar) sin cambiar la configuración.
+    /// Hides the island (or shows it again) without changing the configuration.
     pub fn set_island_hidden(&self, hidden: bool) {
         with_state(|s| {
             s.island.set_hidden(hidden);
@@ -956,7 +963,7 @@ impl Ui {
         });
     }
 
-    /// Quita el Dock (o lo vuelve a poner) sin cambiar la configuración.
+    /// Removes the Dock (or puts it back) without changing the configuration.
     pub fn set_dock_hidden(&self, hidden: bool) {
         with_state(|s| {
             if s.dock_hidden != hidden {
@@ -967,7 +974,7 @@ impl Ui {
         });
     }
 
-    /// Cierra la tarjeta del QR (se dejó de compartir).
+    /// Closes the QR card (sharing was stopped).
     pub fn hide_qr(&self) {
         with_state(|s| {
             if s.card.showing_qr() {
@@ -977,17 +984,17 @@ impl Ui {
         });
     }
 
-    /// Abre (o trae al frente) la ventana de Ajustes.
+    /// Opens (or brings to the front) the Settings window.
     pub fn open_settings(&self) {
         with_state(|s| s.open_settings());
     }
 
-    /// La bienvenida del primer arranque, en la ventana de Ajustes.
+    /// The welcome of the first start, in the Settings window.
     pub fn open_welcome(&self) {
         with_state(|s| s.open_welcome());
     }
 
-    /// Siguiente evento pendiente, si lo hay.
+    /// Next pending event, if there is one.
     pub fn poll_event(&self) -> Option<UiEvent> {
         self.events.try_recv().ok()
     }
@@ -1000,7 +1007,7 @@ impl Drop for Ui {
         }
         shelf::unregister(self.windows[0]);
         shelf::unregister(self.windows[4]);
-        // Soltar el estado cierra el canal y termina el hilo multimedia.
+        // Dropping the state closes the channel and ends the media thread.
         let settings = with_state(|s| s.settings.as_ref().map(|w| w.hwnd)).flatten();
         STATE.with(|cell| cell.borrow_mut().take());
         if let Some(hwnd) = settings {
@@ -1016,24 +1023,25 @@ impl Drop for Ui {
     }
 }
 
-/// El color de énfasis de las ventanas de Kyse, `0xRRGGBB`.
+/// The accent color of Kyse's windows, `0xRRGGBB`.
 pub fn accent_rgb(cfg: &Config) -> u32 {
     let c = Palette::with(&cfg.appearance).accent;
     [c.r, c.g, c.b].iter().fold(0, |v, x| v << 8 | (x.clamp(0.0, 1.0) * 255.0).round() as u32)
 }
 
-/// Si la barra de tareas de Windows es clara.
+/// Whether the Windows taskbar is light.
 pub fn light_taskbar() -> bool {
     theme::system_uses_light_theme()
 }
 
-/// Si las ventanas de Kyse van en modo oscuro (Ajustes › Apariencia o Windows).
+/// Whether Kyse's windows are in dark mode (Settings › Appearance or Windows).
 pub fn dark_mode(cfg: &Config) -> bool {
     Palette::with(&cfg.appearance).dark
 }
 
-/// El icono de un archivo o de una app (ruta o `shell:AppsFolder\\…`), para
-/// el buscador. Lee del disco: en un hilo aparte y con COM iniciado.
+/// The icon of a file or an app (path or `shell:AppsFolder\\…`), for the
+/// launcher. It reads from the disk: on a separate thread and with COM
+/// initialized.
 pub fn file_icon(path: &str, side: u32) -> Option<Thumb> {
     use std::hash::{Hash, Hasher};
     let (pixels, side) = dock::icon_pixels(path, side)?;
@@ -1042,7 +1050,7 @@ pub fn file_icon(path: &str, side: u32) -> Option<Thumb> {
     Some(Thumb { id: hash.finish(), side, pixels: pixels.into() })
 }
 
-/// Filas del buscador a partir de lo que manda la app.
+/// Launcher rows from what the app sends.
 fn item_rows(items: Vec<PickerItem>) -> Vec<picker::Row> {
     items
         .into_iter()
@@ -1058,21 +1066,21 @@ fn item_rows(items: Vec<PickerItem>) -> Vec<picker::Row> {
 }
 
 // ---------------------------------------------------------------------------
-// Estado compartido
+// Shared state
 
 thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
-/// Ejecuta `f` con el estado si está disponible. Si ya está prestado (un
-/// mensaje enviado de forma síncrona mientras lo usamos), no hace nada.
+/// Runs `f` with the state if it is available. If it is already borrowed (a
+/// message sent synchronously while we use it), it does nothing.
 fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
     STATE.with(|cell| cell.try_borrow_mut().ok().and_then(|mut guard| guard.as_mut().map(f)))
 }
 
 struct State {
     cfg: Config,
-    /// Colores del panel según el tema de Windows.
+    /// Panel colors according to the Windows theme.
     palette: Palette,
     gfx: Gfx,
     gfx_dpi: f32,
@@ -1083,15 +1091,16 @@ struct State {
     panel: Panel,
     picker: Picker,
     card: card::Card,
-    /// Una automatización quita el Dock por ahora (sin tocar la configuración).
+    /// An automation removes the Dock for now (without touching the configuration).
     dock_hidden: bool,
     functions: Vec<FunctionRow>,
     update: UpdateState,
     dock: dock::Dock,
-    /// Ventana de Ajustes; se crea la primera vez que se abre.
+    /// Settings window; created the first time it is opened.
     settings: Option<Settings>,
     pinned: Vec<PinnedWindow>,
-    /// Atajos que la app no pudo registrar, y si le pedimos que suelte los suyos.
+    /// Shortcuts the app couldn't register, and whether we asked it to release its
+    /// own.
     hotkey_conflicts: Vec<kyse_core::shortcuts::Shortcut>,
     hotkeys_paused: bool,
     events: Sender<UiEvent>,
@@ -1132,17 +1141,17 @@ impl State {
         }
     }
 
-    /// Un frame de animación para las tres ventanas.
+    /// One animation frame for the three windows.
     fn frame(&mut self) {
         let now = Instant::now();
         let dt = (now - self.last_frame).as_secs_f32().min(0.05);
         self.last_frame = now;
 
         let i = self.island.tick(dt, &self.cfg.island, self.fullscreen, &self.gfx);
-        // El botón se coloca después de la isla si ella está en la barra.
+        // The button is placed after the island if it is in the taskbar.
         let l = self.launcher.tick(dt, self.island.bar_right_edge(), self.fullscreen);
         let p = self.panel.tick(dt, &self.cfg);
-        // La cuenta atrás del tooltip del botón sigue a la de la isla.
+        // The countdown in the button's tooltip follows the island's.
         self.launcher.set_awake_left(self.island.awake_text());
         let w = self.settings.as_mut().and_then(|w| w.tick(dt, &self.cfg));
         let k = self.picker.tick(dt);
@@ -1166,9 +1175,9 @@ impl State {
         self.set_frame_timer(next);
     }
 
-    /// Algo cambió: arrancar la animación si estaba quieta.
+    /// Something changed: start the animation if it was still.
     fn kick(&mut self) {
-        // Mientras Ajustes espera un atajo, la app suelta los suyos.
+        // While Settings waits for a shortcut, the app releases its own.
         let capturing = self.settings.as_ref().is_some_and(|w| w.capturing());
         if capturing != self.hotkeys_paused {
             self.hotkeys_paused = capturing;
@@ -1177,9 +1186,9 @@ impl State {
         if self.frame_interval.is_none() {
             self.last_frame = Instant::now();
         }
-        // Ya se anima al ritmo de la pantalla: el próximo refresco lo dibuja.
-        // (Dibujar aquí también hace que una rueda fina o un touchpad, que
-        // mandan muchos pasos pequeños, apilen fotogramas y den tirones.)
+        // It already animates at the display's pace: the next refresh draws it.
+        // (Drawing here too makes a fine wheel or a touchpad, which send many small
+        // steps, pile up frames and stutter.)
         if self.frame_interval.is_some_and(|ms| ms <= 20) {
             return;
         }
@@ -1190,8 +1199,8 @@ impl State {
         if interval == self.frame_interval {
             return;
         }
-        // Animaciones (≤ 20 ms): al ritmo de la pantalla. Lo lento (barras,
-        // relojes, esperas) sigue con el temporizador, que gasta menos.
+        // Animations (≤ 20 ms): at the display's pace. Slow things (bars, clocks,
+        // waits) stay on the timer, which uses less.
         let smooth = interval.is_some_and(|ms| ms <= 20);
         vsync::set(smooth);
         unsafe {
@@ -1223,7 +1232,7 @@ impl State {
             self.island.mark_dirty();
             changed = true;
         }
-        // Resolución, escala o barra de tareas movida/cambiada de tamaño.
+        // Resolution, scale, or taskbar moved/resized.
         if self.slow_ticks.is_multiple_of(4) {
             let geo = Geometry::current();
             if geo != self.geo {
@@ -1262,7 +1271,8 @@ impl State {
         self.close_panel();
     }
 
-    /// Recalcula los colores (Windows o Ajustes › Apariencia); dice si cambiaron.
+    /// Works out the colors again (Windows or Settings › Appearance); says whether
+    /// they changed.
     fn refresh_palette(&mut self) -> bool {
         let palette = Palette::with(&self.cfg.appearance);
         if palette == self.palette {
@@ -1282,7 +1292,7 @@ impl State {
         true
     }
 
-    /// El título es lo que lee un lector de pantalla: va en el idioma elegido.
+    /// The title is what a screen reader reads: it goes in the chosen language.
     fn name_windows(&self) {
         for (hwnd, title) in [(self.launcher.hwnd, t!("Panel rápido")), (self.panel.hwnd, t!("Panel rápido")), (self.picker.hwnd, t!("Buscador rápido"))] {
             let _ = unsafe { SetWindowTextW(hwnd, &windows::core::HSTRING::from(format!("{} {title}", kyse_core::APP_NAME))) };
@@ -1356,12 +1366,12 @@ impl State {
             let _ = ShowWindow(hwnd, if IsIconic(hwnd).as_bool() { SW_RESTORE } else { SW_SHOW });
             let _ = SetForegroundWindow(hwnd);
         }
-        // Los WM_SIZE de arriba llegan con el estado prestado y se pierden.
+        // The WM_SIZE messages above arrive with the state borrowed and are lost.
         self.refit_settings();
         self.kick();
     }
 
-    /// Acabada o cerrada: no vuelve a salir sola.
+    /// Finished or closed: it doesn't come up by itself again.
     fn end_welcome(&mut self) {
         if let Some(settings) = &mut self.settings {
             settings.end_welcome();
@@ -1380,8 +1390,8 @@ impl State {
         }
     }
 
-    /// Vuelve a maquetar Ajustes con el tamaño de su área cliente (y el
-    /// tamaño de texto de Windows actual).
+    /// Lays out Settings again with the size of its client area (and the current
+    /// Windows text size).
     fn refit_settings(&mut self) {
         let scale = self.geo.scale();
         let Some(settings) = &mut self.settings else { return };
@@ -1392,8 +1402,8 @@ impl State {
         settings.resize(client.right - client.left, client.bottom - client.top, scale);
     }
 
-    /// Las ventanas dentro de la barra deben quedar por encima de ella.
-    /// Recoloca el Dock y, la primera vez, le pone las apps de la barra.
+    /// The windows inside the taskbar have to stay above it. Places the Dock again
+    /// and, the first time, gives it the taskbar's apps.
     fn relayout_dock(&mut self) {
         let hidden;
         let cfg = if self.dock_hidden {
@@ -1454,9 +1464,10 @@ impl State {
             return;
         }
         if self.panel.closed_at.is_some_and(|t| t.elapsed() < REOPEN_GUARD) {
-            return; // el clic que lo cerró desde fuera fue sobre este botón
+            return; // the click that closed it from outside was on this button
         }
-        // Sin botón en la barra, el panel sale junto al puntero (el icono de la bandeja).
+        // Without the taskbar button, the panel appears next to the pointer (the tray
+        // icon).
         let anchor = if self.cfg.taskbar.launcher {
             self.launcher.start_px()
         } else {
@@ -1500,9 +1511,9 @@ impl State {
                     slider.set(&mut self.cfg, value);
                     match slider {
                         panel::Slider::IslandRoundness => self.island.set_roundness(value),
-                        // El Dock cambia de tamaño en vivo (se recoloca).
+                        // The Dock changes size live (it is placed again).
                         panel::Slider::DockSize | panel::Slider::DockMagnification | panel::Slider::DockOpacity => self.relayout_dock(),
-                        // La barra es de Windows: cambia al soltar.
+                        // The taskbar belongs to Windows: it changes on release.
                         panel::Slider::BarOpacity => {}
                     }
                     if let Some(settings) = &mut self.settings {
@@ -1531,7 +1542,7 @@ impl State {
                     self.emit_config(cfg);
                 }
             }
-            // Solo cambia qué se está ajustando.
+            // Only what is being adjusted changes.
             Action::Choose(panel::Choice::BarScreen, i) => {
                 panel::pick_bar_screen(&self.cfg, i);
                 if let Some(settings) = &mut self.settings {
@@ -1539,7 +1550,7 @@ impl State {
                 }
                 self.kick();
             }
-            // El puesto pudo elegirlo una regla: lo decide la app.
+            // A rule may have chosen the current one: the app decides.
             Action::Step(panel::Choice::Profile, forward) => {
                 let n = self.cfg.profiles.list.len() + 1;
                 let i = panel::Choice::Profile.selected(&self.cfg);
@@ -1570,9 +1581,10 @@ impl State {
                     self.emit_config(cfg);
                 }
             }
-            // El propio panel abre su menú; no llega aquí.
+            // The panel opens its own menu; it doesn't get here.
             Action::Open(_) | Action::Tab(_) => {}
-            // `kick` avisa a la app de la pausa al ver que Ajustes espera teclas.
+            // `kick` tells the app about the pause when it sees that Settings is waiting
+            // for keys.
             Action::Capture(_) => {}
             Action::SetHotkey(shortcut, mods, vk) => {
                 let Some(key) = kyse_core::shortcuts::key_name(vk) else { return };
@@ -1680,8 +1692,8 @@ impl State {
         }
     }
 
-    /// Aplica el cambio en la UI al instante y avisa a la app.
-    /// En un buscador `live`, la app recalcula las filas con lo escrito.
+    /// Applies the change in the UI at once and tells the app. In a `live`
+    /// launcher, the app works out the rows again with what was typed.
     fn picker_query_changed(&self) {
         if let Some(kind) = self.picker.kind().filter(|k| k.listens()) {
             let _ = self.events.send(UiEvent::PickerQuery(kind, self.picker.query().to_string()));
@@ -1695,8 +1707,8 @@ impl State {
         }
     }
 
-    /// Lo que se puede hacer desde el buscador: herramientas, acciones,
-    /// interruptores y Ajustes. Solo lo instalado.
+    /// What can be done from the launcher: tools, actions, switches and Settings.
+    /// Only what is installed.
     fn command_rows(&self) -> Vec<picker::Row> {
         use kyse_core::shortcuts::Shortcut;
         use picker::Row;
@@ -1828,7 +1840,7 @@ impl State {
 }
 
 // ---------------------------------------------------------------------------
-// Mensajes de Win32
+// Win32 messages
 
 fn mouse_pos(lparam: LPARAM) -> (f32, f32) {
     let x = (lparam.0 & 0xFFFF) as i16 as f32;
@@ -1838,8 +1850,8 @@ fn mouse_pos(lparam: LPARAM) -> (f32, f32) {
 
 static SESSION_END: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
 
-/// Qué hacer cuando Windows se apaga o se cierra la sesión: el proceso termina
-/// ahí mismo, sin pasar por la salida de siempre.
+/// What to do when Windows shuts down or the session ends: the process ends
+/// right there, without going through the usual exit.
 pub fn on_session_end(f: fn()) {
     let _ = SESSION_END.set(f);
 }
@@ -1851,15 +1863,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         return LRESULT(0);
     }
-    // Alguien de fuera pide que Kyse se cierre (el instalador, para cambiar los
-    // archivos): como «Salir», que deja Windows como estaba.
+    // Someone outside asks Kyse to close (the installer, to replace the files):
+    // like "Quit", which leaves Windows as it was.
     if msg == windows::Win32::UI::WindowsAndMessaging::WM_CLOSE {
         with_state(|s| {
             let _ = s.events.send(UiEvent::Quit);
         });
         return LRESULT(0);
     }
-    // Ventanas que se abren, se cierran o piden atención (para el Dock).
+    // Windows that open, close or want attention (for the Dock).
     if msg == dock::shell_message() && msg != 0 {
         with_state(|s| {
             s.dock.on_shell(wparam.0, lparam.0);
@@ -1889,8 +1901,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_RBUTTONUP => {
             let (x, y) = mouse_pos(lparam);
-            // El menú tiene su propio bucle de mensajes: se abre sin tener
-            // prestado el estado para que todo siga animándose.
+            // The menu has its own message loop: it opens without the state borrowed so
+            // everything keeps animating.
             let spec = with_state(|s| (s.target(hwnd) == Some(Target::Dock)).then(|| s.dock.menu_for(x, y)).flatten()).flatten();
             match spec {
                 Some(spec) => {
@@ -1909,7 +1921,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
         }
         WM_MOUSEACTIVATE => with_state(|s| {
-            // La isla y el botón nunca le quitan el foco a la ventana activa.
+            // The island and the button never take the focus from the active window.
             (!matches!(s.target(hwnd), Some(Target::Panel | Target::Picker))).then_some(LRESULT(MA_NOACTIVATE as isize))
         })
         .flatten(),
@@ -1923,8 +1935,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_MOUSEMOVE => {
             let (x, y) = mouse_pos(lparam);
-            // Sacar archivos del estante: el arrastre corre fuera del préstamo
-            // del estado para que la UI siga animándose mientras dura.
+            // Taking files out of the shelf: the drag runs outside the state's borrow so
+            // the UI keeps animating while it lasts.
             if wparam.0 & MK_LBUTTON != 0 {
                 let paths = with_state(|s| (s.target(hwnd) == Some(Target::Island)).then(|| s.island.on_drag_move(x, y)).flatten()).flatten();
                 if let Some(paths) = paths {
@@ -2088,7 +2100,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         })
         .flatten(),
         WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE => {
-            // El panel perdió el foco: clic fuera, Alt+Tab, etc.
+            // The panel lost the focus: click outside, Alt+Tab, etc.
             with_state(|s| {
                 match s.target(hwnd) {
                     Some(Target::Panel) => s.close_panel(),
@@ -2106,7 +2118,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     s.kick();
                     return;
                 }
-                // Primero cierra el menú desplegable, si hay uno.
+                // First close the drop-down menu, if there is one.
                 if !s.panel.close_menu() {
                     s.close_panel();
                 }
@@ -2146,7 +2158,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             if s.target(hwnd) != Some(Target::Picker) {
                 return None;
             }
-            // Ctrl+letra llega como carácter de control: lo ignora `on_char`.
+            // Ctrl+letter arrives as a control character: `on_char` ignores it.
             let text = typed::text(hwnd, wparam.0 as u16);
             if !text.is_empty() {
                 text.chars().for_each(|ch| s.picker.on_char(ch));
@@ -2186,8 +2198,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     s.frame();
                 }
             });
-            // Después de dibujar: si el fotograma tardó, no queda otro aviso
-            // esperando delante de la rueda y los clics.
+            // After drawing: if the frame was slow, there is no other notice waiting ahead
+            // of the wheel and the clicks.
             vsync::done();
             Some(LRESULT(0))
         }
@@ -2214,7 +2226,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_DISPLAYCHANGE | WM_DPICHANGED | WM_SETTINGCHANGE => {
             with_state(|s| {
-                // Modo claro/oscuro, color de énfasis o "Efectos de animación".
+                // Light/dark mode, accent color or "Animation effects".
                 let motion_changed = theme::refresh_motion();
                 if s.refresh_palette() || motion_changed {
                     s.kick();
@@ -2225,7 +2237,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     s.relayout();
                     s.kick();
                 }
-                // Puede haber cambiado el tamaño del texto de Windows.
+                // The Windows text size may have changed.
                 s.refit_settings();
                 s.kick();
             });
@@ -2256,7 +2268,7 @@ unsafe extern "system" fn on_foreground_changed(
     });
 }
 
-/// Mensajes de la ventana de Ajustes (una ventana normal, no por capas).
+/// Messages of the Settings window (a normal window, not a layered one).
 unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, PAINTSTRUCT};
     use windows::Win32::UI::Input::KeyboardAndMouse::{VK_CONTROL, VK_ESCAPE as VK_ESC};
@@ -2265,8 +2277,8 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
         WM_SIZE, WM_SYSKEYDOWN, WM_XBUTTONUP,
     };
     use windows::Win32::UI::WindowsAndMessaging::{WM_SYSCHAR, WM_SYSKEYUP};
-    // Esperando un atajo nuevo: todas las teclas son para él (Alt incluido,
-    // que si no abriría el menú del sistema).
+    // Waiting for a new shortcut: all the keys are for it (Alt included, or it
+    // would open the system menu).
     let capturing = matches!(msg, WM_KEYDOWN | WM_SYSKEYDOWN | WM_CHAR | WM_SYSCHAR | WM_SYSKEYUP)
         && with_state(|s| s.settings.as_ref().is_some_and(|w| w.capturing())).unwrap_or(false);
     if capturing {
@@ -2297,8 +2309,8 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
         return LRESULT(0);
     }
     let handled: Option<LRESULT> = match msg {
-        // Toda la ventana es área de cliente: la barra de título la dibuja
-        // Ajustes. Maximizada, Windows saca el borde de la pantalla: se recorta.
+        // The whole window is client area: Settings draws the title bar. When
+        // maximized, Windows pushes the border off the screen: it is trimmed.
         windows::Win32::UI::WindowsAndMessaging::WM_NCCALCSIZE if wparam.0 != 0 => {
             use windows::Win32::UI::WindowsAndMessaging::{IsZoomed, NCCALCSIZE_PARAMS};
             if IsZoomed(hwnd).as_bool() {
@@ -2319,7 +2331,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
             let hit = with_state(|s| s.settings.as_ref().and_then(|w| w.frame_hit(pt.x as f32, pt.y as f32, &s.cfg))).flatten();
             Some(LRESULT(hit.unwrap_or(1) as isize)) // 1 = HTCLIENT
         }
-        // Si la ventana pierde el foco mientras espera un atajo, se cancela.
+        // If the window loses the focus while waiting for a shortcut, it is canceled.
         WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE => {
             with_state(|s| {
                 if let Some(settings) = &mut s.settings {
@@ -2352,7 +2364,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
             Some(LRESULT(0))
         }
         WM_ERASEBKGND => Some(LRESULT(1)),
-        // UI Automation: el Narrador pide el proveedor de la ventana.
+        // UI Automation: Narrator asks for the window's provider.
         windows::Win32::UI::WindowsAndMessaging::WM_GETOBJECT
             if lparam.0 as i32 == windows::Win32::UI::Accessibility::UiaRootObjectId =>
         {
@@ -2377,7 +2389,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
             Some(LRESULT(0))
         }
         WM_CLOSE => {
-            // Se oculta, no se destruye: reabrirla es instantáneo y conserva la página.
+            // It is hidden, not destroyed: opening it again is instant and keeps the page.
             let _ = ShowWindow(hwnd, SW_HIDE);
             with_state(|s| {
                 if let Some(settings) = &mut s.settings {
@@ -2397,7 +2409,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
             with_state(|s| {
                 let mut action = None;
                 if let Some(settings) = &mut s.settings {
-                    // El botón se soltó fuera, sin que llegara el aviso.
+                    // The button was released outside, without the message arriving.
                     if wparam.0 & 1 == 0 {
                         settings.cancel_drag();
                     }
@@ -2443,7 +2455,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
             Some(LRESULT(0))
         }
         WM_XBUTTONUP => {
-            // Botones laterales del ratón: atrás y adelante.
+            // Mouse side buttons: back and forward.
             let back = (wparam.0 >> 16) & 0xFFFF == 1;
             with_state(|s| {
                 if let Some(settings) = &mut s.settings {
@@ -2522,7 +2534,7 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
                 _ => return None,
             };
             let settings = s.settings.as_mut()?;
-            // Mientras se escribe en el buscador, esas teclas son texto (WM_CHAR).
+            // While typing in the search box, those keys are text (WM_CHAR).
             if settings.wants_key(key) {
                 return None;
             }

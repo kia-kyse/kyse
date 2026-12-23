@@ -1,5 +1,5 @@
-//! Monitor del sistema: CPU, memoria, red y batería, medidos cada segundo
-//! con las mismas fuentes que el Administrador de tareas.
+//! System monitor: CPU, memory, network and battery, measured every second with
+//! the same sources as Task Manager.
 
 use std::collections::HashMap;
 use std::time::Instant;
@@ -14,11 +14,11 @@ use windows::Win32::System::Threading::GetSystemTimes;
 
 #[derive(Default)]
 pub struct SysMon {
-    /// El contador del Administrador de tareas. `Some(None)`: no se pudo abrir.
+    /// Task Manager's counter. `Some(None)`: it couldn't be opened.
     utility: Option<Option<CpuUtility>>,
-    /// (inactivo, total) de la CPU en la medida anterior.
+    /// (idle, total) of the CPU at the previous measurement.
     cpu: Option<(u64, u64)>,
-    /// (recibidos, enviados, cuándo) de la red en la medida anterior.
+    /// (received, sent, when) of the network at the previous measurement.
     net: Option<(u64, u64, Instant)>,
     gpu: Option<Option<GpuLoad>>,
 }
@@ -35,9 +35,9 @@ impl SysMon {
         SystemStats { cpu: self.cpu(), memory: memory(), down, up, battery: battery(), gpu }
     }
 
-    /// La misma cifra que el Administrador de tareas. Desde Windows 8 es el
-    /// "uso útil", que tiene en cuenta la frecuencia a la que va la CPU: el
-    /// tiempo ocupado a secas da varios puntos menos con el turbo.
+    /// The same figure as Task Manager. Since Windows 8 it is the "utility", which
+    /// takes into account the frequency the CPU is running at: plain busy time
+    /// gives several points less with turbo.
     fn cpu(&mut self) -> f32 {
         if let Some(counter) = self.utility.get_or_insert_with(CpuUtility::open) {
             return counter.sample();
@@ -45,14 +45,14 @@ impl SysMon {
         self.busy_time()
     }
 
-    /// Repuesto si el contador no está: tiempo ocupado entre dos medidas.
+    /// Fallback if the counter isn't there: busy time between two measurements.
     fn busy_time(&mut self) -> f32 {
         let ticks = |t: FILETIME| ((t.dwHighDateTime as u64) << 32) | t.dwLowDateTime as u64;
         let (mut idle, mut kernel, mut user) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
         if unsafe { GetSystemTimes(Some(&mut idle), Some(&mut kernel), Some(&mut user)) }.is_err() {
             return 0.0;
         }
-        // El tiempo de núcleo ya incluye el inactivo.
+        // Kernel time already includes idle time.
         let now = (ticks(idle), ticks(kernel) + ticks(user));
         let Some(before) = self.cpu.replace(now) else { return 0.0 };
         let total = now.1.saturating_sub(before.1);
@@ -63,7 +63,7 @@ impl SysMon {
         (100.0 * (total - idle.min(total)) as f32 / total as f32).clamp(0.0, 100.0)
     }
 
-    /// Bytes por segundo (bajada, subida) de las tarjetas de red físicas.
+    /// Bytes per second (download, upload) of the physical network cards.
     fn network(&mut self) -> (u64, u64) {
         let (mut received, mut sent) = (0u64, 0u64);
         unsafe {
@@ -73,8 +73,9 @@ impl SysMon {
             }
             let rows = std::slice::from_raw_parts((*table).Table.as_ptr(), (*table).NumEntries as usize);
             for row in rows {
-                // Solo tarjetas de verdad: los filtros y adaptadores virtuales repiten el tráfico.
-                // Las desconectadas también: si no, al volver sumarían de golpe todo lo suyo.
+                // Only real cards: filters and virtual adapters repeat the traffic.
+                // Disconnected ones too: otherwise, on coming back they would add all of theirs
+                // at once.
                 if row.InterfaceAndOperStatusFlags._bitfield & 1 != 0 {
                     received += row.InOctets;
                     sent += row.OutOctets;
@@ -90,7 +91,7 @@ impl SysMon {
     }
 }
 
-/// Un contador de rendimiento de Windows.
+/// A Windows performance counter.
 struct Counter {
     query: isize,
     counter: isize,
@@ -104,7 +105,7 @@ impl Counter {
             if PdhOpenQueryW(None, 0, &mut query) != 0 {
                 return None;
             }
-            // En inglés vale en cualquier idioma de Windows.
+            // In English it works in any Windows language.
             if PdhAddEnglishCounterW(query, path, 0, &mut counter) != 0 {
                 PdhCloseQuery(query);
                 return None;
@@ -123,7 +124,7 @@ impl Drop for Counter {
     }
 }
 
-/// «% Processor Utility» de todo el procesador.
+/// "% Processor Utility" of the whole processor.
 struct CpuUtility(Counter);
 
 impl CpuUtility {
@@ -137,15 +138,15 @@ impl CpuUtility {
         unsafe {
             let mut value = PDH_FMT_COUNTERVALUE::default();
             if PdhCollectQueryData(self.0.query) != 0 || PdhGetFormattedCounterValue(self.0.counter, PDH_FMT(PDH_FMT_DOUBLE.0 | PDH_FMT_NOCAP100), None, &mut value) != 0 {
-                return 0.0; // la primera vez aún no hay con qué comparar
+                return 0.0; // the first time there is nothing to compare with yet
             }
             (value.Anonymous.doubleValue as f32).clamp(0.0, 100.0)
         }
     }
 }
 
-/// Lo que trabaja la tarjeta gráfica: como el Administrador de tareas, la
-/// parte más ocupada (3D, vídeo, copia…) sumando todos los programas.
+/// How hard the graphics card is working: like Task Manager, the busiest part
+/// (3D, video, copy…) adding up all programs.
 struct GpuLoad(Counter);
 
 impl GpuLoad {
@@ -164,22 +165,22 @@ impl GpuLoad {
             if bytes == 0 {
                 return None;
             }
-            // Los nombres van detrás de la tabla, en el mismo bloque.
+            // The names come after the table, in the same block.
             let item = std::mem::size_of::<PDH_FMT_COUNTERVALUE_ITEM_W>();
             let mut buf: Vec<PDH_FMT_COUNTERVALUE_ITEM_W> = Vec::with_capacity(bytes as usize / item + 1);
             if PdhGetFormattedCounterArrayW(self.0.counter, PDH_FMT_DOUBLE, &mut bytes, &mut count, Some(buf.as_mut_ptr())) != 0 {
-                return None; // la primera vez aún no hay con qué comparar
+                return None; // the first time there is nothing to compare with yet
             }
             let items = std::slice::from_raw_parts(buf.as_ptr(), count as usize);
-            // 0 y 1: dato válido y dato válido nuevo.
+            // 0 and 1: valid data and new valid data.
             let uses = items.iter().filter(|i| i.FmtValue.CStatus <= 1).filter_map(|i| Some((i.szName.to_string().ok()?, i.FmtValue.Anonymous.doubleValue)));
             Some(busiest(uses))
         }
     }
 }
 
-/// `pid_1234_luid_0x0_0x1_phys_0_eng_3_engtype_3D`: todo menos el programa
-/// dice qué parte de qué tarjeta es.
+/// `pid_1234_luid_0x0_0x1_phys_0_eng_3_engtype_3D`: everything but the program
+/// says which part of which card it is.
 fn busiest(uses: impl Iterator<Item = (String, f64)>) -> f32 {
     let mut engines: HashMap<String, f64> = HashMap::new();
     for (name, value) in uses {
@@ -198,7 +199,7 @@ fn memory() -> f32 {
     status.dwMemoryLoad as f32
 }
 
-/// Nivel y si carga; `None` en un PC sin batería.
+/// Level and whether it is charging; `None` on a PC without a battery.
 fn battery() -> Option<(u8, bool)> {
     let mut status = SYSTEM_POWER_STATUS::default();
     unsafe { GetSystemPowerStatus(&mut status) }.ok()?;
@@ -231,7 +232,7 @@ mod tests {
         assert_eq!(mon.sample(false).gpu, None);
     }
 
-    /// Con la gráfica trabajando un par de segundos, la cifra sube.
+    /// With the graphics card working for a couple of seconds, the figure goes up.
     #[test]
     #[ignore]
     fn gpu_load_is_seen() {
@@ -252,7 +253,7 @@ mod tests {
             let start = Instant::now();
             let mut measured = false;
             while start.elapsed().as_millis() < 2500 {
-                // La primera medida con este programa ya en marcha.
+                // The first measurement with this program already running.
                 if !measured && start.elapsed().as_millis() > 1000 {
                     mon.sample(true);
                     measured = true;
@@ -263,7 +264,7 @@ mod tests {
                 ctx.Flush();
                 std::thread::sleep(std::time::Duration::from_millis(4));
             }
-            // Antes de soltar la gráfica: sus contadores se van con ella.
+            // Before letting go of the graphics card: its counters go with it.
             let gpu = mon.sample(true).gpu;
             println!("GPU {gpu:?}");
             assert!(gpu.unwrap() > 5.0);

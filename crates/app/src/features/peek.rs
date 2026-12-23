@@ -1,8 +1,7 @@
-//! Vista previa (como Peek o Quick Look): Espacio sobre un archivo del
-//! Explorador lo muestra en grande sin abrirlo. Imágenes, PDF, vídeos y lo
-//! que Windows sepa enseñar en miniatura salen como imagen; los archivos de
-//! texto, como texto. Esc o Espacio cierran, Intro lo abre y ← → pasan por
-//! lo seleccionado.
+//! Preview (like Peek or Quick Look): Space on a File Explorer file shows it
+//! large without opening it. Images, PDFs, videos and whatever Windows can show
+//! as a thumbnail come out as an image; text files, as text. Esc or Space
+//! close, Enter opens it and ← → go through the selection.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -44,7 +43,7 @@ const TEXT: COLORREF = COLORREF(0x00F2_F2F2);
 const TEXT_SECONDARY: COLORREF = COLORREF(0x00A8_A8A8);
 const HEADER_H: f32 = 60.0;
 const PAD: f32 = 20.0;
-/// De un archivo de texto se leen como mucho estos bytes.
+/// At most this many bytes of a text file are read.
 const TEXT_BYTES: usize = 96 * 1024;
 const TEXT_EXTENSIONS: &[&str] = &[
     "txt", "md", "log", "csv", "tsv", "json", "toml", "yaml", "yml", "ini", "cfg", "conf", "xml", "html", "htm", "css",
@@ -89,7 +88,7 @@ pub fn is_open() -> bool {
     PEEK.with(|p| p.borrow().is_some())
 }
 
-/// Muestra el primero de `paths` (o cierra la vista previa si ya estaba abierta).
+/// Shows the first of `paths` (or closes the preview if it was already open).
 pub fn toggle(paths: Vec<PathBuf>) {
     if is_open() {
         close();
@@ -118,8 +117,8 @@ pub fn close() {
     }
 }
 
-/// Windows solo deja pasar al frente la ventana de quien recibió la última
-/// tecla: aquí la recibió el Explorador, así que se toma su turno un momento.
+/// Windows only lets the window of whoever got the last key come to the front:
+/// here File Explorer got it, so it borrows its turn for a moment.
 unsafe fn bring_to_front(hwnd: HWND) {
     use windows::Win32::System::Threading::AttachThreadInput;
     let fg = GetForegroundWindow();
@@ -143,7 +142,7 @@ unsafe fn create() -> Option<HWND> {
         ..Default::default()
     };
     RegisterClassW(&wc);
-    // Centrada en el monitor del Explorador, hasta 1200×860 a 100 %.
+    // Centered on File Explorer's monitor, up to 1200×860 at 100 %.
     let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
     let _ = GetMonitorInfoW(MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTONEAREST), &mut info);
     let work = info.rcWork;
@@ -160,7 +159,7 @@ unsafe fn create() -> Option<HWND> {
     Some(hwnd)
 }
 
-/// Carga el archivo de `index`: título, datos y lo que se enseña.
+/// Loads the file at `index`: title, details and what is shown.
 unsafe fn load_current() {
     let Some((hwnd, path, position)) = PEEK.with(|p| {
         p.borrow().as_ref().map(|peek| (peek.hwnd, peek.paths[peek.index].clone(), (peek.index, peek.paths.len())))
@@ -182,7 +181,7 @@ unsafe fn load_current() {
     }
     PEEK.with(|p| {
         if let Some(peek) = p.borrow_mut().as_mut() {
-            peek.content = content; // la anterior se libera al soltarla
+            peek.content = content; // the previous one is freed when dropped
             peek.title = title;
             peek.details = details;
         }
@@ -196,9 +195,8 @@ fn is_text(path: &Path) -> bool {
     TEXT_EXTENSIONS.contains(&ext.as_str()) || TEXT_EXTENSIONS.contains(&name.trim_start_matches('.'))
 }
 
-/// Texto legible de los primeros bytes de un archivo: UTF-8, UTF-16 o, si no
-/// es ninguno, la codificación de siempre de este Windows (los .txt viejos y
-/// los .csv de Excel).
+/// Readable text from the first bytes of a file: UTF-8, UTF-16 or, if neither,
+/// this Windows' legacy encoding (old .txt files and Excel's .csv).
 pub fn decode_text(bytes: &[u8]) -> String {
     let text = if bytes.starts_with(&[0xFF, 0xFE]) {
         let units: Vec<u16> = bytes[2..].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
@@ -210,7 +208,7 @@ pub fn decode_text(bytes: &[u8]) -> String {
         let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
         match std::str::from_utf8(bytes) {
             Ok(text) => text.to_string(),
-            // Solo falla la última letra: se cortó al leer el principio.
+            // Only the last letter fails: it was cut when reading the beginning.
             Err(err) if err.error_len().is_none() => String::from_utf8_lossy(&bytes[..err.valid_up_to()]).into_owned(),
             Err(_) => from_ansi(bytes),
         }
@@ -247,7 +245,7 @@ unsafe fn load_content(path: &Path, area: SIZE) -> Content {
     }
 }
 
-/// "Imagen JPEG, 2,4 MB, modificado el 20/12/2026 06:16".
+/// "JPEG image, 2.4 MB, modified 20/12/2026 06:16".
 fn describe(path: &Path) -> String {
     let mut parts = Vec::new();
     unsafe {
@@ -303,7 +301,7 @@ fn local_date(time: std::time::SystemTime) -> Option<String> {
     Some(short_date(&local))
 }
 
-/// Con el orden de día y mes de la región de Windows.
+/// With the day and month order of the Windows region.
 fn short_date(t: &SYSTEMTIME) -> String {
     use windows::Win32::Globalization::{GetDateFormatEx, GetTimeFormatEx, DATE_SHORTDATE, TIME_NOSECONDS};
     let (mut date, mut time) = ([0u16; 80], [0u16; 80]);
@@ -339,7 +337,7 @@ unsafe fn text(dc: HDC, s: &str, mut r: RECT, font: HFONT, color: COLORREF, flag
     SelectObject(dc, old);
 }
 
-/// Pinta el mapa de bits centrado en `area`, más pequeño si no cabe.
+/// Paints the bitmap centered in `area`, smaller if it doesn't fit.
 unsafe fn draw_bitmap(dc: HDC, bitmap: HBITMAP, area: RECT) {
     let mut bm = BITMAP::default();
     if GetObjectW(bitmap, std::mem::size_of::<BITMAP>() as i32, Some(&mut bm as *mut BITMAP as *mut _)) == 0 {
@@ -353,7 +351,8 @@ unsafe fn draw_bitmap(dc: HDC, bitmap: HBITMAP, area: RECT) {
     let k = (aw as f32 / bw as f32).min(ah as f32 / bh as f32).min(1.0);
     let (w, h) = ((bw as f32 * k) as i32, (bh as f32 * k) as i32);
     let (x, y) = (area.left + (aw - w) / 2, area.top + (ah - h) / 2);
-    // Las miniaturas de fotos no traen transparencia (alfa a 0): se copian tal cual.
+    // Photo thumbnails come without transparency (alpha at 0): they are copied as
+    // is.
     let has_alpha = bm.bmBitsPixel == 32 && !bm.bmBits.is_null() && {
         let pixels = std::slice::from_raw_parts(bm.bmBits as *const u8, (bm.bmWidthBytes * bh) as usize);
         pixels.chunks_exact(4).any(|p| p[3] != 0)
@@ -463,7 +462,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
-        // Al pulsar fuera se cierra, como un menú.
+        // Clicking outside closes it, like a menu.
         WM_ACTIVATE if wparam.0 & 0xFFFF == 0 => {
             if PEEK.with(|p| p.borrow().as_ref().is_some_and(|peek| peek.hwnd == hwnd)) {
                 close();
@@ -485,7 +484,7 @@ mod tests {
         assert_eq!(decode_text(&[0xFF, 0xFE, b'o', 0, b'k', 0]), "ok");
         assert_eq!(decode_text(&[0xFE, 0xFF, 0, b'o', 0, b'k']), "ok");
         assert_eq!(decode_text("año ñ".as_bytes().split_last().unwrap().1), "año ", "cortado a mitad de una letra");
-        // Un .txt antiguo: ni una letra perdida (cuál es depende de Windows).
+        // An old .txt: not one letter lost (which encoding it is depends on Windows).
         assert!(!decode_text(b"a\xF1o 1").contains('\u{fffd}'));
         assert!(is_text(Path::new("C:/a/notas.MD")));
         assert!(is_text(Path::new("C:/a/.gitignore")));

@@ -1,9 +1,9 @@
-//! Brillo, contraste y entrada de los monitores externos por DDC/CI
-//! (`dxva2`). Las llamadas tardan decenas de milisegundos, así que viven en
-//! su propio hilo: los pasos de la rueda se acumulan y se aplican de una vez.
+//! Brightness, contrast and input of the external monitors over DDC/CI
+//! (`dxva2`). The calls take tens of milliseconds, so they live on their own
+//! thread: the wheel's steps build up and are applied at once.
 //!
-//! Windows no avisa cuando el brillo cambia desde los botones del monitor,
-//! así que el valor leído se da por bueno solo unos segundos.
+//! Windows doesn't tell when the brightness changes from the monitor's buttons,
+//! so the value that was read is trusted only for a few seconds.
 
 use std::collections::VecDeque;
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -19,33 +19,33 @@ use windows::Win32::Foundation::{BOOL, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, MonitorFromPoint, HDC, HMONITOR, MONITOR_DEFAULTTOPRIMARY};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
-/// Códigos VCP (norma MCCS) del contraste y de la entrada.
+/// VCP codes (MCCS standard) of the contrast and the input.
 const VCP_CONTRAST: u8 = 0x12;
 const VCP_INPUT: u8 = 0x60;
 
-/// Lo que la isla debe mostrar tras un cambio.
+/// What the island has to show after a change.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Event {
-    /// Brillo nuevo (0–1).
+    /// New brightness (0–1).
     Level(f32),
-    /// Contraste nuevo, en %.
+    /// New contrast, in %.
     Contrast(u8),
-    /// Entrada nueva (código VCP 0x60).
+    /// New input (VCP code 0x60).
     Input(u8),
-    /// El monitor no responde a DDC/CI.
+    /// The monitor doesn't answer to DDC/CI.
     Unsupported,
 }
 
-/// A qué monitores va un cambio.
+/// Which monitors a change goes to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Which {
     All,
     Main,
-    /// Un `HMONITOR`.
+    /// An `HMONITOR`.
     One(isize),
 }
 
-/// Lo que se le cambia a un monitor (en %, salvo la entrada).
+/// What is changed on a monitor (in %, except the input).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MonitorSet {
     Brightness(u8),
@@ -53,26 +53,26 @@ pub enum MonitorSet {
     Input(u8),
 }
 
-/// Lo que cuenta de sí mismo un monitor.
+/// What a monitor says about itself.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MonitorInfo {
     pub monitor: isize,
-    /// En %; `None` si no lo dice.
+    /// In %; `None` if it doesn't say.
     pub brightness: Option<u8>,
     pub contrast: Option<u8>,
-    /// Entradas que tiene y la que se ve ahora (códigos VCP 0x60).
+    /// Inputs it has and the one showing now (VCP codes 0x60).
     pub inputs: Vec<u8>,
     pub input: Option<u8>,
 }
 
 pub type SharedBrightness = Arc<Mutex<Option<Event>>>;
 
-/// Cuánto se fía del valor leído antes de volver a preguntarle al monitor.
+/// How long the value that was read is trusted before asking the monitor again.
 const TRUST: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Cmd {
-    /// Sumar `delta` puntos al brillo.
+    /// Add `delta` points to the brightness.
     Step { which: Which, delta: i32 },
     Set { which: Which, set: MonitorSet },
     Quit,
@@ -106,7 +106,7 @@ pub fn spawn(shared: SharedBrightness, hwnd: isize, notify_msg: u32) -> std::io:
     Ok(BrightnessControl { tx })
 }
 
-/// Las pantallas de ahora, la principal primero.
+/// The current displays, the main one first.
 fn monitors() -> Vec<isize> {
     unsafe extern "system" fn add(monitor: HMONITOR, _: HDC, _: *mut RECT, out: LPARAM) -> BOOL {
         (*(out.0 as *mut Vec<isize>)).push(monitor.0 as isize);
@@ -129,8 +129,8 @@ fn resolve(which: Which) -> Vec<isize> {
     }
 }
 
-/// Pregunta a todos los monitores qué saben hacer. Tarda (hasta un par de
-/// segundos): en un hilo aparte.
+/// Asks all the monitors what they can do. It is slow (up to a couple of
+/// seconds): on a separate thread.
 pub fn list() -> Vec<MonitorInfo> {
     monitors()
         .into_iter()
@@ -145,7 +145,7 @@ pub fn list() -> Vec<MonitorInfo> {
         .collect()
 }
 
-/// Los valores que admite un código en el texto de capacidades de un monitor:
+/// The values a code accepts in a monitor's capabilities text:
 /// `(prot(monitor)…vcp(10 12 60(0F 11 12) …)…)`.
 fn vcp_values(capabilities: &str, code: u8) -> Vec<u8> {
     let text = capabilities.to_ascii_lowercase();
@@ -159,7 +159,7 @@ fn vcp_values(capabilities: &str, code: u8) -> Vec<u8> {
             word.push(c);
             continue;
         }
-        // Algunos escriben los códigos sin espacios: de dos en dos cifras.
+        // Some write the codes without spaces: two digits at a time.
         for pair in word.as_bytes().chunks(2) {
             let Some(n) = std::str::from_utf8(pair).ok().and_then(|p| u8::from_str_radix(p, 16).ok()) else { continue };
             match depth {
@@ -179,7 +179,7 @@ fn vcp_values(capabilities: &str, code: u8) -> Vec<u8> {
     values
 }
 
-/// Monitores físicos de un `HMONITOR`, con el último brillo conocido.
+/// Physical monitors of an `HMONITOR`, with the last known brightness.
 struct Target {
     monitor: isize,
     physical: Vec<PHYSICAL_MONITOR>,
@@ -213,7 +213,7 @@ impl Target {
         Self { monitor, physical, range: None, read_at: Instant::now() }
     }
 
-    /// (mínimo, actual, máximo) del primer monitor que responde.
+    /// (minimum, current, maximum) of the first monitor that answers.
     fn read(&mut self) -> Option<(u32, u32, u32)> {
         if self.range.is_some() && self.read_at.elapsed() < TRUST {
             return self.range;
@@ -227,7 +227,7 @@ impl Target {
         self.range
     }
 
-    /// (actual, máximo) de un código VCP.
+    /// (current, maximum) of a VCP code.
     fn vcp(&self, code: u8) -> Option<(u32, u32)> {
         self.physical.iter().find_map(|pm| {
             let (mut cur, mut max) = (0u32, 0u32);
@@ -237,7 +237,8 @@ impl Target {
     }
 
     fn set_vcp(&self, code: u8, value: u32) -> bool {
-        // A todas, aunque la primera ya haya respondido: por eso no es un `any`.
+        // To all of them, even if the first one already answered: that is why it isn't
+        // an `any`.
         let done = self.physical.iter().filter(|pm| unsafe { SetVCPFeature(pm.hPhysicalMonitor, code, value) } != 0).count();
         done > 0
     }
@@ -257,7 +258,7 @@ impl Target {
         })
     }
 
-    /// Suma puntos al brillo.
+    /// Adds points to the brightness.
     fn step(&mut self, delta: i32) -> Event {
         let Some((min, cur, max)) = self.read() else { return Event::Unsupported };
         self.brightness((min, (cur as i32 + delta).clamp(min as i32, max as i32) as u32, max))
@@ -302,8 +303,8 @@ fn fraction(min: u32, value: u32, max: u32) -> f32 {
     (value.saturating_sub(min)) as f32 / (max - min) as f32
 }
 
-/// Junta los pasos seguidos sobre lo mismo: la rueda y la tecla mantenida
-/// mandan más de los que el monitor puede aplicar.
+/// Joins consecutive steps on the same thing: the wheel and a held key send
+/// more than the monitor can apply.
 fn merge(queue: &mut VecDeque<Cmd>) -> Option<Cmd> {
     let first = queue.pop_front()?;
     let Cmd::Step { which, mut delta } = first else { return Some(first) };
@@ -342,13 +343,14 @@ fn run(shared: SharedBrightness, rx: Receiver<Cmd>, hwnd: isize, notify_msg: u32
             let mut target = known.map(|i| targets.swap_remove(i));
             let mut got = target.as_mut().map_or(Event::Unsupported, act);
             if got == Event::Unsupported {
-                // Nuevo, o el de antes ya no vale (se desconectó y volvió).
+                // New, or the previous one is no longer valid (it was disconnected and came
+                // back).
                 let mut fresh = Target::open(monitor);
                 got = act(&mut fresh);
                 target = Some(fresh);
             }
             targets.extend(target);
-            // Se enseña el primero que responde: el principal, si puede.
+            // The first one that answers is shown: the main one, if it can.
             if event == Event::Unsupported {
                 event = got;
             }

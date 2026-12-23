@@ -1,11 +1,11 @@
-//! Batería de lo que no va por Bluetooth y Windows no sabe leer:
+//! Battery of what isn't on Bluetooth and Windows can't read:
 //!
-//! - Ratones, teclados y auriculares Logitech con receptor USB, preguntando
-//!   por HID++ (el protocolo de la marca, documentado por ella misma).
-//! - Mandos de Xbox, por XInput (solo dice cuatro niveles).
-//! - Mandos de PlayStation, cuando algún juego los tiene en modo completo.
+//! - Logitech mice, keyboards and headsets with a USB receiver, asking over
+//!   HID++ (the brand's protocol, documented by the brand itself).
+//! - Xbox controllers, over XInput (it only gives four levels).
+//! - PlayStation controllers, when some game has them in full mode.
 //!
-//! Un aparato dormido no contesta: se recuerda lo último que dijo.
+//! A sleeping device doesn't answer: the last thing it said is remembered.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -26,41 +26,41 @@ use windows::Win32::UI::Input::XboxController::{
     XInputGetBatteryInformation, BATTERY_DEVTYPE_GAMEPAD, XINPUT_BATTERY_INFORMATION, BATTERY_TYPE_ALKALINE, BATTERY_TYPE_NIMH,
 };
 
-/// Lo que se espera a que conteste cada aparato.
+/// How long each device is given to answer.
 const PATIENCE: Duration = Duration::from_millis(220);
-/// El receptor habla de hasta seis; un aparato directo es el 0xFF.
+/// The receiver speaks for up to six; a direct device is 0xFF.
 const PAIRED: std::ops::RangeInclusive<u8> = 1..=6;
 const DIRECT: u8 = 0xFF;
-/// Informe largo de HID++, y la marca que llevan nuestras preguntas.
+/// HID++ long report, and the mark our questions carry.
 const LONG: u8 = 0x11;
 const OURS: u8 = 0x0B;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Meter {
-    /// 0x1004: porcentaje (o cuatro niveles).
+    /// 0x1004: percentage (or four levels).
     Unified,
-    /// 0x1000: porcentaje a saltos.
+    /// 0x1000: percentage in steps.
     Status,
-    /// 0x1001: milivoltios.
+    /// 0x1001: millivolts.
     Voltage,
 }
 
 struct Known {
     name: String,
     meter: Meter,
-    /// Dónde tiene ese aparato la función de batería.
+    /// Where that device has the battery feature.
     index: u8,
     level: Option<u8>,
 }
 
 #[derive(Default)]
 pub struct Reader {
-    /// Por receptor y número.
+    /// By receiver and number.
     known: HashMap<(String, u8), Known>,
 }
 
 impl Reader {
-    /// (nombre, nivel) de lo que haya ahora. Tarda hasta un par de segundos.
+    /// (name, level) of whatever there is now. It takes up to a couple of seconds.
     pub fn read(&mut self) -> Vec<(String, u8)> {
         let paths = hid_paths();
         let logitech: Vec<String> = paths.iter().filter(|p| vendor(p, "046d")).cloned().collect();
@@ -91,7 +91,8 @@ impl Reader {
                         if none.is_some() {
                             return Some(none);
                         }
-                        // Sin respuesta: no hay nadie (o duerme). Con un 0: no la tiene.
+                        // No answer: nobody is there (or it is asleep). With a 0: it doesn't have
+                        // it.
                         let reply = device.ask(number, 0, 0, &(feature as u16).to_be_bytes())?;
                         Some((reply[0] != 0).then_some((reply[0], meter)))
                     })
@@ -110,7 +111,7 @@ impl Reader {
     }
 }
 
-/// El nombre que lleva grabado (función 0x0005).
+/// The name it has recorded (feature 0x0005).
 fn name_of(device: &Hid, number: u8) -> Option<String> {
     let index = device.ask(number, 0, 0, &[0x00, 0x05])?[0];
     if index == 0 {
@@ -127,11 +128,11 @@ fn name_of(device: &Hid, number: u8) -> Option<String> {
     (!name.is_empty()).then_some(name)
 }
 
-/// De la respuesta de un aparato a un porcentaje.
+/// From a device's answer to a percentage.
 fn level(meter: Meter, r: &[u8]) -> Option<u8> {
     match meter {
         Meter::Unified if r[0] > 0 => Some(r[0].min(100)),
-        // Sin porcentaje: lleno, bien, bajo o crítico.
+        // Without a percentage: full, good, low or critical.
         Meter::Unified => [(8, 95), (4, 60), (2, 20), (1, 5)].into_iter().find(|(bit, _)| r[1] & bit != 0).map(|(_, v)| v),
         Meter::Status => (r[0] > 0).then(|| r[0].min(100)),
         Meter::Voltage => {
@@ -141,7 +142,7 @@ fn level(meter: Meter, r: &[u8]) -> Option<u8> {
     }
 }
 
-/// Curva de descarga de una celda de litio, a trozos.
+/// Discharge curve of a lithium cell, in pieces.
 fn from_voltage(mv: u16) -> u8 {
     const CURVE: [(u16, u8); 9] = [(3500, 0), (3610, 5), (3680, 10), (3740, 20), (3800, 40), (3870, 55), (3970, 75), (4080, 90), (4180, 100)];
     let above = CURVE.iter().position(|&(v, _)| mv < v).unwrap_or(CURVE.len());
@@ -162,7 +163,7 @@ fn xbox() -> Vec<(String, u8)> {
             if unsafe { XInputGetBatteryInformation(i, BATTERY_DEVTYPE_GAMEPAD, &mut info) } != 0 {
                 return None;
             }
-            // Con cable, o sin mando: no hay nivel que valga.
+            // Wired, or no controller: no level is of use.
             if info.BatteryType != BATTERY_TYPE_ALKALINE && info.BatteryType != BATTERY_TYPE_NIMH {
                 return None;
             }
@@ -182,7 +183,8 @@ fn playstation(path: &str) -> Option<(String, u8)> {
     playstation_level(&report, path.contains("0ce6") || path.contains("0df2")).map(|level| (t!("Mando de PlayStation").into(), level))
 }
 
-/// Dónde va la batería en cada informe; en el modo sencillo por Bluetooth no viene.
+/// Where the battery is in each report; the simple Bluetooth mode doesn't have
+/// it.
 fn playstation_level(report: &[u8], dualsense: bool) -> Option<u8> {
     let at = match (dualsense, report[0], report.len()) {
         (true, 0x31, 78..) => 54,
@@ -193,12 +195,13 @@ fn playstation_level(report: &[u8], dualsense: bool) -> Option<u8> {
     Some(((steps * if dualsense { 10 } else { 12 }) + 5).min(100) as u8)
 }
 
-/// ¿Es de esta marca? Por USB es `vid_046d` y por Bluetooth `vid&0002046d`.
+/// Is it this brand? Over USB it is `vid_046d` and over Bluetooth
+/// `vid&0002046d`.
 fn vendor(path: &str, id: &str) -> bool {
     path.find("vid").is_some_and(|i| path[i..].chars().take(12).collect::<String>().contains(id))
 }
 
-/// Las rutas de todo lo que habla HID, en minúsculas.
+/// The paths of everything that speaks HID, in lower case.
 fn hid_paths() -> Vec<String> {
     let mut out = Vec::new();
     unsafe {
@@ -209,7 +212,7 @@ fn hid_paths() -> Vec<String> {
             if SetupDiEnumDeviceInterfaces(list, None, &guid, index, &mut data).is_err() {
                 break;
             }
-            // El final de la estructura es la ruta: de 4 en 4 bytes, alineada.
+            // The end of the structure is the path: in 4-byte steps, aligned.
             let mut buf = vec![0u32; 512];
             let detail = buf.as_mut_ptr() as *mut SP_DEVICE_INTERFACE_DETAIL_DATA_W;
             (*detail).cbSize = std::mem::size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() as u32;
@@ -262,12 +265,12 @@ impl Hid {
         }
     }
 
-    /// Espera a que acabe lo empezado (o lo cancela). Bytes pasados.
+    /// Waits for what was started to end (or cancels it). Bytes transferred.
     unsafe fn finish(&self, work: &mut OVERLAPPED, limit: Duration) -> Option<usize> {
         if WaitForSingleObject(self.event, limit.as_millis() as u32) != WAIT_OBJECT_0 {
             let _ = CancelIoEx(self.file, Some(work));
         }
-        // Hasta que no termine de verdad, Windows puede escribir en `work`.
+        // Until it really ends, Windows can write to `work`.
         let mut done = 0;
         GetOverlappedResult(self.file, work, &mut done, true).ok()?;
         Some(done as usize)
@@ -297,7 +300,7 @@ impl Hid {
         }
     }
 
-    /// Una pregunta de HID++ 2.0. Los 16 bytes de la respuesta.
+    /// A HID++ 2.0 question. The 16 bytes of the answer.
     fn ask(&self, number: u8, index: u8, function: u8, params: &[u8]) -> Option<[u8; 16]> {
         let mut request = [0u8; 20];
         request[..4].copy_from_slice(&[LONG, number, index, function << 4 | OURS]);
@@ -305,13 +308,13 @@ impl Hid {
         self.write(&request)?;
         let end = Instant::now() + PATIENCE;
         let mut buf = vec![0u8; usize::from(self.input_len).max(20)];
-        // Por el mismo sitio llega también lo que preguntan otros programas.
+        // What other programs ask comes through the same place.
         while let Some(left) = end.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()) {
             self.read(&mut buf, left)?;
             if buf[..4] == request[..4] {
                 return buf[4..20].try_into().ok();
             }
-            // 0xFF en lugar de la función: error a nuestra pregunta.
+            // 0xFF instead of the feature: an error for our question.
             if buf[1] == number && buf[2] == 0xFF && buf[3] == index && buf[4] == request[3] {
                 return None;
             }
@@ -356,7 +359,7 @@ mod tests {
         assert!(!vendor(r"\\?\hid#vid_1532&pid_046d&mi_02", "046d"));
     }
 
-    /// Con lo que haya enchufado: no se queda colgado.
+    /// With whatever is plugged in: it doesn't hang.
     #[test]
     fn reading_this_pc_ends() {
         let start = Instant::now();

@@ -1,19 +1,18 @@
-//! Reglas «cuando pase esto, haz aquello» y perfiles (lo que hace una regla,
-//! pero encendido a mano). Se escriben como textos cortos en la configuración
-//! para poder editarlos allí; valen en inglés o en español:
+//! "When this happens, do that" rules and profiles (what a rule does, but
+//! turned on by hand). They are written as short texts in the configuration so
+//! they can be edited there; English and Spanish both work:
 //!
-//! Cuándo: `headphones`, `output:<nombre>`, `battery<20`, `plugged`,
-//! `unplugged`, `fullscreen`, `app:<programa>`, `time:22:00-07:00`,
-//! `screens:2`, `network:<nombre>`, `usb`, `usb:<nombre>`, `idle:10`,
-//! `back:10`.
+//! When: `headphones`, `output:<name>`, `battery<20`, `plugged`, `unplugged`,
+//! `fullscreen`, `app:<program>`, `time:22:00-07:00`, `screens:2`,
+//! `network:<name>`, `usb`, `usb:<name>`, `idle:10`, `back:10`.
 //!
-//! Qué hacer: mientras dure, `focus`, `no_dock`, `no_island`, `normal_taskbar`,
-//! `light_effects`, `mute`, `keep_awake`, `light`, `dark` o `profile:<nombre>`
-//! (se deshacen al acabar); una vez al empezar, `open:<ruta, app o enlace>`,
-//! `notice:<texto>`, `volume:<0-100>`, `brightness:<0-100>`,
-//! `contrast:<0-100>`, `input:<entrada del monitor>` (`hdmi1`, `dp1`, `usbc`…;
-//! `input:hdmi1@dell` para el monitor que se llame así), `windows:<distribución guardada>` o
-//! `function:<archivo>`.
+//! What to do: for as long as it lasts, `focus`, `no_dock`, `no_island`,
+//! `normal_taskbar`, `light_effects`, `mute`, `keep_awake`, `light`, `dark` or
+//! `profile:<name>` (undone at the end); once at the start,
+//! `open:<path, app or link>`, `notice:<text>`, `volume:<0-100>`,
+//! `brightness:<0-100>`, `contrast:<0-100>`, `input:<monitor input>` (`hdmi1`,
+//! `dp1`, `usbc`…; `input:hdmi1@dell` for the monitor with that name),
+//! `windows:<saved layout>` or `function:<file>`.
 
 
 #[derive(Debug, Clone, PartialEq)]
@@ -25,16 +24,16 @@ pub enum When {
     Unplugged,
     Fullscreen,
     App(String),
-    /// Minutos desde medianoche: desde, hasta (puede cruzar la medianoche).
+    /// Minutes since midnight: from, to (it can cross midnight).
     Time(u32, u32),
     Screens(usize),
-    /// Red (wifi o cable) con ese nombre.
+    /// Network (Wi-Fi or cable) with that name.
     Network(String),
-    /// Una memoria o un disco USB o, con nombre, ese aparato.
+    /// A USB drive or disk or, with a name, that device.
     Usb(Option<String>),
-    /// Minutos sin tocar el PC.
+    /// Minutes without touching the PC.
     Idle(u32),
-    /// Se vuelve a tocar tras tantos minutos sin hacerlo.
+    /// It is touched again after that many minutes without doing so.
     Back(u32),
 }
 
@@ -43,31 +42,31 @@ pub enum Do {
     Focus,
     HideDock,
     HideIsland,
-    /// La barra de tareas de Windows, sin transparencia.
+    /// The Windows taskbar, without transparency.
     NormalBar,
     MinimalEffects,
     Mute,
     KeepAwake,
-    /// Modo claro (`true`) u oscuro.
+    /// Light mode (`true`) or dark.
     Theme(bool),
-    /// Un perfil, por su nombre.
+    /// A profile, by its name.
     Profile(String),
     Open(String),
     Notice(String),
     Volume(u8),
-    /// Brillo y contraste de los monitores externos.
+    /// Brightness and contrast of the external monitors.
     Brightness(u8),
     Contrast(u8),
-    /// Entrada del monitor (código VCP 0x60) y, si se dice, de cuál.
+    /// Monitor input (VCP code 0x60) and, if given, of which one.
     Input(u8, Option<String>),
-    /// Una función propia, por su nombre de archivo.
+    /// A custom function, by its file name.
     Function(String),
-    /// Una distribución de ventanas guardada.
+    /// A saved window layout.
     Windows(String),
 }
 
 impl Do {
-    /// Se deshace sola al dejar de cumplirse la condición.
+    /// It undoes itself when the condition stops holding.
     pub fn lasting(&self) -> bool {
         matches!(
             self,
@@ -76,32 +75,34 @@ impl Do {
     }
 }
 
-/// Lo que el mundo cuenta ahora, para comprobar las reglas.
+/// What the world says now, to check the rules.
 #[derive(Debug, Clone, Default)]
 pub struct Facts {
-    /// Nombre de la salida de audio y si son auriculares.
+    /// Name of the audio output and whether it is headphones.
     pub output: String,
     pub headphones: bool,
-    /// Porcentaje de batería (`None` sin batería) y si está enchufado.
+    /// Battery percentage (`None` without a battery) and whether it is plugged in.
     pub battery: Option<u8>,
     pub plugged: bool,
     pub fullscreen: bool,
-    /// Programas en marcha, en minúsculas y sin ".exe".
+    /// Running programs, in lower case and without ".exe".
     pub running: Vec<String>,
     pub minutes: u32,
     pub screens: usize,
-    /// Nombres de las redes conectadas, en minúsculas.
+    /// Names of the connected networks, in lower case.
     pub networks: Vec<String>,
-    /// Nombres de los aparatos USB, en minúsculas, y si hay algún disco USB.
+    /// Names of the USB devices, in lower case, and whether there is a USB disk.
     pub usb: Vec<String>,
     pub usb_disk: bool,
-    /// Segundos sin tocar el PC, y los que se llevaban justo antes de volver.
+    /// Seconds without touching the PC, and how many it had been right before
+    /// coming back.
     pub idle: u32,
     pub away: Option<u32>,
 }
 
 impl When {
-    /// Pasa en un momento, no dura: solo valen las acciones de una vez.
+    /// It happens in a moment, it doesn't last: only the one-time actions are
+    /// valid.
     pub fn instant(&self) -> bool {
         matches!(self, When::Back(_))
     }
@@ -164,7 +165,7 @@ impl When {
         }
     }
 
-    /// "Con auriculares puestos".
+    /// "With headphones on".
     pub fn describe(&self) -> String {
         match self {
             When::Headphones => t!("Con auriculares puestos").into(),
@@ -253,7 +254,7 @@ fn percent(text: &str) -> Option<u8> {
     text.trim_end_matches('%').trim().parse::<u8>().ok().map(|v| v.min(100))
 }
 
-/// Las entradas de un monitor, por su código VCP 0x60 (norma MCCS).
+/// A monitor's inputs, by their VCP code 0x60 (MCCS standard).
 const INPUTS: [(u8, &str, &str); 12] = [
     (0x0F, "dp1", "DisplayPort 1"),
     (0x10, "dp2", "DisplayPort 2"),
@@ -269,7 +270,7 @@ const INPUTS: [(u8, &str, &str); 12] = [
     (0x0C, "component1", "Component 1"),
 ];
 
-/// "HDMI 1", "hdmi-1", "17" o "0x11" → 0x11.
+/// "HDMI 1", "hdmi-1", "17" or "0x11" → 0x11.
 pub fn input_code(text: &str) -> Option<u8> {
     let key: String = text.to_lowercase().replace("displayport", "dp").chars().filter(|c| c.is_ascii_alphanumeric()).collect();
     if let Some((code, ..)) = INPUTS.iter().find(|(_, k, _)| *k == key || k.strip_suffix('1') == Some(key.as_str())) {
@@ -289,7 +290,7 @@ pub fn input_name(code: u8) -> String {
     }
 }
 
-/// "spotify:" → "spotify"; de una ruta, solo el programa.
+/// "spotify:" → "spotify"; of a path, only the program.
 fn open_name(what: &str) -> &str {
     let what = what.trim_end_matches(':');
     match what.contains("://") {
@@ -298,8 +299,8 @@ fn open_name(what: &str) -> &str {
     }
 }
 
-/// Lo que alguien escribe al crear una regla: la sintaxis de la
-/// configuración o, si no lo es, el nombre de un programa.
+/// What someone types when creating a rule: the configuration syntax or, if it
+/// isn't that, the name of a program.
 pub fn when_from_words(text: &str) -> String {
     let text = text.trim();
     match When::parse(text) {
@@ -308,8 +309,8 @@ pub fn when_from_words(text: &str) -> String {
     }
 }
 
-/// Igual con lo que hay que hacer: lo que parece un enlace, una ruta o un
-/// programa se abre; lo demás es un aviso.
+/// The same with what has to be done: whatever looks like a link, a path or a
+/// program is opened; the rest is an alert.
 pub fn do_from_words(text: &str) -> String {
     let text = text.trim();
     if Do::parse(text).is_some() {
@@ -325,7 +326,8 @@ pub fn do_from_words(text: &str) -> String {
     }
 }
 
-/// Una regla ya entendida. `None` si algo no se entiende (se avisa en Ajustes).
+/// A rule already understood. `None` if something isn't understood (Settings
+/// says so).
 pub fn parse_rule(when: &str, actions: &[String]) -> Option<(When, Vec<Do>)> {
     let when = When::parse(when)?;
     let actions: Option<Vec<Do>> = actions.iter().map(|a| Do::parse(a)).collect();
@@ -333,18 +335,18 @@ pub fn parse_rule(when: &str, actions: &[String]) -> Option<(When, Vec<Do>)> {
     (!actions.is_empty()).then_some((when, actions))
 }
 
-/// "Con auriculares puestos: abrir spotify, modo concentración".
+/// "With headphones on: open spotify, focus mode".
 pub fn describe_rule(when: &When, actions: &[Do]) -> String {
     format!("{}: {}", when.describe(), describe_actions(actions))
 }
 
-/// "abrir spotify, modo concentración".
+/// "open spotify, focus mode".
 pub fn describe_actions(actions: &[Do]) -> String {
     let list: Vec<String> = actions.iter().map(Do::describe).collect();
     list.join(t!(", "))
 }
 
-/// La primera letra en mayúscula.
+/// The first letter in capitals.
 pub fn sentence(text: &str) -> String {
     let mut chars = text.chars();
     chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()

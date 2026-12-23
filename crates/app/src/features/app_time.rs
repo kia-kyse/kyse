@@ -1,6 +1,6 @@
-//! Tiempo por app: cuánto rato estuvo delante cada programa. Apagado de
-//! fábrica. Solo se guarda el nombre del programa y los segundos de cada día,
-//! en este PC: ni títulos de ventanas ni páginas.
+//! Time per app: how long each program was in front. Off by default. Only the
+//! program's name and each day's seconds are saved, on this PC: no window
+//! titles or pages.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -13,18 +13,18 @@ use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 
 use super::{calendar, quit_app};
 
-/// Sin tocar nada tanto rato, ya no se está usando (un vídeo sí deja ver
-/// este tiempo entero antes de dejar de contar).
+/// After this long without touching anything, it is no longer in use (a video
+/// does allow this whole time before it stops counting).
 const IDLE: u32 = 10 * 60;
 const KEEP_DAYS: i64 = 30;
 const SAVE_EVERY: Duration = Duration::from_secs(60);
-/// Un hueco mayor entre dos miradas es que el PC estuvo suspendido.
+/// A bigger gap between two looks means the PC was asleep.
 const GAP: Duration = Duration::from_secs(20);
-/// La pantalla de bloqueo y la propia Kyse no cuentan.
+/// The lock screen and Kyse itself don't count.
 const SKIP: &[&str] = &["lockapp", "logonui", "kyse"];
 pub const FORGET: u64 = u64::MAX - 1;
 
-/// Segundos por día (desde 1970, hora local) y programa.
+/// Seconds per day (since 1970, local time) and program.
 type Days = BTreeMap<i64, BTreeMap<String, u32>>;
 
 #[derive(Default)]
@@ -32,7 +32,7 @@ pub struct AppTime {
     days: Option<Days>,
     last: Option<Instant>,
     saved: Option<Instant>,
-    /// Lo que falta para un segundo entero.
+    /// What is missing for a whole second.
     rest: Duration,
 }
 
@@ -58,7 +58,7 @@ impl AppTime {
         self.days.get_or_insert_with(|| std::fs::read_to_string(file()).map(|t| read(&t, today())).unwrap_or_default())
     }
 
-    /// Cada pocos segundos, mientras esté encendido.
+    /// Every few seconds, while it is on.
     pub fn tick(&mut self) {
         let now = Instant::now();
         let passed = self.last.replace(now).map(|t| now - t).filter(|p| *p <= GAP).unwrap_or_default();
@@ -75,7 +75,7 @@ impl AppTime {
         }
     }
 
-    /// Al dejar de contar (apagado o en pausa): se guarda lo que haya.
+    /// When it stops counting (off or paused): whatever there is gets saved.
     pub fn stop(&mut self) {
         if self.last.take().is_some() {
             self.save();

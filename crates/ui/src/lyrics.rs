@@ -1,7 +1,7 @@
-//! Letra sincronizada de lo que suena, de lrclib.net (gratis, sin cuenta):
-//! se pide con el título, el artista, el álbum y la duración, en un hilo
-//! aparte, solo si el usuario lo permite. Lo descargado se guarda en disco
-//! (carpeta de datos › letras) y se reutiliza sin conexión.
+//! Synced lyrics of what is playing, from lrclib.net (free, no account): they
+//! are requested with the title, the artist, the album and the length, on a
+//! separate thread, only if the user allows it. What is downloaded is saved to
+//! disk (data folder › letras) and reused without a connection.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -9,14 +9,14 @@ use std::time::Duration;
 use crate::http;
 use crate::media::MediaInfo;
 
-/// Líneas con su momento de inicio, en orden.
+/// Lines with their start time, in order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lyrics {
     pub lines: Vec<(u64, String)>,
 }
 
 impl Lyrics {
-    /// La línea que suena en `ms` (vacía en los silencios entre versos).
+    /// The line playing at `ms` (empty in the silences between verses).
     pub fn line_at(&self, ms: u64) -> Option<&str> {
         let i = self.lines.partition_point(|(t, _)| *t <= ms);
         let (_, text) = self.lines.get(i.checked_sub(1)?)?;
@@ -31,16 +31,17 @@ enum State {
     Missing,
 }
 
-/// Recuerda la letra de la pista actual y la pide al cambiar de pista.
+/// Remembers the lyrics of the current track and requests them when the track
+/// changes.
 #[derive(Default)]
 pub struct Cache {
     key: Option<(String, String)>,
-    /// La última búsqueda se hizo con permiso para ir a internet.
+    /// The last search was made with permission to use the internet.
     online: bool,
     state: Arc<Mutex<Option<State>>>,
 }
 
-/// Archivo de la letra de una pista en la carpeta de datos.
+/// File with a track's lyrics in the data folder.
 fn cache_file(q: &Query) -> std::path::PathBuf {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -49,8 +50,8 @@ fn cache_file(q: &Query) -> std::path::PathBuf {
 }
 
 impl Cache {
-    /// Llamar al cambiar lo que suena. Busca la letra si es otra pista: en
-    /// el disco y, con `online`, en lrclib.net.
+    /// Call when what is playing changes. Looks for the lyrics if it is another
+    /// track: on the disk and, with `online`, on lrclib.net.
     pub fn track(&mut self, media: Option<&MediaInfo>, enabled: bool, online: bool) {
         let key = media.filter(|_| enabled).map(|m| (m.title.clone(), m.artist.clone()));
         if key == self.key && (self.online || !online) {
@@ -58,7 +59,7 @@ impl Cache {
         }
         self.online = online;
         self.key = key;
-        // Un hilo viejo que termine tarde escribe en su propio estado, no en este.
+        // An old thread that ends late writes in its own state, not in this one.
         self.state = Arc::new(Mutex::new(None));
         let Some(m) = media.filter(|_| enabled) else { return };
         *self.state.lock().unwrap() = Some(State::Loading);
@@ -107,7 +108,7 @@ impl From<&MediaInfo> for Query {
     }
 }
 
-/// Quita lo que añaden los vídeos: "(Official Video)", "[Lyrics]", "| …".
+/// Removes what videos add: "(Official Video)", "[Lyrics]", "| …".
 pub fn clean_title(title: &str) -> String {
     let mut out = String::new();
     let mut depth = 0;
@@ -123,7 +124,7 @@ pub fn clean_title(title: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// La letra y su texto LRC original (para guardarlo).
+/// The lyrics and their original LRC text (to save it).
 fn fetch(q: &Query) -> Option<(Lyrics, String)> {
     let timeout = Duration::from_secs(8);
     let mut exact = format!(
@@ -142,7 +143,8 @@ fn fetch(q: &Query) -> Option<(Lyrics, String)> {
             return Some((parse_lrc(&lrc), lrc));
         }
     }
-    // Sin coincidencia exacta (vídeos, álbum distinto…): la primera de una búsqueda.
+    // Without an exact match (videos, a different album…): the first one of a
+    // search.
     let words = if q.artist.is_empty() || q.title.contains(" - ") { q.title.clone() } else { format!("{} {}", q.artist, q.title) };
     let search = format!("https://lrclib.net/api/search?q={}", http::encode(&words));
     match http::get(&search, timeout) {
@@ -158,7 +160,7 @@ fn fetch(q: &Query) -> Option<(Lyrics, String)> {
     }
 }
 
-/// El primer valor de texto (no nulo) de `"key": "…"` en un JSON.
+/// The first (non-null) text value of `"key": "…"` in a JSON.
 pub fn json_string(json: &str, key: &str) -> Option<String> {
     let needle = format!("\"{key}\"");
     let mut rest = json;
@@ -205,7 +207,7 @@ fn unescape(body: &str) -> String {
     out
 }
 
-/// "[01:23.45] texto" → (83450, "texto"). Una línea puede tener varias marcas.
+/// "[01:23.45] text" → (83450, "text"). A line can have several marks.
 pub fn parse_lrc(lrc: &str) -> Lyrics {
     let mut lines = Vec::new();
     for raw in lrc.lines() {

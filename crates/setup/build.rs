@@ -1,6 +1,7 @@
-//! Mete dentro del instalador los archivos de la carpeta `KYSE_ARCHIVOS`, ya
-//! compilados, comprimidos con lo que trae Windows (LZMS). Sin esa variable
-//! (al compilar o probar todo el proyecto) sale un instalador vacío, que lo dice.
+//! Puts the already built files in the `KYSE_ARCHIVOS` folder inside the
+//! installer, compressed with what Windows brings (LZMS). Without that variable
+//! (when building or testing the whole project) it makes an empty installer,
+//! which says so.
 
 #[path = "../../assets/recursos.rs"]
 mod recursos;
@@ -9,7 +10,7 @@ use std::path::Path;
 
 use windows::Win32::Storage::Compression::{CloseCompressor, Compress, CreateCompressor, COMPRESSOR_HANDLE, COMPRESS_ALGORITHM_LZMS};
 
-/// Que Windows no lo trate como a un instalador antiguo.
+/// So Windows doesn't treat it as an old installer.
 const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
@@ -42,7 +43,7 @@ fn main() {
     }
 }
 
-/// Uno detrás de otro: largo del nombre, nombre, tamaño y contenido.
+/// One after another: length of the name, name, size and content.
 fn bundle(folder: &Path) -> Vec<u8> {
     let mut files: Vec<_> = std::fs::read_dir(folder).expect("KYSE_ARCHIVOS").flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
     files.sort();
@@ -60,7 +61,7 @@ fn bundle(folder: &Path) -> Vec<u8> {
 }
 
 fn compress(data: &[u8]) -> Vec<u8> {
-    // Lo que no se deja comprimir ocupa un poco más que suelto.
+    // What can't be compressed takes a little more than loose.
     let mut out = vec![0u8; data.len() + 1024 * 1024];
     let mut size = 0;
     unsafe {

@@ -1,5 +1,5 @@
-//! Creación de las ventanas: las por capas (isla, botón y panel) y la
-//! ventana normal de Ajustes.
+//! Creation of the windows: the layered ones (island, button and panel) and the
+//! normal Settings window.
 
 use std::sync::OnceLock;
 
@@ -19,8 +19,8 @@ fn class_name() -> &'static HSTRING {
     NAME.get_or_init(|| HSTRING::from(format!("{APP_NAME}.LayeredWindow")))
 }
 
-/// Crea una ventana emergente por capas, siempre visible y fuera de la barra
-/// de tareas y de Alt+Tab. Si `activatable` es `false`, nunca roba el foco.
+/// Creates a layered pop-up window, always on top and out of the taskbar and
+/// Alt+Tab. If `activatable` is `false`, it never steals the focus.
 pub fn create_layered(title: &str, activatable: bool, wndproc: WNDPROC) -> Result<HWND> {
     unsafe {
         let instance = HINSTANCE::from(GetModuleHandleW(None)?);
@@ -60,9 +60,9 @@ pub fn create_layered(title: &str, activatable: bool, wndproc: WNDPROC) -> Resul
     }
 }
 
-/// Crea la ventana normal de Ajustes (oculta): con borde, en la barra de
-/// tareas y en Alt+Tab, con el icono de la app y la barra de título
-/// siguiendo el modo claro u oscuro de Windows.
+/// Creates the normal Settings window (hidden): with a border, in the taskbar
+/// and in Alt+Tab, with the app's icon and the title bar following Windows'
+/// light or dark mode.
 pub fn create_settings(wndproc: WNDPROC, dark: bool) -> Result<HWND> {
     use windows::Win32::UI::WindowsAndMessaging::{WS_OVERLAPPEDWINDOW, CW_USEDEFAULT};
     unsafe {
@@ -98,15 +98,15 @@ pub fn create_settings(wndproc: WNDPROC, dark: bool) -> Result<HWND> {
         set_dark_title_bar(hwnd, dark);
         set_app_icon(hwnd, dark);
         round_corners(hwnd);
-        // Sin barra de título de Windows: la dibuja Ajustes (WM_NCCALCSIZE).
+        // No Windows title bar: Settings draws it (WM_NCCALCSIZE).
         use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER};
         let _ = SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
         Ok(hwnd)
     }
 }
 
-/// La ventana del instalador (oculta): de tamaño fijo, con la barra de título
-/// dibujada por dentro como la de Ajustes.
+/// The installer's window (hidden): fixed size, with the title bar drawn inside
+/// like the one in Settings.
 pub fn create_setup(wndproc: WNDPROC, title: &str, dark: bool) -> Result<HWND> {
     use windows::Win32::UI::WindowsAndMessaging::{
         SetWindowPos, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_CAPTION, WS_MINIMIZEBOX, WS_SYSMENU,
@@ -133,9 +133,9 @@ pub fn create_setup(wndproc: WNDPROC, title: &str, dark: bool) -> Result<HWND> {
     }
 }
 
-/// Esquinas redondeadas y sombra de Windows 11. El área cliente ocupa toda la
-/// ventana (barra de título propia): sin extender el marco 1 px, DWM quita
-/// las dos cosas.
+/// Windows 11 rounded corners and shadow. The client area takes the whole
+/// window (own title bar): without extending the frame by 1 px, DWM removes
+/// both.
 fn round_corners(hwnd: HWND) {
     use windows::Win32::Graphics::Dwm::{
         DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
@@ -154,7 +154,7 @@ fn round_corners(hwnd: HWND) {
     }
 }
 
-/// Grosor del borde que Windows esconde fuera de la pantalla al maximizar.
+/// Thickness of the border Windows hides off the screen when maximizing.
 pub fn maximized_inset(hwnd: HWND) -> i32 {
     use windows::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
     use windows::Win32::UI::WindowsAndMessaging::{SM_CXFRAME, SM_CXPADDEDBORDER};
@@ -164,7 +164,7 @@ pub fn maximized_inset(hwnd: HWND) -> i32 {
     }
 }
 
-/// Barra de título oscura u clara (Windows 11).
+/// Dark or light title bar (Windows 11).
 pub fn set_dark_title_bar(hwnd: HWND, dark: bool) {
     use windows::Win32::Foundation::BOOL;
     use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_USE_IMMERSIVE_DARK_MODE};
@@ -179,26 +179,26 @@ pub fn set_dark_title_bar(hwnd: HWND, dark: bool) {
     }
 }
 
-/// El logo que va sobre el fondo de una ventana, y su color si no lleva el
-/// suyo: con Kyse en pausa, la navaja cerrada.
+/// The logo that goes on a window's background, and its color if it doesn't
+/// bring its own: with Kyse paused, the closed knife.
 pub(crate) fn app_logo(dark: bool) -> (Logo, Option<[u8; 3]>) {
     match (crate::panel::paused(), dark) {
         (false, true) => (Logo::Dark, None),
         (false, false) => (Logo::Main, None),
         (true, true) => (Logo::Paused, None),
-        // El gris claro del dibujo no se vería sobre un fondo claro.
+        // The drawing's light gray wouldn't be seen on a light background.
         (true, false) => (Logo::Paused, Some([0x50, 0x50, 0x50])),
     }
 }
 
-/// Pone el logo en la ventana (barra de tareas, Alt+Tab y miniaturas): sobre
-/// negro en modo oscuro y sobre crema en modo claro, cada tamaño dibujado
-/// aparte para que se vea nítido.
+/// Sets the logo on the window (taskbar, Alt+Tab and thumbnails): on black in
+/// dark mode and on cream in light mode, each size drawn separately so it looks
+/// sharp.
 pub fn set_app_icon(hwnd: HWND, dark: bool) {
     use windows::Win32::Foundation::{LPARAM, WPARAM};
     use windows::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
     use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, SendMessageW, HICON, ICON_BIG, ICON_SMALL, SM_CXICON, SM_CXSMICON, WM_SETICON};
-    // La navaja cerrada no lleva fondo: el que cuenta es el de la barra de tareas.
+    // The closed knife has no background: the one that counts is the taskbar's.
     let on_dark = if crate::panel::paused() { !crate::theme::system_uses_light_theme() } else { dark };
     let (logo, tint) = app_logo(on_dark);
     unsafe {

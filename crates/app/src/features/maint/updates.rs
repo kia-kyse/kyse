@@ -1,9 +1,9 @@
-//! Actualizar apps con winget (el gestor de paquetes de Windows).
+//! Update apps with winget (the Windows package manager).
 //!
-//! `winget upgrade` escribe una tabla en el idioma del sistema; se lee por
-//! columnas usando dónde empieza cada palabra de la cabecera (la línea de
-//! encima de los guiones). Solo se usa el origen `winget`: la Tienda pide
-//! aceptar sus condiciones aparte.
+//! `winget upgrade` writes a table in the system language; it is read by
+//! columns using where each word of the header starts (the line above the
+//! dashes). Only the `winget` source is used: the Store asks for its own terms
+//! to be accepted.
 
 use std::os::windows::process::CommandExt;
 
@@ -23,9 +23,9 @@ fn winget(args: &[&str]) -> Option<(i32, String)> {
     Some((out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stdout).into_owned()))
 }
 
-/// Las apps con versión nueva. `Err` si winget no está o falló.
+/// The apps with a new version. `Err` if winget isn't there or failed.
 pub fn check() -> Result<Vec<Update>, String> {
-    // «Nada que actualizar» también es un código de error.
+    // "Nothing to update" is also an error code.
     const NOTHING: [i32; 3] = [0, 0x8A15_0014_u32 as i32, 0x8A15_002B_u32 as i32];
     let (code, text) = winget(&["upgrade", "--source", "winget", "--accept-source-agreements", "--disable-interactivity"])
         .ok_or_else(|| t!("winget no está instalado (viene con el Instalador de aplicación de la Tienda)").to_string())?;
@@ -34,7 +34,7 @@ pub fn check() -> Result<Vec<Update>, String> {
         tracing::warn!("winget upgrade: {code:#x}");
         return Err(t!("winget no pudo buscar versiones nuevas. ¿Hay conexión?").into());
     }
-    // Los iconos, los de las apps instaladas que se llaman igual.
+    // The icons, those of the installed apps with the same name.
     let apps = if found.is_empty() { Vec::new() } else { super::uninstall::list() };
     for update in &mut found {
         update.icon = super::uninstall::icon_of(&apps, &update.name);
@@ -42,11 +42,11 @@ pub fn check() -> Result<Vec<Update>, String> {
     Ok(found)
 }
 
-/// Actualiza una app sin preguntar nada (los instaladores que necesitan
-/// permiso de administrador hacen que Windows lo pida).
+/// Updates an app without asking anything (installers that need administrator
+/// permission make Windows ask for it).
 pub fn upgrade(id: &str) -> bool {
-    // Un id cortado por winget ("Microsoft.VCRedist.2015…") se busca por su
-    // principio, sin --exact.
+    // An id cut short by winget ("Microsoft.VCRedist.2015…") is looked up by its
+    // beginning, without --exact.
     let (id, exact) = match id.strip_suffix('…') {
         Some(prefix) => (prefix, false),
         None => (id, true),
@@ -66,23 +66,23 @@ pub fn upgrade(id: &str) -> bool {
     winget(&args).is_some_and(|(code, _)| code == 0)
 }
 
-/// Una línea en columnas de pantalla: las letras chinas, japonesas y coreanas
-/// ocupan dos, y winget alinea la tabla contándolas así.
+/// A line in screen columns: Chinese, Japanese and Korean characters take two,
+/// and winget lines up the table counting them that way.
 fn cells(line: &str) -> Vec<char> {
     let wide = |c: char| matches!(c as u32, 0x1100..=0x115F | 0x2E80..=0xA4CF | 0xAC00..=0xD7A3 | 0xF900..=0xFAFF | 0xFE30..=0xFE6F | 0xFF00..=0xFF60 | 0xFFE0..=0xFFE6 | 0x20000..=0x3FFFD);
     line.chars().flat_map(|c| std::iter::once(c).chain(wide(c).then_some('\0'))).collect()
 }
 
-/// Lee la tabla de `winget upgrade`.
+/// Reads the table of `winget upgrade`.
 pub fn parse(text: &str) -> Vec<Update> {
-    // La barra de progreso reescribe la línea con \r: vale lo último.
+    // The progress bar rewrites the line with \r: the last part counts.
     let lines: Vec<&str> = text.lines().map(|l| l.rsplit('\r').next().unwrap_or(l)).collect();
     let Some(dash) = lines.iter().position(|l| l.trim().len() > 10 && l.trim().chars().all(|c| c == '-')) else {
         return Vec::new();
     };
     let Some(header) = dash.checked_sub(1).map(|i| lines[i]) else { return Vec::new() };
     let header = cells(header);
-    // Dónde empieza cada columna: cada palabra precedida de espacio.
+    // Where each column starts: each word after a space.
     let mut starts = Vec::new();
     for (i, c) in header.iter().enumerate() {
         if !c.is_whitespace() && (i == 0 || header[i - 1].is_whitespace()) {
@@ -95,7 +95,7 @@ pub fn parse(text: &str) -> Vec<Update> {
     let mut out = Vec::new();
     for line in &lines[dash + 1..] {
         let chars = cells(line);
-        // Acaba la tabla: línea vacía o la del total ("37 actualizaciones…").
+        // The table ends: an empty line or the one with the total ("37 upgrades…").
         if chars.len() <= starts[3] || line.trim().is_empty() {
             break;
         }

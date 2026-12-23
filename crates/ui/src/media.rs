@@ -1,9 +1,9 @@
-//! Lectura de "lo que está sonando" con la API de Windows que alimenta los
-//! controles multimedia del sistema (GlobalSystemMediaTransportControls).
-//! Funciona con Spotify, navegadores, el reproductor de Windows, etc.
+//! Reads "what is playing" with the Windows API behind the system's media
+//! controls (GlobalSystemMediaTransportControls). It works with Spotify,
+//! browsers, the Windows media player, etc.
 //!
-//! Corre en su propio hilo MTA: las llamadas WinRT bloqueantes (`.get()`)
-//! nunca deben hacerse desde el hilo de la UI.
+//! It runs on its own MTA thread: blocking WinRT calls (`.get()`) must never be
+//! made from the UI thread.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
@@ -25,7 +25,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
-/// Carátula decodificada: BGRA premultiplicado, lado corto = [`ART_SIZE`].
+/// Decoded cover art: premultiplied BGRA, short side = [`ART_SIZE`].
 #[derive(Debug)]
 pub struct Art {
     pub id: u64,
@@ -49,11 +49,11 @@ pub struct MediaInfo {
     pub playing: bool,
     pub art: Option<Arc<Art>>,
     pub album: String,
-    /// Duración de la pista (0 si no se sabe).
+    /// Length of the track (0 if it isn't known).
     pub duration_ms: u64,
 }
 
-/// Por dónde va la pista: posición en `at` (y si avanza).
+/// Where the track is at: position at `at` (and whether it moves).
 #[derive(Debug, Clone, Copy)]
 pub struct Timeline {
     pub position_ms: u64,
@@ -71,10 +71,10 @@ impl Timeline {
     }
 }
 
-/// La posición de la pista que se muestra (se actualiza en cada sondeo).
+/// The position of the track being shown (updated at each poll).
 pub static TIMELINE: Mutex<Option<Timeline>> = Mutex::new(None);
 
-/// Hora UTC de Windows en unidades de 100 ns (como `DateTime`).
+/// Windows UTC time in units of 100 ns (like `DateTime`).
 fn utc_now_ticks() -> i64 {
     let ft = unsafe { windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime() };
     (u64::from(ft.dwHighDateTime) << 32 | u64::from(ft.dwLowDateTime)) as i64
@@ -85,7 +85,8 @@ fn read_timeline(session: &Session, playing: bool) -> Option<(Timeline, u64)> {
     let position = t.Position().ok()?.Duration;
     let end = t.EndTime().map(|e| e.Duration).unwrap_or(0);
     let updated = t.LastUpdatedTime().map(|d| d.UniversalTime).unwrap_or(0);
-    // La app dice dónde estaba en `updated`; si está sonando, ha avanzado desde entonces.
+    // The app says where it was at `updated`; if it is playing, it has moved on
+    // since then.
     let drift = if playing && updated > 0 { (utc_now_ticks() - updated).clamp(0, 6 * 3600 * 10_000_000) } else { 0 };
     let mut ms = ((position + drift).max(0) / 10_000) as u64;
     let end_ms = (end.max(0) / 10_000) as u64;
@@ -100,13 +101,13 @@ pub enum MediaCmd {
     PlayPause,
     Next,
     Previous,
-    /// Ir a este punto de la pista (milisegundos).
+    /// Go to this point of the track (milliseconds).
     Seek(u64),
 }
 
 pub type SharedMedia = Arc<Mutex<Option<MediaInfo>>>;
 
-/// De dónde viene una sesión multimedia.
+/// Where a media session comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     Spotify,
@@ -128,7 +129,8 @@ impl Source {
     }
 }
 
-/// Fuentes permitidas, como máscara de bits (la pone la UI al cambiar la config).
+/// Allowed sources, as a bit mask (set by the UI when the configuration
+/// changes).
 pub type SourceFilter = Arc<AtomicU8>;
 
 pub fn filter_bits(s: &kyse_core::MediaSources) -> u8 {
@@ -140,13 +142,13 @@ pub fn filter_bits(s: &kyse_core::MediaSources) -> u8 {
 }
 
 const BROWSERS: [&str; 8] = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "zen"];
-/// Id de las apps instaladas (PWA) de YouTube Music y YouTube en Chrome/Edge.
+/// Ids of the YouTube Music and YouTube apps (PWA) installed in Chrome/Edge.
 const YT_MUSIC_PWA: &str = "cinhimbnkkaeohfgghhklpknlkffjgod";
 const YOUTUBE_PWA: &str = "agimnkijcaahngcdmfeangaknmldooml";
 
-/// Clasifica una sesión. Una pestaña del navegador no dice su web, así que se
-/// adivina: con álbum, música (YouTube Music); con carátula apaisada (16:9),
-/// un vídeo de YouTube; si no, otra web.
+/// Classifies a session. A browser tab doesn't say its website, so it is a
+/// guess: with an album, music (YouTube Music); with wide cover art (16:9), a
+/// YouTube video; if not, another website.
 pub fn classify(aumid: &str, album: &str, art_aspect: Option<f32>) -> Source {
     let id = aumid.to_ascii_lowercase();
     if id.contains("spotify") {
@@ -172,11 +174,11 @@ pub fn classify(aumid: &str, album: &str, art_aspect: Option<f32>) -> Source {
 
 const POLL: Duration = Duration::from_millis(700);
 const ART_SIZE: f32 = 128.0;
-/// Algunas apps publican la carátula un poco después del título.
+/// Some apps publish the cover art a little after the title.
 const ART_RETRIES: u32 = 4;
 
-/// Bucle del hilo multimedia. Avisa a la ventana `hwnd` con `notify_msg`
-/// cada vez que cambia la información.
+/// Loop of the media thread. Tells the window `hwnd` with `notify_msg` every
+/// time the information changes.
 pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notify_msg: u32, filter: SourceFilter) {
     unsafe {
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
@@ -186,14 +188,15 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
     let mut last_attempt = Instant::now() - Duration::from_secs(60);
     let mut last: Option<MediaInfo> = None;
     let mut track = TrackArt::default();
-    // Clasificación por pista (mirar la carátula cuesta: una vez basta).
+    // Classification per track (looking at the cover art is costly: once is
+    // enough).
     let mut sources: HashMap<(String, String), Source> = HashMap::new();
 
     loop {
         let cmd = match commands.recv_timeout(POLL) {
             Ok(cmd) => Some(cmd),
             Err(RecvTimeoutError::Timeout) => None,
-            Err(RecvTimeoutError::Disconnected) => break, // la UI se cerró
+            Err(RecvTimeoutError::Disconnected) => break, // the UI closed
         };
 
         if manager.is_none() && last_attempt.elapsed() > Duration::from_secs(5) {
@@ -238,7 +241,7 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
     }
 }
 
-/// Recuerda la carátula de la pista actual para no decodificarla en cada sondeo.
+/// Remembers the current track's cover art so it isn't decoded at each poll.
 #[derive(Default)]
 struct TrackArt {
     key: (String, String, String),
@@ -275,8 +278,9 @@ fn execute(session: &Session, cmd: MediaCmd) -> windows::core::Result<()> {
 
 type Read = (MediaInfo, Option<IRandomAccessStreamReference>);
 
-/// La sesión que se muestra: la actual de Windows si su fuente está permitida
-/// y suena; si no, la primera permitida que suene; si no, la primera permitida.
+/// The session shown: Windows' current one if its source is allowed and it is
+/// playing; if not, the first allowed one that is playing; if not, the first
+/// allowed one.
 fn choose(mgr: &Manager, allowed: u8, sources: &mut HashMap<(String, String), Source>) -> Option<(Session, Read)> {
     let mut check = |session: &Session| -> Option<Read> {
         let (read, album, aumid) = read_info(session)?;
@@ -311,7 +315,7 @@ fn choose(mgr: &Manager, allowed: u8, sources: &mut HashMap<(String, String), So
     }
 }
 
-/// Proporción ancho/alto de la carátula, leyendo solo su cabecera.
+/// Width/height ratio of the cover art, reading only its header.
 fn art_aspect(reference: &IRandomAccessStreamReference) -> Option<f32> {
     let stream = reference.OpenReadAsync().ok()?.get().ok()?;
     let decoder = BitmapDecoder::CreateAsync(&stream).ok()?.get().ok()?;
@@ -319,7 +323,7 @@ fn art_aspect(reference: &IRandomAccessStreamReference) -> Option<f32> {
     (h > 0).then(|| w as f32 / h as f32)
 }
 
-/// Información, álbum y AUMID de la app.
+/// Information, album and AUMID of the app.
 fn read_info(session: &Session) -> Option<(Read, String, String)> {
     let props = session.TryGetMediaPropertiesAsync().ok()?.get().ok()?;
     let title = props.Title().ok()?.to_string();
@@ -340,7 +344,7 @@ fn read_info(session: &Session) -> Option<(Read, String, String)> {
     Some(((info, thumbnail), album, aumid))
 }
 
-/// Decodifica la miniatura y la escala para que su lado corto mida `ART_SIZE`.
+/// Decodes the thumbnail and scales it so its short side is `ART_SIZE`.
 fn decode_art(reference: &IRandomAccessStreamReference) -> Option<Art> {
     static NEXT_ID: AtomicU64 = AtomicU64::new(1);
     let result = (|| -> windows::core::Result<Option<Art>> {
@@ -381,7 +385,8 @@ fn decode_art(reference: &IRandomAccessStreamReference) -> Option<Art> {
     }
 }
 
-/// `"Spotify.exe"` → `"Spotify"`, `"Microsoft.ZuneMusic_8wekyb…!Microsoft.ZuneMusic"` → `"ZuneMusic"`.
+/// `"Spotify.exe"` → `"Spotify"`,
+/// `"Microsoft.ZuneMusic_8wekyb…!Microsoft.ZuneMusic"` → `"ZuneMusic"`.
 fn pretty_app_name(aumid: &str) -> String {
     let s = aumid.rsplit('!').next().unwrap_or(aumid);
     let s = s.strip_suffix(".exe").or_else(|| s.strip_suffix(".EXE")).unwrap_or(s);

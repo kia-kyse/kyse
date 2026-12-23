@@ -1,9 +1,9 @@
-//! Batería del portátil: un aviso en la isla al enchufar o desenchufar (con la
-//! carga y el tiempo que queda) y cuando baja del 20 % y del 10 %.
+//! Laptop battery: an alert on the island when it is plugged in or unplugged
+//! (with the charge and the time left) and when it drops below 20 % and 10 %.
 
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 
-/// Sin batería (PC de sobremesa) o estado desconocido.
+/// No battery (desktop PC) or unknown state.
 const NO_BATTERY: u8 = 128;
 const UNKNOWN: u8 = 255;
 const LOW: [u8; 2] = [20, 10];
@@ -12,7 +12,7 @@ const LOW: [u8; 2] = [20, 10];
 pub struct Reading {
     pub plugged: bool,
     pub percent: u8,
-    /// Segundos que quedan con batería (si Windows lo sabe).
+    /// Seconds left on battery (if Windows knows).
     pub seconds_left: Option<u32>,
 }
 
@@ -39,7 +39,7 @@ pub fn pretty_time(seconds: u32) -> String {
     }
 }
 
-/// Qué avisar, comparando con la lectura anterior.
+/// What to announce, compared with the previous reading.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Notice {
     Plugged(u8),
@@ -50,7 +50,7 @@ pub enum Notice {
 #[derive(Default)]
 pub struct Watch {
     last: Option<Reading>,
-    /// Avisos de batería baja ya dados en esta descarga.
+    /// Low battery alerts already given in this discharge.
     warned: usize,
 }
 
@@ -65,19 +65,20 @@ impl Watch {
         if now.plugged {
             self.warned = 0;
         }
-        let last = last?; // la primera lectura no avisa
+        let last = last?; // the first reading doesn't alert
         if now.plugged && !last.plugged {
             return Some(Notice::Plugged(now.percent));
         }
         if !now.plugged && last.plugged {
-            // Según la carga al desenchufar, los avisos de batería baja ya pasados no se repiten.
+            // Depending on the charge when unplugged, low battery alerts already past
+            // aren't repeated.
             self.warned = LOW.iter().take_while(|&&l| now.percent <= l).count();
             return Some(Notice::Unplugged(now.percent, now.seconds_left));
         }
         if !now.plugged {
             if let Some(&level) = LOW.get(self.warned) {
                 if now.percent <= level {
-                    // Al despertar puede haber bajado de los dos: con un aviso basta.
+                    // On waking it may have gone below both: one alert is enough.
                     self.warned = LOW.iter().take_while(|&&l| now.percent <= l).count();
                     return Some(Notice::Low(now.percent));
                 }

@@ -1,6 +1,6 @@
-//! Recortar y fijar: una ventana flotante que muestra en vivo una parte de
-//! otra ventana (con una miniatura de DWM, sin capturas). Doble clic sobre el
-//! recorte trae la ventana original; se cierra con su ✕ o al cerrar la original.
+//! Crop and pin: a floating window that shows a part of another window live
+//! (with a DWM thumbnail, no screenshots). A double click on the crop brings
+//! the original window; it closes with its ✕ or when the original closes.
 
 use std::cell::RefCell;
 
@@ -22,14 +22,14 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_SYSMENU, WS_THICKFRAME,
 };
 
-/// DWM_TNP_OPACITY: con opacidad 255, la miniatura se ve tal cual.
+/// DWM_TNP_OPACITY: with opacity 255, the thumbnail looks as is.
 const DWM_TNP_OPACITY: u32 = 4;
 
 struct Crop {
     hwnd: isize,
     target: isize,
     thumb: isize,
-    /// Zona de la ventana original, relativa a su esquina.
+    /// Area of the original window, relative to its corner.
     source: RECT,
 }
 
@@ -37,7 +37,8 @@ thread_local! {
     static CROPS: RefCell<Vec<Crop>> = const { RefCell::new(Vec::new()) };
 }
 
-/// La ventana activa, si se puede recortar (no el escritorio, la barra de tareas ni Kyse).
+/// The active window, if it can be cropped (not the desktop, the taskbar or
+/// Kyse).
 pub fn target() -> Option<isize> {
     unsafe {
         let hwnd = GetForegroundWindow();
@@ -71,7 +72,7 @@ fn title(hwnd: HWND) -> String {
     }
 }
 
-/// Abre un recorte de `rect` (coordenadas de pantalla) de la ventana `target`.
+/// Opens a crop of `rect` (screen coordinates) of the window `target`.
 pub fn open(target: isize, rect: RECT) -> Result<()> {
     let source_hwnd = HWND(target as _);
     unsafe {
@@ -80,7 +81,7 @@ pub fn open(target: isize, rect: RECT) -> Result<()> {
         }
         let mut wr = RECT::default();
         GetWindowRect(source_hwnd, &mut wr).context("GetWindowRect")?;
-        // Solo cuenta lo que cae sobre la ventana.
+        // Only what falls on the window counts.
         let r = RECT {
             left: rect.left.max(wr.left),
             top: rect.top.max(wr.top),
@@ -105,7 +106,7 @@ pub fn open(target: isize, rect: RECT) -> Result<()> {
         };
         RegisterClassW(&wc);
         let (style, ex) = (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME, WS_EX_TOPMOST | WS_EX_TOOLWINDOW);
-        // El recorte aparece justo encima de la zona elegida.
+        // The crop appears right on top of the chosen area.
         let mut outer = r;
         AdjustWindowRectEx(&mut outer, style, false, ex)?;
         let hwnd = CreateWindowExW(
@@ -131,14 +132,15 @@ pub fn open(target: isize, rect: RECT) -> Result<()> {
         };
         CROPS.with(|c| c.borrow_mut().push(Crop { hwnd: hwnd.0 as isize, target, thumb, source }));
         update(hwnd);
-        // Cada segundo: si la original se cerró, el recorte también.
+        // Every second: if the original closed, so does the crop.
         SetTimer(hwnd, 1, 1000, None);
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
     }
     Ok(())
 }
 
-/// Coloca la miniatura en la ventana, sin deformarla (bandas negras si sobra sitio).
+/// Places the thumbnail in the window without distorting it (black bars if
+/// there is spare room).
 fn update(hwnd: HWND) {
     let Some((thumb, source)) =
         CROPS.with(|c| c.borrow().iter().find(|c| c.hwnd == hwnd.0 as isize).map(|c| (c.thumb, c.source)))

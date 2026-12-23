@@ -7,22 +7,22 @@ use crate::arrange::{self, Arrangement};
 use crate::i18n::Language;
 use crate::paths;
 
-/// Configuración completa. Cada campo tiene valor por defecto, así que un
-/// `config.toml` incompleto (o de una versión anterior) sigue cargando.
+/// Full configuration. Each field has a default value, so an incomplete
+/// `config.toml` (or one from an earlier version) still loads.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 #[derive(Default)]
 pub struct Config {
-    /// Las configuraciones de antes no lo dicen: estaban en español.
+    /// Earlier configurations don't say it: they were in Spanish.
     #[serde(default = "Language::before")]
     pub language: Language,
-    /// Ya pasó por la bienvenida (las configuraciones de antes, también).
+    /// The welcome was already gone through (earlier configurations too).
     #[serde(default = "yes")]
     pub welcomed: bool,
     pub start_with_windows: bool,
-    /// Qué hacer cuando sale una versión nueva de Kyse.
+    /// What to do when a new version of Kyse comes out.
     pub updates: SelfUpdate,
-    /// Funciones quitadas (Ajustes › Funciones): no se ven ni se cargan.
+    /// Removed features (Settings › Features): they aren't shown or loaded.
     #[serde(deserialize_with = "crate::modules::read_removed")]
     pub removed: Vec<crate::modules::Module>,
     pub keep_awake: KeepAwakeConfig,
@@ -56,29 +56,29 @@ fn yes() -> bool {
     true
 }
 
-/// Qué se ve en el panel rápido y en qué orden (Ajustes › Panel rápido).
-/// Nada guardado: como de fábrica. (`tab` y `collapsed` ya se usaron.)
+/// What is shown in the quick panel and in what order (Settings › Quick panel).
+/// Nothing saved: the default. (`tab` and `collapsed` were already used.)
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PanelConfig {
     #[serde(skip_serializing_if = "Arrangement::is_empty")]
     pub tabs: Arrangement,
-    /// Las filas de todas las pestañas; cada una se ordena dentro de la suya.
+    /// The rows of all the tabs; each one is sorted within its own.
     #[serde(skip_serializing_if = "Arrangement::is_empty")]
     pub rows: Arrangement,
-    /// Los botones de «Acciones rápidas».
+    /// The "Quick actions" buttons.
     #[serde(skip_serializing_if = "Arrangement::is_empty")]
     pub actions: Arrangement,
 }
 
-/// Brillo, contraste y entrada de los monitores externos (por su cable).
+/// Brightness, contrast and input of the external monitors (over their cable).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MonitorsConfig {
     pub enabled: bool,
     pub brighter_hotkey: String,
     pub darker_hotkey: String,
-    /// Abre la lista con el brillo, el contraste y las entradas de cada uno.
+    /// Opens the list with the brightness, contrast and inputs of each one.
     pub menu_hotkey: String,
 }
 
@@ -93,14 +93,14 @@ impl Default for MonitorsConfig {
     }
 }
 
-/// Escritorios virtuales con atajos.
+/// Virtual desktops with shortcuts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DesktopsConfig {
     pub enabled: bool,
-    /// Con un número, va a ese escritorio; con Mayús además, lleva la ventana.
+    /// With a number, goes to that desktop; with Shift as well, takes the window.
     pub keys: DesktopKeys,
-    /// Llevar la ventana activa al escritorio de al lado.
+    /// Take the active window to the next desktop.
     pub move_left_hotkey: String,
     pub move_right_hotkey: String,
 }
@@ -116,7 +116,7 @@ impl Default for DesktopsConfig {
     }
 }
 
-/// Las teclas que, con un número, llevan a un escritorio.
+/// The keys that, with a number, go to a desktop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DesktopKeys {
@@ -137,7 +137,8 @@ impl DesktopKeys {
         }
     }
 
-    /// La combinación para el escritorio `n` (1–9); con `shift`, la que lleva la ventana.
+    /// The combination for desktop `n` (1–9); with `shift`, the one that takes the
+    /// window.
     pub fn combo(self, n: u8, shift: bool) -> Option<String> {
         let mods = match self {
             Self::WinCtrlAlt => "Super+Ctrl+Alt",
@@ -148,11 +149,11 @@ impl DesktopKeys {
     }
 }
 
-/// Lo que hace un botón lateral del ratón.
+/// What a mouse side button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ButtonAction {
-    /// Lo de siempre (atrás o adelante).
+    /// The usual (back or forward).
     #[default]
     Normal,
     Copy,
@@ -208,18 +209,18 @@ impl ButtonAction {
     }
 }
 
-/// Lo que hace la tecla Copilot de los teclados nuevos, que por dentro pulsa
-/// Mayús + Win + F23.
+/// What the Copilot key of new keyboards does; inside, it presses Shift + Win +
+/// F23.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CopilotKey {
-    /// Lo que diga Windows.
+    /// Whatever Windows says.
     #[default]
     Normal,
     CommandBar,
-    /// Lo de `copilot_open`.
+    /// What `copilot_open` has.
     Open,
-    /// La tecla que había antes en ese sitio.
+    /// The key that used to be in that place.
     RightCtrl,
     ContextMenu,
     ClipboardHistory,
@@ -277,12 +278,12 @@ impl CopilotKey {
     }
 }
 
-/// Perfiles: varias acciones de las automatizaciones a la vez, encendidas a
-/// mano o por una regla (`profile:<nombre>`).
+/// Profiles: several of the automations' actions at once, turned on by hand or
+/// by a rule (`profile:<name>`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProfilesConfig {
-    /// El elegido a mano; vacío si no hay ninguno.
+    /// The one chosen by hand; empty if there is none.
     pub active: String,
     pub list: Vec<Profile>,
 }
@@ -291,7 +292,7 @@ pub struct ProfilesConfig {
 #[serde(default)]
 pub struct Profile {
     pub name: String,
-    /// `work`, `game`, `study`, `home`, `moon` o `music`.
+    /// `work`, `game`, `study`, `home`, `moon` or `music`.
     pub icon: ProfileIcon,
     pub actions: Vec<String>,
 }
@@ -321,7 +322,7 @@ impl Default for ProfilesConfig {
 }
 
 impl ProfilesConfig {
-    /// Los tres de fábrica, con el nombre en el idioma elegido.
+    /// The three default ones, with their name in the chosen language.
     pub fn samples() -> Vec<Profile> {
         Self::samples_in(crate::i18n::language())
     }
@@ -343,20 +344,20 @@ impl ProfilesConfig {
         self.list.iter().find(|p| p.name.eq_ignore_ascii_case(name.trim()))
     }
 
-    /// Un nombre que no tenga otro: "Perfil", "Perfil 2"…
+    /// A name no other one has: "Profile", "Profile 2"…
     pub fn free_name(&self, base: &str) -> String {
         let base = if base.trim().is_empty() { t!("Perfil") } else { base.trim() };
         (1..).map(|n| if n == 1 { base.to_string() } else { format!("{base} {n}") }).find(|n| self.find(n).is_none()).unwrap_or_default()
     }
 }
 
-/// Funciones propias (`functions.rs`). Las que aparecen en la carpeta sin
-/// haberlas creado o importado desde Kyse empiezan apagadas.
+/// Custom functions (`functions.rs`). The ones that turn up in the folder
+/// without having been created or imported from Kyse start turned off.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FunctionsConfig {
     pub enabled: bool,
-    /// Las encendidas, por su nombre de archivo.
+    /// The ones turned on, by their file name.
     pub on: Vec<String>,
 }
 
@@ -379,7 +380,7 @@ impl FunctionsConfig {
     }
 }
 
-/// Reglas «cuando pase esto, haz aquello».
+/// "When this happens, do that" rules.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AutomationsConfig {
@@ -387,8 +388,8 @@ pub struct AutomationsConfig {
     pub rules: Vec<Rule>,
 }
 
-/// Una regla. `when` y cada acción de `actions` son textos cortos (ver
-/// `automations.rs`), para poder escribirlas a mano en el archivo.
+/// A rule. `when` and each action in `actions` are short texts (see
+/// `automations.rs`), so they can be written by hand in the file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Rule {
@@ -417,18 +418,18 @@ impl Default for AutomationsConfig {
     }
 }
 
-/// Calendario en la isla: la próxima reunión, desde el enlace iCal del calendario.
+/// Calendar on the island: the next meeting, from the calendar's iCal link.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CalendarConfig {
     pub enabled: bool,
-    /// Dirección iCal (privada) del calendario: Google, Outlook, iCloud…
+    /// (Private) iCal address of the calendar: Google, Outlook, iCloud…
     pub ics_url: String,
-    /// Avisar estos minutos antes de empezar (0 = solo al empezar).
+    /// Alert this many minutes before it starts (0 = only when it starts).
     pub remind_minutes: u32,
-    /// Cuenta atrás en la isla cerrada durante la hora antes de cada reunión.
+    /// Countdown on the closed island during the hour before each meeting.
     pub countdown: bool,
-    /// En la isla cerrada, cuánto le queda a la reunión en curso.
+    /// On the closed island, how much is left of the current meeting.
     pub time_left: bool,
 }
 
@@ -438,33 +439,32 @@ impl Default for CalendarConfig {
     }
 }
 
-/// Dock al estilo de macOS: apps fijadas y abiertas, con ampliación al pasar
-/// el ratón.
+/// A macOS-style Dock: pinned and open apps, magnified under the mouse.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DockConfig {
     pub enabled: bool,
     pub position: DockPosition,
     pub hide: DockHide,
-    /// Tamaño de los iconos en reposo (DIPs).
+    /// Size of the icons at rest (DIPs).
     pub icon_size: u32,
-    /// Cuánto crece el icono bajo el ratón, en % (0 = sin ampliación).
+    /// How much the icon under the mouse grows, in % (0 = no magnification).
     pub magnification: u32,
-    /// Opacidad del fondo, en %.
+    /// Background opacity, in %.
     pub opacity: u32,
-    /// Apps abiertas que no están fijadas, tras un separador.
+    /// Open apps that aren't pinned, after a separator.
     pub show_running: bool,
-    /// Punto debajo de las apps abiertas.
+    /// Dot under open apps.
     pub indicators: bool,
-    /// Rebote al abrir una app.
+    /// Bounce when an app opens.
     pub bounce: bool,
-    /// Rebote cuando una app pide atención (parpadea en la barra).
+    /// Bounce when an app wants attention (it flashes in the taskbar).
     pub attention: bool,
-    /// Nombre de la app encima del icono al pasar el ratón.
+    /// Name of the app above the icon when the mouse goes over it.
     pub labels: bool,
-    /// Apps, carpetas o archivos fijados, en orden.
+    /// Pinned apps, folders or files, in order.
     pub items: Vec<DockItem>,
-    /// Ya se copiaron las apps ancladas a la barra de tareas (la primera vez).
+    /// The apps pinned to the taskbar were already copied (the first time).
     pub seeded: bool,
 }
 
@@ -488,12 +488,12 @@ impl Default for DockConfig {
     }
 }
 
-/// Algo fijado en el Dock: un .exe, un acceso directo (.lnk), una carpeta, un
-/// archivo o una app de la Tienda (`shell:AppsFolder\<AUMID>`).
+/// Something pinned in the Dock: an .exe, a shortcut (.lnk), a folder, a file
+/// or a Store app (`shell:AppsFolder\<AUMID>`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DockItem {
     pub path: String,
-    /// Nombre que se enseña (vacío: el del archivo).
+    /// Name shown (empty: the file's).
     #[serde(default)]
     pub name: String,
 }
@@ -519,16 +519,16 @@ impl DockPosition {
     }
 }
 
-/// Cuándo se esconde el Dock (vuelve al llevar el ratón a su borde).
+/// When the Dock hides (it comes back when the mouse goes to its edge).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DockHide {
-    /// Siempre a la vista.
+    /// Always visible.
     Never,
-    /// Cuando una ventana lo tapa.
+    /// When a window covers it.
     #[default]
     Overlap,
-    /// Siempre, en cuanto se aparta el ratón (como en macOS).
+    /// Always, as soon as the mouse moves away (as on macOS).
     Always,
 }
 
@@ -544,17 +544,17 @@ impl DockHide {
     }
 }
 
-/// Zonas: arrastrar una ventana con Mayús la coloca en una zona de la pantalla.
+/// Zones: dragging a window with Shift places it in a zone of the screen.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ZonesConfig {
     pub enabled: bool,
     pub layout: ZoneLayout,
-    /// Separación entre zonas y con los bordes, en píxeles (a 100 %).
+    /// Spacing between zones and with the edges, in pixels (at 100 %).
     pub gap: u32,
-    /// Devolver las ventanas a su sitio al volver a conectar una pantalla.
+    /// Put windows back in place when a display is connected again.
     pub restore_windows: bool,
-    /// Abre las distribuciones de ventanas con nombre.
+    /// Opens the named window layouts.
     pub layouts_hotkey: String,
 }
 
@@ -564,16 +564,16 @@ impl Default for ZonesConfig {
     }
 }
 
-/// Cómo se reparte la pantalla en zonas.
+/// How the screen is split into zones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ZoneLayout {
     #[default]
     Columns2,
     Columns3,
-    /// Una columna ancha en medio y dos estrechas a los lados.
+    /// One wide column in the middle and two narrow ones on the sides.
     Priority,
-    /// Una grande a la izquierda y dos apiladas a la derecha.
+    /// One large on the left and two stacked on the right.
     MainAndStack,
     Grid,
     Rows2,
@@ -593,7 +593,7 @@ impl ZoneLayout {
         }
     }
 
-    /// Las zonas como fracciones (izquierda, arriba, derecha, abajo) de 0 a 1.
+    /// The zones as fractions (left, top, right, bottom) from 0 to 1.
     pub fn fractions(self) -> Vec<[f32; 4]> {
         match self {
             Self::Columns2 => vec![[0.0, 0.0, 0.5, 1.0], [0.5, 0.0, 1.0, 1.0]],
@@ -606,7 +606,7 @@ impl ZoneLayout {
     }
 }
 
-/// Qué tecla abre la vista previa en el Explorador.
+/// Which key opens the preview in File Explorer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PeekKey {
@@ -626,13 +626,13 @@ impl PeekKey {
     }
 }
 
-/// Aspecto del panel rápido y de Ajustes.
+/// Look of the quick panel and of Settings.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppearanceConfig {
     pub theme: UiTheme,
     pub accent: AccentColor,
-    /// Animaciones de Kyse (además, se apagan si Windows las tiene apagadas).
+    /// Kyse's animations (they are also off if Windows has them off).
     pub animations: bool,
 }
 
@@ -642,8 +642,8 @@ impl Default for AppearanceConfig {
     }
 }
 
-/// Modo claro u oscuro de las ventanas de Kyse, o un tema de colores: los de
-/// su logo y los que más se usan en editores y terminales.
+/// Light or dark mode of Kyse's windows, or a color theme: the ones of its logo
+/// and the most used in editors and terminals.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UiTheme {
@@ -710,12 +710,12 @@ impl UiTheme {
         }
     }
 
-    /// Los colores del tema. `None`: los grises de Windows (o el negro) con el
-    /// color de énfasis de siempre.
+    /// The colors of the theme. `None`: the Windows grays (or black) with the usual
+    /// accent color.
     pub fn colors(self) -> Option<ThemeColors> {
         let (dark, layer, surface, text, accent, danger) = match self {
             Self::System | Self::Light | Self::Dark | Self::Black => return None,
-            // Los del logo: negro, crema, ámbar y rojo.
+            // The logo's: black, cream, amber and red.
             Self::KyseDark => (true, 0x15140F, 0x232118, 0xFEF7E5, 0xFDAD10, 0xFF7B73),
             Self::KyseLight => (false, 0xFEF7E5, 0xFFFDF7, 0x15140F, 0xC93536, 0xB3261E),
             Self::CatppuccinMocha => (true, 0x181825, 0x1E1E2E, 0xCDD6F4, 0xCBA6F7, 0xF38BA8),
@@ -734,20 +734,20 @@ impl UiTheme {
     }
 }
 
-/// Los colores de un tema, en 0xRRGGBB.
+/// The colors of a theme, in 0xRRGGBB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ThemeColors {
     pub dark: bool,
-    /// Fondo de la ventana.
+    /// Window background.
     pub layer: u32,
-    /// Fondo de tarjetas, paneles y menús.
+    /// Background of cards, panels and menus.
     pub surface: u32,
     pub text: u32,
     pub accent: u32,
     pub danger: u32,
 }
 
-/// Color de énfasis de las ventanas de Kyse (interruptores, selección, foco).
+/// Accent color of Kyse's windows (switches, selection, focus).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AccentColor {
@@ -778,9 +778,9 @@ impl AccentColor {
         }
     }
 
-    /// RGB (0xRRGGBB) para fondo oscuro y para fondo claro, como Fluent: un
-    /// tono claro sobre oscuro y uno oscuro sobre claro (contraste AA).
-    /// `None`: el de Windows.
+    /// RGB (0xRRGGBB) for a dark background and for a light one, like Fluent: a
+    /// light tone on dark and a dark one on light (AA contrast). `None`: the
+    /// Windows one.
     pub fn rgb(self, dark: bool) -> Option<u32> {
         let (on_dark, on_light) = match self {
             Self::Windows => return None,
@@ -796,18 +796,18 @@ impl AccentColor {
     }
 }
 
-/// Temporizador de la isla: una cuenta atrás o pomodoros.
+/// The island's timer: a countdown or pomodoros.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TimerConfig {
-    /// En marcha ahora. No se guarda: un temporizador no sobrevive a reiniciar.
+    /// Running now. It isn't saved: a timer doesn't survive a restart.
     #[serde(skip)]
     pub running: bool,
-    /// Minutos de la cuenta atrás; 0 = pomodoro.
+    /// Minutes of the countdown; 0 = pomodoro.
     pub minutes: u32,
     pub work_minutes: u32,
     pub break_minutes: u32,
-    /// Modo concentración: No molestar durante los ratos de trabajo del pomodoro.
+    /// Focus mode: Do not disturb during the pomodoro's work phases.
     pub focus_dnd: bool,
 }
 
@@ -817,7 +817,7 @@ impl Default for TimerConfig {
     }
 }
 
-/// Opciones del temporizador; 0 es el pomodoro.
+/// Timer options; 0 is the pomodoro.
 pub const TIMER_PRESETS: [u32; 7] = [5, 10, 15, 25, 45, 60, 0];
 
 pub fn timer_label(minutes: u32, cfg: &TimerConfig) -> String {
@@ -827,15 +827,16 @@ pub fn timer_label(minutes: u32, cfg: &TimerConfig) -> String {
     }
 }
 
-/// Un atajo de texto: al escribir `trigger` se sustituye por `text`.
-/// En `text`, `{date}` (o `{fecha}`) y `{time}` (o `{hora}`) se cambian por la fecha y la hora.
+/// A text shortcut: typing `trigger` replaces it with `text`. In `text`,
+/// `{date}` (or `{fecha}`) and `{time}` (or `{hora}`) are replaced with the
+/// date and the time.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Snippet {
     pub trigger: String,
     pub text: String,
 }
 
-/// Los de ejemplo, con las abreviaturas en el idioma que sea.
+/// The example ones, with the abbreviations in whichever language.
 fn sample_snippets(language: Language) -> Vec<Snippet> {
     let word = |text| crate::i18n::tr_in(language, text);
     let snippet = |trigger: &'static str, text: &str| Snippet { trigger: word(trigger).into(), text: text.into() };
@@ -843,45 +844,45 @@ fn sample_snippets(language: Language) -> Vec<Snippet> {
     vec![snippet(n!(";fecha"), date), snippet(n!(";hora"), time), snippet(n!(";gracias"), word(n!("¡Muchas gracias!")))]
 }
 
-/// Ratón y teclado.
+/// Mouse and keyboard.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InputConfig {
-    /// Expansión de texto con `snippets`.
+    /// Text expansion with `snippets`.
     pub snippets_enabled: bool,
     pub snippets: Vec<Snippet>,
-    /// Quitar la aceleración del puntero (vuelve la de antes al apagarlo).
+    /// Remove pointer acceleration (the previous one comes back when turned off).
     pub no_acceleration: bool,
-    /// La ventana bajo el puntero se activa sola.
+    /// The window under the pointer is activated by itself.
     pub focus_follows_mouse: bool,
-    /// Ignorar dobles clics fantasma de botones gastados.
+    /// Ignore phantom double clicks from worn buttons.
     pub click_filter: bool,
     pub click_filter_ms: u32,
-    /// Ignorar pulsaciones dobles accidentales de una tecla.
+    /// Ignore accidental double presses of a key.
     pub key_filter: bool,
     pub key_filter_ms: u32,
-    /// Mantener una letra y pulsar Espacio (o ← →) elige su acento.
+    /// Holding a letter and pressing Space (or ← →) chooses its accent.
     pub quick_accent: bool,
-    /// Pulsar Ctrl dos veces seguidas señala dónde está el puntero.
+    /// Pressing Ctrl twice in a row points out where the pointer is.
     pub find_mouse: bool,
-    /// Atajo que enciende o apaga el resaltado de los clics.
+    /// Shortcut that turns highlighting clicks on or off.
     pub mouse_highlighter: bool,
     pub mouse_highlighter_hotkey: String,
-    /// Espera antes de activar la ventana bajo el puntero.
+    /// Wait before activating the window under the pointer.
     pub focus_delay_ms: u32,
-    /// Alt + arrastrar mueve la ventana (botón derecho: la cambia de tamaño).
+    /// Alt + drag moves the window (right button: resizes it).
     pub alt_drag: bool,
-    /// Pasar a la siguiente ventana de la misma app.
+    /// Go to the next window of the same app.
     pub app_windows: bool,
-    /// Mantener Ctrl enseña los atajos de la app.
+    /// Holding Ctrl shows the app's shortcuts.
     pub shortcut_sheet: bool,
-    /// Qué hacen los botones laterales del ratón.
+    /// What the mouse side buttons do.
     pub back_button: ButtonAction,
     pub forward_button: ButtonAction,
-    /// Qué hace la tecla Copilot.
+    /// What the Copilot key does.
     pub copilot_key: CopilotKey,
-    /// Con `copilot_key = "open"`: qué abre (un programa, un archivo, una
-    /// carpeta o un enlace) y cómo se llama.
+    /// With `copilot_key = "open"`: what it opens (a program, a file, a folder or a
+    /// link) and what it is called.
     pub copilot_open: String,
     pub copilot_open_name: String,
 }
@@ -914,18 +915,18 @@ impl Default for InputConfig {
     }
 }
 
-/// Atajos de sonido.
+/// Sound shortcuts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AudioConfig {
     pub mute_mic: bool,
     pub mute_mic_hotkey: String,
-    /// Pasar a la siguiente salida de audio (altavoces, auriculares…).
+    /// Go to the next audio output (speakers, headphones…).
     pub switch_output: bool,
     pub switch_output_hotkey: String,
-    /// Al conectar unos auriculares o altavoces, pasar el sonido a ellos.
+    /// When headphones or speakers are connected, move the sound to them.
     pub follow_new_output: bool,
-    /// Conectar o desconectar unos auriculares Bluetooth ya emparejados.
+    /// Connect or disconnect Bluetooth headphones that are already paired.
     pub bluetooth: bool,
     pub bluetooth_hotkey: String,
 }
@@ -947,15 +948,15 @@ impl Default for AudioConfig {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClipboardConfig {
-    /// Quitar el rastreo (utm_…, fbclid…) de los enlaces copiados.
+    /// Remove the tracking (utm_…, fbclid…) from copied links.
     pub clean_urls: bool,
-    /// Historial de lo copiado (texto), con su atajo y cuántos guarda.
+    /// History of what was copied (text), with its shortcut and how many it keeps.
     pub history: bool,
     pub history_hotkey: String,
     pub history_size: u32,
-    /// Guardar también las imágenes copiadas.
+    /// Keep copied images too.
     pub history_images: bool,
-    /// Vista previa del archivo seleccionado en el Explorador.
+    /// Preview of the file selected in File Explorer.
     pub peek: bool,
     pub peek_key: PeekKey,
 }
@@ -974,86 +975,86 @@ impl Default for ClipboardConfig {
     }
 }
 
-/// Herramientas: monitor del sistema, acciones rápidas, copiar texto de la
-/// pantalla y modo limpieza.
+/// Tools: system monitor, quick actions, copy text from the screen and cleaning
+/// mode.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ToolsConfig {
-    /// CPU, memoria, red y batería en el panel rápido.
+    /// CPU, memory, network and battery in the quick panel.
     pub monitor_in_panel: bool,
-    /// CPU y memoria en la isla en reposo.
-    /// Lo de antes: CPU y memoria en la isla. Pasa a `[island.rest]`.
+    /// CPU and memory on the island at rest. The old one: CPU and memory on the
+    /// island. It moves to `[island.rest]`.
     #[serde(skip_serializing)]
     pub monitor_in_island: bool,
-    /// Fila de acciones de un clic en el panel rápido.
+    /// Row of one-click actions in the quick panel.
     pub quick_actions: bool,
     pub copy_text: bool,
     pub copy_text_hotkey: String,
-    /// Tomar el color de cualquier punto de la pantalla.
+    /// Take the color of any point of the screen.
     pub color_picker: bool,
     pub color_picker_hotkey: String,
-    /// Medir distancias y zonas en píxeles.
+    /// Measure distances and areas in pixels.
     pub screen_ruler: bool,
     pub screen_ruler_hotkey: String,
-    /// Recortar una parte de una ventana y dejarla flotando encima.
+    /// Crop a part of a window and leave it floating on top.
     pub crop_lock: bool,
     pub crop_lock_hotkey: String,
-    /// Segundos que dura el modo limpieza.
+    /// Seconds cleaning mode lasts.
     pub cleaning_seconds: u32,
-    /// Formato del color que copia el selector.
+    /// Format of the color the picker copies.
     pub color_format: ColorFormat,
-    /// Buscador rápido: funciones de Kyse, apps abiertas y acciones.
+    /// Launcher: Kyse's features, open apps and actions.
     pub command_bar: bool,
     pub command_bar_hotkey: String,
-    /// El buscador también encuentra apps instaladas, archivos y hace cuentas.
+    /// The launcher also finds installed apps and files, and does sums.
     pub search_apps: bool,
     pub search_files: bool,
     pub search_math: bool,
-    /// Convertir monedas (descarga la tabla de cambio una vez al día).
+    /// Convert currencies (downloads the exchange table once a day).
     pub search_money: bool,
-    /// Lista de procesos para buscar y cerrar.
+    /// List of processes to find and close.
     pub processes: bool,
     pub processes_hotkey: String,
-    /// Nota rápida flotante.
+    /// Floating quick note.
     pub notes: bool,
     pub notes_hotkey: String,
-    /// Qué programas tienen abierto el archivo seleccionado.
+    /// Which programs have the selected file open.
     pub file_locks: bool,
     pub file_locks_hotkey: String,
-    /// Captura rápida: una zona de la pantalla, guardada y al estante de la isla.
+    /// Quick capture: an area of the screen, saved and on the island's shelf.
     pub capture: bool,
     pub capture_hotkey: String,
-    /// Una zona de la pantalla, flotando encima de todo.
+    /// An area of the screen, floating on top of everything.
     pub pin_capture: bool,
     pub pin_capture_hotkey: String,
-    /// Acciones sobre el texto seleccionado (buscar, traducir, calcular…).
+    /// Actions on the selected text (search, translate, calculate…).
     pub text_actions: bool,
     pub text_actions_hotkey: String,
-    /// Pasar archivos al móvil con un QR (red de casa).
+    /// Send files to the phone with a QR code (home network).
     pub share_phone: bool,
     pub share_phone_hotkey: String,
     pub receive_phone_hotkey: String,
-    /// Cambiar el nombre a varios archivos a la vez.
+    /// Rename several files at once.
     pub bulk_rename: bool,
     pub bulk_rename_hotkey: String,
-    /// Recordatorios que se escriben en el buscador; el atajo enseña los pendientes.
+    /// Reminders typed in the launcher; the shortcut shows the pending ones.
     pub reminders: bool,
     pub reminders_hotkey: String,
-    /// Convertir o achicar las imágenes seleccionadas en el Explorador.
+    /// Convert or shrink the images selected in File Explorer.
     pub convert_images: bool,
     pub convert_images_hotkey: String,
-    /// Ordenar Descargas en carpetas por tipo.
+    /// Tidy Downloads into folders by type.
     pub tidy_downloads: bool,
     pub tidy_downloads_hotkey: String,
-    /// Expulsar discos USB y ver qué los tiene ocupados.
+    /// Eject USB disks and see what keeps them busy.
     pub eject_usb: bool,
     pub eject_usb_hotkey: String,
-    /// Contar cuánto se usa cada programa (solo en este PC).
+    /// Count how much each program is used (only on this PC).
     pub app_time: bool,
     pub app_time_hotkey: String,
 }
 
-/// Cómo se escribe el color copiado.
+/// How the copied color is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ColorFormat {
@@ -1074,7 +1075,7 @@ impl ColorFormat {
         }
     }
 
-    /// El color (0xRRGGBB) en este formato.
+    /// The color (0xRRGGBB) in this format.
     pub fn format(self, rgb: u32) -> String {
         let (r, g, b) = ((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
         match self {
@@ -1157,7 +1158,7 @@ impl Default for ToolsConfig {
     }
 }
 
-/// Duraciones del modo limpieza, en segundos.
+/// Durations of cleaning mode, in seconds.
 pub const CLEANING_DURATIONS: [u32; 3] = [30, 60, 120];
 
 pub fn cleaning_label(seconds: u32) -> String {
@@ -1168,15 +1169,16 @@ pub fn cleaning_label(seconds: u32) -> String {
     }
 }
 
-/// Cerrar la app en primer plano con un atajo, como ⌘Q en Mac.
+/// Close the app in the foreground with a shortcut, like ⌘Q on a Mac.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct QuitAppConfig {
     pub enabled: bool,
     pub hotkey: String,
-    /// Hay que mantener el atajo un momento (protege de pulsarlo sin querer).
+    /// The shortcut has to be held for a moment (protects from pressing it by
+    /// accident).
     pub hold: bool,
-    /// Cuánto hay que mantenerlo, en milisegundos.
+    /// How long it has to be held, in milliseconds.
     pub hold_ms: u32,
 }
 
@@ -1186,7 +1188,7 @@ impl Default for QuitAppConfig {
     }
 }
 
-/// Pegar el portapapeles transformado (mayúsculas, minúsculas, una línea).
+/// Paste the clipboard transformed (capitals, lower case, one line).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TextToolsConfig {
@@ -1207,7 +1209,7 @@ impl Default for TextToolsConfig {
     }
 }
 
-/// Fijar la ventana activa por encima de todas.
+/// Pin the active window on top of all.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PinWindowConfig {
@@ -1221,7 +1223,7 @@ impl Default for PinWindowConfig {
     }
 }
 
-/// Qué hace una esquina activa al dejar el ratón en ella.
+/// What a hot corner does when the mouse is left in it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CornerAction {
@@ -1251,13 +1253,13 @@ impl CornerAction {
         }
     }
 
-    /// La siguiente (o anterior) de la lista, dando la vuelta.
+    /// The next (or previous) one in the list, going round.
     pub fn cycle(self, forward: bool) -> Self {
         cycle(&Self::ALL, self, forward)
     }
 }
 
-/// Esquinas de la pantalla, en el orden de lectura.
+/// Corners of the screen, in reading order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Corner {
     TopLeft,
@@ -1279,12 +1281,12 @@ impl Corner {
     }
 }
 
-/// Esquinas activas, como en macOS.
+/// Hot corners, as on macOS.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HotCornersConfig {
     pub enabled: bool,
-    /// Cuánto hay que dejar el ratón en la esquina antes de que actúe.
+    /// How long the mouse has to stay in the corner before it acts.
     pub delay_ms: u32,
     pub top_left: CornerAction,
     pub top_right: CornerAction,
@@ -1326,17 +1328,18 @@ impl HotCornersConfig {
     }
 }
 
-/// Cambiar entre modo claro y oscuro solo.
+/// Switch between light and dark mode automatically.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AutoThemeConfig {
     pub enabled: bool,
-    /// Con el amanecer y el atardecer; si no, a las horas fijas.
+    /// With sunrise and sunset; if not, at the fixed times.
     pub follow_sun: bool,
-    /// Coordenadas para el sol. Sin ellas se usa el centro del país de Windows.
+    /// Coordinates for the sun. Without them, the center of the country set in
+    /// Windows is used.
     pub latitude: Option<f64>,
     pub longitude: Option<f64>,
-    /// Horas fijas, `"HH:MM"`.
+    /// Fixed times, `"HH:MM"`.
     pub light_at: String,
     pub dark_at: String,
 }
@@ -1354,10 +1357,10 @@ impl Default for AutoThemeConfig {
     }
 }
 
-/// Duraciones que se pueden elegir para mantener despierto (minutos; 0 = sin límite).
+/// Durations that can be chosen for keeping awake (minutes; 0 = no limit).
 pub const AWAKE_DURATIONS: [u32; 5] = [0, 30, 60, 120, 240];
 
-/// `"Hasta desactivarlo"`, `"30 min"`, `"1 h"`…
+/// `"Until I turn it off"`, `"30 min"`, `"1 h"`…
 pub fn awake_duration_label(minutes: u32) -> String {
     match minutes {
         0 => t!("Hasta desactivarlo").into(),
@@ -1372,13 +1375,13 @@ fn cycle<T: Copy + PartialEq>(all: &[T], current: T, forward: bool) -> T {
     all[if forward { (i + 1) % n } else { (i + n - 1) % n }]
 }
 
-/// Siguiente duración de la lista, dando la vuelta.
+/// Next duration in the list, going round.
 pub fn cycle_awake_duration(minutes: u32, forward: bool) -> u32 {
     let current = if AWAKE_DURATIONS.contains(&minutes) { minutes } else { 0 };
     cycle(&AWAKE_DURATIONS, current, forward)
 }
 
-/// Dónde se dibuja la Dynamic Island.
+/// Where the Dynamic Island is drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IslandPosition {
@@ -1386,14 +1389,14 @@ pub enum IslandPosition {
     #[default]
     TopCenter,
     TopRight,
-    /// Dentro de la barra de tareas, a la izquierda.
+    /// Inside the taskbar, on the left.
     TaskbarLeft,
 }
 
 impl IslandPosition {
     pub const ALL: [Self; 4] = [Self::TopLeft, Self::TopCenter, Self::TopRight, Self::TaskbarLeft];
 
-    /// Texto corto para controles segmentados.
+    /// Short text for segmented controls.
     pub fn short_label(self) -> &'static str {
         match self {
             Self::TopLeft => t!("Izquierda"),
@@ -1403,7 +1406,7 @@ impl IslandPosition {
         }
     }
 
-    /// Texto completo para menús.
+    /// Full text for menus.
     pub fn label(self) -> &'static str {
         match self {
             Self::TopLeft => t!("Arriba a la izquierda"),
@@ -1414,26 +1417,27 @@ impl IslandPosition {
     }
 }
 
-/// Elementos flotantes dentro de la barra de tareas (botón de ajustes y la
-/// isla cuando está en la barra).
+/// Floating items inside the taskbar (settings button, and the island when it
+/// is in the taskbar).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TaskbarConfig {
-    /// Separación desde el borde izquierdo de la barra, en píxeles lógicos.
-    /// Súbela si tapa el botón de Widgets o el de Inicio.
+    /// Distance from the left edge of the taskbar, in logical pixels. Raise it if
+    /// it covers the Widgets or the Start button.
     pub left_margin: f32,
-    /// Mostrar el botón de ajustes en la barra (sin él, el panel se abre
-    /// desde el icono de la bandeja).
+    /// Show the settings button in the taskbar (without it, the panel opens from
+    /// the tray icon).
     pub launcher: bool,
     pub launcher_icon: LauncherIcon,
-    /// Círculo oscuro detrás del icono; sin él queda solo el icono.
+    /// Dark circle behind the icon; without it, only the icon is left.
     pub launcher_background: bool,
     pub launcher_color: LauncherColor,
-    /// Con la isla en la barra: el botón a su izquierda o a su derecha.
+    /// With the island in the taskbar: the button to its left or to its right.
     pub launcher_side: LauncherSide,
-    /// En qué parte de la barra va el botón.
+    /// Which part of the taskbar the button goes in.
     pub launcher_place: LauncherPlace,
-    /// Con `custom`, dónde se soltó: 0 es el principio de la barra y 1 el final.
+    /// With `custom`, where it was dropped: 0 is the start of the taskbar and 1 the
+    /// end.
     pub launcher_at: f32,
 }
 
@@ -1452,25 +1456,25 @@ impl Default for TaskbarConfig {
     }
 }
 
-/// Aspecto de la barra de tareas de Windows.
+/// Look of the Windows taskbar.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct BarConfig {
     pub enabled: bool,
     pub style: BarStyle,
-    /// Color y cuánto se nota (0–100), en los estilos que lo llevan.
+    /// Color and how strong it is (0–100), in the styles that have it.
     pub color: LauncherColor,
     pub opacity: u32,
-    /// Sin la línea que la separa del escritorio.
+    /// Without the line that separates it from the desktop.
     pub hide_line: bool,
-    /// Con una ventana maximizada, la barra de siempre (en esa pantalla).
+    /// With a maximized window, the usual taskbar (on that display).
     pub normal_when_maximized: bool,
-    /// Pantallas con otro aspecto que las demás.
+    /// Displays with a different look from the rest.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub screens: Vec<BarScreen>,
 }
 
-/// Lo que puede cambiar de una pantalla a otra.
+/// What can change from one display to another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BarFace {
     pub style: BarStyle,
@@ -1481,9 +1485,9 @@ pub struct BarFace {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct BarScreen {
-    /// El identificador que le da Windows: no cambia al desenchufarla.
+    /// The identifier Windows gives it: it doesn't change when it is unplugged.
     pub screen: String,
-    /// Cómo se llama, para enseñarla aunque no esté conectada.
+    /// What it is called, to show it even when it isn't connected.
     pub name: String,
     pub style: BarStyle,
     pub color: LauncherColor,
@@ -1506,7 +1510,7 @@ impl BarConfig {
         self.own(screen).is_some()
     }
 
-    /// El aspecto en una pantalla: el suyo o el de todas (`None`).
+    /// The look on a display: its own or everyone's (`None`).
     pub fn face(&self, screen: Option<&str>) -> BarFace {
         match screen.and_then(|s| self.own(s)) {
             Some(s) => BarFace { style: s.style, color: s.color, opacity: s.opacity },
@@ -1514,7 +1518,7 @@ impl BarConfig {
         }
     }
 
-    /// Cambia el aspecto de una pantalla (identificador y nombre) o el de todas.
+    /// Changes the look of one display (identifier and name) or everyone's.
     pub fn set_face(&mut self, screen: Option<(&str, &str)>, face: BarFace) {
         let Some((id, name)) = screen else {
             (self.style, self.color, self.opacity) = (face.style, face.color, face.opacity);
@@ -1542,12 +1546,12 @@ impl Default for BarConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BarStyle {
-    /// Se ve el fondo de pantalla tal cual.
+    /// The wallpaper shows as is.
     #[default]
     Clear,
-    /// Un color, más o menos opaco.
+    /// A color, more or less opaque.
     Tint,
-    /// Desenfocada y con color.
+    /// Blurred and with color.
     Acrylic,
 }
 
@@ -1563,14 +1567,14 @@ impl BarStyle {
     }
 }
 
-/// Dónde sale la píldora de avisos cuando la isla está apagada.
+/// Where the alert pill appears when the island is off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PillPosition {
     Left,
     Center,
     Right,
-    /// Abajo al centro, justo encima de la barra de tareas (lo normal).
+    /// Bottom center, right above the taskbar (the usual).
     #[default]
     Bottom,
 }
@@ -1587,7 +1591,8 @@ impl PillPosition {
         }
     }
 
-    /// La posición equivalente de la isla (`None`: abajo, que la isla no tiene).
+    /// The equivalent position of the island (`None`: at the bottom, which the
+    /// island doesn't have).
     pub fn island_position(self) -> Option<IslandPosition> {
         match self {
             Self::Left => Some(IslandPosition::TopLeft),
@@ -1599,13 +1604,13 @@ impl PillPosition {
 }
 
 impl IslandConfig {
-    /// Hay algo que muestra avisos: la isla o, sin ella, la píldora.
+    /// There is something that shows alerts: the island or, without it, the pill.
     pub fn notices_on(&self) -> bool {
         self.enabled || self.notice_pill
     }
 }
 
-/// Las versiones nuevas de Kyse.
+/// New versions of Kyse.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SelfUpdate {
@@ -1627,18 +1632,18 @@ impl SelfUpdate {
     }
 }
 
-/// En qué parte de la barra de tareas va el botón del panel rápido.
+/// Which part of the taskbar the quick panel button goes in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LauncherPlace {
-    /// Al principio; si ahí está Inicio (Windows 10, o los iconos alineados a
-    /// la izquierda), junto al reloj.
+    /// At the start; if Start is there (Windows 10, or icons aligned to the left),
+    /// next to the clock.
     #[default]
     Auto,
     Start,
     Center,
     Tray,
-    /// Donde se soltó al arrastrarlo.
+    /// Where it was dropped when dragged.
     Custom,
 }
 
@@ -1656,14 +1661,14 @@ impl LauncherPlace {
     }
 }
 
-/// Lado del botón de ajustes cuando la isla también está en la barra.
+/// Side of the settings button when the island is in the taskbar too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LauncherSide {
-    /// Delante de la isla (lo normal).
+    /// Before the island (the usual).
     #[default]
     Left,
-    /// Detrás de la isla.
+    /// After the island.
     Right,
 }
 
@@ -1678,11 +1683,11 @@ impl LauncherSide {
     }
 }
 
-/// Icono del botón de ajustes de la barra.
+/// Icon of the settings button in the taskbar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LauncherIcon {
-    /// El logo de Kyse.
+    /// The Kyse logo.
     #[default]
     Kyse,
     Gear,
@@ -1696,7 +1701,7 @@ pub enum LauncherIcon {
 }
 
 impl LauncherIcon {
-    /// "Glifo" del logo: no es de la fuente, se dibuja aparte.
+    /// "Glyph" of the logo: it isn't in the font, it is drawn separately.
     pub const LOGO: char = '\u{F8FF}';
 
     pub const ALL: [Self; 9] =
@@ -1716,7 +1721,7 @@ impl LauncherIcon {
         }
     }
 
-    /// Glifo de Segoe Fluent Icons.
+    /// Segoe Fluent Icons glyph.
     pub fn glyph(self) -> char {
         match self {
             Self::Kyse => Self::LOGO,
@@ -1732,13 +1737,13 @@ impl LauncherIcon {
     }
 }
 
-/// Color del icono del botón de ajustes.
+/// Color of the settings button's icon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LauncherColor {
     #[default]
     White,
-    /// El color de énfasis de Windows.
+    /// The Windows accent color.
     Accent,
     Blue,
     Green,
@@ -1779,7 +1784,7 @@ impl LauncherColor {
         }
     }
 
-    /// RGB (0xRRGGBB); `None` para el color de énfasis, que pone la UI.
+    /// RGB (0xRRGGBB); `None` for the accent color, which the UI provides.
     pub fn rgb(self) -> Option<u32> {
         match self {
             Self::White => Some(0xFFFFFF),
@@ -1796,16 +1801,16 @@ impl LauncherColor {
     }
 }
 
-/// De dónde puede venir la música que muestra la isla.
+/// Where the music the island shows can come from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MediaSources {
     pub spotify: bool,
     pub youtube_music: bool,
     pub youtube: bool,
-    /// El resto de webs (Twitch, SoundCloud, otras pestañas…).
+    /// Other websites (Twitch, SoundCloud, other tabs…).
     pub web: bool,
-    /// El resto de apps (reproductor de Windows, VLC, Apple Music…).
+    /// Other apps (Windows media player, VLC, Apple Music…).
     pub apps: bool,
 }
 
@@ -1819,12 +1824,12 @@ impl Default for MediaSources {
 #[serde(default)]
 pub struct KeepAwakeConfig {
     pub enabled: bool,
-    /// Además de evitar la suspensión, mantener la pantalla encendida.
+    /// Besides preventing sleep, keep the screen on.
     pub keep_display_on: bool,
-    /// Minutos que dura al activarlo (0 = hasta desactivarlo). No sobrevive a
-    /// un reinicio de la app.
+    /// Minutes it lasts when turned on (0 = until turned off). It doesn't survive
+    /// restarting the app.
     pub duration_minutes: u32,
-    /// También mientras esté abierto alguno de estos programas (`"vlc.exe"`).
+    /// Also while any of these programs is open (`"vlc.exe"`).
     pub while_running: Vec<String>,
 }
 
@@ -1832,7 +1837,7 @@ pub struct KeepAwakeConfig {
 #[serde(default)]
 pub struct PastePlainConfig {
     pub enabled: bool,
-    /// Formato de `global-hotkey`, p. ej. `"Super+Alt+V"` o `"Ctrl+Shift+Alt+V"`.
+    /// `global-hotkey` format, e.g. `"Super+Alt+V"` or `"Ctrl+Shift+Alt+V"`.
     pub hotkey: String,
 }
 
@@ -1841,82 +1846,81 @@ pub struct PastePlainConfig {
 pub struct IslandConfig {
     pub enabled: bool,
     pub position: IslandPosition,
-    /// Mostrar lo que suena (Spotify, navegador, reproductor…).
+    /// Show what is playing (Spotify, browser, media player…).
     pub show_media: bool,
-    /// Mostrar el volumen en la isla cuando cambia.
+    /// Show the volume on the island when it changes.
     pub show_volume: bool,
-    /// Rueda sobre la isla: volumen (con Ctrl, brillo); clic central silencia.
+    /// Wheel over the island: volume (with Ctrl, brightness); middle click mutes.
     pub scroll_volume: bool,
-    /// Avisar al pulsar Bloq Mayús o Bloq Num.
+    /// Alert when Caps Lock or Num Lock is pressed.
     pub show_lock_keys: bool,
-    /// Indicar qué app usa el micrófono o la cámara.
+    /// Show which app is using the microphone or the camera.
     pub show_privacy: bool,
-    /// Avisar al conectar auriculares Bluetooth, con su batería.
+    /// Alert when Bluetooth headphones connect, with their battery.
     pub show_devices: bool,
-    /// Estante: arrastra archivos a la isla y sácalos luego.
+    /// Shelf: drag files to the island and take them out later.
     pub shelf: bool,
-    /// Ocultar la píldora cuando no hay nada que mostrar.
+    /// Hide the pill when there is nothing to show.
     pub hide_when_idle: bool,
-    /// Oculta, reaparece al pasar el ratón por donde estaría.
+    /// Hidden, it comes back when the mouse goes over where it would be.
     pub reveal_on_hover: bool,
-    /// Con la isla apagada, una píldora arriba muestra solo los avisos.
+    /// With the island off, a pill shows only the alerts.
     pub notice_pill: bool,
     pub notice_pill_position: PillPosition,
-    /// Ocultarla con juegos, vídeos a pantalla completa o presentaciones.
+    /// Hide it with games, full-screen videos or presentations.
     pub hide_in_fullscreen: bool,
-    /// Las barritas se mueven con el sonido real.
+    /// The bars move with the real sound.
     pub music_bars: bool,
-    /// Avisar una vez cuando un accesorio Bluetooth baja del 20 %.
+    /// Alert once when a Bluetooth accessory drops below 20 %.
     pub battery_alerts: bool,
-    /// Qué fuentes de música activan la isla.
+    /// Which music sources wake the island.
     pub media_sources: MediaSources,
-    /// Cuánto se ve un aviso, en segundos.
+    /// How long an alert stays, in seconds.
     pub notice_seconds: u32,
-    /// Cuánto sube o baja el volumen cada paso de la rueda (en %).
+    /// How much each step of the wheel raises or lowers the volume (in %).
     pub volume_step: u32,
-    /// Porcentaje de batería de un accesorio que dispara el aviso.
+    /// Battery percentage of an accessory that triggers the alert.
     pub battery_threshold: u32,
-    /// Avisar de cada archivo que termina de llegar a Descargas.
+    /// Alert for each file that finishes arriving in Downloads.
     pub downloads: bool,
-    /// Batería del portátil: al enchufar o desenchufar, y cuando queda poca.
+    /// Laptop battery: when plugged in or unplugged, and when little is left.
     pub laptop_battery: bool,
-    /// Letra sincronizada de lo que suena en la isla abierta.
+    /// Synced lyrics of what is playing on the open island.
     pub lyrics: bool,
-    /// Buscar la letra en lrclib.net (envía título, artista, álbum y
-    /// duración). Apagado, solo se usa la que ya se descargó antes.
+    /// Look for the lyrics on lrclib.net (sends title, artist, album and length).
+    /// When off, only the ones already downloaded are used.
     pub lyrics_online: bool,
-    /// Redondeo de las esquinas de la isla, en % (100 = píldora; 0 = casi
-    /// cuadrada).
+    /// Corner roundness of the island, in % (100 = pill; 0 = almost square).
     pub roundness: u32,
-    /// Qué muestra la isla en reposo, cuando no hay nada más.
+    /// What the island shows at rest, when there is nothing else.
     pub rest: IslandRest,
-    /// Lo de antes: una sola cosa ("clock", "battery"). Pasa a `rest`.
+    /// The old one: a single thing ("clock", "battery"). It moves to `rest`.
     #[serde(skip_serializing)]
     pub at_rest: Option<String>,
-    /// Cómo se abre: vista previa al pasar el ratón, o solo con un clic.
+    /// How it opens: preview when the mouse goes over it, or only with a click.
     pub open_on: IslandOpen,
-    /// En qué pantalla va.
+    /// Which display it goes on.
     pub display: IslandDisplay,
-    /// Si sale en capturas de pantalla y grabaciones.
+    /// Whether it appears in screenshots and recordings.
     pub in_captures: bool,
-    /// Las notificaciones de Windows también salen en la isla.
+    /// Windows notifications also show on the island.
     pub notifications: bool,
-    /// Con un código de verificación, un clic en el aviso lo copia.
+    /// With a verification code, a click on the alert copies it.
     pub notification_codes: bool,
-    /// Avisar cuando queda poco de Claude Code o Codex.
+    /// Alert when little is left of Claude Code or Codex.
     pub agent_alerts: bool,
-    /// Pestañas de la isla abierta (con un clic), en orden.
+    /// Tabs of the open island (with a click), in order.
     pub pages: Vec<IslandPage>,
-    /// El orden de todas, también las escondidas, para que vuelvan a su sitio.
-    /// Solo cuenta si está de acuerdo con `pages`, que es la que manda.
+    /// The order of all of them, hidden ones too, so they come back to their place.
+    /// It only counts if it agrees with `pages`, which is in charge.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub page_order: Vec<String>,
-    /// Lo que se ve dentro de cada pestaña, y en qué orden.
+    /// What is shown inside each tab, and in what order.
     #[serde(skip_serializing_if = "Arrangement::is_empty")]
     pub parts: Arrangement,
 }
 
-/// Qué enseña la isla en reposo, en este orden. Sin nada, una píldora vacía.
+/// What the island shows at rest, in this order. With nothing, an empty pill.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct IslandRest {
@@ -1927,18 +1931,18 @@ pub struct IslandRest {
     pub memory: bool,
     pub download: bool,
     pub upload: bool,
-    /// La batería del portátil (en un sobremesa, nada).
+    /// The laptop's battery (on a desktop PC, nothing).
     pub battery: bool,
-    /// La más baja de los accesorios.
+    /// The lowest of the accessories.
     pub accessories: bool,
-    /// Lo gastado del límite de Claude Code o de Codex.
+    /// How much of the Claude Code or Codex limit is used.
     pub ai_limit: bool,
-    /// Los tokens de hoy.
+    /// Today's tokens.
     pub ai_tokens: bool,
 }
 
 impl IslandRest {
-    /// Algo que hay que medir cada segundo.
+    /// Something that has to be measured every second.
     pub fn stats(&self) -> bool {
         self.cpu || self.gpu || self.memory || self.download || self.upload || self.battery
     }
@@ -1948,14 +1952,14 @@ impl IslandRest {
     }
 }
 
-/// Cómo se abre la isla.
+/// How the island opens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IslandOpen {
-    /// Al pasar el ratón, una vista previa; con un clic, entera.
+    /// When the mouse goes over it, a preview; with a click, fully.
     #[default]
     Hover,
-    /// Solo con un clic.
+    /// Only with a click.
     Click,
 }
 
@@ -1970,14 +1974,14 @@ impl IslandOpen {
     }
 }
 
-/// En qué pantalla va la isla.
+/// Which display the island goes on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IslandDisplay {
-    /// La principal.
+    /// The main one.
     #[default]
     Main,
-    /// La que tiene el ratón.
+    /// The one with the mouse.
     Pointer,
 }
 
@@ -1992,7 +1996,7 @@ impl IslandDisplay {
     }
 }
 
-/// Una pestaña de la isla abierta.
+/// A tab of the open island.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IslandPage {
@@ -2023,7 +2027,7 @@ impl IslandPage {
         }
     }
 
-    /// El nombre con el que se guarda.
+    /// The name it is saved under.
     pub fn id(self) -> &'static str {
         match self {
             Self::Music => "music",
@@ -2038,7 +2042,7 @@ impl IslandPage {
     }
 }
 
-/// Un elemento de una pestaña de la isla abierta que se puede quitar o mover.
+/// An item in a tab of the open island that can be removed or moved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IslandPart {
     Track,
@@ -2066,8 +2070,8 @@ pub enum IslandPart {
 }
 
 impl IslandPart {
-    /// Los de una pestaña, en su orden de fábrica. Las que no están aquí
-    /// (calendario, portapapeles, vigilar) son una lista y nada más.
+    /// The ones in a tab, in their default order. The tabs that aren't here
+    /// (calendar, clipboard, watch) are a list and nothing else.
     pub fn of(page: IslandPage) -> &'static [Self] {
         match page {
             IslandPage::Music => &[Self::Track, Self::Transport, Self::Volume, Self::Output, Self::Lyrics],
@@ -2114,7 +2118,7 @@ impl IslandPart {
 }
 
 impl IslandConfig {
-    /// Todas las pestañas en su orden, y si se ven.
+    /// All the tabs in their order, and whether they are shown.
     pub fn page_slots(&self) -> Vec<(IslandPage, bool)> {
         let mut pages: Vec<IslandPage> = Vec::new();
         for &p in &self.pages {
@@ -2130,7 +2134,7 @@ impl IslandConfig {
         if slots.iter().filter(|s| s.1).map(|s| s.0).eq(pages.iter().copied()) {
             return slots;
         }
-        // Se editó `pages` a mano: manda ella.
+        // `pages` was edited by hand: it is in charge.
         shown(&pages.iter().map(|p| p.id().to_string()).collect::<Vec<_>>())
     }
 
@@ -2160,12 +2164,12 @@ impl IslandConfig {
         }
     }
 
-    /// Los elementos de una pestaña que se ven, en su orden.
+    /// The items of a tab that are shown, in their order.
     pub fn shown_parts(&self, page: IslandPage) -> Vec<IslandPart> {
         self.parts.visible(IslandPart::of(page), IslandPart::id)
     }
 
-    /// Pestañas y elementos como de fábrica.
+    /// Tabs and items back to the default.
     pub fn reset_layout(&mut self) {
         self.pages = IslandPage::ALL.to_vec();
         self.page_order.clear();
@@ -2230,7 +2234,8 @@ impl Default for IslandConfig {
 }
 
 impl Config {
-    /// Cambia de idioma. Los perfiles de fábrica que no se tocaron cambian de nombre.
+    /// Changes the language. Default profiles that weren't touched change their
+    /// name.
     pub fn set_language(&mut self, language: Language) {
         if self.profiles.list == ProfilesConfig::samples_in(self.language) {
             for (i, profile) in ProfilesConfig::samples_in(language).into_iter().enumerate() {
@@ -2243,7 +2248,7 @@ impl Config {
         self.language = language;
     }
 
-    /// Cambia el nombre de un perfil, también donde se usa.
+    /// Renames a profile, also where it is used.
     pub fn rename_profile(&mut self, index: usize, name: &str) {
         use crate::automations::Do;
         let Some(profile) = self.profiles.list.get_mut(index) else { return };
@@ -2258,7 +2263,8 @@ impl Config {
         }
     }
 
-    /// La del primer arranque: en inglés y con pocas funciones, para no abrumar.
+    /// The one for the first start: in English and with few features, so as not to
+    /// overwhelm.
     fn first() -> Self {
         crate::i18n::set_language(Language::default());
         let mut cfg = Self::default();
@@ -2266,8 +2272,8 @@ impl Config {
         cfg
     }
 
-    /// Carga la configuración; si no existe o está rota, usa valores por defecto
-    /// (y del archivo roto guarda una copia al lado, `config.broken.toml`).
+    /// Loads the configuration; if it doesn't exist or is broken, uses the defaults
+    /// (and keeps a copy of the broken file next to it, `config.broken.toml`).
     pub fn load() -> Self {
         let path = paths::config_file();
         let cfg = Self::load_from(&path);
@@ -2275,8 +2281,8 @@ impl Config {
         cfg
     }
 
-    /// Vuelve a leer el archivo con la aplicación en marcha. Si no se puede
-    /// leer o está mal escrito es un error, y quien llama sigue con lo que tenía.
+    /// Reads the file again with the app running. If it can't be read or is badly
+    /// written it is an error, and the caller goes on with what it had.
     pub fn reread() -> anyhow::Result<Self> {
         let cfg = Self::parse(&fs::read_to_string(paths::config_file()).context("leer la configuración")?)?;
         crate::i18n::set_language(cfg.language);
@@ -2293,7 +2299,7 @@ impl Config {
                     Self::default()
                 }
             },
-            // Está pero no se deja leer: no es el primer arranque.
+            // It is there but can't be read: this isn't the first start.
             Err(err) if err.kind() != std::io::ErrorKind::NotFound => {
                 tracing::warn!("no pude leer {}: {err}; uso valores por defecto", path.display());
                 keep_broken(path);
@@ -2309,13 +2315,13 @@ impl Config {
         }
     }
 
-    /// El texto que se guarda (y se exporta).
+    /// The text that is saved (and exported).
     pub fn to_toml(&self) -> anyhow::Result<String> {
         Ok(toml::to_string_pretty(self)?)
     }
 
-    /// Lee una configuración (exportada o escrita a mano). Lo que falte toma
-    /// el valor de fábrica; un archivo vacío o que no es TOML es un error.
+    /// Reads a configuration (exported or written by hand). Whatever is missing
+    /// takes the default value; a file that is empty or isn't TOML is an error.
     pub fn parse(text: &str) -> anyhow::Result<Self> {
         let table: toml::Table = toml::from_str(text).context("no es un archivo TOML")?;
         if table.is_empty() {
@@ -2324,7 +2330,7 @@ impl Config {
         toml::from_str(text).map(Self::modernized).context("no es una configuración de Kyse")
     }
 
-    /// Pasa a su sitio nuevo lo que guardaron versiones anteriores.
+    /// Moves what earlier versions saved to its new place.
     fn modernized(mut self) -> Self {
         let rest = &mut self.island.rest;
         match self.island.at_rest.take().as_deref() {
@@ -2338,7 +2344,7 @@ impl Config {
         self
     }
 
-    /// Guarda de forma atómica (escribe un temporal y lo renombra).
+    /// Saves atomically (writes a temporary file and renames it).
     pub fn save(&self) -> anyhow::Result<()> {
         let path = paths::config_file();
         fs::create_dir_all(paths::config_dir()).context("crear carpeta de configuración")?;
@@ -2347,8 +2353,8 @@ impl Config {
     }
 }
 
-/// Copia el archivo que no se pudo entender, porque al guardar los próximos
-/// cambios se escribe encima.
+/// Copies the file that couldn't be understood, because saving the next changes
+/// writes over it.
 fn keep_broken(path: &std::path::Path) {
     let copy = path.with_extension("broken.toml");
     match fs::copy(path, &copy) {
@@ -2366,7 +2372,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kyse-config-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("config.toml");
-        // Mal escrita, y con bytes que no son texto.
+        // Badly written, and with bytes that aren't text.
         for bytes in [&b"language = \"es\"\n[island\n"[..], b"\xff\xfe\x00"] {
             fs::write(&path, bytes).unwrap();
             assert_eq!(Config::load_from(&path), Config::default());
@@ -2403,7 +2409,8 @@ mod tests {
         c.rename_profile(1, "Partida");
         assert_eq!((c.profiles.active.as_str(), c.profiles.list[1].name.as_str()), ("Partida", "Partida"));
         assert_eq!(c.automations.rules[0].actions, ["profile:Partida", "mute"]);
-        // Con uno cambiado ya no son los de fábrica: el idioma no los toca.
+        // With one changed they are no longer the default ones: the language doesn't
+        // touch them.
         c.set_language(Language::English);
         assert_eq!((c.language, c.profiles.list[0].name.as_str()), (Language::English, "Trabajo"));
     }
@@ -2433,7 +2440,8 @@ mod tests {
 
     #[test]
     fn old_panel_table_is_ignored() {
-        // Las configs de antes guardaban la pestaña del panel (y antes, las secciones plegadas).
+        // Older configurations saved the panel's tab (and before that, the folded
+        // sections).
         let old: Config = toml::from_str("[panel]\ntab = \"desktop\"\ncollapsed = [\"general\"]\n").unwrap();
         assert_eq!(old, Config { language: Language::Spanish, welcomed: true, ..Config::default() });
     }
@@ -2447,7 +2455,7 @@ mod tests {
         assert_eq!(c.island.pages[..2], [System, Calendar]);
         let mut c = Config::parse(&c.to_toml().unwrap()).unwrap();
         assert_eq!(c.island.page_slots()[..3], [(System, true), (Music, false), (Calendar, true)]);
-        // Una escondida también se mueve, y sigue escondida.
+        // A hidden one moves too, and stays hidden.
         c.island.move_page(Music, Watch, true);
         assert_eq!(c.island.page_slots()[7], (Music, false));
         c.island.toggle_page(Music);
@@ -2524,7 +2532,7 @@ mod tests {
         let mut cfg = Config::default();
         cfg.timer.running = true;
         let text = toml::to_string_pretty(&cfg).unwrap();
-        // ("while_running" de mantener despierto es otra cosa.)
+        // (Keep awake's "while_running" is something else.)
         let saved: toml::Table = toml::from_str(&text).unwrap();
         assert!(!saved["timer"].as_table().unwrap().contains_key("running"));
         assert!(!toml::from_str::<Config>(&text).unwrap().timer.running);

@@ -1,7 +1,7 @@
-//! Fotogramas al ritmo de la pantalla: mientras algo se anima, un hilo espera
-//! a cada refresco del compositor (`DwmFlush`) y avisa a la ventana de la
-//! isla. Así las animaciones van a los Hz del monitor (60, 144, 240…) en vez
-//! de al temporizador de Windows, que no baja de ~15,6 ms y da tirones.
+//! Frames at the display's pace: while something is animated, a thread waits
+//! for each refresh of the compositor (`DwmFlush`) and tells the island's
+//! window. That way animations run at the monitor's Hz (60, 144, 240…) instead
+//! of on the Windows timer, which doesn't go below ~15.6 ms and stutters.
 
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Condvar, Mutex, OnceLock};
@@ -11,12 +11,12 @@ use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Dwm::DwmFlush;
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
-/// Mensaje que recibe la ventana en cada refresco.
+/// Message the window receives at each refresh.
 pub const WM_VSYNC: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 9;
 
 static HWND_TARGET: AtomicIsize = AtomicIsize::new(0);
-/// Hay un aviso en la cola sin atender: no se mandan más (si un fotograma
-/// tarda, se salta un refresco en vez de acumularlos).
+/// There is a notice in the queue not attended to yet: no more are sent (if a
+/// frame is slow, a refresh is skipped instead of piling them up).
 static PENDING: AtomicBool = AtomicBool::new(false);
 static RUNNING: OnceLock<(Mutex<bool>, Condvar)> = OnceLock::new();
 
@@ -24,7 +24,7 @@ fn gate() -> &'static (Mutex<bool>, Condvar) {
     RUNNING.get_or_init(|| (Mutex::new(false), Condvar::new()))
 }
 
-/// Arranca el hilo (una vez) para la ventana `hwnd`.
+/// Starts the thread (once) for the window `hwnd`.
 pub fn start(hwnd: HWND) {
     HWND_TARGET.store(hwnd.0 as isize, Ordering::Relaxed);
     static STARTED: AtomicBool = AtomicBool::new(false);
@@ -40,7 +40,7 @@ pub fn start(hwnd: HWND) {
                     on = cvar.wait(on).unwrap();
                 }
             }
-            // Si el compositor no responde, al menos ~60 Hz.
+            // If the compositor doesn't answer, at least ~60 Hz.
             if unsafe { DwmFlush() }.is_err() {
                 std::thread::sleep(Duration::from_millis(16));
             }
@@ -56,7 +56,7 @@ pub fn start(hwnd: HWND) {
     });
 }
 
-/// Encender o apagar los avisos (apagado, el hilo duerme sin gastar).
+/// Turn the notices on or off (when off, the thread sleeps at no cost).
 pub fn set(on: bool) {
     let (lock, cvar) = gate();
     let mut running = lock.lock().unwrap();
@@ -66,7 +66,7 @@ pub fn set(on: bool) {
     }
 }
 
-/// La ventana atendió el aviso: puede llegar el siguiente.
+/// The window attended to the notice: the next one can arrive.
 pub fn done() {
     PENDING.store(false, Ordering::Release);
 }

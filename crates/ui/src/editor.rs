@@ -1,13 +1,14 @@
-//! Editores visuales de Ajustes: qué se ve en el panel rápido y en la isla
-//! abierta, y en qué orden, tocando sobre su propio dibujo.
+//! Visual editors in Settings: what is shown in the quick panel and in the open
+//! island, and in what order, by touching their own drawing.
 //!
-//! Aquí está lo que no depende de la ventana: dónde cae cada elemento, qué
-//! cambio pide cada gesto y cómo se dibuja. El ratón, el foco y el lector de
-//! pantalla los lleva [`crate::settings`]; los cambios los aplica [`apply`].
+//! Here is what doesn't depend on the window: where each item falls, what
+//! change each gesture asks for and how it is drawn. The mouse, the focus and
+//! the screen reader are handled by [`crate::settings`]; the changes are
+//! applied by [`apply`].
 //!
-//! Lo escondido pasa a una bandeja debajo de la vista previa: así esta enseña
-//! siempre lo mismo que se verá. Lo de funciones apagadas o sin instalar sale
-//! igual que en el panel y en la isla de verdad, con una nota que lo explica.
+//! What is hidden goes to a tray below the preview: that way the preview always
+//! shows exactly what will be seen. Features that are off or not installed
+//! appear as in the real panel and island, with a note that explains it.
 
 use kyse_core::modules::Module;
 use kyse_core::{Config, IslandPage, IslandPart};
@@ -19,46 +20,46 @@ use crate::panel::{self, QuickAction, SystemStats, Tab};
 use crate::theme::{size, Palette};
 use crate::{AgentLimit, AgentSession, AgentsView, Clip, EventView};
 
-/// Qué se está editando.
+/// What is being edited.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Panel,
     Island,
 }
 
-/// Algo que se puede mover o esconder.
+/// Something that can be moved or hidden.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Slot {
-    /// Pestaña, fila (por su nombre) y botón de acción del panel rápido.
+    /// Tab, row (by its name) and action button of the quick panel.
     Tab(Tab),
     Row(&'static str),
     Quick(QuickAction),
-    /// Pestaña y elemento de la isla abierta.
+    /// Tab and item of the open island.
     Page(IslandPage),
     Part(IslandPart),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Edit {
-    /// Esconder, o volver a enseñar.
+    /// Hide, or show again.
     Toggle(Slot),
-    /// Ponerlo al lado de otro de su grupo (si estaba escondido, vuelve).
+    /// Put it next to another one in its group (if it was hidden, it comes back).
     Move { slot: Slot, anchor: Slot, after: bool },
-    /// Como de fábrica.
+    /// Back to the default.
     Reset(Kind),
 }
 
-/// Lo que se arrastra (en DIPs de la ventana).
+/// What is being dragged (in DIPs of the window).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Drag {
     pub slot: Slot,
     pub from: (f32, f32),
     pub at: (f32, f32),
-    /// Ya se movió lo bastante para no ser un clic.
+    /// It has moved enough not to be a click.
     pub moving: bool,
 }
 
-/// Lo que se está viendo en las vistas previas.
+/// What is being shown in the previews.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct State {
     tab: Tab,
@@ -73,7 +74,7 @@ impl Default for State {
 }
 
 impl State {
-    /// La pestaña abierta: la elegida o, si ya no se ve, la primera.
+    /// The open tab: the chosen one or, if it is no longer shown, the first.
     fn tab(&self, cfg: &Config) -> Tab {
         let tabs = panel::shown_tabs(cfg);
         if tabs.contains(&self.tab) { self.tab } else { tabs.first().copied().unwrap_or(self.tab) }
@@ -84,7 +85,7 @@ impl State {
         if pages.contains(&self.page) { self.page } else { pages.first().copied().unwrap_or(self.page) }
     }
 
-    /// Abre la pestaña de `slot`, para verlo.
+    /// Opens the tab of `slot`, to see it.
     pub fn select(&mut self, cfg: &Config, slot: Slot) {
         match slot {
             Slot::Tab(tab) => self.tab = tab,
@@ -95,7 +96,7 @@ impl State {
         }
     }
 
-    /// Una pestaña que no es la abierta: a ella se llega con ← →, no con Tab.
+    /// A tab that isn't the open one: it is reached with ← →, not with Tab.
     pub fn idle(&self, cfg: &Config, slot: Slot) -> bool {
         match slot {
             Slot::Tab(tab) => shown(cfg, slot) && tab != self.tab(cfg),
@@ -106,7 +107,7 @@ impl State {
 }
 
 // ---------------------------------------------------------------------------
-// Cambios
+// Changes
 
 pub fn shown(cfg: &Config, slot: Slot) -> bool {
     match slot {
@@ -114,7 +115,7 @@ pub fn shown(cfg: &Config, slot: Slot) -> bool {
         Slot::Row(id) => panel::row_shown(cfg, id),
         Slot::Quick(action) => cfg.panel.actions.shows(action.id()),
         Slot::Page(page) => cfg.island.pages.contains(&page),
-        // La letra ya tenía su interruptor.
+        // The lyrics already had their own switch.
         Slot::Part(IslandPart::Lyrics) => cfg.island.lyrics,
         Slot::Part(part) => cfg.island.parts.shows(part.id()),
     }
@@ -170,8 +171,8 @@ pub fn apply(cfg: &mut Config, edit: Edit) {
     }
 }
 
-/// Solo se ordena entre iguales: pestañas con pestañas, y las filas y los
-/// elementos dentro de la suya.
+/// Only like is sorted with like: tabs with tabs, and rows and items within
+/// their own.
 fn same_group(cfg: &Config, a: Slot, b: Slot) -> bool {
     match (a, b) {
         (Slot::Tab(_), Slot::Tab(_)) | (Slot::Quick(_), Slot::Quick(_)) | (Slot::Page(_), Slot::Page(_)) => true,
@@ -184,7 +185,7 @@ fn same_group(cfg: &Config, a: Slot, b: Slot) -> bool {
     }
 }
 
-/// Los que se ven del grupo de `slot`, en su orden.
+/// The ones shown in the group of `slot`, in their order.
 fn siblings(cfg: &Config, slot: Slot) -> Vec<Slot> {
     match slot {
         Slot::Tab(_) | Slot::Row(_) | Slot::Quick(_) => {
@@ -201,20 +202,20 @@ fn siblings(cfg: &Config, slot: Slot) -> Vec<Slot> {
     }
 }
 
-/// El de al lado (`forward`: el siguiente), si hay.
+/// The one next to it (`forward`: the next), if there is one.
 pub fn neighbour(cfg: &Config, slot: Slot, forward: bool) -> Option<Slot> {
     let list = siblings(cfg, slot);
     let i = list.iter().position(|&s| s == slot)?;
     list.get(if forward { i + 1 } else { i.checked_sub(1)? }).copied()
 }
 
-/// Un paso con el teclado.
+/// One step with the keyboard.
 pub fn step(cfg: &Config, slot: Slot, forward: bool) -> Option<Edit> {
     neighbour(cfg, slot, forward).map(|anchor| Edit::Move { slot, anchor, after: forward })
 }
 
 // ---------------------------------------------------------------------------
-// Nombres
+// Names
 
 fn part_name(part: IslandPart) -> String {
     use IslandPart as P;
@@ -240,7 +241,7 @@ fn part_name(part: IslandPart) -> String {
     }
 }
 
-/// Nombre e icono. Los elementos de la isla dicen de qué pestaña son.
+/// Name and icon. The island's items say which tab they belong to.
 fn describe(cfg: &Config, slot: Slot) -> (String, char) {
     match slot {
         Slot::Tab(tab) => (tf!("Pestaña {}", tab.label()), tab.icon()),
@@ -255,7 +256,7 @@ pub fn name(cfg: &Config, slot: Slot) -> String {
     describe(cfg, slot).0
 }
 
-/// Para el buscador de Ajustes: título y otras palabras.
+/// For the Settings search: title and other words.
 pub fn search_text(kind: Kind) -> (&'static str, &'static str) {
     let title = match kind {
         Kind::Panel => t!("Elegir qué sale en el panel rápido"),
@@ -268,7 +269,7 @@ fn hint() -> &'static str {
     t!("Arrastra para cambiar el orden. La × esconde y un clic en lo escondido lo trae de vuelta. Con el teclado: Espacio esconde o enseña, y Ctrl con las flechas mueve.")
 }
 
-/// Lo que hace falta saber para entender la vista previa.
+/// What has to be known to understand the preview.
 fn note(cfg: &Config, kind: Kind, state: &State) -> Option<&'static str> {
     if kind == Kind::Panel {
         return panel::shown_tabs(cfg).is_empty().then(|| t!("Sin pestañas, el panel se queda en estos botones."));
@@ -300,14 +301,14 @@ fn calendar_ready(cfg: &Config) -> bool {
 }
 
 // ---------------------------------------------------------------------------
-// Datos de muestra
+// Sample data
 
 fn has_battery() -> bool {
     use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
     static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *HAS.get_or_init(|| {
         let mut status = SYSTEM_POWER_STATUS::default();
-        // 128: el equipo no tiene batería.
+        // 128: the PC has no battery.
         unsafe { GetSystemPowerStatus(&mut status) }.is_ok() && status.BatteryFlag & 128 == 0
     })
 }
@@ -316,7 +317,8 @@ fn stats() -> SystemStats {
     SystemStats { cpu: 12.0, memory: 48.0, down: 1_200_000, up: 80_000, battery: has_battery().then_some((82, false)), gpu: Some(31.0) }
 }
 
-/// La isla abierta en `page` con algo que enseñar en cada función encendida.
+/// The open island on `page` with something to show for each feature that is
+/// on.
 fn sample(cfg: &Config, page: IslandPage) -> OpenView {
     let island = &cfg.island;
     let limit = |label: &str, used: f32, resets: &str| AgentLimit { label: label.into(), used, resets_at: 0, resets: resets.into() };
@@ -359,21 +361,21 @@ fn sample(cfg: &Config, page: IslandPage) -> OpenView {
 }
 
 // ---------------------------------------------------------------------------
-// Maquetación
+// Layout
 
 pub struct Placed {
     pub slot: Slot,
     pub rect: Rect,
-    /// En la vista previa; si no, en la bandeja de lo escondido.
+    /// In the preview; if not, in the tray of hidden things.
     pub shown: bool,
 }
 
-/// Dónde está todo dentro de la fila del editor.
+/// Where everything is inside the editor's row.
 pub struct Stage {
     hint: Rect,
-    /// El fondo de la vista previa.
+    /// The background of the preview.
     desk: Rect,
-    /// La esquina del panel o de la isla, y su escala.
+    /// The corner of the panel or the island, and its scale.
     origin: (f32, f32, f32),
     note: Option<(Rect, &'static str)>,
     tray: Rect,
@@ -386,12 +388,12 @@ const LINE: f32 = 16.0;
 const CHIP_H: f32 = 30.0;
 const CHIP_GAP: f32 = 8.0;
 
-/// Lo escondido, de todas las pestañas.
+/// What is hidden, from all the tabs.
 fn hidden(cfg: &Config, kind: Kind) -> Vec<Slot> {
     let mut out = Vec::new();
     match kind {
         Kind::Panel => {
-            // Una pestaña sin nada instalado no se puede enseñar.
+            // A tab with nothing installed can't be shown.
             let usable = |tab: &Tab| panel::installed_rows(cfg, *tab) > 0;
             out.extend(Tab::ALL.into_iter().filter(usable).map(Slot::Tab));
             out.extend(panel::hidden_rows(cfg).into_iter().map(|(_, id)| Slot::Row(id)));
@@ -435,7 +437,7 @@ pub fn stage(cfg: &Config, kind: Kind, state: &State, (left, right): (f32, f32),
                 places.extend(island_open::tab_rects(&r, &v).into_iter().map(|(page, r)| (Slot::Page(page), r)));
                 places.extend(island_open::parts(&r, &v).into_iter().map(|(part, r)| (Slot::Part(part), r)));
             }
-            // El alto de la pestaña más alta, para que nada salte al cambiar.
+            // The height of the tallest tab, so nothing jumps when switching.
             let tallest = v.pages.iter().map(|&page| island_open::height(&sample(cfg, page))).fold(120.0, f32::max);
             (places, ((x0 + x1 - OPEN_W * k) / 2.0, desk_top + 20.0, k), tallest * k + 40.0)
         }
@@ -453,7 +455,7 @@ pub fn stage(cfg: &Config, kind: Kind, state: &State, (left, right): (f32, f32),
         y = r.bottom + 12.0;
         (r, text)
     });
-    // La bandeja: título y una etiqueta por cada cosa escondida.
+    // The tray: a title and a label for each hidden thing.
     let tray_top = y;
     let (cx0, cx1) = (x0 + 12.0, x1 - 12.0);
     let mut x = cx0;
@@ -471,21 +473,21 @@ pub fn stage(cfg: &Config, kind: Kind, state: &State, (left, right): (f32, f32),
     Stage { hint, desk, origin, note, tray, slots, bottom: tray.bottom + PAD }
 }
 
-/// El botón × de un elemento, en su esquina.
+/// An item's × button, in its corner.
 pub fn badge(slot: Slot, r: Rect) -> Rect {
     let (cx, cy) = match slot {
-        // Con sus botones a la derecha, la fila de acciones lo lleva en el asa.
+        // With its buttons on the right, the actions row has it in the handle.
         Slot::Row("actions") => (r.left + 11.0, r.top + 13.0),
         _ => (r.right - 3.0, r.top + 3.0),
     };
     rect(cx - 9.0, cy - 9.0, cx + 9.0, cy + 9.0)
 }
 
-/// Lo que pasa al soltar ahí.
+/// What happens when dropping there.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Drop {
     pub edit: Edit,
-    /// La raya que marca el sitio.
+    /// The line that marks the place.
     line: Option<Rect>,
 }
 
@@ -504,14 +506,14 @@ pub fn drop_at(cfg: &Config, stage: &Stage, slot: Slot, (x, y): (f32, f32)) -> O
         .filter(|p| p.shown && same_group(cfg, slot, p.slot))
         .min_by(|a, b| away(&a.rect).total_cmp(&away(&b.rect)));
     let Some(near) = nearest else {
-        // Es de otra pestaña: vuelve a su sitio de antes.
+        // It belongs to another tab: it goes back to its previous place.
         return (!visible).then_some(Drop { edit: Edit::Toggle(slot), line: None });
     };
     if near.slot == slot {
         return None;
     }
     let r = near.rect;
-    // Lo que va a lo ancho se ordena en vertical; lo demás, en horizontal.
+    // What takes the full width is sorted vertically; the rest, horizontally.
     let wide = r.right - r.left > (stage.desk.right - stage.desk.left) * 0.45;
     let after = if wide { y > (r.top + r.bottom) / 2.0 } else { x > (r.left + r.right) / 2.0 };
     let line = if wide {
@@ -525,9 +527,9 @@ pub fn drop_at(cfg: &Config, stage: &Stage, slot: Slot, (x, y): (f32, f32)) -> O
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 
-/// La fila entera, menos lo que cambia bajo el ratón ([`draw_slot`]).
+/// The whole row, except what changes under the mouse ([`draw_slot`]).
 pub fn draw(p: &Painter, cfg: &Config, pal: &Palette, kind: Kind, state: &State, row: Rect) {
     let s = stage(cfg, kind, state, (row.left, row.right), row.top);
     p.paragraph(hint(), Font::Caption, rect(s.hint.left, s.hint.top, s.hint.right, s.hint.bottom + 4.0), pal.text_secondary, 1.0);
@@ -562,7 +564,7 @@ pub fn draw(p: &Painter, cfg: &Config, pal: &Palette, kind: Kind, state: &State,
     }
 }
 
-/// Un elemento: su marca al señalarlo o, en la bandeja, su etiqueta.
+/// An item: its mark when pointed at or, in the tray, its label.
 pub fn draw_slot(p: &Painter, cfg: &Config, pal: &Palette, slot: Slot, r: Rect, visible: bool, hovered: bool, dragged: bool) {
     if !visible {
         let (label, icon) = describe(cfg, slot);
@@ -600,7 +602,7 @@ fn chip(p: &Painter, pal: &Palette, r: Rect, label: &str, icon: char, hovered: b
     p.text(label, Font::Caption, rect(r.left + 30.0, r.top, r.right - 26.0, r.bottom), Align::Left, pal.text, opacity);
 }
 
-/// Lo que se arrastra, pegado al ratón, y la raya de dónde caerá.
+/// What is being dragged, stuck to the mouse, and the line where it will fall.
 pub fn draw_drag(p: &Painter, cfg: &Config, pal: &Palette, kind: Kind, state: &State, row: Rect) {
     let Some(drag) = state.drag.filter(|d| d.moving) else { return };
     let s = stage(cfg, kind, state, (row.left, row.right), row.top);
@@ -650,14 +652,14 @@ mod tests {
     fn dropping_moves_hides_and_brings_back() {
         let mut cfg = Config::default();
         let state = State::default();
-        // La última fila, sobre la mitad de arriba de la primera.
+        // The last row, over the top half of the first one.
         let s = stage(&cfg, Kind::Panel, &state, X, 0.0);
         let first = at(&cfg, Kind::Panel, &state, Slot::Row("profile")).unwrap().0;
         let drop = drop_at(&cfg, &s, Slot::Row("autostart"), (center(first).0, first.top + 4.0)).unwrap();
         assert_eq!(drop.edit, Edit::Move { slot: Slot::Row("autostart"), anchor: Slot::Row("profile"), after: false });
         apply(&mut cfg, drop.edit);
         assert_eq!(cfg.panel.rows.order.first().map(String::as_str), Some("autostart"));
-        // A la bandeja, y de vuelta en otro sitio.
+        // To the tray, and back in another place.
         let tray = center(s.tray);
         let slot = Slot::Tab(Tab::Tools);
         let drop = drop_at(&cfg, &s, slot, tray).unwrap();
@@ -677,7 +679,7 @@ mod tests {
     fn keyboard_moves_among_what_is_seen() {
         let mut cfg = Config::default();
         apply(&mut cfg, Edit::Toggle(Slot::Page(IslandPage::Calendar)));
-        // Con el calendario escondido, un paso lleva la música detrás de Sistema.
+        // With the calendar hidden, one step takes the music after System.
         let edit = step(&cfg, Slot::Page(IslandPage::Music), true).unwrap();
         apply(&mut cfg, edit);
         assert_eq!(cfg.island.pages[..2], [IslandPage::System, IslandPage::Music]);
@@ -696,7 +698,7 @@ mod tests {
         cfg.set_installed(Module::Island, false);
         let state = State::default();
         assert_eq!(at(&cfg, Kind::Panel, &state, Slot::Tab(Tab::Alerts)), None, "ni en la vista previa ni en la bandeja");
-        // Sin nada en ninguna parte tampoco falla.
+        // With nothing anywhere it doesn't fail either.
         for tab in panel::shown_tabs(&cfg) {
             apply(&mut cfg, Edit::Toggle(Slot::Tab(tab)));
         }

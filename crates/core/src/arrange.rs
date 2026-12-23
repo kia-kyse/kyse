@@ -1,16 +1,17 @@
-//! El orden que da el usuario a las cosas de una lista (pestañas, filas,
-//! botones) y cuáles esconde. Se guardan nombres, no posiciones: así una
-//! versión nueva puede añadir cosas, y lo que ya no exista se ignora.
+//! The order the user gives to the things in a list (tabs, rows, buttons) and
+//! which ones are hidden. Names are saved, not positions: that way a new
+//! version can add things, and whatever no longer exists is ignored.
 
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Arrangement {
-    /// Los nombres, en orden. Lo que falte va detrás de lo que tiene delante de fábrica.
+    /// The names, in order. Whatever is missing goes after what precedes it by
+    /// default.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<String>,
-    /// Los que no se ven.
+    /// The ones that aren't shown.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hidden: Vec<String>,
 }
@@ -32,26 +33,26 @@ impl Arrangement {
         }
     }
 
-    /// `factory` (en su orden de fábrica) en el orden elegido, con lo escondido incluido.
+    /// `factory` (in its default order) in the chosen order, hidden ones included.
     pub fn sorted<T: Copy>(&self, factory: &[T], id: impl Fn(T) -> &'static str) -> Vec<T> {
         sorted(&self.order, factory, id)
     }
 
-    /// Lo mismo, sin lo escondido.
+    /// The same, without the hidden ones.
     pub fn visible<T: Copy>(&self, factory: &[T], id: impl Fn(T) -> &'static str) -> Vec<T> {
         let mut out = self.sorted(factory, &id);
         out.retain(|&t| self.shows(id(t)));
         out
     }
 
-    /// Lleva `item` al lado de `anchor`. `factory` es la lista entera, con lo
-    /// que ahora no se ve por no estar instalado: así también guarda su sitio.
+    /// Moves `item` next to `anchor`. `factory` is the whole list, with what isn't
+    /// shown now because it isn't installed: that way it keeps its place too.
     pub fn move_next_to<T: Copy + PartialEq>(&mut self, factory: &[T], id: impl Fn(T) -> &'static str, item: T, anchor: T, after: bool) {
         let mut list = self.sorted(factory, &id);
         if !move_next_to(&mut list, item, anchor, after) {
             return;
         }
-        // Varias listas (las filas de cada pestaña) comparten `order`.
+        // Several lists (the rows of each tab) share `order`.
         self.order.retain(|o| !factory.iter().any(|&t| id(t) == o));
         if list != factory {
             self.order.extend(list.into_iter().map(|t| id(t).to_string()));
@@ -59,7 +60,8 @@ impl Arrangement {
     }
 }
 
-/// `factory` según `order`; lo que `order` no nombra va detrás de su vecino de fábrica.
+/// `factory` sorted by `order`; what `order` doesn't name goes after its
+/// default neighbor.
 pub fn sorted<T: Copy>(order: &[String], factory: &[T], id: impl Fn(T) -> &'static str) -> Vec<T> {
     let mut out: Vec<usize> = Vec::with_capacity(factory.len());
     for name in order {
@@ -78,7 +80,7 @@ pub fn sorted<T: Copy>(order: &[String], factory: &[T], id: impl Fn(T) -> &'stat
     out.into_iter().map(|i| factory[i]).collect()
 }
 
-/// Mueve `item` al lado de `anchor`; `false` si no hay nada que mover.
+/// Moves `item` next to `anchor`; `false` if there is nothing to move.
 pub fn move_next_to<T: Copy + PartialEq>(list: &mut Vec<T>, item: T, anchor: T, after: bool) -> bool {
     if item == anchor || !list.contains(&anchor) {
         return false;

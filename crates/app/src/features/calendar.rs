@@ -1,11 +1,11 @@
-//! Calendario en la isla: lee el enlace iCal (privado) del calendario del
-//! usuario cada 15 minutos, en un hilo aparte, y dice cuál es la próxima
-//! reunión. Sin identidad de paquete, Kyse no puede leer el calendario de
-//! Windows; el enlace iCal sirve para Google, Outlook, iCloud y casi todos.
+//! Calendar on the island: reads the (private) iCal link of the user's calendar
+//! every 15 minutes, on a separate thread, and says which meeting is next.
+//! Without a package identity, Kyse can't read the Windows calendar; the iCal
+//! link works for Google, Outlook, iCloud and almost all of them.
 //!
-//! Las horas se guardan en segundos UTC desde 1970. Las que traen zona
-//! (TZID) se calculan con las reglas que trae el propio archivo
-//! (`VTIMEZONE`); si no las trae, se toman como hora local de este PC.
+//! Times are kept in UTC seconds since 1970. The ones with a zone (TZID) are
+//! worked out with the rules in the file itself (`VTIMEZONE`); if it has none,
+//! they are taken as this PC's local time.
 
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,12 +18,13 @@ use windows::Win32::System::Time::{
 };
 
 const REFRESH: Duration = Duration::from_secs(15 * 60);
-/// Si no se pudo leer (al encender el PC aún no hay red), se prueba antes.
+/// If it couldn't be read (there is no network yet when the PC starts), it
+/// tries sooner.
 const RETRY: Duration = Duration::from_secs(60);
-/// Ventana de reuniones que se calculan: de hace un día a dentro de dos.
+/// Window of meetings that are worked out: from a day ago to two days ahead.
 const WINDOW_BEFORE: i64 = 24 * 3600;
 const WINDOW_AFTER: i64 = 48 * 3600;
-/// Como mucho se recorren estas repeticiones de una reunión.
+/// At most this many repeats of a meeting are gone through.
 const MAX_STEPS: usize = 20_000;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -39,7 +40,7 @@ pub struct Calendar {
     fetching: Arc<AtomicBool>,
     failed: Arc<AtomicBool>,
     last_fetch: Option<Instant>,
-    /// Avisos ya dados: (inicio, título, es el previo).
+    /// Alerts already given: (start, title, whether it is the early one).
     notified: HashSet<(i64, String, bool)>,
 }
 
@@ -60,17 +61,17 @@ pub fn now_utc() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }
 
-/// Lo que dice la isla de la próxima reunión.
+/// What the island says about the next meeting.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Upcoming {
-    /// Empieza en estos minutos.
+    /// It starts in this many minutes.
     Soon { title: String, start: i64, minutes: i64 },
-    /// Ya empezó; termina en `end`.
+    /// It already started; it ends at `end`.
     Now { title: String, end: i64 },
 }
 
 impl Calendar {
-    /// Cambia el enlace (vacío = sin calendario) y lo lee si hace falta.
+    /// Changes the link (empty = no calendar) and reads it if needed.
     pub fn poll(&mut self, url: &str) {
         if url != self.url {
             self.url = url.to_string();
@@ -107,7 +108,7 @@ impl Calendar {
             .ok();
     }
 
-    /// La reunión en curso o la próxima de las siguientes 12 horas.
+    /// The current meeting or the next one in the following 12 hours.
     pub fn upcoming(&self, now: i64) -> Option<Upcoming> {
         let events = self.events.lock().unwrap();
         if let Some(e) = events.iter().filter(|e| e.start <= now && e.end > now).min_by_key(|e| e.end) {
@@ -120,13 +121,13 @@ impl Calendar {
         })
     }
 
-    /// Las reuniones en curso y las próximas (como mucho `n`).
+    /// The current meetings and the next ones (at most `n`).
     pub fn list(&self, now: i64, n: usize) -> Vec<Event> {
         let events = self.events.lock().unwrap();
         events.iter().filter(|e| e.end > now).take(n).cloned().collect()
     }
 
-    /// Avisos que tocan ahora: "en 5 min" y "empieza ya" (cada uno una vez).
+    /// Alerts due now: "in 5 min" and "starting now" (each one once).
     pub fn reminders(&mut self, now: i64, remind_minutes: u32) -> Vec<String> {
         let lead = i64::from(remind_minutes) * 60;
         let events = self.events.lock().unwrap().clone();
@@ -145,9 +146,9 @@ impl Calendar {
 }
 
 // ---------------------------------------------------------------------------
-// Fechas
+// Dates
 
-/// Días desde 1970-01-01 (calendario gregoriano).
+/// Days since 1970-01-01 (Gregorian calendar).
 fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = if y >= 0 { y } else { y - 399 } / 400;
@@ -180,12 +181,12 @@ fn days_in_month(y: i64, m: u32) -> u32 {
     }
 }
 
-/// Lunes = 0 … domingo = 6.
+/// Monday = 0 … Sunday = 6.
 fn weekday(days: i64) -> u32 {
     ((days + 3).rem_euclid(7)) as u32
 }
 
-/// Fecha y hora de pared (sin zona).
+/// Wall-clock date and time (no zone).
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Wall {
     days: i64,
@@ -198,7 +199,7 @@ impl Wall {
     }
 }
 
-/// Cómo se interpreta una hora del archivo.
+/// How a time in the file is to be read.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Frame<'a> {
     Utc,
@@ -214,61 +215,62 @@ fn to_utc(w: Wall, frame: Frame) -> i64 {
     }
 }
 
-/// Una zona horaria del archivo (`VTIMEZONE`).
+/// A time zone in the file (`VTIMEZONE`).
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Zone {
     id: String,
     rules: Vec<Change>,
 }
 
-/// Un cambio de hora (`STANDARD` o `DAYLIGHT`): desde cuándo y a qué hora pasa.
+/// A clock change (`STANDARD` or `DAYLIGHT`): from when and at what time it
+/// happens.
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Change {
     start: Option<Wall>,
-    /// Segundos respecto a UTC, antes y después.
+    /// Seconds relative to UTC, before and after.
     before: i64,
     after: i64,
-    /// Cada año: mes, qué semana (`-1`, la última) y qué día.
+    /// Every year: month, which week (`-1`, the last one) and which day.
     yearly: Option<(u32, i32, u32)>,
     until: Option<i64>,
 }
 
 impl Zone {
-    /// Lo que adelanta a UTC cuando sus relojes marcan `at`.
+    /// How far ahead of UTC it is when its clocks show `at`.
     fn offset(&self, at: Wall) -> i64 {
         let (year, ..) = civil_from_days(at.days);
         let last = self.rules.iter().flat_map(|r| [year - 1, year].into_iter().filter_map(move |y| Some((r.happens(y)?, r.after))));
         let last = last.filter(|(when, _)| *when <= at.seconds()).max_by_key(|(when, _)| *when);
-        // Antes del primer cambio, lo que había hasta entonces.
+        // Before the first change, whatever there was until then.
         let first = || self.rules.iter().min_by_key(|r| r.start.map(Wall::seconds)).map_or(0, |r| r.before);
         last.map_or_else(first, |(_, offset)| offset)
     }
 }
 
 impl Change {
-    /// La última vez que pasa hasta el final de ese año, en su hora de pared.
+    /// The last time it happens up to the end of that year, in its wall-clock time.
     fn happens(&self, year: i64) -> Option<i64> {
         let start = self.start?;
         let Some((month, week, day)) = self.yearly else { return Some(start.seconds()) };
         let from = civil_from_days(start.days).0;
-        // Una regla que ya caducó sigue contando por su última vez.
+        // A rule that already expired still counts because of its last time.
         let end = self.until.map_or(year, |u| civil_from_days(u.div_euclid(86_400)).0);
         let on = |y: i64| Some(Wall { days: nth_weekday(y, month, week, day)?, secs: start.secs }.seconds());
         let when = on(year.min(end))?;
-        // `UNTIL` va en UTC.
+        // `UNTIL` is in UTC.
         let when = if self.until.is_some_and(|u| when - self.before > u) { on(year.min(end) - 1)? } else { when };
         (year >= from && when >= start.seconds()).then_some(when)
     }
 }
 
-/// El segundo martes (`2`) o el último viernes (`-1`) de un mes.
+/// The second Tuesday (`2`) or the last Friday (`-1`) of a month.
 fn nth_weekday(y: i64, m: u32, n: i32, wd: u32) -> Option<i64> {
     let first = days_from_civil(y, m, 1);
     let mut days = (first..first + i64::from(days_in_month(y, m))).filter(|&d| weekday(d) == wd);
     if n > 0 { days.nth(n as usize - 1) } else { days.rev().nth((-n - 1).max(0) as usize) }
 }
 
-/// "+0530", "-0300" → segundos.
+/// "+0530", "-0300" → seconds.
 fn parse_offset(v: &str) -> Option<i64> {
     let v = v.trim();
     let sign = if v.starts_with('-') { -1 } else { 1 };
@@ -278,7 +280,7 @@ fn parse_offset(v: &str) -> Option<i64> {
     Some(sign * (two(0)? * 3600 + two(2)? * 60 + two(4)?))
 }
 
-/// Las zonas horarias que define el archivo.
+/// The time zones the file defines.
 fn zones(lines: &[String]) -> Vec<Zone> {
     let mut out: Vec<Zone> = Vec::new();
     let mut zone: Option<Zone> = None;
@@ -315,7 +317,7 @@ fn zones(lines: &[String]) -> Vec<Zone> {
     out
 }
 
-/// "2TU" → segundo martes; "MO" → todos los lunes (`0`).
+/// "2TU" → second Tuesday; "MO" → every Monday (`0`).
 fn parse_byday(text: &str) -> Option<(i32, u32)> {
     let text = text.trim();
     let (n, name) = text.split_at_checked(text.len().checked_sub(2)?)?;
@@ -338,7 +340,7 @@ pub fn seconds_from_st(st: &SYSTEMTIME) -> Option<i64> {
     Some(ticks / 10_000_000 - 11_644_473_600)
 }
 
-/// Hora local de este PC (como si fuera UTC) → UTC de verdad.
+/// Local time of this PC (as if it were UTC) → real UTC.
 pub fn local_to_utc(local: i64) -> i64 {
     (|| {
         let st = st_from_seconds(local)?;
@@ -349,7 +351,7 @@ pub fn local_to_utc(local: i64) -> i64 {
     .unwrap_or(local)
 }
 
-/// UTC → hora local de este PC (como si fuera UTC), para mostrarla.
+/// UTC → local time of this PC (as if it were UTC), to show it.
 pub fn utc_to_local(utc: i64) -> i64 {
     (|| {
         let st = st_from_seconds(utc)?;
@@ -360,7 +362,7 @@ pub fn utc_to_local(utc: i64) -> i64 {
     .unwrap_or(utc)
 }
 
-/// "Ahora · hasta 10:45", "Hoy 9:00–9:15", "Mañana 11:00", "Mié 16:30".
+/// "Now · until 10:45", "Today 9:00–9:15", "Tomorrow 11:00", "Wed 16:30".
 pub fn when_label(e: &Event, now: i64) -> String {
     if e.start <= now {
         return tf!("Ahora, hasta las {}", clock(e.end));
@@ -377,7 +379,7 @@ pub fn when_label(e: &Event, now: i64) -> String {
     }
 }
 
-/// "16:30" si es hoy; si no, "Mié 16:30".
+/// "16:30" if it is today; otherwise, "Wed 16:30".
 pub fn day_clock(utc: i64, now: i64) -> String {
     let day = |t: i64| utc_to_local(t).div_euclid(86_400);
     if day(utc) == day(now) {
@@ -387,7 +389,7 @@ pub fn day_clock(utc: i64, now: i64) -> String {
     format!("{} {}", kyse_core::i18n::tr(DAYS[weekday(day(utc)) as usize]), clock(utc))
 }
 
-/// "2025-02-01T16:00:00.123Z" o con zona ("+01:00") → segundos UTC.
+/// "2025-02-01T16:00:00.123Z" or with a zone ("+01:00") → UTC seconds.
 pub fn parse_iso(text: &str) -> Option<i64> {
     let number = |a: usize, b: usize| text.get(a..b)?.parse::<i64>().ok();
     let (y, m, d) = (number(0, 4)?, number(5, 7)? as u32, number(8, 10)? as u32);
@@ -407,7 +409,7 @@ pub fn parse_iso(text: &str) -> Option<i64> {
     Some(days_from_civil(y, m, d) * 86_400 + hour * 3600 + minute * 60 + second - offset)
 }
 
-/// "10:30" en hora local.
+/// "10:30" in local time.
 pub fn clock(utc: i64) -> String {
     let local = utc_to_local(utc).rem_euclid(86_400);
     format!("{:02}:{:02}", local / 3600, local % 3600 / 60)
@@ -416,7 +418,7 @@ pub fn clock(utc: i64) -> String {
 // ---------------------------------------------------------------------------
 // iCal
 
-/// Una fecha de iCal: valor, si es solo día y su marco.
+/// An iCal date: value, whether it is only a day, and its frame.
 fn parse_time<'a>(params: &str, value: &str, zones: &'a [Zone]) -> Option<(Wall, bool, Frame<'a>)> {
     let value = value.trim();
     let date = value.get(0..8)?;
@@ -436,7 +438,7 @@ fn parse_time<'a>(params: &str, value: &str, zones: &'a [Zone]) -> Option<(Wall,
     Some((Wall { days, secs: h * 3600 + mi * 60 + s }, false, frame))
 }
 
-/// "PT1H30M", "P1D" → segundos.
+/// "PT1H30M", "P1D" → seconds.
 fn parse_duration(v: &str) -> Option<i64> {
     let v = v.trim().trim_start_matches('+');
     let v = v.strip_prefix('P')?;
@@ -492,9 +494,10 @@ struct Raw<'a> {
     cancelled: bool,
 }
 
-/// Las reuniones (sin las de día completo) entre `now - 1 día` y `now + 2 días`.
+/// The meetings (without the all-day ones) between `now - 1 day` and
+/// `now + 2 days`.
 pub fn parse(ics: &str, now: i64) -> Vec<Event> {
-    // Las líneas largas siguen en la siguiente si esta empieza por espacio.
+    // Long lines continue on the next one if it starts with a space.
     let mut lines: Vec<String> = Vec::new();
     for raw in ics.lines() {
         if let Some(rest) = raw.strip_prefix(' ').or_else(|| raw.strip_prefix('\t')) {
@@ -508,7 +511,7 @@ pub fn parse(ics: &str, now: i64) -> Vec<Event> {
     let zones = zones(&lines);
     let mut raws = Vec::new();
     let mut current: Option<Raw> = None;
-    let mut depth = 0; // VALARM y demás dentro de un VEVENT
+    let mut depth = 0; // VALARM and the like inside a VEVENT
     for line in &lines {
         match line.as_str() {
             "BEGIN:VEVENT" => {
@@ -555,7 +558,7 @@ pub fn parse(ics: &str, now: i64) -> Vec<Event> {
             _ => {}
         }
     }
-    // Las repeticiones cambiadas a mano sustituyen a la original de esa fecha.
+    // Repeats changed by hand replace the original one on that date.
     let moved: HashSet<(String, i64)> = raws.iter().filter_map(|r| Some((r.uid.clone(), r.recurrence_id?))).collect();
     let (from, to) = (now - WINDOW_BEFORE, now + WINDOW_AFTER);
     let mut events = Vec::new();
@@ -585,7 +588,7 @@ pub fn parse(ics: &str, now: i64) -> Vec<Event> {
     events
 }
 
-/// Recorre las repeticiones de `rule` desde `start` hasta `to` (UTC).
+/// Goes through the repeats of `rule` from `start` to `to` (UTC).
 fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(i64)) {
     let mut freq = "";
     let (mut interval, mut count, mut until) = (1i64, None::<usize>, None::<i64>);
@@ -627,11 +630,11 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
         let more = match freq {
             "DAILY" => {
                 let day = start.days + step * interval;
-                // «Cada día laborable» también se escribe así.
+                // "Every weekday" is also written like this.
                 if byday.is_empty() || byday.iter().any(|&(_, d)| d == weekday(day)) { emit(day) } else { day <= limit / 86_400 + 1 }
             }
             "WEEKLY" => {
-                // Con semanas alternas importa si empiezan en lunes o en domingo.
+                // With alternate weeks it matters whether they start on Monday or Sunday.
                 let place = |d: u32| i64::from((d + 7 - week_start) % 7);
                 let week = start.days - place(weekday(start.days)) + step * interval * 7;
                 let mut days: Vec<i64> = if byday.is_empty() {
@@ -649,7 +652,7 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
                 let len = days_in_month(y, m);
                 let mut days: Vec<i64> = Vec::new();
                 for &(n, wd) in &byday {
-                    // "2TU" = segundo martes; "-1FR" = último viernes.
+                    // "2TU" = second Tuesday; "-1FR" = last Friday.
                     match n {
                         0 => days.extend((0..i64::from(len)).map(|i| first + i).filter(|&d| weekday(d) == wd)),
                         n => days.extend(nth_weekday(y, m, n, wd)),
@@ -665,14 +668,14 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
                     days.push(first + i64::from(d0) - 1);
                 }
                 days.sort_unstable();
-                // Outlook dice «el segundo martes» como los martes, puesto 2.
+                // Outlook writes "the second Tuesday" as Tuesdays, position 2.
                 if !setpos.is_empty() {
                     let place = |p: i32| if p > 0 { Some(p as usize - 1) } else { days.len().checked_sub(p.unsigned_abs() as usize) };
                     let mut picked: Vec<i64> = setpos.iter().filter_map(|&p| days.get(place(p)?).copied()).collect();
                     picked.sort_unstable();
                     days = picked;
                 }
-                // Un mes sin día válido (31 de febrero) no corta la serie.
+                // A month without a valid day (February 31) doesn't end the series.
                 days.into_iter().all(&mut emit) && days_from_civil(y, m, 1) <= limit / 86_400 + 1
             }
             "YEARLY" => {
@@ -753,17 +756,17 @@ BEGIN:VEVENT\nUID:m\nSUMMARY:Revisión (movida)\nRECURRENCE-ID:20270112T100000Z\
         let zone = "BEGIN:VTIMEZONE\nTZID:America/New_York\nBEGIN:DAYLIGHT\nTZOFFSETFROM:-0500\nTZOFFSETTO:-0400\nDTSTART:19700308T020000\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\nEND:DAYLIGHT\n\
 BEGIN:STANDARD\nTZOFFSETFROM:-0400\nTZOFFSETTO:-0500\nDTSTART:19701101T020000\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\nEND:STANDARD\nEND:VTIMEZONE\n";
         let ics = format!("{zone}BEGIN:VEVENT\nUID:z\nSUMMARY:Equipo\nDTSTART;TZID=America/New_York:20260601T100000\nDTEND;TZID=America/New_York:20260601T103000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR\nEND:VEVENT\n");
-        // En julio van 4 horas por detrás de UTC; en diciembre, 5.
+        // In July they are 4 hours behind UTC; in December, 5.
         let starts = |now: i64| parse(&ics, now).iter().map(|e| e.start).collect::<Vec<_>>();
         assert_eq!(starts(utc(2026, 7, 2, 9, 0)), [utc(2026, 7, 1, 14, 0), utc(2026, 7, 2, 14, 0), utc(2026, 7, 3, 14, 0)]);
-        // El sábado y el domingo no hay.
+        // There is none on Saturday and Sunday.
         assert_eq!(starts(utc(2026, 12, 18, 20, 0)), [utc(2026, 12, 18, 15, 0)]);
-        // El fin de semana del cambio (8 de marzo de 2026 y 1 de noviembre).
+        // The weekend of the change (March 8, 2026 and November 1).
         let lines: Vec<String> = zone.lines().map(str::to_string).collect();
         let zones = zones(&lines);
         let at = |m, d, h: i64| zones[0].offset(Wall { days: days_from_civil(2026, m, d), secs: h * 3600 }) / 3600;
         assert_eq!([at(1, 5, 0), at(3, 8, 1), at(3, 8, 3), at(10, 31, 12), at(11, 1, 3)], [-5, -5, -4, -4, -5]);
-        // Una zona sin cambios de hora, y una regla que ya caducó.
+        // A zone without clock changes, and a rule that already expired.
         let fixed = Zone { id: String::new(), rules: vec![Change { start: parse_time("", "19700101T000000", &[]).map(|t| t.0), before: -10_800, after: -10_800, ..Default::default() }] };
         assert_eq!(fixed.offset(Wall { days: 20_000, secs: 0 }), -10_800);
         let mut old = zones[0].clone();
@@ -780,10 +783,11 @@ BEGIN:STANDARD\nTZOFFSETFROM:-0400\nTZOFFSETTO:-0500\nDTSTART:19701101T020000\nR
             let ics = format!("BEGIN:VEVENT\nUID:o\nDTSTART:20260106T100000Z\nDTEND:20260106T110000Z\nRRULE:{rule}\nEND:VEVENT\n");
             parse(&ics, now).iter().map(|e| e.start).collect::<Vec<_>>()
         };
-        // El segundo martes y el último día laborable del mes.
+        // The second Tuesday and the last weekday of the month.
         assert_eq!(starts("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2", utc(2026, 12, 8, 8, 0)), [utc(2026, 12, 8, 10, 0)]);
         assert_eq!(starts("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", utc(2026, 5, 29, 8, 0)), [utc(2026, 5, 29, 10, 0)]);
-        // Domingos alternos desde el martes 6: con la semana en domingo toca el 18; en lunes, el 11.
+        // Alternate Sundays from Tuesday the 6th: with the week starting on Sunday, the
+        // 18th; on Monday, the 11th.
         assert_eq!(starts("FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=SU,TU", utc(2026, 1, 11, 8, 0)), []);
         assert_eq!(starts("FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,TU", utc(2026, 1, 11, 8, 0)), [utc(2026, 1, 11, 10, 0)]);
     }

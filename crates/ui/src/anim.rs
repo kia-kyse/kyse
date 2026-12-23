@@ -1,4 +1,4 @@
-//! Animaciones: un resorte amortiguado da el "rebote" característico de la isla.
+//! Animations: a damped spring gives the island its characteristic "bounce".
 
 #[derive(Debug, Clone, Copy)]
 pub struct Spring {
@@ -10,18 +10,18 @@ pub struct Spring {
 
 impl Spring {
     pub fn new(value: f32) -> Self {
-        // ζ ≈ 0.72: un pequeño rebote sin oscilar de más.
+        // ζ ≈ 0.72: a small bounce without oscillating too much.
         Self { value, velocity: 0.0, stiffness: 320.0, damping: 26.0 }
     }
 
-    /// Avanza `dt` segundos hacia `target`. Devuelve `true` si sigue en movimiento.
+    /// Moves `dt` seconds toward `target`. Returns `true` if it is still moving.
     pub fn step(&mut self, target: f32, dt: f32) -> bool {
         if crate::theme::reduced_motion() {
             self.value = target;
             self.velocity = 0.0;
             return false;
         }
-        // Subpasos para que sea estable aunque un frame llegue tarde.
+        // Substeps, so it is stable even if a frame arrives late.
         let steps = (dt / 0.004).ceil().max(1.0) as u32;
         let h = dt / steps as f32;
         for _ in 0..steps {
@@ -39,7 +39,7 @@ impl Spring {
     }
 }
 
-/// Aproximación exponencial sin rebote (para opacidades).
+/// Exponential approach without bounce (for opacities).
 pub fn approach(value: &mut f32, target: f32, dt: f32, speed: f32) -> bool {
     if crate::theme::reduced_motion() {
         *value = target;

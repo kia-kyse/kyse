@@ -1,23 +1,23 @@
-//! Ganchos globales de teclado y ratón, en un hilo propio para que nunca
-//! retrasen la entrada del sistema aunque la UI esté ocupada:
+//! Global keyboard and mouse hooks, on their own thread so they never delay the
+//! system's input even if the UI is busy:
 //!
-//! - Bloq Mayús / Bloq Num → aviso en la isla.
-//! - Esquinas activas: dejar el ratón en una esquina ejecuta su acción.
-//! - Arrastres con el botón izquierdo → la isla se ofrece como estante.
-//! - Expansión de texto: al escribir un atajo (`;fecha`) se cambia por su texto.
-//! - Filtros de clics y de pulsaciones repetidas sin querer.
-//! - Modo limpieza: se traga todo el teclado y el ratón.
-//! - Acentos rápidos: mantener una letra y pulsar Espacio (o ← →).
-//! - Ctrl dos veces seguidas: encontrar el ratón.
-//! - Resaltar clics: dónde se pulsa y se suelta cada botón.
-//! - Zonas: arrastrar una ventana (con o sin Mayús) y dónde se suelta.
-//! - Vista previa: Espacio (o Ctrl+Espacio) sobre un archivo del Explorador.
-//! - Alt + arrastrar: mover una ventana (botón derecho: cambiarla de tamaño).
-//! - Alt + º: siguiente ventana de la misma app.
-//! - Mantener Ctrl solo: chuleta de atajos.
-//! - Botones laterales del ratón: hacen lo que se elija en vez de atrás y adelante.
+//! - Caps Lock / Num Lock → alert on the island.
+//! - Hot corners: leaving the mouse in a corner runs its action.
+//! - Drags with the left button → the island offers itself as a shelf.
+//! - Text expansion: a typed trigger (`;date`) is replaced by its text.
+//! - Filters for unwanted repeated clicks and key presses.
+//! - Cleaning mode: swallows the whole keyboard and mouse.
+//! - Quick accents: hold a letter and press Space (or ← →).
+//! - Ctrl twice in a row: find the mouse.
+//! - Highlight clicks: where each button is pressed and released.
+//! - Zones: dragging a window (with or without Shift) and where it is dropped.
+//! - Preview: Space (or Ctrl+Space) on a file in File Explorer.
+//! - Alt + drag: move a window (right button: resize it).
+//! - Alt + `: next window of the same app.
+//! - Holding only Ctrl: shortcut cheat sheet.
+//! - Mouse side buttons: do what was chosen instead of back and forward.
 //!
-//! Los ganchos solo se instalan si alguna función los necesita.
+//! The hooks are only installed if some feature needs them.
 
 use std::cell::RefCell;
 use std::sync::mpsc::Sender;
@@ -46,34 +46,34 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_RBUTTONUP, WM_SYSCOMMAND, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WM_XBUTTONDOWN, WM_XBUTTONUP,
 };
 
-/// Lo que los ganchos le cuentan al hilo principal.
+/// What the hooks tell the main thread.
 #[derive(Debug, Clone)]
 pub enum HookEvent {
     LockKey { caps: bool, on: bool },
     Drag(bool),
-    /// En el modo limpieza se mantuvieron los dos Ctrl: salir.
+    /// In cleaning mode both Ctrl keys were held: leave.
     CleaningExit,
-    /// Barra de acentos: variantes y la elegida (`None` = cerrarla).
+    /// Accent bar: variants and the chosen one (`None` = close it).
     Accent(Option<(Vec<char>, usize)>),
-    /// Ctrl dos veces seguidas.
+    /// Ctrl twice in a row.
     FindMouse,
-    /// Resaltar clics: botón pulsado, movimiento con él pulsado y soltado.
+    /// Highlight clicks: button pressed, movement while pressed, and released.
     ClickDown { pt: POINT, right: bool },
     ClickMove(POINT),
     ClickUp,
-    /// Se arrastra una ventana (y si Mayús está pulsada).
+    /// A window is being dragged (and whether Shift is down).
     ZoneDrag { pt: POINT, shift: bool },
-    /// Se soltó la ventana arrastrada.
+    /// The dragged window was dropped.
     ZoneDrop { pt: POINT, shift: bool },
-    /// Vista previa del archivo seleccionado en el Explorador.
+    /// Preview of the file selected in File Explorer.
     Peek,
-    /// Alt + º (con Mayús, hacia atrás).
+    /// Alt + ` (with Shift, backwards).
     AppWindows { back: bool },
-    /// Ctrl se mantiene solo (`true`) o se soltó.
+    /// Only Ctrl is held (`true`) or it was released.
     Sheet(bool),
-    /// Se pulsó un botón lateral que tiene otra acción.
+    /// A side button with another action was pressed.
     Button(ButtonAction),
-    /// Se pulsó la tecla Copilot, que tiene otra acción.
+    /// The Copilot key, which has another action, was pressed.
     Copilot(CopilotKey),
 }
 
@@ -82,13 +82,13 @@ pub struct HookConfig {
     pub lock_keys: bool,
     pub corners: Option<HotCornersConfig>,
     pub drags: bool,
-    /// Atajos de texto (vacío = apagado).
+    /// Text triggers (empty = off).
     pub snippets: Vec<Snippet>,
-    /// Ignorar un clic que llega a menos de estos ms del anterior.
+    /// Ignore a click that arrives less than this many ms after the previous one.
     pub click_filter_ms: Option<u32>,
-    /// Ignorar una tecla que se vuelve a pulsar a menos de estos ms.
+    /// Ignore a key pressed again within this many ms.
     pub key_filter_ms: Option<u32>,
-    /// Modo limpieza: ni teclado ni ratón llegan a nadie.
+    /// Cleaning mode: no keyboard or mouse reaches anyone.
     pub cleaning: bool,
     pub quick_accent: bool,
     pub find_mouse: bool,
@@ -98,49 +98,50 @@ pub struct HookConfig {
     pub alt_drag: bool,
     pub app_windows: bool,
     pub shortcut_sheet: bool,
-    /// Qué hacen los botones laterales: atrás y adelante.
+    /// What the side buttons do: back and forward.
     pub side_buttons: [ButtonAction; 2],
     pub copilot: CopilotKey,
 }
 
 const WM_RECONFIGURE: u32 = WM_APP + 1;
-/// Escribir el atajo de texto `wparam` (en el hilo de los ganchos, fuera del gancho).
+/// Type the text of trigger `wparam` (on the hooks' thread, outside the hook).
 const WM_EXPAND: u32 = WM_APP + 2;
-/// Cambiar la letra recién escrita por el acento `wparam` (fuera del gancho).
+/// Replace the letter just typed with accent `wparam` (outside the hook).
 const WM_ACCENT: u32 = WM_APP + 3;
-/// Pulsar y soltar una tecla sin uso para que soltar Alt no abra el menú de la app.
+/// Press and release an unused key so that letting go of Alt doesn't open the
+/// app's menu.
 const WM_MASK_ALT: u32 = WM_APP + 4;
-/// La tecla Copilot bajó (`wparam` 1) o subió (0), fuera del gancho.
+/// The Copilot key went down (`wparam` 1) or up (0), outside the hook.
 const WM_COPILOT: u32 = WM_APP + 5;
-/// Lo que pulsa la tecla Copilot, con Mayús y Win izquierdos ya abajo.
+/// What the Copilot key presses, with left Shift and left Win already down.
 const VK_COPILOT: u16 = 0x86; // F23
-/// La tecla de debajo de Esc (º en español, ` en inglés), por su posición.
+/// The key below Esc (º in Spanish, ` in English), by its position.
 const SCAN_BELOW_ESC: u32 = 0x29;
-/// Tecla virtual sin asignar.
+/// Unassigned virtual key.
 const VK_UNASSIGNED: u16 = 0xE8;
-/// Mantener Ctrl este tiempo, sin tocar nada más, enseña la chuleta.
+/// Holding Ctrl this long, touching nothing else, shows the cheat sheet.
 const SHEET_HOLD_MS: u128 = 900;
-/// Como mucho un movimiento de Alt + arrastrar cada tanto.
+/// At most one Alt + drag movement every so often.
 const ALT_DRAG_MS: u128 = 8;
-/// Tamaño mínimo al cambiar el tamaño con Alt + botón derecho.
+/// Smallest size when resizing with Alt + right button.
 const MIN_W: i32 = 200;
 const MIN_H: i32 = 120;
-/// La barra de acentos sale si la letra lleva al menos esto pulsada
-/// (al escribir deprisa, letra y Espacio se solapan menos).
+/// The accent bar appears if the letter has been held at least this long (when
+/// typing fast, letter and Space overlap less).
 const ACCENT_HOLD_MS: u128 = 300;
-/// Ctrl dos veces: cada pulsación corta y las dos seguidas.
+/// Ctrl twice: each press short, and the two close together.
 const CTRL_TAP_MS: u128 = 300;
 const CTRL_GAP_MS: u128 = 400;
-/// Como mucho un movimiento del resaltado cada tanto.
+/// At most one highlight movement every so often.
 const CLICK_MOVE_MS: u128 = 12;
-/// Lo que recuerda la expansión de texto.
+/// What text expansion remembers.
 const TYPED_MAX: usize = 48;
-/// Mantener los dos Ctrl este tiempo sale del modo limpieza.
+/// Holding both Ctrl keys this long leaves cleaning mode.
 const CLEANING_EXIT_MS: u128 = 1500;
 const LLMHF_INJECTED: u32 = 1;
-/// A partir de esta distancia, un clic sostenido es un arrastre.
+/// From this distance on, a held click is a drag.
 const DRAG_PX: i32 = 20;
-/// Hay que alejarse esto de la esquina para que vuelva a funcionar.
+/// You have to move this far from the corner for it to work again.
 const CORNER_RESET_PX: i32 = 24;
 
 pub struct Hooks {
@@ -150,7 +151,7 @@ pub struct Hooks {
 }
 
 impl Hooks {
-    /// `wake` es el mensaje de hilo que despierta el bucle principal.
+    /// `wake` is the thread message that wakes the main loop.
     pub fn spawn(events: Sender<HookEvent>, main_thread: u32, wake: u32) -> Option<Self> {
         let config = Arc::new(Mutex::new(HookConfig::default()));
         let (tx, rx) = std::sync::mpsc::channel();
@@ -188,7 +189,7 @@ impl Drop for Hooks {
 }
 
 // ---------------------------------------------------------------------------
-// Hilo de los ganchos
+// Hooks thread
 
 struct HookState {
     cfg: HookConfig,
@@ -199,55 +200,55 @@ struct HookState {
     num_on: bool,
     caps_down: bool,
     num_down: bool,
-    /// Botón izquierdo pulsado en este punto.
+    /// Left button pressed at this point.
     down_at: Option<POINT>,
     dragging: bool,
-    /// Esquina en la que está el ratón, desde cuándo, y si ya actuó.
+    /// Corner the mouse is in, since when, and whether it already acted.
     corner: Option<(Corner, POINT, Instant, bool)>,
     timer: usize,
-    /// Lo último que se escribió (para la expansión de texto).
+    /// The last thing typed (for text expansion).
     typed: String,
-    /// Filtro de pulsaciones, por tecla: abajo ahora, última vez que se soltó
-    /// y si su bajada se ignoró (entonces se ignora también la subida).
+    /// Key press filter, per key: down now, last time it was released and whether
+    /// its press was ignored (then its release is ignored too).
     key_down: [bool; 256],
     key_up_at: [Option<Instant>; 256],
     key_swallowed: [bool; 256],
-    /// Filtro de clics: botón izquierdo y derecho.
+    /// Click filter: left and right buttons.
     button_up_at: [Option<Instant>; 2],
     button_swallowed: [bool; 2],
-    /// Botones laterales: se tragó la bajada (también la subida).
+    /// Side buttons: the press was swallowed (the release too).
     side_swallowed: [bool; 2],
-    /// Tecla Copilot: se tragó la bajada (también la subida), y si se pulsó
-    /// Ctrl derecho en su lugar.
+    /// Copilot key: the press was swallowed (the release too), and whether right
+    /// Ctrl was pressed instead.
     copilot_down: bool,
     copilot_ctrl: bool,
-    /// Modo limpieza: desde cuándo están los dos Ctrl abajo.
+    /// Cleaning mode: since when both Ctrl keys are down.
     both_ctrl_since: Option<Instant>,
     cleaning_exit_sent: bool,
-    /// Acentos: letra que se mantiene (tecla, carácter, desde cuándo) y barra abierta.
+    /// Accents: letter being held (key, character, since when) and bar open.
     accent_held: Option<(u16, char, Instant)>,
     accent_open: Option<(Vec<char>, usize)>,
-    /// Veces que la letra mantenida ya se escribió (al repetirse la tecla).
+    /// Times the held letter was already typed (as the key repeats).
     accent_typed: usize,
-    /// Ctrl dos veces: abajo ahora, desde cuándo, sin otra tecla en medio, última pulsación.
+    /// Ctrl twice: down now, since when, no other key in between, last press.
     ctrl_held: bool,
     ctrl_down_at: Option<Instant>,
     ctrl_alone: bool,
     ctrl_last_tap: Option<Instant>,
-    /// Resaltar clics: botones abajo y último movimiento enviado.
+    /// Highlight clicks: buttons down and last movement sent.
     buttons_down: u8,
     click_move_at: Option<Instant>,
-    /// Zonas: se está arrastrando una ventana; último envío (Mayús y cuándo).
+    /// Zones: a window is being dragged; last event sent (Shift and when).
     zone_active: bool,
     zone_sent: Option<(bool, Instant)>,
-    /// Vista previa: Espacio tragado (su subida también) y última letra escrita.
+    /// Preview: Space swallowed (its release too) and last letter typed.
     peek_swallowed: bool,
     peek_typed_at: Option<Instant>,
-    /// Alt + arrastrar en marcha.
+    /// Alt + drag in progress.
     alt_drag: Option<AltDrag>,
-    /// Alt + º: se tragó la bajada (también la subida).
+    /// Alt + `: the press was swallowed (the release too).
     app_key_swallowed: bool,
-    /// Chuleta: Ctrl abajo solo desde, ya enseñada, o estropeada por otra tecla.
+    /// Cheat sheet: only Ctrl down since, already shown, or spoiled by another key.
     sheet_since: Option<Instant>,
     sheet_shown: bool,
     sheet_spoiled: bool,
@@ -259,7 +260,7 @@ struct AltDrag {
     resize: bool,
     start: POINT,
     rect: RECT,
-    /// Bordes que se mueven al cambiar el tamaño: -1 izquierda/arriba, 1 derecha/abajo.
+    /// Edges that move when resizing: -1 left/top, 1 right/bottom.
     edges: (i32, i32),
     last: Option<Instant>,
 }
@@ -378,12 +379,12 @@ fn run(shared: Arc<Mutex<HookConfig>>, events: Sender<HookEvent>, main_thread: u
                             s.sheet_shown = false;
                             s.send(HookEvent::Sheet(false));
                         }
-                        // Al volver a activar, partir del estado real de las teclas.
+                        // When turned back on, start from the real state of the keys.
                         if want_keyboard && !s.cfg.lock_keys {
                             s.caps_on = toggled(VK_CAPITAL);
                             s.num_on = toggled(VK_NUMLOCK);
                         }
-                        // Si se cambió con la tecla abajo, que no se quede pulsada.
+                        // If it changed while the key was down, don't leave it pressed.
                         if s.copilot_down {
                             let _ = PostThreadMessageW(GetCurrentThreadId(), WM_COPILOT, WPARAM(0), LPARAM(0));
                         }
@@ -480,12 +481,12 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
                 let caps = vk == VK_CAPITAL.0;
                 let (held, on) = if caps { (&mut s.caps_down, &mut s.caps_on) } else { (&mut s.num_down, &mut s.num_on) };
                 if down && !*held {
-                    // El gancho llega antes de que Windows cambie el estado.
+                    // The hook comes before Windows changes the state.
                     *held = true;
                     *on = !*on;
                     let on = *on;
-                    // El gancho también está puesto por otras funciones: con el
-                    // aviso apagado solo se lleva la cuenta.
+                    // The hook is also in place for other features: with the alert off, it only
+                    // keeps track.
                     if s.cfg.lock_keys {
                         s.send(HookEvent::LockKey { caps, on });
                     }
@@ -517,10 +518,10 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             return LRESULT(1);
         }
         if matches!(message, WM_LBUTTONDOWN | WM_RBUTTONDOWN) {
-            // Un clic lleva el cursor a otro sitio: lo escrito ya no es un atajo.
+            // A click takes the cursor elsewhere: what was typed is no longer a trigger.
             with(|s| {
                 s.typed.clear();
-                // Ctrl+clic no es "Ctrl dos veces" ni la chuleta.
+                // Ctrl+click is neither "Ctrl twice" nor the cheat sheet.
                 s.ctrl_alone = false;
                 s.ctrl_last_tap = None;
                 spoil_sheet(s);
@@ -554,7 +555,7 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
                         s.zone_active = true;
                     }
                     if s.zone_active {
-                        // Como mucho ~60 veces por segundo, o al pulsar/soltar Mayús.
+                        // At most ~60 times per second, or when pressing/releasing Shift.
                         let shift = key_held(VK_SHIFT);
                         let due = s.zone_sent.is_none_or(|(was, at)| was != shift || at.elapsed().as_millis() >= 16);
                         if due {
@@ -573,14 +574,14 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
 }
 
 // ---------------------------------------------------------------------------
-// Filtros
+// Filters
 
-/// Pulsación de tecla demasiado pegada a la anterior: `true` = ignorarla.
+/// Key press too close to the previous one: `true` = ignore it.
 fn filter_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
     let Some(ms) = s.cfg.key_filter_ms else { return false };
     let i = (vk as usize).min(255);
     if down {
-        // Las repeticiones de una tecla mantenida no tienen subida en medio.
+        // The repeats of a held key have no release in between.
         let fresh = !s.key_down[i];
         let bounce = s.key_up_at[i].is_some_and(|t| t.elapsed().as_millis() < ms as u128);
         if fresh && bounce {
@@ -589,7 +590,7 @@ fn filter_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
         }
         s.key_down[i] = true;
     } else if up {
-        // Si la bajada se ignoró y nada pasó después, la subida también.
+        // If the press was ignored and nothing happened after it, so is the release.
         let swallow = s.key_swallowed[i] && !s.key_down[i];
         s.key_swallowed[i] = false;
         s.key_down[i] = false;
@@ -601,7 +602,7 @@ fn filter_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
     false
 }
 
-/// Clic fantasma (botón gastado): `true` = ignorarlo.
+/// Phantom click (worn button): `true` = ignore it.
 fn filter_click(s: &mut HookState, message: u32) -> bool {
     let Some(ms) = s.cfg.click_filter_ms else { return false };
     let (button, down) = match message {
@@ -625,8 +626,8 @@ fn filter_click(s: &mut HookState, message: u32) -> bool {
     false
 }
 
-/// Botón lateral con otra acción: `true` = que no llegue a nadie. En un juego
-/// a pantalla completa hacen lo de siempre.
+/// Side button with another action: `true` = don't let it reach anyone. In a
+/// full-screen game they do what they always do.
 fn side_button(s: &mut HookState, down: bool, data: u32) -> bool {
     let button = match data >> 16 {
         1 => 0,
@@ -645,7 +646,7 @@ fn side_button(s: &mut HookState, down: bool, data: u32) -> bool {
     true
 }
 
-/// Tecla Copilot con otra acción: `true` = que no llegue a nadie.
+/// Copilot key with another action: `true` = don't let it reach anyone.
 fn copilot_key(s: &mut HookState, vk: u16, down: bool, up: bool, chord: impl Fn() -> bool) -> bool {
     if vk != VK_COPILOT {
         return false;
@@ -660,7 +661,7 @@ fn copilot_key(s: &mut HookState, vk: u16, down: bool, up: bool, chord: impl Fn(
     if !down || s.cfg.copilot == CopilotKey::Normal {
         return false;
     }
-    // Mantenida, se repite: cuenta una vez.
+    // When held, it repeats: it counts once.
     if !s.copilot_down {
         if !chord() {
             return false;
@@ -677,15 +678,15 @@ fn post_self(message: u32, wparam: usize) {
     }
 }
 
-/// Lo que hay que hacer al bajar o subir la tecla Copilot. Al bajar se sueltan
-/// el Mayús y el Win que ella misma pulsó, para que no se mezclen con la
-/// acción; la tecla sin uso evita que soltar Win abra el menú Inicio.
+/// What has to be done when the Copilot key goes down or up. On the way down,
+/// the Shift and Win it pressed itself are released so they don't mix with the
+/// action; the unused key keeps the release of Win from opening the Start menu.
 fn copilot(down: bool) {
     let send = |inputs: &[INPUT]| unsafe {
         SendInput(inputs, std::mem::size_of::<INPUT>() as i32);
     };
     let far = |vk, up| {
-        // Ctrl derecho y la tecla de menú son «extendidas».
+        // Right Ctrl and the menu key are "extended".
         let mut input = key(vk, up);
         unsafe { input.Anonymous.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY };
         input
@@ -714,13 +715,13 @@ fn copilot(down: bool) {
     }
 }
 
-/// Modo limpieza: solo se mira si están los dos Ctrl abajo un rato.
+/// Cleaning mode: only checks whether both Ctrl keys are down for a while.
 fn cleaning_key(s: &mut HookState, vk: u16, down: bool, up: bool) {
     if vk != VK_LCONTROL.0 && vk != VK_RCONTROL.0 {
         return;
     }
     let both = unsafe { GetAsyncKeyState(VK_LCONTROL.0 as i32) < 0 && GetAsyncKeyState(VK_RCONTROL.0 as i32) < 0 };
-    // El gancho va antes que el estado: la tecla de este evento aún no cuenta.
+    // The hook comes before the state: this event's key doesn't count yet.
     let both = both || (down && unsafe {
         let other = if vk == VK_LCONTROL.0 { VK_RCONTROL } else { VK_LCONTROL };
         GetAsyncKeyState(other.0 as i32) < 0
@@ -737,9 +738,9 @@ fn cleaning_key(s: &mut HookState, vk: u16, down: bool, up: bool) {
 }
 
 // ---------------------------------------------------------------------------
-// Acentos rápidos
+// Quick accents
 
-/// Variantes de un carácter (en mayúscula si la letra lo está).
+/// Variants of a character (in capitals if the letter is).
 pub fn accents(c: char) -> Vec<char> {
     let lower = c.to_lowercase().next().unwrap_or(c);
     let set = match lower {
@@ -763,7 +764,7 @@ pub fn accents(c: char) -> Vec<char> {
         _ => "",
     };
     if c.is_uppercase() {
-        // Solo las que tienen una mayúscula de un carácter (ß no).
+        // Only the ones with a one-character capital (not ß).
         set.chars()
             .filter_map(|a| {
                 let mut up = a.to_uppercase();
@@ -782,7 +783,8 @@ fn is_modifier(vk: u16) -> bool {
         .any(|k| k.0 == vk)
 }
 
-/// Mantener una letra y pulsar Espacio, ← o →: elegir su acento. `true` = tragarse la tecla.
+/// Hold a letter and press Space, ← or →: choose its accent. `true` = swallow
+/// the key.
 fn quick_accent(s: &mut HookState, vk: u16, scan: u32, down: bool, up: bool) -> bool {
     if !s.cfg.quick_accent {
         return false;
@@ -808,7 +810,7 @@ fn quick_accent(s: &mut HookState, vk: u16, scan: u32, down: bool, up: bool) -> 
             }
             return false;
         }
-        // Con la barra abierta, las repeticiones de la letra no escriben.
+        // With the bar open, the letter's repeats don't type.
         if down && s.accent_open.is_none() {
             s.accent_typed += 1;
         }
@@ -825,7 +827,7 @@ fn quick_accent(s: &mut HookState, vk: u16, scan: u32, down: bool, up: bool) -> 
                 let n = choices.len();
                 *i = if back { (*i + n - 1) % n } else { (*i + 1) % n };
             }
-            // Letra y Espacio casi a la vez es escribir deprisa; en juegos, moverse y saltar.
+            // Letter and Space almost at once is fast typing; in games, moving and jumping.
             None if since.elapsed().as_millis() >= ACCENT_HOLD_MS && !fullscreen_app() => {
                 let choices = accents(base);
                 let i = if back { choices.len() - 1 } else { 0 };
@@ -842,13 +844,13 @@ fn quick_accent(s: &mut HookState, vk: u16, scan: u32, down: bool, up: bool) -> 
             s.send(HookEvent::Accent(None));
         }
         s.accent_held = None;
-        // Esc solo cierra la barra.
+        // Esc only closes the bar.
         return open && key == VK_ESCAPE;
     }
     false
 }
 
-/// Borra la letra escrita (y sus repeticiones) y escribe el acento elegido.
+/// Deletes the typed letter (and its repeats) and types the chosen accent.
 fn type_accent(c: char, typed: usize) {
     let mut inputs: Vec<INPUT> = (0..typed.max(1)).flat_map(|_| [key(VK_BACK, false), key(VK_BACK, true)]).collect();
     let mut buf = [0u16; 2];
@@ -867,9 +869,9 @@ fn type_accent(c: char, typed: usize) {
 }
 
 // ---------------------------------------------------------------------------
-// Encontrar el ratón y resaltar clics
+// Find the mouse and highlight clicks
 
-/// Dos pulsaciones cortas de Ctrl, solas y seguidas.
+/// Two short presses of Ctrl, alone and close together.
 fn track_ctrl_taps(s: &mut HookState, vk: u16, down: bool, up: bool) {
     if !s.cfg.find_mouse {
         return;
@@ -926,7 +928,7 @@ fn highlight(s: &mut HookState, message: u32, pt: POINT) {
 }
 
 // ---------------------------------------------------------------------------
-// Expansión de texto
+// Text expansion
 
 fn track_typing(s: &mut HookState, vk: u16, scan: u32) {
     if s.cfg.snippets.is_empty() {
@@ -939,7 +941,8 @@ fn track_typing(s: &mut HookState, vk: u16, scan: u32) {
     }
     let pressed = |k: VIRTUAL_KEY| unsafe { GetAsyncKeyState(k.0 as i32) < 0 };
     let resets = [VK_RETURN, VK_TAB, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_HOME, VK_END, VK_PRIOR, VK_NEXT, VK_DELETE];
-    // Ctrl+algo o Alt+algo es un atajo, no texto (AltGr sí escribe: Ctrl+Alt a la vez).
+    // Ctrl+something or Alt+something is a shortcut, not text (AltGr does type:
+    // Ctrl+Alt at once).
     let ctrl = pressed(VK_CONTROL);
     let alt = pressed(VK_MENU);
     if resets.contains(&key) || (ctrl != alt) {
@@ -955,13 +958,13 @@ fn track_typing(s: &mut HookState, vk: u16, scan: u32) {
     if let Some(i) = s.cfg.snippets.iter().position(|sn| !sn.trigger.is_empty() && s.typed.ends_with(&sn.trigger)) {
         s.typed.clear();
         unsafe {
-            // Se escribe fuera del gancho, cuando la última tecla ya llegó a su ventana.
+            // It is typed outside the hook, once the last key has reached its window.
             let _ = PostThreadMessageW(GetCurrentThreadId(), WM_EXPAND, WPARAM(i), LPARAM(0));
         }
     }
 }
 
-/// El carácter que escribe esta tecla con la distribución de la ventana activa.
+/// The character this key types with the active window's keyboard layout.
 fn key_char(vk: u16, scan: u32) -> Option<char> {
     unsafe {
         let mut state = [0u8; 256];
@@ -976,7 +979,7 @@ fn key_char(vk: u16, scan: u32) -> Option<char> {
         let thread = GetWindowThreadProcessId(GetForegroundWindow(), None);
         let layout = GetKeyboardLayout(thread);
         let mut buf = [0u16; 4];
-        // Bandera 4: no tocar el estado del teclado (no rompe las teclas muertas).
+        // Flag 4: don't touch the keyboard state (it doesn't break dead keys).
         let n = ToUnicodeEx(vk as u32, scan, &state, &mut buf, 4, layout);
         if n != 1 {
             return None;
@@ -985,13 +988,13 @@ fn key_char(vk: u16, scan: u32) -> Option<char> {
     }
 }
 
-/// El texto de un atajo, con la fecha y la hora puestas.
+/// The text of a trigger, with the date and time filled in.
 fn snippet_text(text: &str) -> String {
     let (date, time) = (crate::platform::local_date(), crate::platform::local_time());
     text.replace("{fecha}", &date).replace("{date}", &date).replace("{hora}", &time).replace("{time}", &time)
 }
 
-/// Borra el atajo y escribe su texto.
+/// Deletes the trigger and types its text.
 fn expand(snippet: &Snippet) {
     let text = snippet_text(&snippet.text);
     let mut inputs = Vec::new();
@@ -1022,12 +1025,12 @@ fn key_held(vk: VIRTUAL_KEY) -> bool {
     unsafe { GetAsyncKeyState(vk.0 as i32) < 0 }
 }
 
-/// Vista previa: Espacio (o Ctrl+Espacio) con un archivo del Explorador
-/// enfocado. `true` = tragarse la tecla.
+/// Preview: Space (or Ctrl+Space) with a File Explorer file focused. `true` =
+/// swallow the key.
 fn peek_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
     let Some(key) = s.cfg.peek else { return false };
     if vk != VK_SPACE.0 {
-        // Escribir para saltar a un archivo ("mi archivo"): el espacio es parte del nombre.
+        // Typing to jump to a file ("my file"): the space is part of the name.
         let typing = (0x30..=0x5A).contains(&vk) || (0xBA..=0xE2).contains(&vk);
         if down && typing && !key_held(VK_CONTROL) {
             s.peek_typed_at = Some(Instant::now());
@@ -1041,7 +1044,7 @@ fn peek_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
         return false;
     }
     if s.peek_swallowed {
-        return true; // repetición de la tecla mantenida
+        return true; // repeat of the held key
     }
     let ctrl = key_held(VK_CONTROL);
     let others = key_held(VK_SHIFT) || key_held(VK_MENU) || key_held(VK_LWIN) || key_held(VK_RWIN);
@@ -1057,8 +1060,8 @@ fn peek_key(s: &mut HookState, vk: u16, down: bool, up: bool) -> bool {
     true
 }
 
-/// La lista de archivos del Explorador (o del escritorio) tiene el foco, no
-/// un campo de texto como el de renombrar o la barra de direcciones.
+/// File Explorer's (or the desktop's) file list has the focus, not a text field
+/// like the one for renaming or the address bar.
 fn explorer_items_focused() -> bool {
     use windows::Win32::UI::WindowsAndMessaging::GetClassNameW;
     unsafe fn class(hwnd: windows::Win32::Foundation::HWND) -> String {
@@ -1080,7 +1083,7 @@ fn explorer_items_focused() -> bool {
     }
 }
 
-/// Arrastrar una ventana por su título no es un arrastre de archivos.
+/// Dragging a window by its title isn't a file drag.
 fn moving_a_window() -> bool {
     unsafe {
         let fg = GetForegroundWindow();
@@ -1113,7 +1116,7 @@ fn corner_at(pt: POINT) -> Option<(Corner, POINT)> {
 
 fn track_corner(s: &mut HookState, corners: HotCornersConfig, pt: POINT) {
     if let Some((_, at, _, _)) = s.corner {
-        // Sigue cerca de la esquina: no se rearma hasta alejarse.
+        // Still near the corner: it isn't rearmed until it moves away.
         if (pt.x - at.x).abs() < CORNER_RESET_PX && (pt.y - at.y).abs() < CORNER_RESET_PX {
             return;
         }
@@ -1136,7 +1139,7 @@ fn on_corner_timer(id: usize) {
         unsafe {
             let _ = KillTimer(None, id);
         }
-        // Uno viejo (se salió de la esquina con un clic y se volvió): solo se para.
+        // An old one (it left the corner with a click and came back): just stop it.
         if id != s.timer {
             return None;
         }
@@ -1157,15 +1160,15 @@ fn on_corner_timer(id: usize) {
 }
 
 // ---------------------------------------------------------------------------
-// Ventanas: Alt + arrastrar y Alt + º
+// Windows: Alt + drag and Alt + `
 
-/// Alt (sin Ctrl ni Win) pulsado.
+/// Alt pressed (without Ctrl or Win).
 fn alt_only() -> bool {
     key_held(VK_MENU) && !key_held(VK_CONTROL) && !key_held(VK_LWIN) && !key_held(VK_RWIN)
 }
 
-/// Alt + botón empieza a mover (izquierdo) o a cambiar el tamaño (derecho)
-/// la ventana de debajo; el movimiento la sigue. `true` = tragarse el evento.
+/// Alt + button starts moving (left) or resizing (right) the window below;
+/// movement follows it. `true` = swallow the event.
 fn alt_drag(s: &mut HookState, message: u32, pt: POINT) -> bool {
     if !s.cfg.alt_drag {
         return false;
@@ -1220,8 +1223,8 @@ fn start_alt_drag(pt: POINT, resize: bool) -> Option<AltDrag> {
             if resize {
                 return None;
             }
-            // Una ventana maximizada se restaura bajo el puntero, en la misma
-            // proporción horizontal en la que se agarró.
+            // A maximized window is restored under the pointer, in the same horizontal
+            // proportion it was grabbed at.
             let mut p = windows::Win32::UI::WindowsAndMessaging::WINDOWPLACEMENT {
                 length: std::mem::size_of::<windows::Win32::UI::WindowsAndMessaging::WINDOWPLACEMENT>() as u32,
                 ..Default::default()
@@ -1254,7 +1257,7 @@ fn start_alt_drag(pt: POINT, resize: bool) -> Option<AltDrag> {
     }
 }
 
-/// Nuevo rectángulo de la ventana según cuánto se movió el puntero.
+/// New rectangle of the window depending on how far the pointer moved.
 fn dragged_rect(drag: &AltDrag, pt: POINT) -> RECT {
     let (dx, dy) = (pt.x - drag.start.x, pt.y - drag.start.y);
     let r = drag.rect;
@@ -1277,7 +1280,7 @@ fn dragged_rect(drag: &AltDrag, pt: POINT) -> RECT {
 
 fn follow(drag: &AltDrag, pt: POINT) {
     let r = dragged_rect(drag, pt);
-    // Asíncrono: el gancho nunca espera a la ventana de otra app.
+    // Asynchronous: the hook never waits for another app's window.
     let mut flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
     if !drag.resize {
         flags |= SWP_NOSIZE;
@@ -1287,7 +1290,7 @@ fn follow(drag: &AltDrag, pt: POINT) {
     }
 }
 
-/// El escritorio y la barra de tareas no se mueven.
+/// The desktop and the taskbar don't move.
 fn is_shell_window(hwnd: HWND) -> bool {
     let mut buf = [0u16; 64];
     let n = unsafe { GetClassNameW(hwnd, &mut buf) };
@@ -1295,7 +1298,7 @@ fn is_shell_window(hwnd: HWND) -> bool {
     matches!(class.as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd")
 }
 
-/// Alt + º: avisa y se traga la tecla. `true` = tragarse el evento.
+/// Alt + `: reports it and swallows the key. `true` = swallow the event.
 fn app_windows_key(s: &mut HookState, scan: u32, flags: u32, down: bool, up: bool) -> bool {
     const LLKHF_EXTENDED: u32 = 0x01;
     if !s.cfg.app_windows || scan != SCAN_BELOW_ESC || flags & LLKHF_EXTENDED != 0 {
@@ -1316,14 +1319,14 @@ fn app_windows_key(s: &mut HookState, scan: u32, flags: u32, down: bool, up: boo
 }
 
 // ---------------------------------------------------------------------------
-// Chuleta de atajos
+// Shortcut cheat sheet
 
 fn is_ctrl(vk: u16) -> bool {
     vk == VK_LCONTROL.0 || vk == VK_RCONTROL.0 || vk == VK_CONTROL.0
 }
 
-/// Ctrl solo, mantenido: enseña la chuleta (Windows repite la pulsación
-/// mientras se mantiene). Otra tecla o un clic lo convierten en un atajo.
+/// Only Ctrl, held: shows the cheat sheet (Windows repeats the press while it
+/// is held). Another key or a click turns it into a shortcut.
 fn track_sheet(s: &mut HookState, vk: u16, down: bool, up: bool) {
     if !s.cfg.shortcut_sheet {
         return;
@@ -1364,7 +1367,7 @@ fn spoil_sheet(s: &mut HookState) {
     }
 }
 
-/// Juegos, vídeos a pantalla completa y presentaciones: las esquinas no actúan.
+/// Games, full-screen videos and presentations: the corners don't act.
 fn fullscreen_app() -> bool {
     unsafe {
         SHQueryUserNotificationState()
@@ -1388,7 +1391,7 @@ fn key(vk: VIRTUAL_KEY, up: bool) -> INPUT {
     }
 }
 
-/// Pulsa Win (+ otra tecla).
+/// Presses Win (+ another key).
 fn win_combo(other: Option<VIRTUAL_KEY>) {
     let mut inputs = vec![key(VK_LWIN, false)];
     if let Some(vk) = other {
@@ -1465,14 +1468,14 @@ mod copilot_tests {
         let (tx, _rx) = std::sync::mpsc::channel();
         let mut s = HookState::new(tx, 0, 0);
         let (chord, alone) = (|| true, || false);
-        // Sin otra acción, es cosa de Windows.
+        // With no other action, it is up to Windows.
         assert!(!copilot_key(&mut s, VK_COPILOT, true, false, chord));
         s.cfg.copilot = CopilotKey::CommandBar;
-        // Un F23 suelto, u otra tecla, no es la tecla Copilot.
+        // A lone F23, or another key, isn't the Copilot key.
         assert!(!copilot_key(&mut s, VK_COPILOT, true, false, alone));
         assert!(!copilot_key(&mut s, VK_COPILOT, false, true, alone));
         assert!(!copilot_key(&mut s, b'A' as u16, true, false, chord));
-        // Al repetirse ya no están abajo Mayús ni Win: los soltó Kyse.
+        // When it repeats, Shift and Win are no longer down: Kyse released them.
         assert!(copilot_key(&mut s, VK_COPILOT, true, false, chord));
         assert!(copilot_key(&mut s, VK_COPILOT, true, false, alone));
         assert!(copilot_key(&mut s, VK_COPILOT, false, true, alone));

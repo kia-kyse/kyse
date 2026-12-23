@@ -1,6 +1,6 @@
-//! Nota rápida: una ventanita siempre encima con un cuadro de texto que se
-//! guarda solo (en `notas.txt`, junto a la configuración). El atajo la
-//! muestra u oculta; Esc la oculta.
+//! Quick note: a small window always on top with a text box that saves itself
+//! (in `notas.txt`, next to the configuration). The shortcut shows or hides it;
+//! Esc hides it.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -36,7 +36,7 @@ const PAD: i32 = 14;
 
 thread_local! {
     static EDIT: Cell<isize> = const { Cell::new(0) };
-    /// Colores de fondo y texto (COLORREF) y la brocha del fondo.
+    /// Background and text colors (COLORREF) and the background brush.
     static COLORS: Cell<(u32, u32, isize)> = const { Cell::new((0, 0, 0)) };
 }
 
@@ -53,8 +53,8 @@ fn file() -> PathBuf {
 
 impl Notes {
     pub fn new() -> Result<Self> {
-        // Si el archivo está pero no se deja leer, mejor no abrir la nota:
-        // saldría vacía y al guardar se perdería lo escrito.
+        // If the file is there but can't be read, better not to open the note: it would
+        // come up empty and saving would lose what was written.
         let text = read(&file())?;
         unsafe {
             let instance = GetModuleHandleW(None)?;
@@ -72,7 +72,7 @@ impl Notes {
             let hwnd = CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
                 w!("Kyse.Notes"),
-                PCWSTR::null(), // el título se pone al enseñarla, en el idioma de ese momento
+                PCWSTR::null(), // the title is set when it is shown, in the language of that moment
                 WS_CAPTION | WS_SYSMENU | WS_THICKFRAME,
                 work.right - w - 24,
                 work.top + 24,
@@ -116,7 +116,7 @@ impl Notes {
                 w!("Segoe UI"),
             );
             SendMessageW(edit, WM_SETFONT, WPARAM(font.0 as usize), LPARAM(1));
-            // Sin el tope de 32 000 letras que trae el cuadro de texto.
+            // Without the 32,000-letter limit the text box comes with.
             SendMessageW(edit, EM_SETLIMITTEXT, WPARAM(0), LPARAM(0));
             let text = text.replace("\r\n", "\n").replace('\n', "\r\n");
             let wide: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
@@ -126,7 +126,7 @@ impl Notes {
         }
     }
 
-    /// Muestra u oculta la nota.
+    /// Shows or hides the note.
     pub fn toggle(&mut self, dark: bool) {
         unsafe {
             if IsWindowVisible(self.hwnd).as_bool() {
@@ -151,7 +151,7 @@ impl Notes {
         unsafe {
             let flag = windows::Win32::Foundation::BOOL::from(dark);
             let _ = DwmSetWindowAttribute(self.hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&flag as *const windows::Win32::Foundation::BOOL).cast(), 4);
-            // La barra de desplazamiento también, o queda blanca sobre lo oscuro.
+            // The scroll bar too, or it stays white over the dark.
             let _ = SetWindowTheme(self.edit, if dark { w!("DarkMode_Explorer") } else { w!("Explorer") }, None);
             let old = COLORS.with(|c| c.get()).2;
             if old != 0 {
@@ -163,8 +163,8 @@ impl Notes {
         }
     }
 
-    /// Teclas de la nota antes de traducirlas: Esc la oculta y Ctrl+A
-    /// selecciona todo (el cuadro de texto de Windows no lo hace solo).
+    /// Keys of the note before they are translated: Esc hides it and Ctrl+A selects
+    /// everything (the Windows text box doesn't do it by itself).
     pub fn pre_translate(&self, msg: &MSG) -> bool {
         if msg.hwnd != self.edit || msg.message != WM_KEYDOWN {
             return false;
@@ -193,8 +193,8 @@ impl Drop for Notes {
     }
 }
 
-/// El texto guardado; vacío si aún no hay nota. Lo que no sea UTF-8 (el
-/// archivo se puede editar con otro programa) se lee como se pueda.
+/// The saved text; empty if there is no note yet. Whatever isn't UTF-8 (the
+/// file can be edited with another program) is read as well as possible.
 fn read(path: &Path) -> Result<String> {
     match std::fs::read(path) {
         Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string()),
@@ -205,7 +205,7 @@ fn read(path: &Path) -> Result<String> {
 
 fn save(edit: HWND) {
     unsafe {
-        // Sin cambios no se toca el archivo.
+        // Without changes the file isn't touched.
         if SendMessageW(edit, EM_GETMODIFY, WPARAM(0), LPARAM(0)).0 == 0 {
             return;
         }
@@ -239,7 +239,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_COMMAND if (wparam.0 >> 16) as u32 == EN_CHANGE => {
-            // Se guarda un momento después de dejar de escribir.
+            // It is saved a moment after typing stops.
             SetTimer(hwnd, SAVE_TIMER, 800, None);
             LRESULT(0)
         }
@@ -269,13 +269,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(1)
         }
-        // Windows se apaga: puede quedar algo escrito sin guardar.
+        // Windows is shutting down: something typed may not be saved yet.
         WM_ENDSESSION => {
             save(edit);
             LRESULT(0)
         }
         WM_CLOSE => {
-            // Cerrar solo la oculta: el texto se queda.
+            // Closing only hides it: the text stays.
             save(edit);
             let _ = ShowWindow(hwnd, SW_HIDE);
             LRESULT(0)
@@ -296,10 +296,11 @@ mod tests {
         assert_eq!(read(&path).unwrap(), "", "aún no hay nota");
         kyse_core::paths::write_atomic(&path, "comprar café").unwrap();
         assert_eq!(read(&path).unwrap(), "comprar café");
-        // Guardada con otra codificación: se pierde la tilde, no la nota.
+        // Saved with another encoding: the accent is lost, not the note.
         std::fs::write(&path, b"comprar caf\xe9").unwrap();
         assert!(read(&path).unwrap().starts_with("comprar caf"));
-        // No se deja leer (aquí, porque es una carpeta): es un error, no una nota vacía.
+        // It can't be read (here, because it is a folder): that is an error, not an
+        // empty note.
         assert!(read(&dir).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }

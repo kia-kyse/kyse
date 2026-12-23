@@ -1,5 +1,5 @@
-//! Peticiones GET sencillas con WinHTTP (el cliente HTTP de Windows, con su
-//! proxy y sus certificados): para la letra de las canciones y el calendario.
+//! Simple GET requests with WinHTTP (the Windows HTTP client, with its proxy
+//! and its certificates): for song lyrics and the calendar.
 
 use std::ffi::c_void;
 use std::time::Duration;
@@ -13,7 +13,7 @@ use windows::Win32::Networking::WinHttp::{
     WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
 };
 
-/// Como mucho se leen estos bytes de una respuesta.
+/// At most this many bytes of a response are read.
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
 struct Handle(*mut c_void);
@@ -36,12 +36,12 @@ fn handle(raw: *mut c_void, what: &str) -> Result<Handle> {
     }
 }
 
-/// Descarga `url` (http o https). Devuelve el código HTTP y el cuerpo.
+/// Downloads `url` (http or https). Returns the HTTP code and the body.
 pub fn get(url: &str, timeout: Duration) -> Result<(u32, Vec<u8>)> {
     get_up_to(url, timeout, MAX_BYTES)
 }
 
-/// Lo mismo, para lo que ocupa más.
+/// The same, for bigger things.
 pub fn get_up_to(url: &str, timeout: Duration, max: usize) -> Result<(u32, Vec<u8>)> {
     let wide: Vec<u16> = url.encode_utf16().collect();
     let mut parts = URL_COMPONENTS {
@@ -106,7 +106,7 @@ pub fn get_up_to(url: &str, timeout: Duration, max: usize) -> Result<(u32, Vec<u
     }
 }
 
-/// Codifica un texto para ponerlo en la parte de consulta de una URL.
+/// Encodes a text to put it in the query part of a URL.
 pub fn encode(text: &str) -> String {
     let mut out = String::new();
     for b in text.bytes() {

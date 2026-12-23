@@ -1,10 +1,10 @@
-//! Salud del PC: estado de los discos, desgaste de la batería y
-//! temperaturas. Lo pregunta a Windows con PowerShell; el desgaste y la
-//! temperatura de los discos solo los da con permiso de administrador.
+//! PC health: state of the drives, battery wear and temperatures. It asks
+//! Windows with PowerShell; it only gives the drives' wear and temperature with
+//! administrator permission.
 
 use kyse_ui::{fmt_bytes, glyph, HealthRow};
 
-/// Lo que se puede leer sin permiso.
+/// What can be read without permission.
 const BASIC: &str = r#"
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -15,7 +15,7 @@ $c = Get-CimInstance -Namespace root\wmi -ClassName BatteryCycleCount | Select-O
 if ($s) { "battery`t$($s.DesignedCapacity)`t$($f.FullChargedCapacity)`t$($c.CycleCount)" }
 "#;
 
-/// Lo que pide administrador (lo corre la copia elevada de Kyse).
+/// What needs administrator (run by the elevated copy of Kyse).
 const DETAILS: &str = r#"
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -40,15 +40,15 @@ pub struct Disk {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Report {
     disks: Vec<Disk>,
-    /// Capacidad de fábrica, la de ahora (mWh) y ciclos.
+    /// Factory capacity, the current one (mWh) and cycles.
     battery: Option<(u64, u64, Option<u64>)>,
-    /// Grados.
+    /// Degrees.
     thermal: Vec<f32>,
-    /// Ya se leyeron los detalles de administrador.
+    /// The administrator details were already read.
     pub detailed: bool,
 }
 
-/// Lo básico. Bloquea unos segundos: llamar desde un hilo.
+/// The basics. It blocks for a few seconds: call it from a thread.
 pub fn read() -> Result<Report, String> {
     let lines = powershell(BASIC)?;
     let mut report = Report::default();
@@ -59,7 +59,7 @@ pub fn read() -> Result<Report, String> {
     Ok(report)
 }
 
-/// Lo de administrador, como líneas para [`Report::apply`].
+/// The administrator part, as lines for [`Report::apply`].
 pub fn details() -> Vec<String> {
     powershell(DETAILS).unwrap_or_default()
 }
@@ -162,7 +162,7 @@ impl Report {
     }
 }
 
-/// Corre un script de PowerShell sin ventana y devuelve sus líneas.
+/// Runs a PowerShell script without a window and returns its lines.
 fn powershell(script: &str) -> Result<Vec<String>, String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -174,7 +174,7 @@ fn powershell(script: &str) -> Result<Vec<String>, String> {
     Ok(String::from_utf8_lossy(&out.stdout).lines().map(str::to_string).filter(|l| !l.trim().is_empty()).collect())
 }
 
-/// Base64 de UTF-16LE, lo que espera `-EncodedCommand`.
+/// Base64 of UTF-16LE, which is what `-EncodedCommand` expects.
 fn encode(script: &str) -> String {
     const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let bytes: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();

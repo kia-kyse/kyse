@@ -1,9 +1,10 @@
-//! El mensaje que Kyse manda a la DLL.
+//! The message Kyse sends to the DLL.
 
 use windows::core::GUID;
 
-/// Clase de la ventana que recibe los mensajes. Lleva la versión del mensaje:
-/// una DLL vieja que siga cargada tras actualizar Kyse no recibe el nuevo.
+/// Class of the window that receives the messages. It carries the version of
+/// the message: an old DLL still loaded after updating Kyse doesn't receive the
+/// new one.
 pub const CLASS_NAME: &str = "Kyse.Taskbar.3";
 /// `COPYDATASTRUCT::dwData`.
 pub const COPYDATA_ID: usize = 0x4B59_5345;
@@ -11,7 +12,7 @@ pub const TAP_CLSID: GUID = GUID::from_u128(0x7a3d0c5e_52f1_4c9b_9e38_6b1f0d2ac4
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Style {
-    /// La de Windows.
+    /// The Windows one.
     #[default]
     Normal,
     Clear,
@@ -19,20 +20,20 @@ pub enum Style {
     Acrylic,
 }
 
-/// Cómo se ve la barra.
+/// How the taskbar looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Look {
     pub style: Style,
-    /// `0xAARRGGBB`; el alfa es cuánto se nota el color.
+    /// `0xAARRGGBB`; the alpha is how strong the color is.
     pub color: u32,
-    /// Quita la línea que separa la barra del escritorio.
+    /// Removes the line that separates the taskbar from the desktop.
     pub hide_line: bool,
-    /// Proceso de Kyse: cuando termina, la barra vuelve a su aspecto.
+    /// Kyse's process: when it ends, the taskbar goes back to its look.
     pub owner: u32,
 }
 
-/// El mensaje entero: el aspecto general y el de las barras que tienen otro,
-/// cada una por su ventana.
+/// The whole message: the general look and that of the taskbars that have
+/// another, each one by its window.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Looks {
     pub all: Look,
@@ -40,7 +41,7 @@ pub struct Looks {
 }
 
 impl Looks {
-    /// Nadie tiene tantas pantallas: un mensaje más largo no es de Kyse.
+    /// Nobody has that many displays: a longer message isn't Kyse's.
     const MAX_BARS: usize = 32;
     const ENTRY: usize = 8 + Look::BYTES;
 
@@ -97,7 +98,7 @@ impl Look {
         Some(Self { style, color: values.next()?, hide_line: values.next()? != 0, owner: values.next()? })
     }
 
-    /// El pincel del fondo, en XAML. `None`: el de Windows.
+    /// The background brush, in XAML. `None`: the Windows one.
     pub fn brush(&self) -> Option<String> {
         const NS: &str = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"";
         let alpha = self.color >> 24;

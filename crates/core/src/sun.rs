@@ -1,15 +1,15 @@
-//! Amanecer y atardecer (algoritmo de la NOAA, precisión de un par de
-//! minutos) y horas `"HH:MM"`, para el cambio automático de tema.
+//! Sunrise and sunset (NOAA algorithm, accurate to a couple of minutes) and
+//! `"HH:MM"` times, for the automatic theme change.
 
-/// `"07:30"` → 450 minutos desde medianoche.
+/// `"07:30"` → 450 minutes since midnight.
 pub fn parse_hhmm(text: &str) -> Option<u32> {
     let (h, m) = text.trim().split_once(':')?;
     let (h, m): (u32, u32) = (h.parse().ok()?, m.parse().ok()?);
     (h < 24 && m < 60).then_some(h * 60 + m)
 }
 
-/// Minutos locales (desde medianoche) del amanecer y el atardecer.
-/// `None` en días de sol de medianoche o noche polar.
+/// Local minutes (since midnight) of sunrise and sunset. `None` on days of
+/// midnight sun or polar night.
 pub fn sunrise_sunset(day_of_year: u32, latitude: f64, longitude: f64, utc_offset_min: i32) -> Option<(f64, f64)> {
     let gamma = 2.0 * std::f64::consts::PI / 365.0 * (day_of_year as f64 - 1.0);
     let eqtime = 229.18
@@ -30,7 +30,7 @@ pub fn sunrise_sunset(day_of_year: u32, latitude: f64, longitude: f64, utc_offse
     Some((noon - 4.0 * ha, noon + 4.0 * ha))
 }
 
-/// ¿Toca modo claro? `light` y `dark` son minutos desde medianoche.
+/// Is light mode due? `light` and `dark` are minutes since midnight.
 pub fn is_light(now: u32, light: u32, dark: u32) -> bool {
     if light <= dark {
         now >= light && now < dark
@@ -53,7 +53,7 @@ mod tests {
 
     #[test]
     fn madrid_summer_solstice() {
-        // 21 de junio en Madrid (UTC+2): amanece ~06:45 y anochece ~21:48.
+        // June 21 in Madrid (UTC+2): sunrise ~06:45 and sunset ~21:48.
         let (rise, set) = sunrise_sunset(172, 40.4168, -3.7038, 120).unwrap();
         assert!((rise - 405.0).abs() < 5.0, "amanecer {rise}");
         assert!((set - 1308.0).abs() < 5.0, "atardecer {set}");
@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn buenos_aires_winter() {
-        // 21 de junio en Buenos Aires (UTC−3): ~08:00 y ~17:50.
+        // June 21 in Buenos Aires (UTC−3): ~08:00 and ~17:50.
         let (rise, set) = sunrise_sunset(172, -34.6037, -58.3816, -180).unwrap();
         assert!((rise - 481.0).abs() < 6.0, "amanecer {rise}");
         assert!((set - 1070.0).abs() < 6.0, "atardecer {set}");

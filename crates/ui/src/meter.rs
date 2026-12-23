@@ -1,6 +1,6 @@
-//! Nivel del sonido que sale ahora por el dispositivo predeterminado
-//! (`IAudioMeterInformation`), para que las barritas de la isla se muevan con
-//! la música de verdad. Se lee en el hilo de la UI, solo mientras suena algo.
+//! Level of the sound now coming out of the default device
+//! (`IAudioMeterInformation`), so the island's bars move with the real music.
+//! It is read on the UI thread, only while something is playing.
 
 use std::time::{Duration, Instant};
 
@@ -8,7 +8,7 @@ use windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation;
 use windows::Win32::Media::Audio::{eMultimedia, eRender, IMMDeviceEnumerator, MMDeviceEnumerator};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_APARTMENTTHREADED};
 
-/// Cada cuánto se vuelve a buscar el dispositivo (por si cambió).
+/// How often the device is looked up again (in case it changed).
 const REFRESH: Duration = Duration::from_secs(3);
 
 #[derive(Default)]
@@ -19,7 +19,7 @@ pub struct Meter {
 }
 
 impl Meter {
-    /// Pico actual (0–1) del sonido de salida, o `None` si no se puede leer.
+    /// Current peak (0–1) of the output sound, or `None` if it can't be read.
     pub fn peak(&mut self) -> Option<f32> {
         if self.since.is_none_or(|t| t.elapsed() >= REFRESH) {
             self.since = Some(Instant::now());
@@ -38,7 +38,8 @@ impl Meter {
     fn attach(&mut self) -> Option<IAudioMeterInformation> {
         unsafe {
             if self.enumerator.is_none() {
-                // Ya inicializado en este hilo: devuelve S_FALSE o "otro modo"; vale igual.
+                // Already initialized on this thread: it returns S_FALSE or "another mode";
+                // both are fine.
                 let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
                 self.enumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok();
             }

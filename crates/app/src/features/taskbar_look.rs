@@ -1,9 +1,9 @@
-//! Barra de tareas transparente, tintada o de cristal.
+//! Transparent, tinted or glass taskbar.
 //!
-//! Kyse no toca el Explorador: un proceso suyo de un momento (`--barra`) pide
-//! a Windows que cargue allí `kyse_taskbar.dll`, y a partir de ahí todo son
-//! mensajes a la ventana que abre la DLL. Si el Explorador se reinicia, la
-//! ventana desaparece y se repite.
+//! Kyse doesn't touch Explorer: a short-lived process of its own (`--barra`)
+//! asks Windows to load `kyse_taskbar.dll` there, and from then on everything
+//! is messages to the window the DLL opens. If Explorer restarts, the window
+//! disappears and it is done again.
 
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -25,43 +25,43 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 const ARG: &str = "--barra";
-/// Entre intentos de cargar la DLL. Recién abierto, el Explorador aún no
-/// tiene barra y los primeros fallan.
+/// Between attempts to load the DLL. Just opened, Explorer has no taskbar yet
+/// and the first ones fail.
 const RETRY: Duration = Duration::from_secs(4);
 const MAX_TRIES: u32 = 12;
 
 #[derive(Default)]
 pub struct TaskbarLook {
-    /// Lo último que se mandó y a qué ventanas.
+    /// The last thing sent and to which windows.
     sent: Option<(Looks, Vec<isize>)>,
-    /// Los identificadores de las pantallas, mientras las barras sean las mismas.
+    /// The displays' identifiers, while the taskbars are the same.
     screens: Option<(Vec<Tray>, Vec<Screen>)>,
     tried: Option<Instant>,
     tries: u32,
-    /// El Explorador en el que se contaron los intentos.
+    /// The Explorer the attempts were counted for.
     explorer: u32,
 }
 
-/// Una barra: su ventana y el monitor en el que está.
+/// A taskbar: its window and the monitor it is on.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Tray {
     window: u64,
     monitor: isize,
 }
 
-/// Lo que hay que contar a la persona.
+/// What the person has to be told.
 #[derive(Debug, PartialEq)]
 pub enum Trouble {
-    /// No se pudo entrar en el Explorador.
+    /// It wasn't possible to get into Explorer.
     Failed,
 }
 
 impl TaskbarLook {
-    /// Una vez por segundo y al cambiar los ajustes.
+    /// Once per second and when the settings change.
     pub fn tick(&mut self, cfg: &Config, paused: bool) -> Option<Trouble> {
         let bar = &cfg.bar;
         let wanted = bar.enabled && !paused && !kyse_core::modules::windows_10();
-        // Apagada y sin nada puesto: no hay nada que mirar.
+        // Off and with nothing applied: there is nothing to look at.
         if !wanted && self.sent.is_none() {
             return None;
         }
@@ -81,8 +81,8 @@ impl TaskbarLook {
         None
     }
 
-    /// El aspecto general y el de cada barra que se ve de otra forma: porque su
-    /// pantalla tiene el suyo o porque hay algo maximizado en ella.
+    /// The general look and that of each taskbar that looks different: because its
+    /// display has its own or because something is maximized on it.
     fn looks(&mut self, bar: &BarConfig, accent: u32) -> Looks {
         let all = look(bar, bar.face(None), accent);
         if bar.screens.is_empty() && !bar.normal_when_maximized {
@@ -110,7 +110,7 @@ impl TaskbarLook {
     fn load(&mut self) -> Option<Trouble> {
         let explorer = explorer_pid()?;
         if explorer != self.explorer {
-            // Explorador nuevo: cuenta nueva.
+            // New Explorer: new count.
             (self.explorer, self.tries) = (explorer, 0);
         }
         if self.tries > MAX_TRIES || self.tried.is_some_and(|t| t.elapsed() < RETRY && self.tries > 0) {
@@ -140,7 +140,7 @@ impl TaskbarLook {
     }
 }
 
-/// La barra tal como la pinta Windows.
+/// The taskbar as Windows paints it.
 fn windows_look() -> Look {
     Look { owner: std::process::id(), ..Look::default() }
 }
@@ -159,7 +159,7 @@ fn look(bar: &BarConfig, face: BarFace, accent: u32) -> Look {
     }
 }
 
-/// Las ventanas de la DLL (una por hilo del Explorador con barra).
+/// The DLL's windows (one per Explorer thread with a taskbar).
 fn receivers() -> Vec<isize> {
     let class = HSTRING::from(CLASS_NAME);
     let mut found = Vec::new();
@@ -191,7 +191,7 @@ fn explorer_pid() -> Option<u32> {
     }
 }
 
-/// Las barras de tareas: la principal y las de las otras pantallas.
+/// The taskbars: the main one and the ones on the other displays.
 fn trays() -> Vec<Tray> {
     let mut found = Vec::new();
     for class in [w!("Shell_TrayWnd"), w!("Shell_SecondaryTrayWnd")] {
@@ -209,13 +209,13 @@ fn trays() -> Vec<Tray> {
     found
 }
 
-/// Los monitores con alguna ventana maximizada a la vista (en este escritorio).
+/// The monitors with some maximized window in view (on this desktop).
 fn maximized_monitors() -> Vec<isize> {
     unsafe extern "system" fn each(hwnd: HWND, found: LPARAM) -> BOOL {
         if IsZoomed(hwnd).as_bool() && IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() && !super::window_layout::cloaked(hwnd) {
             let mut class = [0u16; 32];
             let n = GetClassNameW(hwnd, &mut class) as usize;
-            // El escritorio también dice estar maximizado.
+            // The desktop also says it is maximized.
             if !matches!(String::from_utf16_lossy(&class[..n]).as_str(), "Progman" | "WorkerW") {
                 (*(found.0 as *mut Vec<isize>)).push(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST).0 as isize);
             }
@@ -229,13 +229,13 @@ fn maximized_monitors() -> Vec<isize> {
     found
 }
 
-/// Si TranslucentTB está abierto: los dos a la vez se pisan.
+/// Whether TranslucentTB is open: both at once get in each other's way.
 pub fn rival_running() -> bool {
     unsafe { FindWindowW(w!("TTB_WorkerWindow"), None) }.is_ok_and(|h| !h.is_invalid())
 }
 
-/// Copia la DLL a la carpeta de datos: el Explorador la tiene abierta hasta
-/// que se cierra, y así la de junto al .exe se puede actualizar.
+/// Copies the DLL to the data folder: Explorer keeps it open until it closes,
+/// and this way the one next to the .exe can be updated.
 fn install_dll() -> anyhow::Result<PathBuf> {
     use anyhow::Context;
     let source = std::env::current_exe()?.with_file_name("kyse_taskbar.dll");
@@ -249,15 +249,15 @@ fn install_dll() -> anyhow::Result<PathBuf> {
     if !std::fs::read(&target).is_ok_and(|old| old == bytes) {
         std::fs::write(&target, &bytes).context("copiar la DLL")?;
     }
-    // Las de otras versiones, si ya no las usa nadie.
+    // The ones from other versions, if nobody uses them any more.
     for old in std::fs::read_dir(&dir)?.flatten().filter(|e| e.file_name() != *name) {
         let _ = std::fs::remove_file(old.path());
     }
     Ok(target)
 }
 
-/// `kyse --barra <proceso> <dll>`: carga la DLL y termina. Va aparte para no
-/// dejar cargado en Kyse todo el XAML de Windows.
+/// `kyse --barra <process> <dll>`: loads the DLL and ends. It is separate so
+/// that Kyse doesn't keep all of Windows' XAML loaded.
 pub fn from_args() -> Option<i32> {
     let mut args = std::env::args_os().skip(1);
     if args.next()? != ARG {
@@ -278,14 +278,14 @@ type InitializeXamlDiagnosticsEx =
     unsafe extern "system" fn(PCWSTR, u32, PCWSTR, PCWSTR, windows::core::GUID, PCWSTR) -> HRESULT;
 
 unsafe fn inject(pid: u32, dll: &Path) -> Result<(), HRESULT> {
-    /// Ese nombre de conexión no se puede usar: se prueba el siguiente.
+    /// That connection name can't be used: try the next one.
     const NOT_FOUND: HRESULT = HRESULT(0x8007_0490_u32 as i32);
     let module = LoadLibraryExW(w!("Windows.UI.Xaml.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).map_err(|e| e.code())?;
     let Some(proc) = GetProcAddress(module, s!("InitializeXamlDiagnosticsEx")) else { return Err(HRESULT(3)) };
     let start: InitializeXamlDiagnosticsEx = std::mem::transmute(proc);
     let dll = HSTRING::from(dll);
     let mut last = NOT_FOUND;
-    // Cada programa que mira el XAML del Explorador ocupa un nombre.
+    // Each program that looks at Explorer's XAML takes a name.
     for n in 1..=64 {
         let name = HSTRING::from(format!("VisualDiagConnection{n}"));
         last = start(PCWSTR(name.as_ptr()), pid, w!(""), PCWSTR(dll.as_ptr()), TAP_CLSID, PCWSTR::null());

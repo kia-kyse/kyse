@@ -1,8 +1,9 @@
-//! Pasar archivos al móvil y recibirlos de él: un servidor web mínimo en la red de casa, solo
-//! mientras hay algo compartido, y un QR con su dirección. La dirección
-//! lleva una clave al azar para que otros equipos de la red no la adivinen.
-//! Lo que llega va a Descargas › Del móvil, siempre con un nombre nuevo.
-//! Se apaga al pulsar "Dejar de compartir" o tras un rato sin descargas.
+//! Send files to the phone and receive them from it: a minimal web server on
+//! the home network, only while something is shared, and a QR code with its
+//! address. The address carries a random key so other devices on the network
+//! can't guess it. What arrives goes to Downloads › From phone, always with a
+//! new name. It is turned off with "Stop sharing" or after a while without
+//! downloads.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream, UdpSocket};
@@ -14,17 +15,17 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use kyse_ui::QrView;
 
-/// Sin descargas en este tiempo, se deja de compartir solo.
+/// Without downloads in this time, sharing stops by itself.
 const IDLE: Duration = Duration::from_secs(20 * 60);
 
-/// Cabeceras que se leen como mucho en cada petición.
+/// At most this many headers are read in each request.
 const MAX_HEADERS: usize = 100;
 
-/// Qué se ofrece al móvil.
+/// What the phone is offered.
 enum Content {
-    /// Archivos para descargar.
+    /// Files to download.
     Files(Vec<PathBuf>),
-    /// Una página para enviar los suyos: a qué carpeta van y a quién avisar.
+    /// A page to send its own: which folder they go to and who to tell.
     Inbox { folder: PathBuf, arrived: Box<dyn Fn(PathBuf) + Send + Sync> },
 }
 
@@ -34,7 +35,7 @@ pub struct Share {
 }
 
 impl Share {
-    /// Empieza a compartir `paths` (las carpetas se ignoran).
+    /// Starts sharing `paths` (folders are ignored).
     pub fn start(paths: &[PathBuf]) -> Result<(Self, QrView)> {
         let files: Vec<PathBuf> = paths.iter().filter(|p| p.is_file()).cloned().collect();
         if files.is_empty() {
@@ -46,7 +47,8 @@ impl Share {
         Self::open(Content::Files(files), title, t!("Escanéalo con la cámara del móvil (misma wifi)"))
     }
 
-    /// Espera archivos del móvil; `arrived` se llama con cada uno, desde otro hilo.
+    /// Waits for files from the phone; `arrived` is called with each one, from
+    /// another thread.
     pub fn receive(arrived: impl Fn(PathBuf) + Send + Sync + 'static) -> Result<(Self, QrView)> {
         let folder = super::downloads::downloads_dir().context("No encontré la carpeta Descargas")?.join(t!("Del móvil"));
         std::fs::create_dir_all(&folder).with_context(|| tf!("crear {}", folder.display()))?;
@@ -75,7 +77,7 @@ impl Share {
         Ok((Self { stop, last_use }, view))
     }
 
-    /// Lleva demasiado rato sin que nadie descargue nada.
+    /// It has been too long without anyone downloading anything.
     pub fn idle(&self) -> bool {
         self.last_use.lock().map(|t| t.elapsed() > IDLE).unwrap_or(true)
     }
@@ -87,9 +89,9 @@ impl Drop for Share {
     }
 }
 
-/// IP del equipo en la red local. Un socket UDP "conectado" a una dirección
-/// de documentación (que nunca se enruta) no envía nada: solo pregunta a
-/// Windows por qué interfaz saldría.
+/// The PC's IP on the local network. A UDP socket "connected" to a
+/// documentation address (which is never routed) sends nothing: it only asks
+/// Windows which interface it would go out through.
 fn local_ip() -> Option<std::net::IpAddr> {
     let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
     socket.connect("192.0.2.1:9").ok()?;
@@ -126,7 +128,7 @@ fn serve(listener: TcpListener, token: String, content: Arc<Content>, stop: Arc<
                     if let Err(err) = handle(stream, &token, &content, &stop, &last) {
                         tracing::debug!("pasar al móvil: {err:#}");
                     }
-                    // Se despide aunque otro programa haya heredado la conexión.
+                    // It says goodbye even if another program inherited the connection.
                     if let Ok(end) = end {
                         let _ = end.shutdown(Shutdown::Write);
                     }
@@ -142,9 +144,8 @@ fn serve(listener: TcpListener, token: String, content: Arc<Content>, stop: Arc<
     tracing::info!("se dejó de compartir con el móvil");
 }
 
-/// Windows deja que los programas que abre Kyse (un guion, por ejemplo)
-/// hereden las conexiones aceptadas: el móvil se quedaría esperando a que
-/// acabasen ellos.
+/// Windows lets the programs Kyse opens (a script, for example) inherit the
+/// accepted connections: the phone would be left waiting for them to end.
 fn keep_private(stream: &TcpStream) {
     use std::os::windows::io::AsRawSocket;
     use windows::Win32::Foundation::{SetHandleInformation, HANDLE, HANDLE_FLAGS, HANDLE_FLAG_INHERIT};
@@ -160,10 +161,11 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.by_ref().take(8192).read_line(&mut line)?;
-    // De las cabeceras solo importa cuánto ocupa lo que envían.
+    // Of the headers, only the size of what they send matters.
     let mut length = None;
     for n in 0.. {
-        // Un navegador manda unas veinte; sin tope, la conexión no acabaría nunca.
+        // A browser sends about twenty; without a limit, the connection would never
+        // end.
         if n == MAX_HEADERS {
             bail!("demasiadas cabeceras");
         }
@@ -249,12 +251,12 @@ fn handle(stream: TcpStream, token: &str, content: &Content, stop: &AtomicBool, 
 enum Route {
     Index,
     File(usize),
-    /// El móvil envía un archivo con este nombre.
+    /// The phone sends a file with this name.
     Upload(String),
     NotFound,
 }
 
-/// `/<clave>/` es la lista y `/<clave>/<n>/<nombre>` cada archivo.
+/// `/<key>/` is the list and `/<key>/<n>/<name>` each file.
 fn route(path: &str, token: &str, count: usize) -> Route {
     let path = path.split('?').next().unwrap_or("");
     let Some(rest) = path.strip_prefix('/').and_then(|p| p.strip_prefix(token)) else { return Route::NotFound };
@@ -268,7 +270,7 @@ fn route(path: &str, token: &str, count: usize) -> Route {
     }
 }
 
-/// `/<clave>/` es la página para enviar y `POST /<clave>/<nombre>` cada archivo.
+/// `/<key>/` is the page for sending and `POST /<key>/<name>` each file.
 fn inbox_route(method: &str, path: &str, token: &str) -> Route {
     let path = path.split('?').next().unwrap_or("");
     let Some(rest) = path.strip_prefix('/').and_then(|p| p.strip_prefix(token)) else { return Route::NotFound };
@@ -291,7 +293,7 @@ fn unescape_url(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// Un nombre que Windows acepta y que no sale de su carpeta, venga lo que venga.
+/// A name Windows accepts and that doesn't leave its folder, whatever comes in.
 fn safe_name(name: &str) -> String {
     let last = name.rsplit(['/', '\\']).next().unwrap_or_default();
     let clean: String = last.chars().map(|c| if c.is_control() || "<>:\"|?*".contains(c) { '_' } else { c }).collect();
@@ -299,7 +301,7 @@ fn safe_name(name: &str) -> String {
     if clean.is_empty() {
         return t!("archivo").into();
     }
-    // Recortado por delante de la extensión.
+    // Trimmed before the extension.
     let (stem, ext) = match clean.rsplit_once('.') {
         Some((stem, ext)) if ext.chars().count() <= 12 => (stem, format!(".{ext}")),
         _ => (clean, String::new()),
@@ -311,8 +313,8 @@ fn safe_name(name: &str) -> String {
     format!("{}{stem}{ext}", if reserved { "_" } else { "" })
 }
 
-/// Guarda lo que llega. Mientras tanto se llama `.part`, y al acabar toma su
-/// nombre, o "foto (2).jpg" si ya hay uno así.
+/// Saves what arrives. Meanwhile it is called `.part`, and when it ends it
+/// takes its name, or "foto (2).jpg" if there already is one.
 fn receive(from: &mut impl Read, folder: &Path, name: &str, length: u64, stop: &AtomicBool, last_use: &Mutex<Instant>) -> Result<PathBuf> {
     let name = safe_name(name);
     let part = folder.join(format!("{}.part", token()));
@@ -343,7 +345,7 @@ fn receive(from: &mut impl Read, folder: &Path, name: &str, length: u64, stop: &
         let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
         for n in 1..1000 {
             let target = folder.join(if n == 1 { name.clone() } else { format!("{stem} ({n}){ext}") });
-            // Reservar el nombre: dos a la vez no se pisan.
+            // Reserve the name: two at once don't overwrite each other.
             if std::fs::File::create_new(&target).is_ok() {
                 std::fs::rename(&part, &target)?;
                 return Ok(target);
@@ -357,7 +359,7 @@ fn receive(from: &mut impl Read, folder: &Path, name: &str, length: u64, stop: &
     moved
 }
 
-/// Lo que comparten las dos páginas.
+/// What the two pages share.
 const STYLE: &str = ":root{color-scheme:light dark;--bg:#f3f3f3;--card:#fff;--text:#1b1b1b;--sub:#616161;--accent:#005fb8;--on:#fff}\
 @media (prefers-color-scheme:dark){:root{--bg:#202020;--card:#2c2c2c;--text:#fff;--sub:#c5c5c5;--accent:#60cdff;--on:#000}}\
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--text)}main{max-width:560px;margin:0 auto;padding:24px 16px}\
@@ -499,7 +501,7 @@ mod tests {
         }
         assert_eq!(std::fs::read(dir.join("mi foto.jpg")).unwrap(), b"uno");
         assert_eq!(std::fs::read(dir.join("mi foto (2).jpg")).unwrap(), b"dos!");
-        // Cortado a medias, sin tamaño o sin la clave: no deja nada.
+        // Cut halfway, without a size or without the key: it leaves nothing.
         assert!(ask("POST /tok/x HTTP/1.1\r\nContent-Length: 9\r\n\r\nabc").starts_with("HTTP/1.1 500"));
         assert!(ask("POST /tok/x HTTP/1.1\r\n\r\nabc").starts_with("HTTP/1.1 500"));
         assert!(ask("POST /mal/x HTTP/1.1\r\nContent-Length: 0\r\n\r\n").starts_with("HTTP/1.1 404"));
@@ -536,7 +538,7 @@ mod tests {
         assert!(reply.starts_with("HTTP/1.1 200"));
         assert!(reply.ends_with("contenido"));
         assert!(get("/mal/0/hola.txt").starts_with("HTTP/1.1 404"));
-        // Quien no para de mandar cabeceras se queda sin respuesta.
+        // Whoever keeps sending headers gets no answer.
         let mut c = TcpStream::connect(("127.0.0.1", port)).unwrap();
         write!(c, "GET /tok/ HTTP/1.1\r\n{}\r\n", "X: y\r\n".repeat(MAX_HEADERS + 1)).unwrap();
         let mut body = Vec::new();

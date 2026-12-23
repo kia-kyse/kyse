@@ -1,9 +1,9 @@
-//! El icono verdadero de cada app, donde se enseñe una: Desinstalar,
-//! Actualizaciones, Rendimiento, los procesos, los avisos…
+//! The real icon of each app, wherever one is shown: Uninstall, Updates,
+//! Performance, the processes, the alerts…
 //!
-//! Sacarlo del disco tarda, así que se hace en un hilo y solo para lo que se
-//! ve: quien dibuja pide el icono en cada fotograma y, cuando llega, se
-//! vuelve a dibujar.
+//! Getting it from the disk is slow, so it is done on a thread and only for
+//! what is visible: whoever draws asks for the icon in each frame and, when it
+//! arrives, draws again.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -29,27 +29,27 @@ use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, PostMessageW, HICON};
 use crate::dock::{apps, icons};
 use crate::gfx::{Painter, Rect};
 
-/// De dónde sacar el icono de una app.
+/// Where to get an app's icon from.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum IconSource {
-    /// Un .exe, un .ico, un acceso directo o `shell:AppsFolder\…`.
+    /// An .exe, an .ico, a shortcut or `shell:AppsFolder\…`.
     File(String),
-    /// Uno de los iconos que lleva dentro un archivo.
+    /// One of the icons inside a file.
     Inside(String, i32),
-    /// La app de una ventana.
+    /// A window's app.
     Window(isize),
     Process(u32),
-    /// El programa que se llama así (`"chrome"`): abierto, o conocido por Windows.
+    /// The program with that name (`"chrome"`): open, or known to Windows.
     Program(String),
-    /// La app del menú Inicio con ese nombre.
+    /// The Start menu app with that name.
     Named(String),
-    /// El programa de una carpeta que más se parece a ese nombre.
+    /// The program in a folder that looks most like that name.
     Folder(String, String),
-    /// El que guardó Windows Installer, por el código `{…}` del producto.
+    /// The one Windows Installer kept, by the product's `{…}` code.
     Msi(String),
 }
 
-/// Varios sitios donde mirar, del mejor al peor.
+/// Several places to look, from best to worst.
 pub type AppIcon = Arc<[IconSource]>;
 
 pub(crate) const WM_APP_ICONS: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 11;
@@ -71,10 +71,10 @@ thread_local! {
     static STORE: RefCell<Option<Store>> = const { RefCell::new(None) };
 }
 
-/// Hay un mensaje en camino: que cada icono no mande el suyo.
+/// There is a message on the way: so that each icon doesn't send its own.
 static TOLD: AtomicBool = AtomicBool::new(false);
 
-/// Arranca el hilo. `hwnd` recibe `WM_APP_ICONS` cuando llegan iconos.
+/// Starts the thread. `hwnd` receives `WM_APP_ICONS` when icons arrive.
 pub(crate) fn start(hwnd: HWND) {
     let (tx, requests) = mpsc::channel::<(AppIcon, u32)>();
     let (done, rx) = mpsc::channel();
@@ -99,7 +99,7 @@ pub(crate) fn start(hwnd: HWND) {
     STORE.with_borrow_mut(|s| *s = Some(Store { tx, rx, slots: HashMap::new() }));
 }
 
-/// Los que llegaron ya se pueden dibujar.
+/// The ones that arrived can be drawn now.
 pub(crate) fn arrived() {
     TOLD.store(false, Ordering::Release);
     STORE.with_borrow_mut(|store| {
@@ -110,8 +110,8 @@ pub(crate) fn arrived() {
     });
 }
 
-/// Dibuja el icono en `r`. `false`: no tiene, y toca dibujar otra cosa. Si
-/// aún no llegó, se deja el hueco.
+/// Draws the icon in `r`. `false`: there isn't one, and something else has to
+/// be drawn. If it hasn't arrived yet, the gap is left empty.
 pub(crate) fn draw(p: &Painter, icon: &AppIcon, r: Rect, opacity: f32) -> bool {
     if icon.is_empty() {
         return false;
@@ -119,7 +119,7 @@ pub(crate) fn draw(p: &Painter, icon: &AppIcon, r: Rect, opacity: f32) -> bool {
     let side = p.pixels(r.right - r.left).clamp(16, 256);
     let found = STORE.with_borrow_mut(|store| {
         let store = store.as_mut()?;
-        // Una lista larga recorrida entera no se queda para siempre.
+        // A long list gone through whole doesn't stay forever.
         if store.slots.len() > 600 {
             store.slots.retain(|_, slot| matches!(slot, Slot::Waiting));
         }
@@ -140,20 +140,20 @@ pub(crate) fn draw(p: &Painter, icon: &AppIcon, r: Rect, opacity: f32) -> bool {
             }
             true
         }
-        // Todavía en camino.
+        // Still on its way.
         Some(None) => true,
         Some(Some(None)) | None => false,
     }
 }
 
 // ---------------------------------------------------------------------------
-// En el hilo
+// On the thread
 
-/// Una app del menú Inicio.
+/// An app in the Start menu.
 #[derive(Debug, Clone)]
 pub struct StartApp {
     pub name: String,
-    /// El nombre, sin tildes y en minúsculas.
+    /// The name, without accents and in lower case.
     pub key: String,
     /// `shell:AppsFolder\…`
     pub path: String,
@@ -201,7 +201,7 @@ impl Finder {
 }
 
 fn file(path: &str, side: u32) -> Option<(Vec<u8>, u32)> {
-    // Una ruta que no existe daría el icono de «archivo desconocido».
+    // A path that doesn't exist would give the "unknown file" icon.
     if !path.starts_with("shell:") && !Path::new(path).is_file() {
         return None;
     }
@@ -209,13 +209,13 @@ fn file(path: &str, side: u32) -> Option<(Vec<u8>, u32)> {
 }
 
 fn inside(path: &str, index: i32, side: u32) -> Option<(Vec<u8>, u32)> {
-    // Un .ico solo tiene uno, y del primero de un .exe se encarga Windows.
+    // An .ico only has one, and Windows takes care of the first one of an .exe.
     if index == 0 && !path.to_lowercase().ends_with(".dll") {
         return file(path, side);
     }
     unsafe {
         let mut icon = HICON::default();
-        // `S_FALSE` si no lo hay: el icono se queda sin asignar.
+        // `S_FALSE` if it isn't there: the icon stays unassigned.
         let done = SHDefExtractIconW(&HSTRING::from(path), index, 0, Some(&mut icon), None, side);
         if done.is_err() || icon.is_invalid() {
             return None;
@@ -226,7 +226,7 @@ fn inside(path: &str, index: i32, side: u32) -> Option<(Vec<u8>, u32)> {
     }
 }
 
-/// El icono que Windows Installer enseña en «Agregar o quitar programas».
+/// The icon Windows Installer shows in "Add or remove programs".
 fn product_icon(code: &str) -> Option<(String, i32)> {
     use windows::Win32::System::ApplicationInstallationAndServicing::{MsiGetProductInfoW, INSTALLPROPERTY_PRODUCTICON};
     use windows::Win32::System::Environment::ExpandEnvironmentStringsW;
@@ -236,7 +236,7 @@ fn product_icon(code: &str) -> Option<(String, i32)> {
     if read != 0 || len == 0 {
         return None;
     }
-    // Los instalados para un solo usuario empiezan por «%APPDATA%».
+    // The ones installed for a single user start with "%APPDATA%".
     let mut full = [0u16; 1024];
     let len = unsafe { ExpandEnvironmentStringsW(PCWSTR(text.as_ptr()), Some(&mut full)) } as usize;
     let place = String::from_utf16_lossy(full.get(..len.checked_sub(1)?)?);
@@ -247,7 +247,7 @@ fn product_icon(code: &str) -> Option<(String, i32)> {
 }
 
 fn process(pid: u32, side: u32) -> Option<(Vec<u8>, u32)> {
-    // Las de la Tienda llevan el icono en su paquete, no en el .exe.
+    // Store apps have the icon in their package, not in the .exe.
     package_app(pid).and_then(|a| file(&format!("{}{a}", apps::APPS_FOLDER), side)).or_else(|| file(&apps::program_path(pid)?, side))
 }
 
@@ -263,7 +263,7 @@ fn package_app(pid: u32) -> Option<String> {
     }
 }
 
-/// Un proceso abierto de ese programa.
+/// An open process of that program.
 fn running(stem: &str) -> Option<u32> {
     unsafe {
         let all = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
@@ -282,7 +282,7 @@ fn running(stem: &str) -> Option<u32> {
     }
 }
 
-/// Dónde está un programa que Windows conoce por su nombre (`App Paths`).
+/// Where a program Windows knows by name is (`App Paths`).
 fn app_path(stem: &str) -> Option<String> {
     use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
     let key = HSTRING::from(format!(r"Software\Microsoft\Windows\CurrentVersion\App Paths\{stem}.exe"));
@@ -295,8 +295,9 @@ fn app_path(stem: &str) -> Option<String> {
     })
 }
 
-/// El programa principal de una carpeta (o de su `app-1.2.3`, como instalan
-/// Discord o Slack): el que se llama como la app o, si no, el único que hay.
+/// The main program of a folder (or of its `app-1.2.3`, the way Discord or
+/// Slack install): the one named like the app or, if not, the only one there
+/// is.
 fn main_program(folder: &Path, name: &str) -> Option<String> {
     let list = |dir: &Path| -> Vec<std::path::PathBuf> { std::fs::read_dir(dir).map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default() };
     let here = list(folder);
@@ -315,13 +316,13 @@ fn main_program(folder: &Path, name: &str) -> Option<String> {
     same.or_else(near).or_else(only).map(|(_, p)| p.display().to_string())
 }
 
-/// Solo letras y números, sin tildes ni mayúsculas.
+/// Only letters and numbers, without accents or capitals.
 fn letters(text: &str) -> String {
     crate::fold(text).chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
-/// La app que se llama así, o la que empieza así: «Mozilla Firefox (x64
-/// es-ES)» es «Firefox», y winget corta los nombres largos con «…».
+/// The app with that name, or the one that starts that way: "Mozilla Firefox
+/// (x64 es-ES)" is "Firefox", and winget cuts long names with "…".
 fn closest<'a>(list: &'a [StartApp], name: &str) -> Option<&'a StartApp> {
     let cut = name.split(" (").next().unwrap_or(name).trim_end_matches('…').trim();
     let wanted = letters(cut);
@@ -330,7 +331,8 @@ fn closest<'a>(list: &'a [StartApp], name: &str) -> Option<&'a StartApp> {
     }
     let same = list.iter().find(|a| letters(&a.name) == wanted);
     let longer = || list.iter().filter(|a| letters(&a.name).starts_with(&wanted)).min_by_key(|a| a.name.len());
-    // «Mozilla Firefox» dice «Firefox» como palabra suelta; «Notas» no es «Notas de versión».
+    // "Mozilla Firefox" says "Firefox" as a separate word; "Notes" isn't "Release
+    // notes".
     let words: Vec<String> = cut.split_whitespace().map(letters).collect();
     let inside = || {
         let whole = |a: &&StartApp| {
@@ -342,8 +344,8 @@ fn closest<'a>(list: &'a [StartApp], name: &str) -> Option<&'a StartApp> {
     same.or_else(longer).or_else(inside)
 }
 
-/// Las apps del menú Inicio, sin desinstaladores ni enlaces web. Lee del
-/// Explorador: en un hilo aparte y con COM iniciado.
+/// The Start menu apps, without uninstallers or web links. It reads from
+/// Explorer: on a separate thread and with COM initialized.
 pub fn start_apps() -> Vec<StartApp> {
     let mut out: Vec<StartApp> = Vec::new();
     unsafe {
@@ -409,7 +411,7 @@ mod tests {
         assert_eq!(none, None, "con varios, mejor ninguno que uno cualquiera");
     }
 
-    /// Los iconos de verdad de este PC.
+    /// The real icons of this PC.
     #[test]
     fn windows_programs_have_an_icon() {
         unsafe {
@@ -419,7 +421,7 @@ mod tests {
         let windir = std::env::var("WINDIR").unwrap();
         let explorer = finder.load(&[IconSource::File(format!(r"{windir}\explorer.exe"))].into(), 32);
         assert!(explorer.is_some_and(|(px, side)| side == 32 && px.len() == 32 * 32 * 4 && px.iter().any(|b| *b != 0)));
-        // El segundo sitio vale si el primero no tiene nada.
+        // The second place is good if the first has nothing.
         let second = [IconSource::File(r"C:\no\existe.exe".into()), IconSource::Inside(format!(r"{windir}\System32\shell32.dll"), 4)];
         assert!(finder.load(&second.into(), 32).is_some());
         assert!(finder.load(&[IconSource::File(r"C:\no\existe.exe".into())].into(), 32).is_none());

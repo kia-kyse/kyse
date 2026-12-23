@@ -1,4 +1,4 @@
-//! Fijar la ventana activa por encima de todas (y soltarla con el mismo atajo).
+//! Pin the active window on top of all (and release it with the same shortcut).
 
 use std::collections::HashSet;
 
@@ -14,13 +14,13 @@ pub enum Outcome {
     Pinned(String),
     Unpinned(String),
     Ignored,
-    /// Windows no deja (la app corre como administrador).
+    /// Windows doesn't allow it (the app runs as administrator).
     Denied(String),
 }
 
 #[derive(Default)]
 pub struct Pins {
-    /// Ventanas que fijamos nosotros, para soltarlas al salir.
+    /// Windows we pinned, to release them on quitting.
     windows: HashSet<isize>,
 }
 
@@ -48,8 +48,8 @@ impl Pins {
         }
     }
 
-    /// Olvida las ventanas cerradas o que ya no están encima (otra app o el
-    /// usuario les quitó "siempre encima"). Devuelve `true` si cambió algo.
+    /// Forgets windows that were closed or are no longer on top (another app or the
+    /// user removed their "always on top"). Returns `true` if something changed.
     pub fn prune(&mut self) -> bool {
         let before = self.windows.len();
         self.windows.retain(|&raw| {
@@ -59,7 +59,7 @@ impl Pins {
         self.windows.len() != before
     }
 
-    /// Ventanas fijadas: (HWND, app, título), ordenadas por app.
+    /// Pinned windows: (HWND, app, title), sorted by app.
     pub fn list(&self) -> Vec<(isize, String, String)> {
         let mut list: Vec<_> = self
             .windows
@@ -74,7 +74,7 @@ impl Pins {
         list
     }
 
-    /// Suelta una ventana concreta. Devuelve el nombre de su app.
+    /// Releases one window. Returns the name of its app.
     pub fn release(&mut self, raw: isize) -> Option<String> {
         if !self.windows.remove(&raw) {
             return None;
@@ -91,7 +91,7 @@ impl Pins {
         self.windows.len()
     }
 
-    /// Suelta las ventanas que sigan fijadas (al cerrar la app o desde Ajustes).
+    /// Releases the windows still pinned (when the app closes or from Settings).
     pub fn release_all(&mut self) {
         for raw in self.windows.drain() {
             let hwnd = HWND(raw as *mut _);

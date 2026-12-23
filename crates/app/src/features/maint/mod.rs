@@ -1,6 +1,6 @@
-//! Limpieza, espacio en disco y rendimiento (las páginas de mantenimiento
-//! de Ajustes). Todo lo lento va en hilos; el bucle principal recoge los
-//! resultados con [`Maint::poll`] y manda la vista a la interfaz.
+//! Cleanup, disk space and performance (the maintenance pages in Settings).
+//! Everything slow goes on threads; the main loop picks up the results with
+//! [`Maint::poll`] and sends the view to the interface.
 
 pub mod admin;
 pub mod clean;
@@ -40,12 +40,12 @@ enum Msg {
     Health(Result<health::Report, String>),
     HealthDetails(Result<Vec<String>, String>),
     Apps(Vec<uninstall::App>),
-    /// Se acabó de desinstalar: `Ok` con lo que dejó si la app ya no está.
+    /// Uninstalling finished: `Ok` with what it left behind if the app is gone.
     Uninstalled { name: String, result: Result<Vec<uninstall::Leftover>, String>, apps: Vec<uninstall::App> },
     LeftoversDone { removed: usize, failed: usize },
 }
 
-/// Una búsqueda de duplicados en marcha.
+/// A search for duplicates in progress.
 struct DupScan {
     cancel: Arc<AtomicBool>,
     seen: Arc<AtomicU64>,
@@ -58,7 +58,7 @@ struct CleanState {
     selected: bool,
 }
 
-/// Cómo despertar al bucle principal desde un hilo.
+/// How to wake the main loop from a thread.
 #[derive(Clone, Copy)]
 struct Waker {
     thread: u32,
@@ -87,12 +87,12 @@ pub struct Maint {
     drives: Vec<(PathBuf, String, u64, u64)>,
     scan: Option<disk::Scan>,
     tree: Option<disk::Tree>,
-    /// Carpeta que se enseña del árbol.
+    /// Folder of the tree being shown.
     dir: u32,
     entries: Vec<disk::Entry>,
     denied: u64,
     disk_note: Option<String>,
-    /// Sube con cada análisis nuevo (los resultados viejos se ignoran).
+    /// Goes up with each new scan (old results are ignored).
     generation: u32,
     startup: Vec<startup::Item>,
     tweaks: Vec<bool>,
@@ -107,8 +107,8 @@ pub struct Maint {
     dups: Vec<dupes::Group>,
     dup_scope: Option<String>,
     dup_status: Option<String>,
-    /// Una copia va camino de la Papelera: hasta saber cómo acabó no va otra,
-    /// o se podrían ir todas.
+    /// A copy is on its way to the Recycle Bin: until we know how it ended no other
+    /// goes, or they could all go.
     dup_recycling: bool,
     health: Option<health::Report>,
     health_busy: Option<String>,
@@ -170,7 +170,7 @@ impl Maint {
         }
     }
 
-    /// Hay que refrescar la vista cada segundo (contadores del análisis).
+    /// The view has to be refreshed every second (scan counters).
     pub fn scanning(&self) -> bool {
         self.scan.is_some() || self.dup_scan.is_some()
     }
@@ -241,7 +241,7 @@ impl Maint {
                     return;
                 }
                 let group = &self.dups[g as usize];
-                // Desde la búsqueda pudieron borrarse o cambiar las otras.
+                // Since the search, the others may have been deleted or changed.
                 if !group.another_copy(&path) {
                     self.dup_recycling = false;
                     self.dup_status = Some(t!("Es la única copia que queda: no se manda a la Papelera.").into());
@@ -381,7 +381,7 @@ impl Maint {
         }
     }
 
-    /// Recoge lo que terminaron los hilos. `true` si cambió algo.
+    /// Picks up what the threads finished. `true` if something changed.
     pub fn poll(&mut self) -> bool {
         let mut changed = false;
         while let Ok(msg) = self.rx.try_recv() {
@@ -713,9 +713,9 @@ impl Maint {
         });
     }
 
-    /// Abre el desinstalador, espera a que la app desaparezca (hasta cinco
-    /// minutos: algunos desinstaladores siguen solos tras cerrarse) y busca
-    /// lo que dejó.
+    /// Opens the uninstaller, waits for the app to disappear (up to five minutes:
+    /// some uninstallers carry on by themselves after closing) and looks for what
+    /// it left.
     fn uninstall(&mut self, i: usize) {
         if self.apps_busy.is_some() {
             return;
@@ -758,7 +758,7 @@ impl Maint {
         });
     }
 
-    /// Actualiza estas apps una detrás de otra, contando por dónde va.
+    /// Updates these apps one after another, telling how far along it is.
     fn run_updates(&mut self, indices: Vec<usize>) {
         if self.updates_busy.is_some() || indices.is_empty() {
             return;
@@ -801,7 +801,8 @@ impl Maint {
             }
             c.measuring = true;
             let (id, tx, waker) = (c.id, self.tx.clone(), self.waker);
-            // Un hilo por categoría: son pocas y casi todo es esperar al disco.
+            // One thread per category: there are few and almost all of it is waiting for
+            // the disk.
             std::thread::spawn(move || {
                 let m = clean::measure(id);
                 let _ = tx.send(Msg::Measured(id, m));
@@ -941,7 +942,7 @@ impl Maint {
         self.perf_busy = Some(if enable { tf!("Aplicando «{}»…", tr(tweak.label)) } else { tf!("Deshaciendo «{}»…", tr(tweak.label)) });
         let store_path = self.store_path.clone();
         self.perf_job(move || {
-            // Primero lo de administrador: si se dice que no, no se toca nada.
+            // The administrator part first: if the answer is no, nothing is touched.
             if tweak.admin() {
                 let first = !tweaks::Store::load(&store_path).flag("restore_point");
                 let mut lines = vec![format!("store\t{}", store_path.display())];
@@ -969,7 +970,7 @@ impl Maint {
         });
     }
 
-    /// Hace `job` en un hilo y después vuelve a leer inicio y ajustes.
+    /// Does `job` on a thread and then reads startup and tweaks again.
     fn perf_job(&mut self, job: impl FnOnce() -> Option<String> + Send + 'static) {
         let (tx, waker, store) = (self.tx.clone(), self.waker, self.store_path.clone());
         std::thread::spawn(move || {
@@ -999,11 +1000,11 @@ fn browser_name(id: CleanId) -> &'static str {
     }
 }
 
-/// Carpetas que no se mandan a la Papelera desde aquí.
+/// Folders that can't be sent to the Recycle Bin from here.
 fn is_protected(path: &Path) -> bool {
     let p = path.to_string_lossy().to_lowercase();
     let under = |var: &str| std::env::var(var).is_ok_and(|d| !d.is_empty() && p.starts_with(&d.to_lowercase()));
-    // Las de los usuarios, enteras, tampoco: dentro sí se puede.
+    // Not the users' ones either, whole: inside them is fine.
     let whole = std::env::var("USERPROFILE").is_ok_and(|home| {
         let home = Path::new(&home);
         [home.to_path_buf(), home.join("AppData"), home.join(r"AppData\Local"), home.join(r"AppData\Roaming")]
@@ -1014,14 +1015,14 @@ fn is_protected(path: &Path) -> bool {
     path.parent().is_none() || whole || under("WINDIR") || under("ProgramFiles") || under("ProgramFiles(x86)") || under("ProgramData")
 }
 
-/// Abre el Explorador con el archivo o la carpeta seleccionados.
+/// Opens File Explorer with the file or folder selected.
 fn reveal(path: &Path) {
     use std::os::windows::process::CommandExt;
     let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", path.display())).spawn();
 }
 
-/// A la Papelera, con la confirmación de Windows (y su aviso si es tan
-/// grande que se borraría del todo).
+/// To the Recycle Bin, with the Windows confirmation (and its warning if it is
+/// so big it would be deleted for good).
 pub(crate) fn send_to_recycle_bin(path: &Path) {
     use windows::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW};
     let from: Vec<u16> = path.as_os_str().encode_wide_nul2();
@@ -1041,14 +1042,14 @@ trait WideNul2 {
 }
 
 impl WideNul2 for std::ffi::OsStr {
-    /// UTF-16 con dos NUL al final (lista de rutas de SHFileOperation).
+    /// UTF-16 with two NULs at the end (SHFileOperation path list).
     fn encode_wide_nul2(&self) -> Vec<u16> {
         use std::os::windows::ffi::OsStrExt;
         self.encode_wide().chain([0, 0]).collect()
     }
 }
 
-/// El diálogo de Windows para elegir una carpeta.
+/// The Windows dialog for choosing a folder.
 pub fn pick_folder(title: &str) -> Option<PathBuf> {
     use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
     use windows::Win32::UI::Shell::{FileOpenDialog, IFileOpenDialog, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH};

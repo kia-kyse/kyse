@@ -1,5 +1,5 @@
-//! Qué hay conectado por USB: el nombre de cada aparato y si hay algún disco.
-//! Solo se vuelve a mirar cuando cambia algo.
+//! What is connected over USB: the name of each device and whether there is a
+//! disk. It only looks again when something changes.
 
 use windows::core::{w, GUID, HSTRING, PCWSTR};
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
@@ -18,20 +18,21 @@ use windows::Win32::System::IO::DeviceIoControl;
 
 use super::accessory_battery::string_prop;
 
-/// El nombre que da el propio aparato ("DataTraveler 3.0"), igual en todos
-/// los idiomas de Windows.
+/// The name the device itself gives ("DataTraveler 3.0"), the same in every
+/// Windows language.
 const REPORTED_NAME: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x540b947e_8b40_45bc_a8a2_6a0b894cbda2), pid: 4 };
 const FRIENDLY_NAME: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0xa45c254e_df1c_4efd_8020_67d146a850e0), pid: 14 };
 const DRIVE_REMOVABLE: u32 = 2;
 const DRIVE_FIXED: u32 = 3;
 /// `STORAGE_BUS_TYPE::BusTypeUsb`.
 const BUS_USB: i32 = 7;
-/// Una tarjeta en un lector no cambia ni las letras ni los aparatos.
+/// A card in a reader changes neither the letters nor the devices.
 const RECHECK: u32 = 5;
 
 #[derive(Default)]
 pub struct Usb {
-    /// Letras de unidad y tamaño de la lista de aparatos: si no cambian, nada cambió.
+    /// Drive letters and size of the device list: if they don't change, nothing
+    /// changed.
     key: Option<(u32, u32)>,
     asked: u32,
     names: Vec<String>,
@@ -39,7 +40,8 @@ pub struct Usb {
 }
 
 impl Usb {
-    /// Los nombres en minúsculas y si hay un disco o una memoria con algo dentro.
+    /// The names in lower case and whether there is a disk or a drive with
+    /// something in it.
     pub fn now(&mut self) -> (Vec<String>, bool) {
         let key = (unsafe { GetLogicalDrives() }, list_size());
         let changed = self.key.replace(key) != Some(key);
@@ -54,7 +56,7 @@ impl Usb {
     }
 }
 
-/// Las letras de los discos USB que hay.
+/// The letters of the USB disks there are.
 pub fn disk_letters() -> Vec<char> {
     letters(unsafe { GetLogicalDrives() }).filter(|l| is_usb_disk(*l)).collect()
 }
@@ -72,7 +74,7 @@ fn list_size() -> u32 {
     }
 }
 
-/// Los aparatos conectados, sin concentradores ni nombres que no dicen nada.
+/// The connected devices, without hubs or names that say nothing.
 pub fn devices() -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     unsafe {
@@ -94,7 +96,7 @@ pub fn devices() -> Vec<String> {
     names
 }
 
-/// "USB Hub" o "Composite Device" no ayudan a elegir.
+/// "USB Hub" or "Composite Device" don't help to choose.
 fn telling(name: &str) -> bool {
     let n = name.to_lowercase();
     n.chars().filter(|c| c.is_alphabetic()).count() > 2 && !["hub", "composite", "root", "billboard"].iter().any(|w| n.contains(w))
@@ -105,14 +107,14 @@ fn is_usb_disk(letter: char) -> bool {
     if !matches!(unsafe { GetDriveTypeW(&root) }, DRIVE_REMOVABLE | DRIVE_FIXED) || bus(letter) != Some(BUS_USB) {
         return false;
     }
-    // Un lector de tarjetas vacío también tiene letra.
+    // An empty card reader has a letter too.
     unsafe { GetVolumeInformationW(&root, None, None, None, None, None) }.is_ok()
 }
 
 fn bus(letter: char) -> Option<i32> {
     let path = HSTRING::from(format!(r"\\.\{letter}:"));
     unsafe {
-        // Sin pedir acceso: no hace falta ser administrador ni despierta el disco.
+        // Without asking for access: it doesn't need administrator or wake the disk.
         let disk = CreateFileW(PCWSTR(path.as_ptr()), 0, FILE_SHARE_READ | FILE_SHARE_WRITE, None, OPEN_EXISTING, FILE_FLAGS_AND_ATTRIBUTES(0), None).ok()?;
         let query = STORAGE_PROPERTY_QUERY { PropertyId: StorageDeviceProperty, QueryType: PropertyStandardQuery, ..Default::default() };
         let mut out = [0u64; 128];
@@ -149,7 +151,7 @@ mod tests {
         let (names, disk) = usb.now();
         assert_eq!(usb.now(), (names.clone(), disk));
         assert!(names.iter().all(|n| *n == n.to_lowercase()));
-        // El disco del sistema no va por USB.
+        // The system disk isn't on USB.
         assert_ne!(bus('C'), None);
         assert!(!is_usb_disk('C'));
     }

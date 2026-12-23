@@ -1,15 +1,16 @@
-//! Limpieza de enlaces: quita los parámetros de rastreo (`utm_…`, `fbclid`…)
-//! de una URL copiada y deja el resto tal cual.
+//! Link cleaning: removes the tracking parameters (`utm_…`, `fbclid`…) from a
+//! copied URL and leaves the rest as is.
 
-/// Parámetros de rastreo en cualquier web.
+/// Tracking parameters on any website.
 const TRACKING: &[&str] = &[
     "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid", "yclid", "twclid", "ttclid", "igshid", "igsh",
     "mc_cid", "mc_eid", "_hsenc", "_hsmi", "__hstc", "__hssc", "__hsfp", "hsctatracking", "mkt_tok", "ref_src",
     "ref_url", "li_fat_id", "srsltid", "_gl", "_ga", "oly_anon_id", "oly_enc_id", "rb_clickid", "vero_id", "spm",
 ];
 
-/// Parámetros que solo son rastreo en ciertas webs (en otras pueden ser útiles).
-/// Con un punto al final, el nombre vale en cualquier país (`amazon.es`).
+/// Parameters that are only tracking on certain websites (on others they may be
+/// useful). With a dot at the end, the name counts in any country
+/// (`amazon.es`).
 const BY_HOST: &[(&str, &[&str])] = &[
     ("youtube.com", &["si", "feature", "pp"]),
     ("youtu.be", &["si", "feature"]),
@@ -21,7 +22,8 @@ const BY_HOST: &[(&str, &[&str])] = &[
     ("tiktok.com", &["_r", "_t", "is_from_webapp", "sender_device"]),
 ];
 
-/// La URL sin rastreo, o `None` si no es un enlace o no hay nada que quitar.
+/// The URL without tracking, or `None` if it isn't a link or there is nothing
+/// to remove.
 pub fn clean_url(text: &str) -> Option<String> {
     let url = text.trim();
     let lower = url.to_ascii_lowercase();
@@ -56,7 +58,8 @@ pub fn clean_url(text: &str) -> Option<String> {
     Some(clean)
 }
 
-/// Es esa web o una parte suya (`www.x.com`), no otra que acabe igual (`netflix.com`).
+/// It is that website or a part of it (`www.x.com`), not another that ends the
+/// same (`netflix.com`).
 fn belongs(host: &str, site: &str) -> bool {
     match site.strip_suffix('.') {
         Some(name) => host.split('.').any(|part| part == name),
@@ -102,7 +105,7 @@ mod tests {
         assert_eq!(clean_url("https://example.com/"), None);
         assert_eq!(clean_url("hola utm_source=x"), None);
         assert_eq!(clean_url("https://a.com/?q=1 https://b.com/?utm_source=x"), None, "dos enlaces: no es un enlace");
-        // "si" solo es rastreo en ciertas webs.
+        // "si" is only tracking on certain websites.
         assert_eq!(clean_url("https://example.com/?si=1"), None);
     }
 }

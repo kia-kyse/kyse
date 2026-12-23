@@ -1,24 +1,24 @@
-//! Lo que necesita permiso de administrador.
+//! What needs administrator permission.
 //!
-//! Kyse nunca corre como administrador. Cuando hace falta, escribe una lista
-//! de tareas en un archivo y abre otra copia de sí mismo con «runas»
-//! (`kyse.exe --admin <archivo>`): Windows pide permiso una vez, la copia
-//! hace las tareas sin abrir ventanas, apunta el resultado y se cierra.
+//! Kyse never runs as administrator. When it is needed, it writes a list of
+//! tasks to a file and opens another copy of itself with "runas"
+//! (`kyse.exe --admin <file>`): Windows asks for permission once, the copy does
+//! the tasks without opening windows, writes down the result and closes.
 //!
-//! Tareas, una por línea y separadas por tabuladores:
-//! - `store <ruta>`: archivo de valores originales (va primero).
+//! Tasks, one per line and separated by tabs:
+//! - `store <path>`: file with the original values (goes first).
 //! - `restore-point`
-//! - `tweak <clave> <1|0>`: la parte de administrador de un ajuste.
-//! - `clean <categoría>`
-//! - `startup <HKLM> <clave> <valor> <1|0>`
-//! - `forget <clave>`: la entrada de una app que ya no está en el disco
-//! - `health`: desgaste y temperatura de los discos (devuelve sus líneas)
+//! - `tweak <key> <1|0>`: the administrator part of a tweak.
+//! - `clean <category>`
+//! - `startup <HKLM> <key> <value> <1|0>`
+//! - `forget <key>`: the entry of an app that is no longer on the disk
+//! - `health`: wear and temperature of the drives (returns its lines)
 
 use std::path::{Path, PathBuf};
 
 use super::{clean, health, reg, startup, tweaks, uninstall};
 
-/// `Some(código de salida)` si este proceso es la copia de administrador.
+/// `Some(exit code)` if this process is the administrator copy.
 pub fn from_args() -> Option<i32> {
     let mut args = std::env::args_os().skip(1);
     if args.next()? != "--admin" {
@@ -30,13 +30,13 @@ pub fn from_args() -> Option<i32> {
 
 #[derive(Debug)]
 pub enum Error {
-    /// La persona dijo que no en la ventana de permiso.
+    /// The person said no in the permission window.
     Cancelled,
     Failed(String),
 }
 
-/// Hace estas tareas con permiso de administrador y devuelve las líneas de
-/// resultado. Bloquea hasta que acaba: llamar desde un hilo aparte.
+/// Does these tasks with administrator permission and returns the result lines.
+/// It blocks until it ends: call it from a separate thread.
 pub fn run(lines: &[String]) -> Result<Vec<String>, Error> {
     use windows::core::{w, HSTRING};
     use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED};
@@ -84,7 +84,7 @@ fn out_path(task: &Path) -> PathBuf {
     task.with_extension("out")
 }
 
-/// En la copia de administrador: hace las tareas y apunta cómo fueron.
+/// In the administrator copy: does the tasks and writes down how they went.
 fn run_tasks(task: &Path) -> i32 {
     let Ok(text) = std::fs::read_to_string(task) else { return 1 };
     let mut out = Vec::new();
@@ -133,8 +133,8 @@ fn run_tasks(task: &Path) -> i32 {
     }
 }
 
-/// Un punto de restauración del sistema (lo activa en la unidad de Windows
-/// si estaba apagado). Windows solo deja hacer uno al día.
+/// A system restore point (it turns the feature on for the Windows drive if it
+/// was off). Windows only allows one a day.
 fn restore_point() -> bool {
     clean::run_hidden(
         "powershell.exe",

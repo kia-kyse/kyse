@@ -1,6 +1,7 @@
-//! Iconos y nombres del Dock, en un hilo aparte: el Explorador tarda unos
-//! milisegundos por icono y la interfaz no debe esperar. Cada icono se pide
-//! una sola vez y al tamaño justo (el máximo de la ampliación).
+//! The Dock's icons and names, on a separate thread: Explorer takes a few
+//! milliseconds per icon and the interface shouldn't wait. Each icon is
+//! requested only once and at just the right size (the maximum of the
+//! magnification).
 
 use std::sync::mpsc::{self, Receiver, Sender};
 
@@ -15,17 +16,17 @@ use windows::Win32::UI::WindowsAndMessaging::{GetIconInfo, PostMessageW, HICON, 
 
 use super::apps::{self, AppId};
 
-/// «Aún no lo tengo» (no viene en la librería).
+/// "I don't have it yet" (it isn't in the library).
 const E_PENDING: windows::core::HRESULT = windows::core::HRESULT(0x8000_000A_u32 as i32);
 
 pub struct Request {
-    /// Con qué se identifica la respuesta.
+    /// What the answer is identified with.
     pub key: String,
-    /// Ruta, acceso directo o `shell:AppsFolder\…`.
+    /// Path, shortcut or `shell:AppsFolder\…`.
     pub path: String,
-    /// Si `path` no se encuentra, esto.
+    /// If `path` isn't found, this.
     pub fallback: Option<String>,
-    /// Lado del icono en píxeles.
+    /// Side of the icon in pixels.
     pub size: u32,
 }
 
@@ -33,9 +34,9 @@ pub struct Loaded {
     pub key: String,
     pub name: String,
     pub id: AppId,
-    /// Valió `fallback`: se abre con esto.
+    /// `fallback` was the good one: it is opened with this.
     pub open: Option<String>,
-    /// Píxeles BGRA premultiplicados y su lado.
+    /// Premultiplied BGRA pixels and their side.
     pub icon: Option<(Vec<u8>, u32)>,
 }
 
@@ -45,7 +46,7 @@ pub struct Loader {
 }
 
 impl Loader {
-    /// Arranca el hilo. Al soltar el `Loader` el hilo termina solo.
+    /// Starts the thread. When the `Loader` is dropped the thread ends by itself.
     pub fn new(hwnd: HWND, wake: u32) -> Self {
         let (tx, requests) = mpsc::channel::<Request>();
         let (done, rx) = mpsc::channel();
@@ -87,7 +88,7 @@ fn load(req: Request) -> Loaded {
     Loaded { key: req.key, name, id, open, icon }
 }
 
-/// Los píxeles del icono de una ruta, y su lado.
+/// The pixels of a path's icon, and their side.
 pub fn pixels(path: &str, size: u32) -> Option<(Vec<u8>, u32)> {
     let item: IShellItem = unsafe { SHCreateItemFromParsingName(&HSTRING::from(path), None).ok()? };
     image(&item, size)
@@ -105,7 +106,7 @@ fn name_for(path: &str, item: Option<&IShellItem>) -> String {
             if let Ok(name) = item.GetDisplayName(SIGDN_NORMALDISPLAY) {
                 let text = name.to_string().unwrap_or_default();
                 windows::Win32::System::Com::CoTaskMemFree(Some(name.0 as *const _));
-                // Los accesos directos a veces conservan la extensión.
+                // Shortcuts sometimes keep the extension.
                 let text = text.strip_suffix(".lnk").unwrap_or(&text).to_string();
                 if !text.is_empty() {
                     return text;
@@ -120,8 +121,8 @@ fn image(item: &IShellItem, size: u32) -> Option<(Vec<u8>, u32)> {
     unsafe {
         let factory: IShellItemImageFactory = item.cast().ok()?;
         let side = size as i32;
-        // Si otro hilo está sacando el mismo icono, el Explorador contesta que
-        // aún no lo tiene: se le vuelve a pedir durante medio segundo.
+        // If another thread is getting the same icon, Explorer answers that it doesn't
+        // have it yet: it is asked again for half a second.
         let bitmap = (0..25).find_map(|_| match factory.GetImage(SIZE { cx: side, cy: side }, SIIGBF_ICONONLY) {
             Err(err) if err.code() == E_PENDING => {
                 std::thread::sleep(std::time::Duration::from_millis(20));
@@ -135,7 +136,7 @@ fn image(item: &IShellItem, size: u32) -> Option<(Vec<u8>, u32)> {
     }
 }
 
-/// Los píxeles de un icono ya cargado.
+/// The pixels of an icon that is already loaded.
 pub(crate) unsafe fn icon_pixels(icon: HICON) -> Option<(Vec<u8>, u32)> {
     let mut info = ICONINFO::default();
     GetIconInfo(icon, &mut info).ok()?;
@@ -148,7 +149,7 @@ pub(crate) unsafe fn icon_pixels(icon: HICON) -> Option<(Vec<u8>, u32)> {
     found
 }
 
-/// Píxeles BGRA de arriba abajo, premultiplicados (como los quiere Direct2D).
+/// BGRA pixels, top-down, premultiplied (the way Direct2D wants them).
 unsafe fn read_bitmap(bitmap: HBITMAP) -> Option<(Vec<u8>, u32)> {
     let mut info = BITMAP::default();
     if GetObjectW(bitmap, std::mem::size_of::<BITMAP>() as i32, Some(&mut info as *mut BITMAP as *mut _)) == 0 {
@@ -177,14 +178,14 @@ unsafe fn read_bitmap(bitmap: HBITMAP) -> Option<(Vec<u8>, u32)> {
     if lines == 0 {
         return None;
     }
-    // Sin canal alfa (iconos antiguos): opacos.
+    // Without an alpha channel (old icons): opaque.
     if pixels.as_chunks::<4>().0.iter().all(|px| px[3] == 0) {
         for px in pixels.as_chunks_mut::<4>().0 {
             px[3] = 255;
         }
     }
-    // El Explorador a veces lo da sin premultiplicar: se nota porque algún
-    // color supera a su alfa.
+    // Explorer sometimes gives it without premultiplying: it shows because some
+    // color is above its alpha.
     if pixels.as_chunks::<4>().0.iter().any(|px| px[0] > px[3] || px[1] > px[3] || px[2] > px[3]) {
         for px in pixels.as_chunks_mut::<4>().0 {
             let a = px[3] as u16;
@@ -193,7 +194,8 @@ unsafe fn read_bitmap(bitmap: HBITMAP) -> Option<(Vec<u8>, u32)> {
             }
         }
     }
-    // Cuadrado (el Dock los dibuja así); si no lo es, se recorta al centro.
+    // Square (that is how the Dock draws them); if it isn't, it is cropped to the
+    // center.
     let side = w.min(h);
     if w != h {
         let (ox, oy) = ((w - side) / 2, (h - side) / 2);
@@ -234,7 +236,7 @@ mod tests {
         let got = ask(format!("{}Kyse.No.Existe", apps::APPS_FOLDER), Some(exe.clone()));
         assert_eq!(got.open.as_deref(), Some(exe.as_str()));
         assert!(got.icon.is_some() && !got.name.is_empty());
-        // La que sí se encuentra no cambia.
+        // The one that is found doesn't change.
         assert_eq!(ask(exe.clone(), Some("otra".into())).open, None);
     }
 }

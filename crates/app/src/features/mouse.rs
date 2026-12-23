@@ -1,9 +1,9 @@
-//! Ajustes del ratón que Windows ya sabe hacer, pero que esconde: quitar la
-//! aceleración del puntero y que el foco siga al ratón.
+//! Mouse settings Windows already knows how to do but hides: removing pointer
+//! acceleration and making focus follow the mouse.
 //!
-//! Se cambian solo para esta sesión (sin `SPIF_UPDATEINIFILE`), y al apagarlos
-//! o salir de Kyse vuelve lo que había. Si Kyse se cierra mal, lo de antes
-//! vuelve al cerrar sesión.
+//! They are changed only for this session (without `SPIF_UPDATEINIFILE`), and
+//! when they are turned off or Kyse quits, the previous ones come back. If Kyse
+//! closes badly, the previous ones come back on signing out.
 
 use std::ffi::c_void;
 
@@ -13,13 +13,13 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SPI_SETACTIVEWINDOWTRACKING, SPI_SETACTIVEWNDTRKTIMEOUT, SPI_SETMOUSE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
 };
 
-/// Espera antes de activar la ventana bajo el puntero.
+/// Wait before activating the window under the pointer.
 
 #[derive(Default)]
 pub struct Mouse {
-    /// Umbrales y aceleración de antes de quitarla.
+    /// Thresholds and acceleration from before removing it.
     saved_accel: Option<[i32; 3]>,
-    /// Seguimiento y espera de antes de activarlo.
+    /// Tracking and wait from before turning it on.
     saved_focus: Option<(bool, u32)>,
 }
 
@@ -59,13 +59,13 @@ impl Mouse {
                 {
                     return;
                 }
-                // En estos dos, el valor va en pvParam como puntero "entero".
+                // In these two, the value goes in pvParam as an "integer" pointer.
                 set(SPI_SETACTIVEWNDTRKTIMEOUT, 0, focus_delay_ms as usize as *mut c_void);
                 set(SPI_SETACTIVEWINDOWTRACKING, 0, std::ptr::without_provenance_mut(1));
                 self.saved_focus = Some((tracking.as_bool(), timeout));
             }
             (true, Some(_)) => {
-                // Ya activo: solo puede haber cambiado la espera.
+                // Already active: only the wait can have changed.
                 set(SPI_SETACTIVEWNDTRKTIMEOUT, 0, focus_delay_ms as usize as *mut c_void);
             }
             (false, Some((tracking, timeout))) => {

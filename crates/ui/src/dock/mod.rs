@@ -1,11 +1,11 @@
-//! Dock al estilo de macOS: apps fijadas y abiertas en una barra con
-//! ampliación al pasar el ratón, rebotes al abrir y cuando una app pide
-//! atención, y que se esconde sola.
+//! macOS-style Dock: pinned and open apps in a bar magnified under the mouse,
+//! with bounces when an app opens or wants attention, and that hides by itself.
 //!
-//! Cuesta lo mínimo: en reposo no dibuja ni sondea nada. Las ventanas que se
-//! abren y cierran llegan por el gancho del shell (`RegisterShellHookWindow`),
-//! los iconos se cargan una vez en otro hilo, y solo se anima (al ritmo de la
-//! pantalla) mientras algo se mueve. Apagado, no hay ventana, gancho ni hilo.
+//! It costs as little as possible: at rest it doesn't draw or poll anything.
+//! Windows that open and close arrive through the shell hook
+//! (`RegisterShellHookWindow`), icons are loaded once on another thread, and it
+//! only animates (at the display's pace) while something moves. When it is off,
+//! there is no window, hook or thread.
 
 pub(crate) mod apps;
 pub(crate) mod icons;
@@ -35,32 +35,32 @@ use crate::shelf::DropEvent;
 use crate::theme;
 use layout::{Params, Slot};
 
-/// Margen entre el Dock y el borde de la pantalla.
+/// Margin between the Dock and the edge of the screen.
 const MARGIN: f32 = 6.0;
-/// Sitio para el nombre encima del icono.
+/// Room for the name above the icon.
 const LABEL_H: f32 = 40.0;
-/// Sitio para el nombre al lado del icono (Dock en un lado).
+/// Room for the name next to the icon (Dock on a side).
 const LABEL_W: f32 = 150.0;
-/// Hasta dónde puede salirse el nombre por los extremos.
+/// How far the name can stick out at the ends.
 const LABEL_SLACK: f32 = 60.0;
-/// Lo que hay que arrastrar un icono para que cuente como arrastre.
+/// How far an icon has to be dragged to count as a drag.
 const DRAG_START: f32 = 6.0;
 
-/// Aviso del hilo de iconos: hay iconos nuevos.
+/// Message from the icon thread: there are new icons.
 pub const WM_DOCK_ICONS: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 10;
 
-/// Las apps ancladas a la barra de tareas, para volver a copiarlas.
+/// The apps pinned to the taskbar, to copy them again.
 pub fn taskbar_items() -> Vec<DockItem> {
     apps::taskbar_pins()
 }
 
-/// Mensaje del gancho del shell (ventanas creadas, cerradas, que parpadean).
+/// Shell hook message (windows created, closed, flashing).
 pub fn shell_message() -> u32 {
     static MSG: OnceLock<u32> = OnceLock::new();
     *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(w!("SHELLHOOK")) })
 }
 
-// Códigos del gancho del shell.
+// Shell hook codes.
 const HSHELL_WINDOWCREATED: usize = 1;
 const HSHELL_WINDOWDESTROYED: usize = 2;
 const HSHELL_WINDOWACTIVATED: usize = 4;
@@ -68,14 +68,14 @@ const HSHELL_WINDOWREPLACED: usize = 13;
 const HSHELL_RUDEAPPACTIVATED: usize = 0x8004;
 const HSHELL_FLASH: usize = 0x8006;
 
-/// Lo que el Dock le pide a la interfaz.
+/// What the Dock asks of the interface.
 pub enum DockAction {
-    /// Guardar estas apps fijadas (al fijar, quitar o reordenar).
+    /// Save these pinned apps (when pinning, removing or reordering).
     SetItems(Vec<DockItem>),
     OpenSettings,
 }
 
-/// Opciones del menú contextual de un icono.
+/// Options of an icon's context menu.
 pub struct MenuSpec {
     key: String,
     name: String,
@@ -105,7 +105,7 @@ enum BounceKind {
 struct Bounce {
     kind: BounceKind,
     start: Instant,
-    /// Cuándo acaba (al terminar el rebote en curso), una vez decidido.
+    /// When it ends (at the end of the current bounce), once decided.
     end: Option<f32>,
 }
 
@@ -120,21 +120,21 @@ impl Bounce {
 
 struct Entry {
     key: String,
-    /// Posición en `items` si está fijada.
+    /// Position in `items` if it is pinned.
     pinned: Option<usize>,
-    /// Cómo se abre (ruta, acceso directo o `shell:AppsFolder\…`).
+    /// How it is opened (path, shortcut or `shell:AppsFolder\…`).
     path: Option<String>,
-    /// Su .exe, por si Windows no sabe abrirla por su identificador.
+    /// Its .exe, in case Windows can't open it by its identifier.
     fallback: Option<String>,
-    /// Nombre puesto a mano al fijarla.
+    /// Name given by hand when pinning it.
     custom_name: Option<String>,
     windows: Vec<isize>,
     bounce: Option<Bounce>,
-    /// Colocación suavizada (borde en coordenadas de reposo y tamaño).
+    /// Smoothed placement (edge in rest coordinates, and size).
     left: f32,
     size: f32,
     placed: bool,
-    /// Aparece (0 → 1) al entrar en el Dock.
+    /// Fades in (0 → 1) when it enters the Dock.
     appear: f32,
 }
 
@@ -142,13 +142,13 @@ struct Entry {
 struct Info {
     name: String,
     id: apps::AppId,
-    /// Se abre con esto y no con su ruta (una app sin acceso directo).
+    /// It is opened with this and not with its path (an app without a shortcut).
     open: Option<String>,
 }
 
 struct Drag {
     entry: usize,
-    /// Ratón en el eje del Dock (coordenadas de reposo) y hacia dentro.
+    /// Mouse along the Dock's axis (rest coordinates) and inward.
     main: f32,
     cross: f32,
 }
@@ -167,20 +167,21 @@ pub struct Dock {
     surface: Surface,
     trigger_surface: Surface,
     scale: f32,
-    /// Esquina de la ventana en pantalla (px) con el Dock a la vista.
+    /// Corner of the window on screen (px) with the Dock in view.
     origin: POINT,
-    /// Largo (eje del Dock) y fondo de la ventana, en DIPs.
+    /// Length (Dock axis) and depth of the window, in DIPs.
     main_len: f32,
     cross_len: f32,
-    /// Su borde es el de la pantalla (se esconde deslizándose fuera).
+    /// Its edge is the screen's (it hides by sliding out).
     edge_screen: bool,
-    /// Rectángulo del fondo en pantalla (px), para ver si una ventana lo tapa.
+    /// Rectangle of the background on screen (px), to see whether a window covers
+    /// it.
     shelf_px: RECT,
     trigger_origin: POINT,
     geo: Option<crate::screen::Geometry>,
-    /// Iconos que había al calcular el tamaño de la ventana.
+    /// Icons there were when the window size was worked out.
     placed_count: usize,
-    /// Firma de las apps abiertas (para no rehacer nada si no cambió).
+    /// Signature of the open apps (so nothing is redone if it didn't change).
     running_sig: Vec<(String, Vec<isize>)>,
 
     cfg: DockConfig,
@@ -225,14 +226,14 @@ pub struct Dock {
 
     window_visible: bool,
     trigger_visible: bool,
-    /// Zona (px de la superficie) dibujada en el último fotograma: en el
-    /// siguiente solo se redibuja esa zona y la nueva, no toda la ventana.
+    /// Area (px of the surface) drawn in the last frame: in the next one only that
+    /// area and the new one are redrawn, not the whole window.
     last_bounds: Option<RECT>,
-    /// Redibujar la ventana entera la próxima vez (tamaño nuevo, etc.).
+    /// Redraw the whole window next time (new size, etc.).
     full_redraw: bool,
     was_animating: bool,
     dirty: bool,
-    /// Pedir que se copien las apps de la barra de tareas (la primera vez).
+    /// Ask for the taskbar's apps to be copied (the first time).
     seed: Option<Vec<DockItem>>,
 }
 
@@ -300,7 +301,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Configuración y colocación
+    // Configuration and placement
 
     pub fn relayout(&mut self, geo: &crate::screen::Geometry, cfg: &Config, dark: bool) -> Result<()> {
         self.installed = cfg.installed(kyse_core::modules::Module::Dock);
@@ -325,7 +326,7 @@ impl Dock {
         Ok(())
     }
 
-    /// Las apps de la barra de tareas que hay que guardar como fijadas.
+    /// The taskbar's apps that have to be saved as pinned.
     pub fn take_seed(&mut self) -> Option<Vec<DockItem>> {
         self.seed.take()
     }
@@ -351,7 +352,7 @@ impl Dock {
                     let _ = DeregisterShellHookWindow(self.hwnd);
                     self.shell_hooked = false;
                 }
-                // Todo fuera: apagado no debe ocupar memoria.
+                // Everything out: when off it shouldn't take up memory.
                 self.loader = None;
                 self.entries.clear();
                 self.running.clear();
@@ -364,14 +365,14 @@ impl Dock {
         }
     }
 
-    /// Tamaño y sitio de la ventana según lo que cabe en la pantalla.
+    /// Size and place of the window according to what fits on the screen.
     fn place(&mut self, geo: &crate::screen::Geometry) -> Result<()> {
         let s = self.scale;
         let work = geo.work;
         let horizontal = self.cfg.position == DockPosition::Bottom;
         let avail = if horizontal { (work.right - work.left) as f32 } else { (work.bottom - work.top) as f32 } / s - 32.0;
         let slots = self.slots(None);
-        // Si no caben, los iconos se encogen (como en macOS).
+        // If they don't fit, the icons shrink (as on macOS).
         let mut params = Params::new(self.cfg.icon_size.clamp(24, 96) as f32, self.cfg.magnification);
         let (_, total) = layout::rest(&slots, &params);
         let rest_len = total + 2.0 * params.pad();
@@ -384,13 +385,13 @@ impl Dock {
         let (_, total) = layout::rest(&slots, &params);
         let shelf_len = total + 2.0 * params.pad();
         self.main_len = (shelf_len + layout::max_growth(&params) + 2.0 * LABEL_SLACK).min(avail + 32.0);
-        // Abajo el nombre va encima del icono; en un lado, al lado (más ancho).
+        // At the bottom the name goes above the icon; on a side, next to it (wider).
         let label_room = if horizontal { LABEL_H } else { LABEL_W };
         self.cross_len = MARGIN + params.pad() * 2.0 + params.max + params.base * 0.7 + label_room;
         let icon_px = (((params.max * s) / 16.0).ceil() as u32 * 16).clamp(32, 256);
         if icon_px > self.icon_px {
-            // Más grandes que los cargados: se vuelven a pedir (los de ahora
-            // se siguen viendo mientras tanto).
+            // Larger than the ones loaded: they are requested again (the current ones stay
+            // visible meanwhile).
             self.requested.clear();
         }
         self.icon_px = icon_px;
@@ -413,7 +414,8 @@ impl Dock {
             DockPosition::Left => work.left <= geo.monitor.left + 2,
             DockPosition::Right => work.right >= geo.monitor.right - 2,
         };
-        // Fondo en pantalla y franja que lo descubre al acercar el ratón.
+        // Background on screen, and the strip that reveals it when the mouse comes
+        // near.
         let shelf = self.place_rect(-shelf_len / 2.0, shelf_len / 2.0, 0.0, params.thickness());
         self.shelf_px = RECT {
             left: self.origin.x + (shelf.left * s) as i32,
@@ -432,13 +434,13 @@ impl Dock {
             self.trigger_surface = Surface::new(tw.max(1), th.max(1))?;
         }
         self.trigger_origin = POINT { x: tx, y: ty };
-        self.trigger_visible = false; // se vuelve a pintar
+        self.trigger_visible = false; // it is painted again
         Ok(())
     }
 
-    /// Rectángulo (DIPs de la ventana) de un tramo del eje del Dock
-    /// (`m0..m1`, con 0 en el centro) y de un tramo hacia dentro desde el
-    /// borde exterior del fondo (`c0..c1`).
+    /// Rectangle (DIPs of the window) of a stretch of the Dock's axis (`m0..m1`,
+    /// with 0 in the center) and of a stretch inward from the outer edge of the
+    /// background (`c0..c1`).
     fn place_rect(&self, m0: f32, m1: f32, c0: f32, c1: f32) -> Rect {
         let mid = self.main_len / 2.0;
         match self.cfg.position {
@@ -454,7 +456,7 @@ impl Dock {
         }
     }
 
-    /// De un punto de la ventana (DIPs) a (eje del Dock, hacia dentro).
+    /// From a point of the window (DIPs) to (Dock axis, inward).
     fn to_axes(&self, x: f32, y: f32) -> (f32, f32) {
         let mid = self.main_len / 2.0;
         match self.cfg.position {
@@ -465,7 +467,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Contenido
+    // Content
 
     fn slots(&self, without: Option<usize>) -> Vec<Slot> {
         let mut slots = Vec::with_capacity(self.entries.len() + 1);
@@ -480,10 +482,10 @@ impl Dock {
         slots
     }
 
-    /// Rehace la lista: lo fijado, y detrás lo abierto que no está fijado.
+    /// Rebuilds the list: what is pinned, followed by what is open and not pinned.
     fn rebuild(&mut self) {
-        // Lo que se está pulsando, arrastrando o señalando va por su sitio en
-        // la lista, y la lista cambia.
+        // What is being pressed, dragged or pointed at goes by its place in the list,
+        // and the list changes.
         let key = |i: usize| self.entries.get(i).map(|e| e.key.clone());
         let press = self.press.and_then(|(i, ..)| key(i));
         let drag = self.drag.as_ref().and_then(|d| key(d.entry));
@@ -536,7 +538,7 @@ impl Dock {
         self.press = self.press.and_then(|(_, x, y)| find(press).map(|i| (i, x, y)));
         self.drag = self.drag.take().and_then(|d| find(drag).map(|entry| Drag { entry, ..d }));
         (self.hover_entry, self.label_entry) = (find(hover), find(label));
-        // Con otro número de iconos, la ventana cambia de largo.
+        // With another number of icons, the window changes length.
         if self.entries.len() != self.placed_count {
             if let Some(geo) = self.geo {
                 if let Err(err) = self.place(&geo) {
@@ -560,10 +562,10 @@ impl Dock {
         }
     }
 
-    /// Recoge lo que haya cargado el hilo de iconos y lo sube a Direct2D.
+    /// Picks up whatever the icon thread has loaded and uploads it to Direct2D.
     fn receive(&mut self, gfx: &Gfx) {
         if gfx.generation != self.gfx_generation {
-            // Render target nuevo: hay que volver a subir los iconos.
+            // New render target: the icons have to be uploaded again.
             self.gfx_generation = gfx.generation;
             self.bitmaps.clear();
             self.requested.clear();
@@ -581,7 +583,7 @@ impl Dock {
             any = true;
         }
         if any {
-            // Con la identidad de lo fijado ya se sabe qué está abierto.
+            // With the identity of what is pinned, we now know what is open.
             self.rebuild();
         }
     }
@@ -602,14 +604,14 @@ impl Dock {
         self.apps_dirty = false;
         let sig: Vec<(String, Vec<isize>)> = running.iter().map(|r| (r.id.key(), r.windows.clone())).collect();
         if sig == self.running_sig && !self.entries.is_empty() {
-            return; // nada nuevo: ni se rehace ni se dibuja
+            return; // nothing new: neither rebuilt nor drawn
         }
         self.running_sig = sig;
         self.running = running;
         self.rebuild();
     }
 
-    /// Mensaje del gancho del shell.
+    /// Shell hook message.
     pub fn on_shell(&mut self, code: usize, hwnd: isize) {
         if !self.active {
             return;
@@ -624,7 +626,7 @@ impl Dock {
                 }
             }
             HSHELL_WINDOWACTIVATED | HSHELL_RUDEAPPACTIVATED => {
-                // Al atenderla, deja de rebotar.
+                // Once attended to, it stops bouncing.
                 if let Some(e) = self.entries.iter_mut().find(|e| e.windows.contains(&hwnd)) {
                     if let Some(b) = &mut e.bounce {
                         if b.kind == BounceKind::Attention && b.end.is_none() {
@@ -633,7 +635,7 @@ impl Dock {
                         }
                     }
                 }
-                // Una ventana nueva a veces solo avisa al activarse.
+                // A new window sometimes only announces itself when activated.
                 if !self.entries.iter().any(|e| e.windows.contains(&hwnd)) {
                     self.apps_dirty = true;
                 }
@@ -643,14 +645,14 @@ impl Dock {
         self.dirty = true;
     }
 
-    /// Cada medio segundo: ¿la ventana activa tapa el Dock? Dice si hay
-    /// que animar algo.
+    /// Every half second: does the active window cover the Dock? Says whether
+    /// something has to be animated.
     pub fn slow_tick(&mut self, ticks: u32) -> bool {
         if !self.active {
             return false;
         }
         let mut changed = self.check_overlap();
-        // Por si se perdió algún aviso del shell (comprobarlo es barato).
+        // In case some shell message was missed (checking is cheap).
         if ticks.is_multiple_of(20) {
             self.apps_dirty = true;
             changed = true;
@@ -658,7 +660,7 @@ impl Dock {
         changed
     }
 
-    /// Dice si cambió.
+    /// Says whether it changed.
     pub fn check_overlap(&mut self) -> bool {
         if !self.active || self.cfg.hide != DockHide::Overlap {
             return false;
@@ -675,7 +677,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Animación
+    // Animation
 
     pub fn tick(&mut self, dt: f32, fullscreen: bool) -> Option<u32> {
         self.fullscreen = fullscreen;
@@ -689,7 +691,7 @@ impl Dock {
         let mut moving = false;
         let mut waiting = self.apps_dirty;
 
-        // ¿Se ve? El borde de la pantalla lo descubre tras una pausa corta.
+        // Is it visible? The edge of the screen reveals it after a short pause.
         if let Some(since) = self.trigger_since {
             let delay = if self.edge_screen { 0.1 } else { 0.35 };
             if since.elapsed().as_secs_f32() >= delay {
@@ -722,7 +724,7 @@ impl Dock {
         let rate = if reduced { 60.0 } else { 9.0 };
         moving |= approach(&mut self.shown, if want { 1.0 } else { 0.0 }, dt, rate);
 
-        // Ampliación: entra y sale suave.
+        // Magnification: goes in and out smoothly.
         let mag = if self.hovered || self.drag.is_some() || self.drop_hover { 1.0 } else { 0.0 };
         moving |= approach(&mut self.amount, mag, dt, if reduced { 60.0 } else { 12.0 });
         let label = if self.cfg.labels && self.hover_entry.is_some() && self.drag.is_none() && self.amount > 0.3 { 1.0 } else { 0.0 };
@@ -731,8 +733,8 @@ impl Dock {
         }
         moving |= approach(&mut self.label_alpha, label, dt, 14.0);
 
-        // Colocación de cada icono (suavizada para que al entrar, salir o
-        // reordenar se aparten en vez de saltar).
+        // Placement of each icon (smoothed so that when entering, leaving or reordering
+        // they move aside instead of jumping).
         let targets = self.targets();
         for (e, target) in self.entries.iter_mut().zip(targets) {
             let Some((left, size)) = target else { continue };
@@ -747,7 +749,7 @@ impl Dock {
             moving |= approach(&mut e.appear, 1.0, dt, if reduced { 80.0 } else { 10.0 });
         }
 
-        // Rebotes.
+        // Bounces.
         for e in &mut self.entries {
             let Some(b) = &mut e.bounce else { continue };
             let t = b.start.elapsed().as_secs_f32();
@@ -781,16 +783,16 @@ impl Dock {
         }
     }
 
-    /// Dónde debería estar cada icono ahora (`None` si se está arrastrando).
+    /// Where each icon should be now (`None` if it is being dragged).
     fn targets(&self) -> Vec<Option<(f32, f32)>> {
         let p = &self.params;
         let without = self.drag.as_ref().map(|d| d.entry);
         let mut slots = self.slots(without);
-        // El icono arrastrado deja un hueco donde caería.
+        // The dragged icon leaves a gap where it would fall.
         let hole = self.drag.as_ref().map(|d| {
             let icon_slots: Vec<Slot> = slots.iter().copied().filter(|s| *s == Slot::Icon).collect();
             let idx = layout::insert_index(&icon_slots, p, d.main);
-            // Del índice entre iconos al índice entre huecos (contando la raya).
+            // From the index among icons to the index among slots (counting the line).
             let mut seen = 0;
             let pos = slots.iter().position(|s| {
                 if *s == Slot::Icon {
@@ -807,7 +809,7 @@ impl Dock {
             slots.insert(h, Slot::Hole);
         }
         let placed = layout::layout(&slots, p, self.cursor, self.amount);
-        // Del hueco a la entrada.
+        // From the slot to the entry.
         let mut out = Vec::with_capacity(self.entries.len());
         let mut k = 0;
         for (i, _) in self.entries.iter().enumerate() {
@@ -825,7 +827,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Dibujo
+    // Drawing
 
     pub fn render_if_needed(&mut self, gfx: &mut Gfx, interval: Option<u32>) {
         if self.active {
@@ -852,8 +854,8 @@ impl Dock {
         let scene = self.scene(gfx);
         let whole = RECT { left: 0, top: 0, right: self.surface.width, bottom: self.surface.height };
         let bounds = self.px_rect(scene.bounds());
-        // Solo lo que cambia: lo que se dibuja ahora y lo del fotograma
-        // anterior (para borrarlo). La primera vez y al cambiar de tamaño, todo.
+        // Only what changes: what is drawn now and what the previous frame drew (to
+        // erase it). The first time and when the size changes, everything.
         let full = self.full_redraw || !self.window_visible || self.last_bounds.is_none();
         let dirty = match (full, self.last_bounds) {
             (false, Some(last)) => union(bounds, last),
@@ -869,7 +871,7 @@ impl Dock {
             tracing::warn!("no pude dibujar el Dock: {err:#}");
             return;
         }
-        // Al esconderse se desliza hacia su borde.
+        // When hiding, it slides toward its edge.
         let travel = if self.edge_screen { MARGIN + self.params.thickness() + 4.0 } else { 14.0 };
         let off = ((1.0 - self.shown) * travel * self.scale) as i32;
         let pos = match self.cfg.position {
@@ -896,8 +898,8 @@ impl Dock {
         }
     }
 
-    /// De DIPs de la ventana a px de la superficie, con un margen para el
-    /// suavizado de los bordes y recortado a la superficie.
+    /// From DIPs of the window to px of the surface, with a margin for the edges'
+    /// antialiasing and clipped to the surface.
     fn px_rect(&self, r: Rect) -> RECT {
         let s = self.scale;
         RECT {
@@ -908,7 +910,7 @@ impl Dock {
         }
     }
 
-    /// La franja invisible del borde: solo mientras el Dock está escondido.
+    /// The invisible strip at the edge: only while the Dock is hidden.
     fn update_trigger(&mut self, gfx: &mut Gfx) {
         let want = self.active && !self.fullscreen && self.cfg.hide != DockHide::Never && self.shown < 0.5;
         if want == self.trigger_visible {
@@ -917,7 +919,7 @@ impl Dock {
         unsafe {
             if want {
                 let (w, h) = (self.trigger_surface.width as f32 / self.scale, self.trigger_surface.height as f32 / self.scale);
-                // Casi transparente: no se ve pero recibe el ratón.
+                // Almost transparent: it can't be seen but receives the mouse.
                 let _ = gfx.frame(&self.trigger_surface, |p| p.fill_round_rect(rect(0.0, 0.0, w, h), 0.0, rgba(0.0, 0.0, 0.0, 0.01), 1.0));
                 if self.trigger_surface.present(self.trigger_hwnd, self.trigger_origin, 1.0).is_ok() {
                     let _ = ShowWindow(self.trigger_hwnd, SW_SHOWNOACTIVATE);
@@ -944,7 +946,7 @@ impl Dock {
             hi = hi.max(e.left + e.size);
         }
         if lo > hi {
-            // Sin iconos: un Dock vacío del tamaño de uno.
+            // No icons: an empty Dock the size of one.
             lo = -p.base / 2.0;
             hi = p.base / 2.0;
         }
@@ -960,7 +962,7 @@ impl Dock {
                 };
                 layout::bounce(b.start.elapsed().as_secs_f32(), b.period(), h)
             });
-            // Al entrar crece desde el centro.
+            // On entering it grows from the center.
             let size = e.size * (0.4 + 0.6 * e.appear);
             let left = e.left + (e.size - size) / 2.0;
             let r = self.place_rect(left, left + size, pad + lift, pad + lift + size);
@@ -995,7 +997,7 @@ impl Dock {
             let center = e.left + e.size / 2.0;
             let name = self.name(e);
             let anchor = self.place_rect(center, center, lift, lift + 26.0);
-            // La caja del nombre: abajo, encima del icono; a un lado, junto a él.
+            // The name's box: at the bottom, above the icon; on a side, next to it.
             let w = gfx.measure(Font::Body, &name) + 22.0;
             let h = 26.0;
             let (cx, cy) = ((anchor.left + anchor.right) / 2.0, (anchor.top + anchor.bottom) / 2.0);
@@ -1012,8 +1014,8 @@ impl Dock {
             (r, pf.bitmap.clone(), t)
         });
         let shelf = self.place_rect(lo - pad, hi + pad, 0.0, p.thickness());
-        // Zona invisible que mantiene el ratón "dentro" mientras está
-        // ampliado (entre iconos grandes hay huecos) y en el margen del borde.
+        // Invisible area that keeps the mouse "inside" while it is magnified (there are
+        // gaps between large icons) and in the margin at the edge.
         let top = if self.hovered || self.drop_hover { pad + p.max + 6.0 } else { p.thickness() };
         let catch = self.place_rect(lo - pad - 8.0, hi + pad + 8.0, -MARGIN, top.max(p.thickness()) * self.amount.max(0.0) + p.thickness() * (1.0 - self.amount));
         let separator = self.separator.and_then(|i| {
@@ -1047,7 +1049,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Ratón
+    // Mouse
 
     fn entry_at(&self, main: f32, cross: f32) -> Option<usize> {
         let p = &self.params;
@@ -1070,7 +1072,7 @@ impl Dock {
                 let _ = TrackMouseEvent(&mut tme);
             }
         }
-        // Se soltó donde no se pudo ver (otra ventana se quedó el ratón).
+        // It was released where it couldn't be seen (another window kept the mouse).
         if self.press.is_some() && unsafe { GetKeyState(i32::from(VK_LBUTTON.0)) } >= 0 {
             (self.press, self.drag) = (None, None);
         }
@@ -1092,14 +1094,14 @@ impl Dock {
 
     pub fn on_mouse_leave(&mut self) {
         if self.press.is_some() || self.drag.is_some() {
-            return; // con el ratón capturado
+            return; // with the mouse captured
         }
         self.hovered = false;
         self.hover_entry = None;
         self.dirty = true;
     }
 
-    /// El ratón tocó la franja del borde (el Dock está escondido).
+    /// The mouse touched the strip at the edge (the Dock is hidden).
     pub fn on_trigger_move(&mut self) {
         if self.trigger_since.is_none() && !self.revealed {
             self.trigger_since = Some(Instant::now());
@@ -1137,7 +1139,7 @@ impl Dock {
         None
     }
 
-    /// Clic central: otra ventana de la app (como en la barra de tareas).
+    /// Middle click: another window of the app (as in the taskbar).
     pub fn on_middle(&mut self, px: f32, py: f32) {
         let (main, cross) = self.to_axes(px / self.scale, py / self.scale);
         if let Some(i) = self.entry_at(main, cross) {
@@ -1164,7 +1166,7 @@ impl Dock {
         self.dirty = true;
     }
 
-    /// Arrastrado lo bastante lejos del Dock como para quitarlo.
+    /// Dragged far enough from the Dock to remove it.
     fn outside(&self, d: &Drag) -> bool {
         d.cross > self.params.thickness() + self.params.base * 0.9
     }
@@ -1175,7 +1177,7 @@ impl Dock {
 
     fn finish_drag(&mut self, d: Drag) -> Option<DockAction> {
         let p = self.params;
-        // Arrastrado lejos del Dock: fuera (solo lo fijado).
+        // Dragged away from the Dock: out (only what is pinned).
         if self.removing(&d) {
             let e = self.entries.get(d.entry)?;
             self.poof = (!theme::reduced_motion()).then(|| Poof {
@@ -1192,9 +1194,9 @@ impl Dock {
             return Some(DockAction::SetItems(items));
         }
         if self.outside(&d) {
-            return None; // una app abierta sin fijar arrastrada fuera: nada
+            return None; // an open, unpinned app dragged out: nothing
         }
-        // Soltado en el Dock: en su hueco nuevo (y fijado si no lo estaba).
+        // Dropped on the Dock: in its new slot (and pinned if it wasn't).
         let without = self.slots(Some(d.entry));
         let icons: Vec<Slot> = without.iter().copied().filter(|s| *s == Slot::Icon).collect();
         let idx = layout::insert_index(&icons, &p, d.main);
@@ -1206,13 +1208,14 @@ impl Dock {
                 let e = &self.entries[k];
                 match e.pinned {
                     Some(pi) => self.cfg.items.get(pi).cloned(),
-                    // La abierta que se suelta entre las fijadas queda fijada.
+                    // An open one dropped among the pinned ones becomes pinned.
                     None if k == d.entry && idx <= self.cfg.items.len() => e.path.clone().map(|path| DockItem { path, name: String::new() }),
                     None => None,
                 }
             })
             .collect();
-        // Las claves de las abiertas cambian al fijarlas: que se vean sin saltos.
+        // The keys of the open ones change when they are pinned: show them without
+        // jumps.
         if self.entries[d.entry].pinned.is_none() {
             if let Some(path) = self.entries[d.entry].path.clone() {
                 if let Some(info) = self.info.get(&self.entries[d.entry].key).cloned() {
@@ -1227,7 +1230,7 @@ impl Dock {
         (items != self.cfg.items).then_some(DockAction::SetItems(items))
     }
 
-    /// Archivos arrastrados desde el Explorador.
+    /// Files dragged from File Explorer.
     pub fn on_drop(&mut self, event: DropEvent) -> Option<DockAction> {
         match event {
             DropEvent::Hover(over) => {
@@ -1248,7 +1251,7 @@ impl Dock {
                     let e = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
                     matches!(e.as_str(), "exe" | "lnk" | "appref-ms" | "url")
                 };
-                // Documentos sobre una app: se abren con ella (como en macOS).
+                // Documents on an app: they open with it (as on macOS).
                 if let Some(i) = self.entry_at(main, cross) {
                     let target_is_app = self.entries[i].path.as_ref().is_some_and(|p| {
                         let l = p.to_lowercase();
@@ -1259,7 +1262,7 @@ impl Dock {
                         return None;
                     }
                 }
-                // Lo demás se fija donde se soltó.
+                // Everything else is pinned where it was dropped.
                 let slots = self.slots(None);
                 let icons: Vec<Slot> = slots.iter().copied().filter(|s| *s == Slot::Icon).collect();
                 let idx = layout::insert_index(&icons, &self.params, main).min(self.cfg.items.len());
@@ -1290,7 +1293,7 @@ impl Dock {
     }
 
     // -----------------------------------------------------------------------
-    // Menú contextual
+    // Context menu
 
     pub fn menu_for(&mut self, px: f32, py: f32) -> Option<MenuSpec> {
         let (main, cross) = self.to_axes(px / self.scale, py / self.scale);
@@ -1387,8 +1390,8 @@ impl Entry {
     }
 }
 
-/// Enseña el menú contextual de un icono (bloquea hasta que se elige algo)
-/// y devuelve la opción elegida. Se llama sin tener prestado el estado.
+/// Shows an icon's context menu (blocks until something is chosen) and returns
+/// the chosen option. It is called without the state borrowed.
 pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
     unsafe {
         let menu = CreatePopupMenu().ok()?;
@@ -1421,7 +1424,7 @@ pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
         add(MenuChoice::Settings, t!("Ajustes del Dock…"));
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
-        // Sin esto el menú no se cierra al hacer clic fuera.
+        // Without this the menu doesn't close when clicking outside.
         let _ = SetForegroundWindow(hwnd);
         let chosen = TrackPopupMenuEx(menu, (TPM_RETURNCMD | TPM_RIGHTBUTTON).0, pt.x, pt.y, hwnd, None).0 as u32;
         let _ = PostMessageW(hwnd, WM_NULL, WPARAM(0), LPARAM(0));
@@ -1431,7 +1434,7 @@ pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
 }
 
 // ---------------------------------------------------------------------------
-// Escena y dibujo (sin estado: lo que se ve en este fotograma)
+// Scene and drawing (without state: what is seen in this frame)
 
 struct IconDraw {
     rect: Rect,
@@ -1460,7 +1463,7 @@ struct Scene {
 }
 
 impl Scene {
-    /// Todo lo que se dibuja en este fotograma (en DIPs de la ventana).
+    /// Everything drawn in this frame (in DIPs of the window).
     fn bounds(&self) -> Rect {
         let mut b = union_rect(self.catch, self.shelf);
         for icon in self.icons.iter().chain(self.drag_icon.iter()) {
@@ -1470,7 +1473,7 @@ impl Scene {
             b = union_rect(b, *r);
         }
         if let Some((r, _, _)) = &self.poof {
-            // Crece y suelta bolitas alrededor.
+            // It grows and lets out little balls around it.
             let grow = (r.right - r.left) * 0.9 + 6.0;
             b = union_rect(b, crate::gfx::inflate(*r, grow));
         }
@@ -1482,7 +1485,7 @@ fn union_rect(a: Rect, b: Rect) -> Rect {
     rect(a.left.min(b.left), a.top.min(b.top), a.right.max(b.right), a.bottom.max(b.bottom))
 }
 
-/// Unión de dos zonas en px (una vacía no cuenta).
+/// Union of two areas in px (an empty one doesn't count).
 fn union(a: RECT, b: RECT) -> RECT {
     let empty = |r: &RECT| r.right <= r.left || r.bottom <= r.top;
     match (empty(&a), empty(&b)) {
@@ -1493,7 +1496,7 @@ fn union(a: RECT, b: RECT) -> RECT {
 }
 
 fn draw(p: &crate::gfx::Painter, s: &Scene) {
-    // Invisible, pero recibe el ratón (alfa mínimo).
+    // Invisible, but receives the mouse (minimum alpha).
     p.fill_round_rect(s.catch, 0.0, rgba(0.0, 0.0, 0.0, 0.01), 1.0);
     p.fill_round_rect(s.shelf, s.radius, s.bg, s.opacity);
     p.stroke_round_rect(crate::gfx::inflate(s.shelf, -0.5), s.radius - 0.5, s.border, 1.0, 1.0);
@@ -1509,7 +1512,7 @@ fn draw(p: &crate::gfx::Painter, s: &Scene) {
         }
     }
     if let Some((r, bitmap, t)) = &s.poof {
-        // "Puf": el icono crece y se desvanece entre unas bolitas.
+        // "Poof": the icon grows and fades among a few little balls.
         let grow = 1.0 + 0.4 * t;
         let (cx, cy) = ((r.left + r.right) / 2.0, (r.top + r.bottom) / 2.0);
         let half = (r.right - r.left) / 2.0 * grow;
@@ -1534,7 +1537,7 @@ fn draw_icon(p: &crate::gfx::Painter, icon: &IconDraw, s: &Scene) {
     match &icon.bitmap {
         Some(b) => p.bitmap(b, icon.rect, icon.opacity),
         None => {
-            // Mientras carga (o si no tiene): un cuadrado con la inicial.
+            // While it loads (or if it has none): a square with the initial.
             let side = icon.rect.right - icon.rect.left;
             p.fill_round_rect(icon.rect, s.radius_icon * side / 48.0, s.border, icon.opacity);
             p.text(&icon.letter.to_string(), Font::Title, icon.rect, Align::Center, s.label_fg, icon.opacity);
@@ -1560,12 +1563,12 @@ mod tests {
         dock.press = Some((2, 0.0, 0.0));
         dock.drag = Some(Drag { entry: 2, main: 0.0, cross: 0.0 });
         dock.hover_entry = Some(0);
-        // Se cierra la primera: lo arrastrado es ahora la segunda.
+        // The first one closes: what is dragged is now the second.
         dock.running.remove(0);
         dock.rebuild();
         assert_eq!(dock.drag.as_ref().map(|d| d.entry), Some(1));
         assert_eq!((dock.press.map(|p| p.0), dock.hover_entry), (Some(1), None));
-        // Y si se cierra la arrastrada, no queda nada en el aire.
+        // And if the dragged one closes, nothing is left in the air.
         dock.running.pop();
         dock.rebuild();
         assert!(dock.drag.is_none() && dock.press.is_none());

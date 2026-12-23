@@ -1,19 +1,19 @@
-//! Ventana de Ajustes: todas las opciones, en una ventana normal de Windows.
+//! Settings window: all the options, in a normal Windows window.
 //!
-//! Barra lateral con un buscador y las páginas agrupadas; a la derecha, el
-//! historial (‹ ›) y la página abierta como una columna de tarjetas con
-//! desplazamiento suave. El panel rápido sigue siendo el acceso de un clic;
-//! esto es "todo lo demás". Ambos comparten la configuración en vivo.
+//! Sidebar with a search box and the pages in groups; on the right, the history
+//! (‹ ›) and the open page as a column of cards with smooth scrolling. The
+//! quick panel is still the one-click access; this is "everything else". Both
+//! share the live configuration.
 //!
-//! El buscador encuentra opciones sueltas, no solo páginas: al elegir un
-//! resultado abre su página, la desplaza hasta la fila y la resalta.
+//! The search finds single options, not just pages: choosing a result opens its
+//! page, scrolls it to the row and highlights it.
 //!
-//! Teclado: Tab / Mayús+Tab y ↑ ↓ recorren los controles, Espacio o Intro
-//! los activan (en una fila de opciones abren su menú), ← → cambian el valor
-//! de una fila de opciones, Ctrl+F va al buscador (también basta con empezar
-//! a escribir), Ctrl con las flechas mueve lo enfocado en los editores del
-//! panel y de la isla, Alt+← / Alt+→ recorren el historial y Escape cierra el menú o
-//! vacía la búsqueda.
+//! Keyboard: Tab / Shift+Tab and ↑ ↓ go through the controls, Space or Enter
+//! activate them (on an options row they open its menu), ← → change the value
+//! of an options row, Ctrl+F goes to the search box (just starting to type
+//! works too), Ctrl with the arrows moves what is focused in the panel and
+//! island editors, Alt+← / Alt+→ go through the history and Escape closes the
+//! menu or clears the search.
 
 use std::time::Instant;
 
@@ -35,19 +35,19 @@ use crate::{FunctionAction, FunctionRow, ProfileAction, UpdateState};
 use crate::maint::{self, ButtonKind, MaintAction, MaintPage, MaintRow, MaintView};
 use crate::PinnedWindow;
 
-/// Tamaño inicial y mínimo de la ventana, en DIPs.
+/// Initial and minimum size of the window, in DIPs.
 pub const DEFAULT_SIZE: (f32, f32) = (940.0, 680.0);
 pub const MIN_SIZE: (f32, f32) = (700.0, 640.0);
 
 const SIDEBAR_W: f32 = 264.0;
 const TOP_BAR: f32 = 52.0;
-/// Franja del título en la barra lateral (icono y nombre de la ventana).
+/// Title strip in the sidebar (icon and name of the window).
 const TITLE_H: f32 = 44.0;
-/// Botones de la ventana, como los de Windows 11.
+/// Window buttons, like those of Windows 11.
 const CAPTION_W: f32 = 46.0;
 const CAPTION_H: f32 = 32.0;
 
-/// Botones de la ventana (dibujados dentro: no hay barra de título de Windows).
+/// Window buttons (drawn inside: there is no Windows title bar).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Caption {
     Minimize,
@@ -65,11 +65,11 @@ const CARD_TITLE: f32 = 34.0;
 const DROPDOWN_W: f32 = 220.0;
 const OPTION_H: f32 = 34.0;
 const MENU_W: f32 = 260.0;
-/// Cuánto dura el resaltado de una fila encontrada con el buscador.
+/// How long the highlight of a row found with the search lasts.
 const FLASH_SECS: f32 = 1.6;
 
 // ---------------------------------------------------------------------------
-// Modelo: páginas, tarjetas y filas
+// Model: pages, cards and rows
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -83,7 +83,7 @@ pub enum Page {
     Sound,
     Tools,
     Island,
-    /// Píldora de avisos (con la isla apagada).
+    /// Alert pill (with the island off).
     Pill,
     Dock,
     Desktop,
@@ -98,18 +98,19 @@ pub enum Page {
     Automations,
     Functions,
     Profiles,
-    /// Energía y pantalla: mantener despierto, modo oscuro y monitores.
+    /// Power and display: keep awake, dark mode and monitors.
     Power,
     Bar,
     About,
-    /// Los editores visuales del panel rápido y de la isla abierta.
+    /// The visual editors of the quick panel and the open island.
     QuickPanel,
     OpenIsland,
 }
 
 impl Page {
-    /// «Esenciales» es lo propio de Kyse y no se quita. Lo demás son páginas de
-    /// funciones instalables: cada una se va cuando se quita todo lo suyo.
+    /// "Essentials" is what belongs to Kyse itself and can't be removed. The rest
+    /// are pages of installable features: each one goes away when everything in it
+    /// is removed.
     const GROUPS: [(&'static str, &'static [Page]); 7] = [
         (n!("Esenciales"), &[Page::General, Page::Appearance, Page::QuickPanel, Page::Features, Page::Shortcuts]),
         (n!("Isla"), &[Page::Island, Page::OpenIsland, Page::Pill]),
@@ -117,7 +118,7 @@ impl Page {
         (n!("Utilidades"), &[Page::Tools, Page::Clipboard, Page::Input, Page::Sound]),
         (n!("Automatización"), &[Page::Profiles, Page::Automations, Page::Functions]),
         (n!("Mantenimiento"), &[Page::Clean, Page::Disk, Page::Performance, Page::Updates, Page::Duplicates, Page::Health, Page::Uninstall]),
-        // Lo que se abre de vez en cuando, al fondo de todo.
+        // What is opened once in a while, at the very bottom.
         (APP_NAME, &[Page::Advanced, Page::About]),
     ];
     const ALL: [Page; 29] = [
@@ -220,7 +221,7 @@ impl Page {
         }
     }
 
-    /// Icono de la página. La de la isla se dibuja aparte (una píldora).
+    /// The page's icon. The island's is drawn apart (a pill).
     fn icon(self) -> Option<char> {
         match self {
             Page::General => Some(glyph::SETTINGS),
@@ -255,8 +256,8 @@ impl Page {
         }
     }
 
-    /// La función instalable que es la página entera; en las demás, cada fila
-    /// dice a cuál pertenece ([`Item::visible`]).
+    /// The installable feature that is the whole page; in the others, each row says
+    /// which one it belongs to ([`Item::visible`]).
     fn module(self) -> Option<Module> {
         Some(match self {
             Page::Clean => Module::CleanUp,
@@ -273,7 +274,7 @@ impl Page {
         })
     }
 
-    /// Las tarjetas que se ven: sin lo que pertenece a funciones quitadas.
+    /// The cards that are shown: without what belongs to removed features.
     fn cards(self, cfg: &Config, live: &Live) -> Vec<Card> {
         if self.module().is_some_and(|m| !cfg.installed(m)) {
             return Vec::new();
@@ -290,7 +291,8 @@ impl Page {
             .collect()
     }
 
-    /// Si queda algo que ver (si no, no sale en la barra lateral).
+    /// Whether there is anything left to see (if not, it doesn't appear in the
+    /// sidebar).
     fn visible(self, cfg: &Config, live: &Live) -> bool {
         !self.cards(cfg, live).is_empty()
     }
@@ -812,7 +814,7 @@ impl Page {
     }
 }
 
-/// Las versiones nuevas de Kyse: qué hacer con ellas y el botón que toca.
+/// New versions of Kyse: what to do with them and the button that applies.
 fn update_rows(state: &UpdateState) -> Vec<Item> {
     use UpdateState as S;
     let (icon, label, sub) = match state {
@@ -959,7 +961,7 @@ pub(crate) fn shortcut_glyph(shortcut: Shortcut) -> char {
     }
 }
 
-/// La tecla Copilot y, si abre algo, qué.
+/// The Copilot key and, if it opens something, what.
 fn copilot_rows(cfg: &Config) -> Vec<Item> {
     use kyse_core::CopilotKey;
     let sub = match cfg.input.copilot_key {
@@ -982,8 +984,8 @@ fn copilot_rows(cfg: &Config) -> Vec<Item> {
     rows
 }
 
-/// Los atajos de texto configurados, para la nota de la página.
-/// Estado del calendario: de dónde se lee, o cómo conseguir el enlace.
+/// The text shortcuts that are set up, for the page's note. State of the
+/// calendar: where it is read from, or how to get the link.
 fn calendar_note(cfg: &Config) -> String {
     let url = cfg.calendar.ics_url.trim();
     if url.is_empty() {
@@ -1004,12 +1006,12 @@ fn snippets_note(cfg: &Config) -> String {
     text
 }
 
-/// Dónde empieza la lista de páginas.
+/// Where the list of pages starts.
 const NAV_TOP: f32 = TITLE_H + SEARCH_H + 14.0;
-/// Desplazada, se recorta aquí, justo bajo el buscador.
+/// When scrolled, it is clipped here, right below the search box.
 const NAV_EDGE: f32 = NAV_TOP - 8.0;
 
-/// Alto de la lista de páginas entera.
+/// Height of the whole list of pages.
 fn nav_height(cfg: &Config, live: &Live) -> f32 {
     Page::GROUPS
         .iter()
@@ -1019,7 +1021,7 @@ fn nav_height(cfg: &Config, live: &Live) -> f32 {
         .sum()
 }
 
-/// Dónde cae una página en esa lista, desde su principio.
+/// Where a page falls in that list, from its beginning.
 fn nav_offset(cfg: &Config, live: &Live, page: Page) -> Option<f32> {
     let mut y = 0.0;
     for (_, pages) in Page::GROUPS {
@@ -1036,7 +1038,7 @@ fn nav_offset(cfg: &Config, live: &Live, page: Page) -> Option<f32> {
     None
 }
 
-/// Limpieza: el total con sus botones y una fila por categoría.
+/// Cleanup: the total with its buttons and one row per category.
 fn clean_cards(m: &MaintView) -> Vec<Card> {
     let busy = m.clean_busy.is_some();
     let picked: Vec<&maint::CleanRow> = m.clean.iter().filter(|c| c.selected).collect();
@@ -1066,7 +1068,8 @@ fn clean_cards(m: &MaintView) -> Vec<Card> {
     cards
 }
 
-/// Espacio en disco: las unidades y, si se analizó algo, su mapa y lo que más ocupa.
+/// Disk space: the drives and, if something was scanned, its map and what takes
+/// up the most.
 fn disk_cards(m: &MaintView) -> Vec<Card> {
     let mut drives: Vec<Item> = m.drives.iter().enumerate().map(|(i, d)| Item::Maint(MaintRow::Drive { index: i as u16, row: d.clone() })).collect();
     drives.push(Item::Button {
@@ -1104,7 +1107,7 @@ fn disk_cards(m: &MaintView) -> Vec<Card> {
     cards
 }
 
-/// Rendimiento: apps de inicio, ajustes de Windows y punto de restauración.
+/// Performance: startup apps, Windows tweaks and restore point.
 fn performance_cards(m: &MaintView) -> Vec<Card> {
     let busy = m.perf_busy.is_some();
     let mut status = Vec::new();
@@ -1145,7 +1148,7 @@ fn performance_cards(m: &MaintView) -> Vec<Card> {
     ]
 }
 
-/// Actualizaciones: el resumen con sus botones y una fila por app.
+/// Updates: the summary with its buttons and one row per app.
 fn update_cards(m: &MaintView) -> Vec<Card> {
     let busy = m.updates_busy.is_some();
     let mut head = vec![Item::Maint(MaintRow::UpdatesHeader { count: m.updates.iter().filter(|u| u.status.is_none()).count(), checked: m.updates_checked, busy: m.updates_busy.clone() })];
@@ -1214,7 +1217,7 @@ fn uninstall_cards(m: &MaintView) -> Vec<Card> {
     cards
 }
 
-/// Una tarjeta por categoría, con una fila por función.
+/// One card per category, with one row per feature.
 fn module_cards(row: impl Fn(Module) -> Item) -> Vec<Card> {
     let mut cards: Vec<Card> = Vec::new();
     for module in Module::offered() {
@@ -1227,8 +1230,8 @@ fn module_cards(row: impl Fn(Module) -> Item) -> Vec<Card> {
     cards
 }
 
-/// Lo que encuentra el buscador de Funciones: lo que dice eso mismo y, aparte,
-/// lo relacionado.
+/// What the search in Features finds: what says exactly that and, apart, what
+/// is related.
 fn found_features(cfg: &Config, query: &str) -> Vec<Card> {
     let (exact, related): (Vec<_>, Vec<_>) = kyse_core::find::modules(query).into_iter().partition(|m| m.exact);
     let mut cards = Vec::new();
@@ -1245,29 +1248,30 @@ fn found_features(cfg: &Config, query: &str) -> Vec<Card> {
     cards
 }
 
-/// Las páginas de la bienvenida: título, explicación y filas.
+/// The pages of the welcome: title, explanation and rows.
 const WELCOME_STEPS: u8 = 4;
-/// Las que tienen algo propio: las funciones, el aspecto y los atajos.
+/// The ones with something of their own: features, appearance and shortcuts.
 const WELCOME_FEATURES: u8 = 1;
 const WELCOME_LOOK: u8 = 2;
 const WELCOME_KEYS: u8 = WELCOME_STEPS - 1;
 
-/// Lo que tarda en colocarse todo al pasar de página.
+/// How long everything takes to settle when turning the page.
 const ENTER_SECS: f32 = 0.9;
 
-/// Por dónde va la bienvenida y sus animaciones.
+/// Where the welcome is at and its animations.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Welcome {
     step: u8,
-    /// De dónde entra la página, y desde hace cuánto (segundos).
+    /// Where the page comes in from, and since when (seconds).
     from: (f32, f32),
     age: f32,
-    /// Los puntos del pie: van detrás de `step`.
+    /// The dots in the footer: they follow `step`.
     progress: f32,
-    /// La lista de funciones está desplegada, y cuánto se ve ya (0..1).
+    /// The list of features is expanded, and how much of it is visible by now
+    /// (0..1).
     manual: bool,
     expand: f32,
-    /// Página de atajos, y por dónde va el deslizamiento.
+    /// Page of shortcuts, and how far the slide is.
     keys: usize,
     slide: f32,
 }
@@ -1277,7 +1281,7 @@ impl Welcome {
         Self { step: 0, from: (0.0, 18.0), age: 0.0, progress: 0.0, manual: false, expand: 0.0, keys: 0, slide: 0.0 }
     }
 
-    /// Avanza las animaciones; `true` si algo se sigue moviendo.
+    /// Moves the animations forward; `true` if something is still moving.
     fn tick(&mut self, dt: f32) -> bool {
         if crate::theme::reduced_motion() {
             self.age = ENTER_SECS;
@@ -1292,19 +1296,20 @@ impl Welcome {
         moving
     }
 
-    /// Si es la primera página recién abierta o la última: el logo salta.
+    /// Whether it is the first page just opened or the last one: the logo hops.
     fn greets(&self) -> bool {
         self.step == WELCOME_KEYS || (self.step == 0 && self.from.0 == 0.0)
     }
 
-    /// Cuánto ha entrado ya el bloque `i` de la página: van uno tras otro.
+    /// How much of block `i` of the page has come in by now: they go one after
+    /// another.
     fn entered(&self, i: usize) -> f32 {
         let wait = if self.greets() { 0.12 } else { 0.0 } + 0.055 * i.min(5) as f32;
         let t = ((self.age - wait) / 0.42).clamp(0.0, 1.0);
         1.0 - (1.0 - t).powi(3)
     }
 
-    /// Tamaño del logo: crece, se pasa un poco y se asienta.
+    /// Size of the logo: it grows, overshoots a little and settles.
     fn logo(&self) -> f32 {
         if !self.greets() {
             return 1.0;
@@ -1319,10 +1324,10 @@ impl Welcome {
     }
 }
 
-/// Atajos que se enseñan a la vez.
+/// Shortcuts shown at a time.
 const KEYS_PER_PAGE: usize = 5;
 
-/// Los atajos de la bienvenida, de más a menos usados.
+/// The shortcuts in the welcome, from most to least used.
 const WELCOME_SHORTCUTS: [Shortcut; Shortcut::ALL.len()] = [
     Shortcut::CommandBar,
     Shortcut::ClipboardHistory,
@@ -1362,7 +1367,7 @@ const WELCOME_SHORTCUTS: [Shortcut; Shortcut::ALL.len()] = [
     Shortcut::FileLocks,
 ];
 
-/// Los que funcionan con lo elegido, por páginas (al menos una).
+/// The ones that work with what was chosen, in pages (at least one).
 fn welcome_shortcuts(cfg: &Config) -> Vec<Vec<Shortcut>> {
     let on: Vec<Shortcut> = WELCOME_SHORTCUTS.into_iter().filter(|s| cfg.installed(s.module()) && s.active(cfg)).collect();
     if on.is_empty() { vec![on] } else { on.chunks(KEYS_PER_PAGE).map(<[_]>::to_vec).collect() }
@@ -1406,14 +1411,14 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
                 Card::new(None, Preset::ALL.map(|preset| Item::Preset { preset, on: current == Some(preset) }).to_vec()),
                 Card::new(None, vec![Item::Expander { label: t!("Elegir función por función"), sub, open: w.manual }]),
             ];
-            // Al cerrarla sigue ahí hasta que acaba de irse.
+            // When closed it stays there until it finishes leaving.
             if w.manual || w.expand > 0.0 {
                 cards.extend(module_cards(|module| Item::Feature { module, on: cfg.installed(module) }));
             }
             cards
         }
         WELCOME_LOOK => {
-            // La isla es opcional: sin ella, los avisos pueden salir en la píldora.
+            // The island is optional: without it, alerts can come out in the pill.
             let mut island = vec![t(Field::IslandEnabled, glyph::ISLAND, t!("Usar la Dynamic Island"), t!("Lo que suena y los avisos, arriba en la pantalla. Es opcional"))];
             island.push(if cfg.island.enabled {
                 Item::Positions
@@ -1438,7 +1443,7 @@ fn welcome_cards(w: &Welcome, cfg: &Config) -> Vec<Card> {
             vec![Card::new(None, page.iter().map(|&s| hotkey_item(s)).collect())]
         }
     };
-    // Lo que no trae la lista elegida no se ofrece.
+    // What the chosen preset doesn't bring isn't offered.
     let mut cards = cards;
     for card in &mut cards {
         card.items.retain(|item| item.visible(cfg));
@@ -1451,16 +1456,17 @@ fn hotkey_item(shortcut: Shortcut) -> Item {
     Item::Hotkey { shortcut, icon: shortcut_glyph(shortcut) }
 }
 
-/// Lo ancho del contenido y lo alto del pie de la bienvenida.
+/// Width of the content and height of the footer of the welcome.
 const WELCOME_W: f32 = 600.0;
 const WELCOME_FOOT: f32 = 76.0;
-/// Entre tarjetas: cada página tiene que caber sin desplazarse.
+/// Between cards: each page has to fit without scrolling.
 const WELCOME_GAP: f32 = 12.0;
-/// Las flechas y los puntos bajo los atajos.
+/// The arrows and the dots below the shortcuts.
 const PAGER_H: f32 = 32.0;
 const PAGER_DOT: f32 = 22.0;
 
-/// La bienvenida: sin barra lateral, una página por pregunta y los botones abajo.
+/// The welcome: no sidebar, one page per question and the buttons at the
+/// bottom.
 fn walk_welcome(cfg: &Config, v: &View, state: &Welcome, f: &mut dyn FnMut(El)) -> f32 {
     let step = state.step;
     let w = WELCOME_W.min(v.width - 2.0 * PAD);
@@ -1475,7 +1481,7 @@ fn walk_welcome(cfg: &Config, v: &View, state: &Welcome, f: &mut dyn FnMut(El)) 
     walk_cards(cfg, v, welcome_cards(state, cfg), (x0, x1), &mut y, f);
     let pages = if step == WELCOME_KEYS { welcome_shortcuts(cfg).len() } else { 1 };
     if pages > 1 {
-        // Siempre en el mismo sitio, aunque la última página tenga menos.
+        // Always in the same place, even if the last page has fewer.
         let row = hotkey_item(Shortcut::CommandBar).height();
         y = cards_top + KEYS_PER_PAGE as f32 * row + WELCOME_GAP;
         let dots = pages as f32 * PAGER_DOT;
@@ -1553,7 +1559,7 @@ fn profile_cards(cfg: &Config) -> Vec<Card> {
     ]
 }
 
-/// Las funciones propias: crear, importar y una fila por cada una.
+/// Custom functions: create, import and one row for each.
 fn function_cards(functions: &[FunctionRow]) -> Vec<Card> {
     let button = |icon, label, sub, action| Item::Button { icon, label, sub, action: Action::Function(action) };
     let mut list: Vec<Item> = functions.iter().enumerate().map(|(index, row)| Item::Function { index, row: row.clone() }).collect();
@@ -1575,7 +1581,8 @@ fn function_cards(functions: &[FunctionRow]) -> Vec<Card> {
     ]
 }
 
-/// Filas de la tarjeta "Ventanas fijadas": una por ventana, o una nota si no hay.
+/// Rows of the "Pinned windows" card: one per window, or a note if there are
+/// none.
 fn pinned_items(cfg: &Config, pinned: &[PinnedWindow]) -> Vec<Item> {
     if pinned.is_empty() {
         return vec![Item::Note(tf!(
@@ -1591,34 +1598,34 @@ fn pinned_items(cfg: &Config, pinned: &[PinnedWindow]) -> Vec<Item> {
     items
 }
 
-/// Lo que enseña Ajustes y no está en la config.
+/// What Settings shows and isn't in the config.
 #[derive(Default)]
 struct Live {
     pinned: Vec<PinnedWindow>,
     maint: MaintView,
     functions: Vec<FunctionRow>,
     update: UpdateState,
-    /// La pestaña abierta en los editores visuales y lo que se arrastra.
+    /// The open tab in the visual editors and what is being dragged.
     editor: editor::State,
-    /// Lo escrito en el buscador de la página Funciones.
+    /// What was typed in the search box of the Features page.
     filter: String,
 }
 
-/// Qué cuadro de búsqueda está recibiendo lo que se escribe.
+/// Which search box is receiving what is typed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Typing {
-    /// El de la barra lateral.
+    /// The one in the sidebar.
     Settings,
-    /// El de la página Funciones.
+    /// The one on the Features page.
     Features,
 }
 
 struct Card {
     title: Option<&'static str>,
     items: Vec<Item>,
-    /// La primera fila (un interruptor) es la cabecera de la tarjeta y el
-    /// resto son opciones que dependen de él: van sangradas debajo, como los
-    /// expansores de la Configuración de Windows 11. Sin título aparte.
+    /// The first row (a switch) is the card's header and the rest are options that
+    /// depend on it: they go indented below, like the expanders in Windows 11
+    /// Settings. No separate title.
     expander: bool,
 }
 
@@ -1632,7 +1639,7 @@ impl Card {
     }
 }
 
-/// Sangría de las opciones dependientes de un expansor.
+/// Indentation of the options that depend on an expander.
 const NESTED_INDENT: f32 = 36.0;
 
 #[derive(Clone)]
@@ -1641,41 +1648,41 @@ enum Item {
     Choice { choice: Choice, icon: Option<char>, sub: Option<&'static str> },
     Positions,
     Button { icon: char, label: &'static str, sub: &'static str, action: Action },
-    /// Una ventana fijada, con su botón "Soltar".
+    /// A pinned window, with its "Release" button.
     Pinned { id: isize, app: String, title: String },
-    /// Texto informativo (p. ej. "Ninguna ventana fijada").
+    /// Informative text (e.g. "No pinned windows").
     Note(String),
-    /// Un atajo global, con su combinación para cambiarla.
+    /// A global shortcut, with its combination to change it.
     Hotkey { shortcut: Shortcut, icon: char },
-    /// Una función instalable, con su botón Instalar o Quitar.
+    /// An installable feature, with its Install or Remove button.
     Module { module: Module, installed: bool },
-    /// Un valor con slider y vista previa.
+    /// A value with a slider and a preview.
     Slider { slider: Slider, icon: char },
-    /// Fila de mantenimiento (limpieza, disco, rendimiento).
+    /// Maintenance row (cleanup, disk, performance).
     Maint(MaintRow),
-    /// El logo, el nombre y la versión.
+    /// The logo, the name and the version.
     Logo,
-    /// Una función propia, con su interruptor.
+    /// A custom function, with its switch.
     Function { index: usize, row: FunctionRow },
-    /// Un perfil, con su interruptor.
+    /// A profile, with its switch.
     Profile { index: usize, icon: char, name: String, sub: String, on: bool },
-    /// Una lista preparada de funciones.
+    /// A preset of features.
     Preset { preset: Preset, on: bool },
-    /// En la bienvenida: despliega la lista de funciones, y una de ellas.
+    /// In the welcome: expands the list of features, and one of them.
     Expander { label: &'static str, sub: String, open: bool },
     Feature { module: Module, on: bool },
-    /// Una regla de automatización, con su interruptor.
+    /// An automation rule, with its switch.
     Rule { index: usize, text: String, sub: String, ok: bool },
-    /// La vista previa editable del panel rápido o de la isla abierta.
+    /// The editable preview of the quick panel or the open island.
     Editor { kind: Kind, state: editor::State },
 }
 
 impl Item {
-    /// Se ve si su función está instalada.
+    /// It is shown if its feature is installed.
     fn visible(&self, cfg: &Config) -> bool {
         let installed = |m: Module| cfg.installed(m);
         match self {
-            // Windows 10 no deja encender No molestar desde otra app.
+            // Windows 10 doesn't let another app turn on Do not disturb.
             Item::Toggle { field: Field::TimerFocus, .. } => installed(Module::Timer) && !kyse_core::modules::windows_10(),
             Item::Toggle { field, .. } => field.installed(cfg),
             Item::Choice { choice: Choice::BarScreen, .. } => installed(Module::TaskbarLook) && crate::panel::many_screens(cfg),
@@ -1715,12 +1722,12 @@ impl Item {
             Item::Positions => 20.0 + 64.0 + 30.0 + 8.0,
             Item::Slider { slider, .. } => if slider.has_preview() { SLIDER_ROW_H } else { SLIDER_ROW_SHORT_H },
             Item::Maint(row) => row.height(),
-            // Depende del ancho: la mide `height_in`.
+            // It depends on the width: `height_in` measures it.
             Item::Editor { .. } => 0.0,
         }
     }
 
-    /// La descripción de la fila y cuánto le quita el control de la derecha.
+    /// The row's description and how much the control on the right takes from it.
     fn sub_and_reserve(&self) -> Option<(&str, f32)> {
         let field = DROPDOWN_W + 32.0;
         match self {
@@ -1739,7 +1746,8 @@ impl Item {
         }
     }
 
-    /// Alto de la fila en ese ancho: crece si la descripción pide otra línea.
+    /// Height of the row at that width: it grows if the description needs another
+    /// line.
     fn height_in(&self, width: f32, cfg: &Config) -> f32 {
         if let Item::Editor { kind, state } = self {
             return editor::stage(cfg, *kind, state, (0.0, width), 0.0).bottom;
@@ -1754,7 +1762,7 @@ impl Item {
         self.height() + extra
     }
 
-    /// Texto por el que se encuentra la fila en el buscador.
+    /// Text the row is found by in the search.
     fn search_text(&self, cfg: &Config) -> Option<(String, String)> {
         match self {
             Item::Toggle { label, sub, .. } => Some((label.to_string(), sub.clone().unwrap_or_default())),
@@ -1773,7 +1781,7 @@ impl Item {
             Item::Maint(row) => row.search_text(),
             Item::Function { row, .. } => Some((row.name.clone(), tf!("{} función propia", row.sub))),
             Item::Profile { name, sub, .. } => Some((name.clone(), tf!("{sub} perfil modo"))),
-            // Solo salen en la bienvenida, que no tiene buscador.
+            // They only appear in the welcome, which has no search.
             Item::Expander { .. } | Item::Feature { .. } => None,
             Item::Preset { preset, .. } => Some((preset.label().to_string(), tf!("{} lista funciones", preset.description()))),
             Item::Rule { text, sub, .. } => Some((text.clone(), tf!("{sub} automatización regla"))),
@@ -1786,29 +1794,29 @@ impl Item {
     }
 }
 
-/// Alto de una fila con slider: título, vista previa y la barra.
+/// Height of a row with a slider: title, preview and the bar.
 const SLIDER_ROW_H: f32 = 184.0;
-/// Fila de slider sin vista previa.
+/// Slider row without a preview.
 const SLIDER_ROW_SHORT_H: f32 = 104.0;
 
-/// La barra de un slider dentro de su fila.
+/// A slider's bar inside its row.
 fn slider_track(row: Rect) -> Rect {
     let cy = row.bottom - 26.0;
     rect(row.left + 24.0, cy - 2.0, row.right - 24.0, cy + 2.0)
 }
 
-/// Dónde se puede pulsar o arrastrar el slider (la barra, con margen).
+/// Where the slider can be pressed or dragged (the bar, with a margin).
 fn slider_zone(row: Rect) -> Rect {
     let t = slider_track(row);
     rect(t.left - 12.0, t.top - 14.0, t.right + 12.0, t.bottom + 14.0)
 }
 
-/// Zona de la vista previa, entre el título y la barra.
+/// Preview area, between the title and the bar.
 fn slider_preview(row: Rect) -> Rect {
     rect(row.left + 16.0, row.top + 64.0, row.right - 16.0, row.bottom - 50.0)
 }
 
-/// Identifica una fila: página, tarjeta y posición en la tarjeta.
+/// Identifies a row: page, card and position in the card.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct RowKey {
     page: Page,
@@ -1816,17 +1824,17 @@ struct RowKey {
     row: usize,
 }
 
-/// Tarjeta que en realidad es la página entera.
+/// Card that is really the whole page.
 const WHOLE_PAGE: usize = usize::MAX;
 
-/// Un resultado del buscador.
+/// A search result.
 #[derive(Debug, Clone, PartialEq)]
 struct Found {
     key: RowKey,
     label: String,
 }
 
-/// Minúsculas y sin tildes, para que "camara" encuentre "Cámara".
+/// Lower case and no accents, so that "camara" finds "Cámara".
 pub fn fold(text: &str) -> String {
     text.chars()
         .flat_map(char::to_lowercase)
@@ -1842,8 +1850,8 @@ pub fn fold(text: &str) -> String {
         .collect()
 }
 
-/// Filas que contienen todas las palabras de `query` (en su texto, su
-/// tarjeta o su página). Primero las que lo tienen en el título.
+/// Rows that contain all the words of `query` (in their text, their card or
+/// their page). First the ones that have it in the title.
 fn search(cfg: &Config, live: &Live, query: &str) -> Vec<Found> {
     let words: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
     if words.is_empty() {
@@ -1856,7 +1864,7 @@ fn search(cfg: &Config, live: &Live, query: &str) -> Vec<Found> {
         let mut whole = page.visible(cfg, live) && words.iter().all(|w| page_title.contains(w.as_str()));
         let place = found.len();
         for (c, card) in page.cards(cfg, live).iter().enumerate() {
-            // En un expansor, la cabecera hace de título de la tarjeta.
+            // In an expander, the header acts as the card's title.
             let context = match (card.title, card.expander) {
                 (Some(title), _) => title.to_string(),
                 (None, true) => card.items.first().and_then(|i| i.search_text(cfg)).map(|(l, _)| l).unwrap_or_default(),
@@ -1866,15 +1874,15 @@ fn search(cfg: &Config, live: &Live, query: &str) -> Vec<Found> {
                 let Some((label, sub)) = item.search_text(cfg) else { continue };
                 let title = fold(&label);
                 let haystack = format!("{title} {} {} {}", fold(&sub), fold(&context), page_title);
-                // Si una fila se llama como la página, ya lleva a ella.
+                // If a row is named like the page, it already leads to it.
                 whole &= title != page_title;
                 if words.iter().all(|w| haystack.contains(w.as_str())) {
                     let in_title = words.iter().all(|w| title.contains(w.as_str()));
                     let starts = words.first().is_some_and(|w| title.starts_with(w.as_str()));
-                    // Instalar o quitar la función va detrás de sus ajustes.
+                    // Installing or removing the feature goes after its settings.
                     found.push(((!in_title, !starts, page == Page::Features, 0), Found { key: RowKey { page, card: c, row: r }, label }));
                 } else if let Item::Module { module, .. } = item {
-                    // Las funciones que no lo dicen pero tienen que ver, al final.
+                    // The features that don't say it but are related, at the end.
                     if let Some(place) = related.iter().position(|m| m == module) {
                         found.push(((true, true, true, 1 + place), Found { key: RowKey { page, card: c, row: r }, label }));
                     }
@@ -1887,31 +1895,31 @@ fn search(cfg: &Config, live: &Live, query: &str) -> Vec<Found> {
             found.insert(place, ((false, !starts, false, 0), Found { key, label: t!("Ir a la página").into() }));
         }
     }
-    // Estable: dentro de cada grupo se respeta el orden de las páginas.
+    // Stable: within each group the order of the pages is kept.
     found.sort_by_key(|(rank, _)| *rank);
     found.into_iter().map(|(_, f)| f).collect()
 }
 
 // ---------------------------------------------------------------------------
-// Maquetación
+// Layout
 
-/// A qué responde un nodo de la foto de accesibilidad.
+/// What a node of the accessibility snapshot answers to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AccTarget {
     Hit(Hit),
-    /// Opción `i` del menú desplegable abierto.
+    /// Option `i` of the open drop-down menu.
     Option(usize),
-    /// Texto: no hace nada.
+    /// Text: does nothing.
     None,
 }
 
-/// Lo que se puede señalar con el ratón o enfocar con el teclado.
+/// What can be pointed at with the mouse or focused with the keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Hit {
     Nav(Page),
     Search,
     Clear,
-    /// El buscador de la página Funciones.
+    /// The search box of the Features page.
     Filter,
     ClearFilter,
     Result(usize),
@@ -1922,11 +1930,11 @@ enum Hit {
     Hotkey(Shortcut),
     Caption(Caption),
     Slider(Slider),
-    /// Algo de un editor visual, y su botón ×.
+    /// Something in a visual editor, and its × button.
     Slot(Slot),
     HideSlot(Slot),
-    /// En la bienvenida: desplegar las funciones, encender una y pasar de
-    /// página los atajos.
+    /// In the welcome: expand the features, turn one on and page through the
+    /// shortcuts.
     Expand,
     Feature(Module),
     KeysPage(usize),
@@ -1942,41 +1950,41 @@ enum El {
     ResultHeader { rect: Rect, page: Page },
     Result { rect: Rect, index: usize, label: String },
     NoResults(Rect),
-    /// Título de una página de la bienvenida, con el logo en la primera.
+    /// Title of a page of the welcome, with the logo on the first one.
     WelcomeHead { rect: Rect, step: u8 },
     WelcomeFoot { rect: Rect, step: u8 },
-    /// Páginas de atajos de la bienvenida: los puntos y las flechas.
+    /// Shortcut pages of the welcome: the dots and the arrows.
     Pager { rect: Rect, page: usize, pages: usize },
     PagerDot { rect: Rect, index: usize },
     PagerStep { rect: Rect, forward: bool },
     WelcomeButton { rect: Rect, forward: bool, last: bool },
     TopBar(Rect),
-    /// Icono y nombre de la ventana, arriba de la barra lateral.
+    /// Icon and name of the window, at the top of the sidebar.
     WindowTitle(Rect),
     CaptionButton { rect: Rect, kind: Caption },
     TopTitle { rect: Rect, alpha: f32 },
     PageTitle { rect: Rect, page: Page },
     CardTitle { rect: Rect, text: &'static str },
     Card(Rect),
-    /// Zona de las opciones dependientes de un expansor.
+    /// Area of the options that depend on an expander.
     Nested(Rect),
     Divider(Rect),
     Row { rect: Rect, key: RowKey, item: Item, enabled: bool },
-    /// Botón dentro de una fila de mantenimiento (o un bloque del mapa).
+    /// Button inside a maintenance row (or a block of the map).
     MaintButton { rect: Rect, action: Action, kind: ButtonKind },
     Position { rect: Rect, screen: Rect, pos: IslandPosition, enabled: bool },
-    /// Algo de un editor visual. `idle`: una pestaña que no es la abierta.
+    /// Something in a visual editor. `idle`: a tab that isn't the open one.
     Slot { rect: Rect, slot: Slot, shown: bool, idle: bool },
     SlotBadge { rect: Rect, slot: Slot },
 }
 
 impl El {
-    /// Si un elemento del contenido queda entero por encima o por debajo.
+    /// Whether an element of the content is entirely above or below.
     fn outside(&self, top: f32, bottom: f32) -> bool {
-        // Margen para lo que se dibuja por fuera del rectángulo (foco, resaltado).
+        // Margin for what is drawn outside the rectangle (focus, highlight).
         const MARGIN: f32 = 12.0;
         let r = match self {
-            // Un editor dibuja además lo que se está arrastrando.
+            // An editor also draws what is being dragged.
             El::Row { item: Item::Editor { .. }, .. } => return false,
             El::Card(r) | El::Nested(r) | El::Divider(r) => r,
             El::PageTitle { rect, .. }
@@ -1992,12 +2000,12 @@ impl El {
         r.bottom + MARGIN < top || r.top - MARGIN > bottom
     }
 
-    /// Qué control es, su rectángulo de foco y su zona de clic.
+    /// Which control it is, its focus rectangle and its click area.
     fn hit(&self) -> Option<(Hit, Rect, Rect)> {
         match self {
             El::SearchBox { rect, .. } => Some((Hit::Search, *rect, *rect)),
             El::FilterBox { rect, .. } => Some((Hit::Filter, *rect, *rect)),
-            // Lo recortado bajo el buscador no responde.
+            // What is clipped below the search box doesn't respond.
             El::NavItem { rect: r, page, .. } => Some((Hit::Nav(*page), *r, rect(r.left, r.top.max(NAV_EDGE), r.right, r.bottom))),
             El::Result { rect, index, .. } => Some((Hit::Result(*index), *rect, *rect)),
             El::CaptionButton { rect, kind } => Some((Hit::Caption(*kind), *rect, *rect)),
@@ -2028,7 +2036,7 @@ impl El {
                     Item::Preset { preset, .. } => Hit::Command(Action::UsePreset(*preset)),
                     Item::Expander { .. } => Hit::Expand,
                     Item::Feature { module, .. } => Hit::Feature(*module),
-                    // Con el archivo mal no hay nada que encender: se abre para arreglarlo.
+                    // With a wrong file there is nothing to turn on: it is opened to fix it.
                     Item::Function { index, row } => {
                         Hit::Command(Action::Function(if row.ok { FunctionAction::Toggle(*index) } else { FunctionAction::Edit(*index) }))
                     }
@@ -2048,7 +2056,7 @@ impl El {
     }
 }
 
-/// Estado que necesita la maquetación (todo en DIPs).
+/// State the layout needs (all in DIPs).
 struct View<'a> {
     width: f32,
     height: f32,
@@ -2057,22 +2065,22 @@ struct View<'a> {
     query: &'a str,
     maximized: bool,
     live: &'a Live,
-    /// Desplazamiento de la lista de páginas (si no cabe).
+    /// Scroll of the list of pages (if it doesn't fit).
     nav_scroll: f32,
-    /// Emitir también las páginas que la lista no llega a enseñar: el teclado
-    /// y los lectores de pantalla tienen que poder llegar a todas.
+    /// Emit the pages the list can't show too: the keyboard and screen readers have
+    /// to be able to reach them all.
     whole_nav: bool,
-    /// La bienvenida, si se está enseñando.
+    /// The welcome, if it is being shown.
     welcome: Option<Welcome>,
 }
 
 impl View<'_> {
-    /// Ancho de la barra lateral (la bienvenida no tiene).
+    /// Width of the sidebar (the welcome has none).
     fn side(&self) -> f32 {
         if self.welcome.is_some() { 0.0 } else { SIDEBAR_W }
     }
 
-    /// Dónde acaba el contenido que se desplaza.
+    /// Where the content that scrolls ends.
     fn bottom(&self) -> f32 {
         if self.welcome.is_some() { self.height - WELCOME_FOOT } else { self.height }
     }
@@ -2084,7 +2092,7 @@ impl View<'_> {
     }
 }
 
-/// Las tarjetas, una debajo de otra desde `y`.
+/// The cards, one below another from `y`.
 fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y: &mut f32, f: &mut dyn FnMut(El)) {
     for (c, card) in cards.into_iter().enumerate() {
         if let Some(title) = card.title {
@@ -2104,7 +2112,7 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
             let ih = heights[r];
             let indent = indent_of(r);
             let row = rect(x0 + indent, *y, x1, *y + ih);
-            // Entre la cabecera y su zona sangrada basta el cambio de fondo.
+            // Between the header and its indented area the change of background is enough.
             if r > 0 && !(card.expander && r == 1) {
                 f(El::Divider(rect(x0 + 16.0 + indent, *y, x1 - 16.0, *y + 1.0)));
             }
@@ -2128,7 +2136,7 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
                     f(El::Position { rect: rect(left, screen.top, left + w, screen.bottom + 30.0), screen, pos, enabled });
                 }
             }
-            // Los botones de la fila van después: ganan al clic de la fila.
+            // The row's buttons go after: they win over the row's click.
             let buttons: Vec<(Rect, Action, ButtonKind)> = match &item {
                 Item::Maint(m) => m.buttons(row).into_iter().map(|(r, a, k)| (r, Action::Maint(a), k)).collect(),
                 Item::Rule { index, ok, .. } => {
@@ -2190,7 +2198,7 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
     }
 }
 
-/// Minimizar, maximizar y cerrar. Devuelve dónde empiezan.
+/// Minimize, maximize and close. Returns where they start.
 fn walk_caption(v: &View, f: &mut dyn FnMut(El)) -> f32 {
     let buttons = [Caption::Minimize, Caption::Maximize, Caption::Close];
     let caption_left = v.width - CAPTION_W * buttons.len() as f32;
@@ -2201,18 +2209,18 @@ fn walk_caption(v: &View, f: &mut dyn FnMut(El)) -> f32 {
     caption_left
 }
 
-/// El botón de borrar de un cuadro de búsqueda, si hay algo escrito.
+/// The clear button of a search box, if something is typed.
 fn clear_rect(field: Rect, text: &str) -> Option<Rect> {
     (!text.is_empty()).then(|| rect(field.right - 32.0, field.top + 3.0, field.right - 4.0, field.bottom - 3.0))
 }
 
-/// Recorre la ventana emitiendo cada elemento con su rectángulo. Devuelve el
-/// alto total del contenido de la página (sin desplazar), para limitar el scroll.
+/// Goes through the window emitting each element with its rectangle. Returns
+/// the total height of the page's content (unscrolled), to limit the scroll.
 fn walk(cfg: &Config, v: &View, f: &mut dyn FnMut(El)) -> f32 {
     if let Some(state) = &v.welcome {
         return walk_welcome(cfg, v, state, f);
     }
-    // Contenido de la página (debajo de la barra superior, desplazado).
+    // Page content (below the top bar, scrolled).
     let (x0, x1) = v.content_x();
     let top = TOP_BAR - v.scroll;
     let mut y = top + 4.0;
@@ -2227,21 +2235,21 @@ fn walk(cfg: &Config, v: &View, f: &mut dyn FnMut(El)) -> f32 {
     walk_cards(cfg, v, v.page.cards(cfg, v.live), (x0, x1), &mut y, f);
     let content_h = y - top + PAD;
 
-    // Barra superior (encima del contenido).
+    // Top bar (above the content).
     f(El::TopBar(rect(SIDEBAR_W, 0.0, v.width, TOP_BAR)));
     let caption_left = walk_caption(v, f);
-    // El título pequeño aparece cuando el grande sale por arriba.
+    // The small title appears when the large one leaves at the top.
     let alpha = ((v.scroll - 40.0) / 30.0).clamp(0.0, 1.0);
     f(El::TopTitle { rect: rect(SIDEBAR_W + PAD, 0.0, caption_left - 16.0, TOP_BAR), alpha });
 
-    // Barra lateral (encima de todo).
+    // Sidebar (on top of everything).
     f(El::Sidebar(rect(0.0, 0.0, SIDEBAR_W, v.height)));
     f(El::WindowTitle(rect(16.0, 0.0, SIDEBAR_W - 16.0, TITLE_H)));
     let field = rect(16.0, TITLE_H, SIDEBAR_W - 16.0, TITLE_H + SEARCH_H);
     f(El::SearchBox { rect: field, clear: clear_rect(field, v.query) });
     let mut y = field.bottom + 14.0;
     if v.query.trim().is_empty() {
-        // Solo se emite lo que asoma; `draw` recorta lo que queda a medias.
+        // Only what peeks out is emitted; `draw` clips what is left halfway.
         y -= v.nav_scroll;
         for (group, pages) in Page::GROUPS {
             let pages: Vec<Page> = pages.iter().copied().filter(|p| p.visible(cfg, v.live)).collect();
@@ -2282,7 +2290,7 @@ fn walk(cfg: &Config, v: &View, f: &mut dyn FnMut(El)) -> f32 {
     content_h
 }
 
-/// Botón "Soltar" de una ventana fijada.
+/// "Release" button of a pinned window.
 fn caption_name(kind: Caption, maximized: bool) -> &'static str {
     match kind {
         Caption::Minimize => t!("Minimizar"),
@@ -2296,8 +2304,8 @@ fn clash_msg(other: Shortcut) -> String {
     tf!("Ya es el atajo de «{}»", other.label())
 }
 
-/// Prueba a registrar la combinación un instante: si falla, otra app la tiene.
-/// (Mientras se elige, Kyse ha soltado los suyos, así que no se cuentan.)
+/// Tries to register the combination for an instant: if it fails, another app
+/// has it. (While choosing, Kyse has released its own, so they don't count.)
 fn taken_by_other_app(mods: u8, vk: u16) -> bool {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
         RegisterHotKey, UnregisterHotKey, HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, MOD_WIN,
@@ -2331,7 +2339,7 @@ fn release_rect(row: Rect) -> Rect {
     rect(row.right - 16.0 - release_width(), cy - 16.0, row.right - 16.0, cy + 16.0)
 }
 
-/// Zona de clic del control de una fila (interruptor o desplegable), para el menú.
+/// Click area of a row's control (switch or drop-down), for the menu.
 fn dropdown_rect(row: Rect) -> Rect {
     let cy = (row.top + row.bottom) / 2.0;
     rect(row.right - 16.0 - DROPDOWN_W, cy - 16.0, row.right - 16.0, cy + 16.0)
@@ -2339,7 +2347,7 @@ fn dropdown_rect(row: Rect) -> Rect {
 
 // ---------------------------------------------------------------------------
 
-/// Teclas que entiende la ventana.
+/// Keys the window understands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
     Next,
@@ -2353,7 +2361,7 @@ pub enum Key {
     Find,
     Back,
     Forward,
-    /// Ctrl con las flechas: mover lo enfocado en un editor visual.
+    /// Ctrl with the arrows: move what is focused in a visual editor.
     MoveBack,
     MoveForward,
 }
@@ -2361,7 +2369,7 @@ pub enum Key {
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Menu {
     choice: Choice,
-    /// Caja del botón desplegable que lo abrió (en DIPs de la ventana).
+    /// Box of the drop-down button that opened it (in DIPs of the window).
     anchor: Rect,
     highlight: Option<usize>,
 }
@@ -2388,41 +2396,41 @@ pub struct Settings {
     menu: Option<Menu>,
     menu_alpha: f32,
     knobs: [f32; Field::ALL.len()],
-    /// Los de las funciones y las listas, en la bienvenida.
+    /// Those of the features and the presets, in the welcome.
     features: [f32; Module::ALL.len()],
     presets: [f32; Preset::ALL.len()],
     flash: Option<(RowKey, Instant)>,
     tracking: bool,
-    /// Slider que se está arrastrando.
+    /// Slider being dragged.
     sliding: Option<Slider>,
-    /// Lo que no sale de la config: ventanas fijadas y mantenimiento.
+    /// What doesn't come from the config: pinned windows and maintenance.
     live: Live,
-    /// Página de mantenimiento recién abierta (la app tiene que medirla).
+    /// Maintenance page just opened (the app has to measure it).
     opened: Option<MaintPage>,
-    /// La lista de páginas, desplazada cuando no cabe en la ventana.
+    /// The list of pages, scrolled when it doesn't fit in the window.
     nav_scroll: f32,
-    /// La página cambió: la lista de páginas tiene que enseñarla.
+    /// The page changed: the list of pages has to show it.
     follow_page: bool,
-    /// Dónde está el ratón (para saber qué desplaza la rueda).
+    /// Where the mouse is (to know what the wheel scrolls).
     cursor_x: f32,
-    /// Atajo que espera su combinación nueva, y por qué rechazó la última.
+    /// Shortcut waiting for its new combination, and why it rejected the last one.
     capture: Option<Shortcut>,
     capture_msg: Option<String>,
-    /// Atajos que no se pudieron registrar porque otra app los usa.
+    /// Shortcuts that couldn't be registered because another app uses them.
     conflicts: Vec<Shortcut>,
-    /// Tamaño del texto de Windows: zoom de toda la ventana.
+    /// Windows text size: zoom of the whole window.
     zoom: f32,
-    /// Tooltips de los controles que solo tienen icono.
+    /// Tooltips of the controls that only have an icon.
     tips: Option<crate::tooltip::Tooltips>,
-    /// Foto de los controles para UI Automation (Narrador) y, en paralelo,
-    /// a qué responde cada uno.
+    /// Snapshot of the controls for UI Automation (Narrator) and, in parallel, what
+    /// each one answers to.
     acc: crate::uia::Shared,
     acc_targets: Vec<AccTarget>,
     uia_root: Option<windows::Win32::UI::Accessibility::IRawElementProviderSimple>,
 
     pub visible: bool,
     dirty: bool,
-    /// La bienvenida, si se está enseñando.
+    /// The welcome, if it is being shown.
     welcome: Option<Welcome>,
     was_animating: bool,
 }
@@ -2478,7 +2486,7 @@ impl Settings {
         })
     }
 
-    /// El área cliente cambió de tamaño (en píxeles).
+    /// The client area changed size (in pixels).
     pub fn resize(&mut self, width_px: i32, height_px: i32, scale: f32) {
         let (w, h) = (width_px.max(1), height_px.max(1));
         if self.surface.width != w || self.surface.height != h {
@@ -2487,7 +2495,7 @@ impl Settings {
                 Err(err) => tracing::warn!("no pude redimensionar Ajustes: {err:#}"),
             }
         }
-        // El tamaño del texto de Windows amplía todo: así nada se corta.
+        // The Windows text size enlarges everything: that way nothing is cut.
         self.zoom = if self.hwnd.is_invalid() { 1.0 } else { crate::theme::text_scale() };
         self.scale = scale * self.zoom;
         self.width = w as f32 / self.scale;
@@ -2500,14 +2508,15 @@ impl Settings {
         self.dirty = true;
     }
 
-    /// Ventana oculta: suelta el mapa de bits (al reabrirla, `resize` lo crea de nuevo).
+    /// Hidden window: lets go of the bitmap (when it is opened again, `resize`
+    /// creates it anew).
     pub fn release_surface(&mut self) {
         if let Ok(surface) = Surface::new(1, 1) {
             self.surface = surface;
         }
     }
 
-    /// Al reabrir la ventana: misma página, pero sin la búsqueda anterior.
+    /// When the window is opened again: same page, but without the previous search.
     pub fn reopen(&mut self) {
         self.query.clear();
         self.live.filter.clear();
@@ -2558,7 +2567,7 @@ impl Settings {
         self.welcome.is_some()
     }
 
-    /// Página siguiente o anterior; `true` si se acabó.
+    /// Next or previous page; `true` if it finished.
     pub fn welcome_step(&mut self, forward: bool) -> bool {
         let Some(old) = self.welcome else { return false };
         let step = if forward { old.step + 1 } else { old.step.saturating_sub(1) };
@@ -2574,7 +2583,7 @@ impl Settings {
         false
     }
 
-    /// Desplegar o recoger la lista de funciones.
+    /// Expand or collapse the list of features.
     fn toggle_manual(&mut self, cfg: &Config) {
         let Some(state) = &mut self.welcome else { return };
         state.manual = !state.manual;
@@ -2582,7 +2591,7 @@ impl Settings {
             self.scroll_target = 0.0;
             return;
         }
-        // La lista queda debajo del pie: se sube para que se vea.
+        // The list ends up below the footer: it is scrolled up so it can be seen.
         let mut top = TOP_BAR;
         let content_h = walk(cfg, &self.view(), &mut |el| {
             if let El::Row { rect, item: Item::Expander { .. }, .. } = el {
@@ -2593,7 +2602,7 @@ impl Settings {
         self.scroll_target = (self.scroll + top - TOP_BAR - 12.0).clamp(0.0, self.max_scroll());
     }
 
-    /// Otra página de atajos; tras la última viene la primera.
+    /// Another page of shortcuts; after the last comes the first.
     fn keys_page(&mut self, cfg: &Config, page: impl Fn(usize, usize) -> usize) {
         let pages = welcome_shortcuts(cfg).len();
         if let Some(state) = &mut self.welcome {
@@ -2612,12 +2621,12 @@ impl Settings {
         self.scroll_target = 0.0;
         self.menu = None;
         self.hover = None;
-        // Con el teclado, Intro sigue pasando páginas.
+        // With the keyboard, Enter keeps turning pages.
         self.focus = self.welcome.map(|_| Hit::Command(Action::WelcomeStep(true)));
         self.dirty = true;
     }
 
-    /// La página de mantenimiento que se acaba de abrir, una vez.
+    /// The maintenance page just opened, once.
     pub fn take_opened(&mut self) -> Option<MaintPage> {
         self.opened.take()
     }
@@ -2675,8 +2684,8 @@ impl Settings {
         if self.visible && (interval.is_some() || self.was_animating || self.dirty) {
             self.render(gfx, cfg, pal);
             self.present();
-            // Recorren toda la página: solo cuando está quieta (el último
-            // fotograma de una animación también cuenta), no en cada refresco.
+            // They go through the whole page: only when it is still (the last frame of an
+            // animation counts too), not at each refresh.
             if interval.is_none() {
                 self.update_tooltips(cfg);
                 self.update_accessibility(cfg);
@@ -2686,11 +2695,11 @@ impl Settings {
         self.dirty = false;
     }
 
-    /// Los botones de la ventana y borrar la búsqueda solo tienen icono.
+    /// The window buttons and clearing the search only have an icon.
     fn update_tooltips(&mut self, cfg: &Config) {
         const CLEAR: usize = 3;
         const CLEAR_FILTER: usize = 4;
-        /// Las pestañas de los editores solo tienen icono.
+        /// The editors' tabs only have an icon.
         const TABS: usize = 40;
         let (mut buttons, mut clear, mut clear_filter, mut tabs) = (Vec::new(), None, None, Vec::new());
         let view = self.view();
@@ -2717,9 +2726,8 @@ impl Settings {
         }
     }
 
-    /// Qué hay bajo el puntero, para `WM_NCHITTEST` (en píxeles de la
-    /// ventana): bordes para redimensionar, la barra de título para arrastrar
-    /// o `None` si es un control.
+    /// What is under the pointer, for `WM_NCHITTEST` (in pixels of the window):
+    /// borders to resize, the title bar to drag or `None` if it is a control.
     pub fn frame_hit(&self, px: f32, py: f32, cfg: &Config) -> Option<u32> {
         const HTCAPTION: u32 = 2;
         const HTLEFT: u32 = 10;
@@ -2751,13 +2759,13 @@ impl Settings {
         (in_title && self.menu.is_none() && self.hit_test(cfg, x, y).is_none()).then_some(HTCAPTION)
     }
 
-    /// Proveedor UIA de la ventana (para `WM_GETOBJECT`).
+    /// The window's UIA provider (for `WM_GETOBJECT`).
     pub fn uia_root(&mut self) -> windows::Win32::UI::Accessibility::IRawElementProviderSimple {
         self.uia_root.get_or_insert_with(|| crate::uia::root_provider(&self.acc)).clone()
     }
 
-    /// Rehace la foto de controles que leen los lectores de pantalla y avisa
-    /// de los cambios de foco y de los interruptores.
+    /// Rebuilds the snapshot of controls that screen readers read and reports the
+    /// changes of focus and of the switches.
     fn update_accessibility(&mut self, cfg: &Config) {
         use crate::uia::{Node, Role};
         let scale = self.scale;
@@ -2857,7 +2865,7 @@ impl Settings {
                             push(&mut nodes, name, module.description(), Role::Button, zone, true, target);
                         }
                         Item::Slider { slider, .. } => {
-                            // Lo más parecido que hay: anuncia el valor; ← → lo cambian.
+                            // The closest thing there is: it announces the value; ← → change it.
                             let role = Role::Combo { value: slider.format(slider.get(cfg)), expanded: false };
                             push(&mut nodes, slider.label().into(), t!("Usa las flechas izquierda y derecha"), role, zone, *enabled, target);
                         }
@@ -2910,7 +2918,7 @@ impl Settings {
                 _ => {}
             }
         });
-        // El menú abierto va al final: está encima de todo.
+        // The open menu goes last: it is on top of everything.
         let mut menu_focus = None;
         if let Some(menu) = menu {
             let (_, rows) = menu_layout(&menu, cfg, height);
@@ -2950,7 +2958,7 @@ impl Settings {
         }
     }
 
-    /// Lo que pide un lector de pantalla sobre el control `index` de la foto.
+    /// What a screen reader asks for on control `index` of the snapshot.
     pub fn on_uia(&mut self, index: usize, kind: isize, cfg: &Config) -> Option<Action> {
         let target = *self.acc_targets.get(index)?;
         self.dirty = true;
@@ -2978,7 +2986,7 @@ impl Settings {
         }
     }
 
-    /// Vuelve a copiar lo último dibujado (WM_PAINT).
+    /// Copies again the last thing drawn (WM_PAINT).
     pub fn paint(&self, hdc: windows::Win32::Graphics::Gdi::HDC) {
         self.surface.blit(hdc);
     }
@@ -2993,16 +3001,17 @@ impl Settings {
     }
 
     fn render(&mut self, gfx: &mut Gfx, cfg: &Config, pal: &Palette) {
-        // Si se quitaron todas las funciones de esta página, a la de funciones.
+        // If all the features of this page were removed, go to the features page.
         if !self.page.visible(cfg, &self.live) {
             self.page = Page::Features;
             self.scroll = 0.0;
             self.scroll_target = 0.0;
         }
-        // Si la ventana creció, la lista de páginas no se queda desplazada de más.
+        // If the window grew, the list of pages doesn't stay scrolled too far.
         let nav_max = (NAV_TOP + nav_height(cfg, &self.live) + 8.0 - self.height).max(0.0);
         self.nav_scroll = self.nav_scroll.min(nav_max);
-        // Al llegar a una página por el buscador o el historial, que se vea en la lista.
+        // When a page is reached through the search or the history, make it visible in
+        // the list.
         if std::mem::take(&mut self.follow_page) {
             self.show_in_nav(self.page, cfg);
         }
@@ -3027,16 +3036,16 @@ impl Settings {
             tracing::warn!("no pude dibujar Ajustes: {err:#}");
         }
         self.content_h = content_h;
-        // Si la página encogió (otra pestaña, ventana más alta), no dejar hueco.
+        // If the page shrank (another tab, a taller window), don't leave a gap.
         let max = self.max_scroll();
         if self.scroll_target > max {
             self.scroll_target = max;
         }
     }
 
-    // --- navegación
+    // --- navigation
 
-    /// Abre la página del Dock (desde su menú contextual).
+    /// Opens the Dock's page (from its context menu).
     pub fn open_dock_page(&mut self) {
         self.go(Page::Dock);
     }
@@ -3080,11 +3089,11 @@ impl Settings {
         }
     }
 
-    /// Abre la página de un resultado, desplaza hasta la fila y la resalta.
+    /// Opens a result's page, scrolls to the row and highlights it.
     fn reveal(&mut self, key: RowKey, cfg: &Config) {
         self.live.filter.clear();
         self.go(key.page);
-        // Maquetar sin desplazar para saber dónde cae la fila.
+        // Lay out without scrolling to know where the row falls.
         let view = View { scroll: 0.0, ..self.view() };
         let mut row_top = None;
         self.content_h = walk(cfg, &view, &mut |el| {
@@ -3101,13 +3110,13 @@ impl Settings {
         self.dirty = true;
     }
 
-    /// Desplaza la lista de páginas lo justo para que esa se vea entera.
+    /// Scrolls the list of pages just enough for that one to be seen whole.
     fn show_in_nav(&mut self, page: Page, cfg: &Config) {
         if self.welcome.is_some() || !self.query.trim().is_empty() {
             return;
         }
         let Some(top) = nav_offset(cfg, &self.live, page) else { return };
-        // La primera de cada grupo se enseña con su título.
+        // The first one of each group is shown with its title.
         let above = (top - GROUP_HEADER).max(0.0);
         let below = top + NAV_ITEM + 8.0 - (self.height - NAV_TOP);
         if self.nav_scroll > above {
@@ -3117,7 +3126,7 @@ impl Settings {
         }
     }
 
-    /// Desplaza lo justo para que el control enfocado se vea entero.
+    /// Scrolls just enough for the focused control to be seen whole.
     fn scroll_into_view(&mut self, cfg: &Config) {
         let Some(focus) = self.focus else { return };
         if let Hit::Nav(page) = focus {
@@ -3148,7 +3157,7 @@ impl Settings {
         let view = self.view();
         walk(cfg, &view, &mut |el| {
             if let Some((hit, _, zone)) = el.hit() {
-                // El contenido desplazado no responde bajo la barra superior.
+                // Scrolled content doesn't respond below the top bar.
                 let content = matches!(
                     el,
                     El::FilterBox { .. } | El::Row { .. } | El::Position { .. } | El::MaintButton { .. } | El::Slot { .. } | El::SlotBadge { .. } | El::PagerDot { .. } | El::PagerStep { .. }
@@ -3171,7 +3180,7 @@ impl Settings {
         found
     }
 
-    /// Controles en orden de foco: barra lateral, historial y contenido.
+    /// Controls in focus order: sidebar, history and content.
     fn focus_order(&self, cfg: &Config) -> Vec<Hit> {
         let mut order = Vec::new();
         let mut sidebar = Vec::new();
@@ -3188,7 +3197,7 @@ impl Settings {
         sidebar.into_iter().chain(top).chain(order).collect()
     }
 
-    // --- entrada
+    // --- input
 
     pub fn hovering_link(&self) -> bool {
         self.hover.is_some_and(|h| !matches!(h, Hit::Search | Hit::Filter)) || self.menu.is_some_and(|m| m.highlight.is_some())
@@ -3217,7 +3226,7 @@ impl Settings {
             drag.at = (x, y);
             drag.moving |= (x - drag.from.0).hypot(y - drag.from.1) > 5.0;
             if drag.moving {
-                // Cerca de un borde, la página acompaña.
+                // Near an edge, the page follows along.
                 let push = if y > self.height - 48.0 { 28.0 } else if y < TOP_BAR + 36.0 { -28.0 } else { 0.0 };
                 self.scroll_target = (self.scroll_target + push).clamp(0.0, self.max_scroll());
                 self.hover = None;
@@ -3242,7 +3251,7 @@ impl Settings {
         }
     }
 
-    /// Botón izquierdo abajo: sobre un slider empieza a arrastrarlo.
+    /// Left button down: on a slider it starts dragging it.
     pub fn on_press(&mut self, px: f32, py: f32, cfg: &Config) -> Option<Action> {
         if self.menu.is_some() {
             return None;
@@ -3269,7 +3278,7 @@ impl Settings {
         self.slider_value(slider, x, cfg).map(|v| Action::Slide(slider, v, false))
     }
 
-    /// Lo que se arrastraba en un editor se queda donde estaba.
+    /// What was being dragged in an editor stays where it was.
     pub fn cancel_drag(&mut self) -> bool {
         if self.live.editor.drag.take().is_none() {
             return false;
@@ -3281,7 +3290,8 @@ impl Settings {
         true
     }
 
-    /// Se soltó el botón sobre un editor: un clic, o dejar lo que se arrastra.
+    /// The button was released over an editor: a click, or dropping what is being
+    /// dragged.
     fn drop_slot(&mut self, drag: editor::Drag, at: (f32, f32), cfg: &Config) -> Option<Action> {
         self.searching = None;
         self.focus = Some(Hit::Slot(drag.slot));
@@ -3307,12 +3317,12 @@ impl Settings {
         Some(Action::Arrange(edit))
     }
 
-    /// Si las flechas con Ctrl tienen algo que mover.
+    /// Whether the arrows with Ctrl have something to move.
     pub fn on_slot(&self) -> bool {
         matches!(self.focus, Some(Hit::Slot(_))) && self.menu.is_none()
     }
 
-    /// Los editores enseñan la pestaña de lo que tiene el foco.
+    /// The editors show the tab of what has the focus.
     fn follow_slot(&mut self, cfg: &Config) {
         if let Some(Hit::Slot(slot)) = self.focus {
             if editor::shown(cfg, slot) {
@@ -3321,14 +3331,14 @@ impl Settings {
         }
     }
 
-    /// Ratón movido con un slider agarrado: su valor nuevo.
+    /// Mouse moved with a slider grabbed: its new value.
     pub fn on_drag(&mut self, px: f32, cfg: &Config) -> Option<Action> {
         let slider = self.sliding?;
         let v = self.slider_value(slider, px / self.scale, cfg)?;
         (v != slider.get(cfg)).then_some(Action::Slide(slider, v, false))
     }
 
-    /// El valor del slider con el ratón en `x` (DIPs).
+    /// The slider's value with the mouse at `x` (DIPs).
     fn slider_value(&self, slider: Slider, x: f32, cfg: &Config) -> Option<u32> {
         let mut track = None;
         walk(cfg, &self.view(), &mut |el| {
@@ -3353,7 +3363,7 @@ impl Settings {
         if self.menu.take().is_some() {
             self.dirty = true;
         }
-        // Sobre la barra lateral, la rueda mueve la lista de páginas.
+        // Over the sidebar, the wheel moves the list of pages.
         if self.cursor_x < self.view().side() {
             let max = (NAV_TOP + nav_height(cfg, &self.live) + 8.0 - self.height).max(0.0);
             self.nav_scroll = (self.nav_scroll - notches * NAV_ITEM * 2.0).clamp(0.0, max);
@@ -3371,7 +3381,7 @@ impl Settings {
             self.cancel_drag();
             return self.drop_slot(drag, (x, y), cfg);
         }
-        // Fin del arrastre: se guarda el valor donde se soltó.
+        // End of the drag: the value where it was released is saved.
         if let Some(slider) = self.sliding.take() {
             unsafe {
                 let _ = ReleaseCapture();
@@ -3384,7 +3394,7 @@ impl Settings {
             return rows.iter().position(|r| contains(r, x, y)).map(|i| Action::Choose(menu.choice, i));
         }
         let hit = self.hit_test(cfg, x, y);
-        // Un clic fuera del atajo que espera teclas lo cancela.
+        // A click outside the shortcut that is waiting for keys cancels it.
         if let Some(waiting) = self.capture {
             if hit != Some(Hit::Hotkey(waiting)) {
                 self.cancel_capture();
@@ -3422,13 +3432,13 @@ impl Settings {
             Hit::Open(choice) => self.open_menu(choice, cfg),
             Hit::Toggle(field) => return Some(Action::Toggle(field)),
             Hit::Position(pos) => return Some(Action::Position(pos)),
-            // Intro sobre el slider no hace nada: se mueve con ← →.
+            // Enter on the slider does nothing: it moves with ← →.
             Hit::Slider(_) => return None,
             Hit::Slot(slot) | Hit::HideSlot(slot) => {
                 if !editor::shown(cfg, slot) {
                     self.live.editor.select(cfg, slot);
                 }
-                // El foco se queda en lo mismo, que cambia de sitio.
+                // The focus stays on the same thing, which changes place.
                 self.focus = Some(Hit::Slot(slot));
                 return Some(Action::Arrange(Edit::Toggle(slot)));
             }
@@ -3440,7 +3450,7 @@ impl Settings {
                     Hit::KeysPage(i) => self.keys_page(cfg, |_, pages| i.min(pages - 1)),
                     _ => self.keys_page(cfg, |page, pages| if hit == Hit::KeysStep(true) { (page + 1) % pages } else { (page + pages - 1) % pages }),
                 }
-                // Los atajos cambian: ya no se espera ninguna combinación.
+                // The shortcuts change: no combination is awaited any longer.
                 if self.cancel_capture() {
                     return Some(Action::Capture(None));
                 }
@@ -3459,7 +3469,7 @@ impl Settings {
         None
     }
 
-    /// Minimizar, maximizar (o restaurar) y cerrar.
+    /// Minimize, maximize (or restore) and close.
     fn window_button(&mut self, kind: Caption) {
         use windows::Win32::Foundation::{LPARAM, WPARAM};
         use windows::Win32::UI::WindowsAndMessaging::{IsZoomed, PostMessageW, ShowWindow, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, WM_CLOSE};
@@ -3483,19 +3493,19 @@ impl Settings {
         }
     }
 
-    /// Si está esperando un atajo nuevo (entonces todas las teclas son suyas).
+    /// Whether it is waiting for a new shortcut (then all the keys are for it).
     pub fn capturing(&self) -> bool {
         self.capture.is_some()
     }
 
-    /// Deja de esperar el atajo; dice si estaba esperando.
+    /// Stops waiting for the shortcut; says whether it was waiting.
     pub fn cancel_capture(&mut self) -> bool {
         self.capture_msg = None;
         self.dirty = true;
         self.capture.take().is_some()
     }
 
-    /// Atajos que la app no pudo registrar (otra app los tiene).
+    /// Shortcuts the app couldn't register (another app has them).
     pub fn set_conflicts(&mut self, conflicts: Vec<Shortcut>) {
         if self.conflicts != conflicts {
             self.conflicts = conflicts;
@@ -3503,7 +3513,7 @@ impl Settings {
         }
     }
 
-    /// Una tecla mientras se espera el atajo nuevo.
+    /// A key while the new shortcut is awaited.
     pub fn on_capture_key(&mut self, vk: u16, mods: u8, cfg: &Config) -> Option<Action> {
         let shortcut = self.capture?;
         self.dirty = true;
@@ -3522,7 +3532,7 @@ impl Settings {
             self.cancel_capture();
             return Some(Action::ResetHotkey(shortcut));
         }
-        // Solo modificadores: aún falta la tecla.
+        // Only modifiers: the key is still missing.
         if matches!(vk, 0x10..=0x12 | 0x5B | 0x5C | 0xA0..=0xA5) {
             return None;
         }
@@ -3567,13 +3577,13 @@ impl Settings {
         }
     }
 
-    /// Texto escrito (WM_CHAR). Empezar a escribir lleva al buscador.
+    /// Typed text (WM_CHAR). Starting to type goes to the search box.
     pub fn on_char(&mut self, ch: char, cfg: &Config) -> Option<Action> {
         if self.welcome.is_some() {
             return None;
         }
         if self.searching.is_none() {
-            // En Funciones, a su propio buscador.
+            // In Features, to its own search box.
             if ch.is_control() || ch == ' ' || self.menu.is_some() {
                 return None;
             }
@@ -3585,7 +3595,7 @@ impl Settings {
             '\u{8}' => {
                 text.pop();
             }
-            // Ctrl+Retroceso: borra la última palabra.
+            // Ctrl+Backspace: deletes the last word.
             '\u{7f}' => {
                 let keep = text.trim_end().rfind(' ').map_or(0, |i| i + 1);
                 text.truncate(keep);
@@ -3600,7 +3610,7 @@ impl Settings {
             }
             c if !c.is_control() => {
                 text.push(c);
-                // Las filas del otro buscador son las de la página sin filtrar.
+                // The rows of the other search are those of the unfiltered page.
                 if !features {
                     self.live.filter.clear();
                 }
@@ -3608,7 +3618,7 @@ impl Settings {
             _ => return None,
         }
         if features {
-            // Los resultados salen arriba del todo.
+            // The results appear at the very top.
             self.scroll_target = 0.0;
         }
         self.dirty = true;
@@ -3623,7 +3633,7 @@ impl Settings {
         });
     }
 
-    /// `true` si el buscador se queda con la tecla (no es para mover el foco).
+    /// `true` if the search box keeps the key (it isn't for moving the focus).
     pub fn wants_key(&self, key: Key) -> bool {
         self.searching.is_some() && matches!(key, Key::Left | Key::Right | Key::First | Key::Last | Key::Activate)
     }
@@ -3647,7 +3657,7 @@ impl Settings {
                     return None;
                 }
                 if self.menu.take().is_none() {
-                    // Primero lo que se está escribiendo.
+                    // First the one being typed in.
                     if self.searching == Some(Typing::Features) || self.query.is_empty() {
                         self.live.filter.clear();
                     } else {
@@ -3753,7 +3763,7 @@ impl Settings {
     }
 }
 
-/// El cuadro de búsqueda que es ese control, si lo es.
+/// The search box that control is, if it is one.
 fn typing(hit: Option<Hit>) -> Option<Typing> {
     match hit? {
         Hit::Search | Hit::Clear => Some(Typing::Settings),
@@ -3762,12 +3772,13 @@ fn typing(hit: Option<Hit>) -> Option<Typing> {
     }
 }
 
-/// Menú de un desplegable: bajo su botón, o encima si no cabe en la ventana.
+/// A drop-down's menu: below its button, or above if it doesn't fit in the
+/// window.
 fn menu_layout(menu: &Menu, cfg: &Config, window_h: f32) -> (Rect, Vec<Rect>) {
     let options = menu.choice.options(cfg);
     let n = options.len();
     let widest = options.iter().map(|o| crate::gfx::width(Font::Label, o)).fold(0.0, f32::max);
-    // Una lista larga en una ventana baja se aprieta para caber entera.
+    // A long list in a short window is squeezed to fit whole.
     let option_h = OPTION_H.min((window_h - 24.0) / n.max(1) as f32);
     let h = n as f32 * option_h + 8.0;
     let samples = if menu.choice.sample(0, cfg).is_some() { 28.0 } else { 0.0 };
@@ -3785,12 +3796,12 @@ fn menu_layout(menu: &Menu, cfg: &Config, window_h: f32) -> (Rect, Vec<Rect>) {
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 
 struct Ui {
     knobs: [f32; Field::ALL.len()],
     features: [f32; Module::ALL.len()],
-    /// Solo en la bienvenida; si no, la elegida ya está marcada del todo.
+    /// Only in the welcome; if not, the chosen one is already fully marked.
     presets: Option<[f32; Preset::ALL.len()]>,
     hover: Option<Hit>,
     focus: Option<Hit>,
@@ -3814,16 +3825,16 @@ fn page_icon(p: &Painter, page: Page, r: Rect, color: crate::gfx::Color) {
 }
 
 fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
-    // Fondo de la zona de contenido (la ventana es opaca).
+    // Background of the content area (the window is opaque).
     p.fill_round_rect(rect(0.0, 0.0, v.width, v.height), 0.0, pal.surface, 1.0);
     let content_clip = rect(v.side(), TOP_BAR, v.width, v.bottom());
     let mut clipped = false;
     let mut editing = None;
-    // Bienvenida: tarjetas dibujadas, y si los atajos se están deslizando.
+    // Welcome: cards drawn, and whether the shortcuts are sliding.
     let (mut cards, mut sliding) = (0, false);
 
     let content_h = walk(cfg, v, &mut |el| {
-        // El contenido de la página se recorta bajo la barra superior.
+        // The page's content is clipped below the top bar.
         let is_content = matches!(
             el,
             El::PageTitle { .. }
@@ -3842,8 +3853,8 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 | El::PagerDot { .. }
                 | El::PagerStep { .. }
         );
-        // Lo que queda fuera de la vista no se dibuja: maquetar su texto cuesta
-        // igual. En la bienvenida las tarjetas se mueven y se cuentan: va todo.
+        // What is out of view isn't drawn: laying out its text costs the same. In the
+        // welcome the cards move and are counted: everything goes.
         if is_content && v.welcome.is_none() && el.outside(content_clip.top, content_clip.bottom) {
             return;
         }
@@ -3856,7 +3867,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
         }
         let hit = el.hit();
         let hovered = hit.is_some_and(|(h, ..)| ui.hover == Some(h));
-        // Los atajos que se deslizan ya se dibujaron con su tarjeta.
+        // The sliding shortcuts were already drawn with their card.
         if sliding && matches!(el, El::Row { .. } | El::Divider(_)) {
             return;
         }
@@ -3869,12 +3880,12 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
             let k = state.entered(block);
             let (mut dy, mut alpha) = (state.from.1 * (1.0 - k), k);
             if state.step == WELCOME_FEATURES && block > 2 {
-                // La lista de funciones baja desde su cabecera.
+                // The list of features comes down from its header.
                 dy -= 20.0 * (1.0 - state.expand);
                 alpha *= state.expand;
             }
             if state.step == WELCOME_LOOK {
-                // Al encender o apagar la isla, lo que cuelga de ella aparece.
+                // When the island is turned on or off, what hangs from it appears.
                 let island = ui.knobs[Field::ALL.iter().position(|f| *f == Field::IslandEnabled).unwrap_or(0)];
                 match &el {
                     El::Position { .. } => alpha *= island,
@@ -3893,7 +3904,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 let (title, text) = welcome_text(*step);
                 let (logo, tint) = crate::window::app_logo(pal.dark);
                 let state = v.welcome.unwrap_or(Welcome::new());
-                // El logo no se mueve con la página: salta en su sitio.
+                // The logo doesn't move with the page: it hops in place.
                 if let Some(placement) = placement {
                     p.leave(placement);
                 }
@@ -3918,7 +3929,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 p.fill_round_rect(*r, 0.0, pal.layer, 1.0);
                 p.fill_round_rect(rect(r.left, r.top, r.right, r.top + 1.0), 0.0, pal.divider, 1.0);
                 let left = (v.width - WELCOME_W.min(v.width - 2.0 * PAD)) / 2.0;
-                // Un punto por página; el de esta se estira.
+                // One dot per page; this one's stretches.
                 let (progress, cy) = (v.welcome.map_or(0.0, |w| w.progress), (r.top + r.bottom) / 2.0);
                 let mut x = left;
                 for i in 0..WELCOME_STEPS {
@@ -3980,7 +3991,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 p.stroke_round_rect(inflate(*r, -0.5), size::RADIUS_CONTROL + 1.5, pal.stroke, 1.0, 1.0);
             }
             El::Nested(r) => {
-                // Un escalón por debajo de la cabecera, con las esquinas de abajo de la tarjeta.
+                // One step below the header, with the card's bottom corners.
                 let card = rect(r.left, r.top - 200.0, r.right, r.bottom);
                 p.push_clip(*r);
                 p.fill_round_rect(inflate(card, -1.0), size::RADIUS_CONTROL + 1.0, pal.control, 0.6);
@@ -4026,7 +4037,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                 p.fill_round_rect(*r, 0.0, pal.surface, 1.0);
             }
             El::CaptionButton { rect: r, kind } => {
-                // Como en Windows 11: cerrar se pone rojo; los otros, gris tenue.
+                // As in Windows 11: close turns red; the others, faint gray.
                 let close = *kind == Caption::Close;
                 let mut fg = pal.text;
                 if hovered && close {
@@ -4058,7 +4069,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
             El::Sidebar(r) => {
                 p.fill_round_rect(*r, 0.0, pal.layer, 1.0);
                 p.fill_round_rect(rect(r.right - 1.0, r.top, r.right, r.bottom), 0.0, pal.divider, 1.0);
-                // Una raya donde se recorta la lista, si está desplazada.
+                // A line where the list is clipped, if it is scrolled.
                 if v.nav_scroll > 0.0 && ui.query.trim().is_empty() {
                     p.fill_round_rect(rect(r.left, NAV_EDGE - 1.0, r.right - 1.0, NAV_EDGE), 0.0, pal.divider, 1.0);
                 }
@@ -4079,7 +4090,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
                     p.fill_round_rect(*r, size::RADIUS_CONTROL, pal.hover, 1.0);
                 }
                 if *selected {
-                    // Indicador de Windows 11: barrita de énfasis a la izquierda.
+                    // Windows 11 indicator: small accent bar on the left.
                     let cy = (r.top + r.bottom) / 2.0;
                     p.fill_round_rect(rect(r.left, cy - 8.0, r.left + 3.0, cy + 8.0), 1.5, pal.accent, 1.0);
                 }
@@ -4133,13 +4144,13 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, v: &View) -> f32 {
     content_h
 }
 
-/// Un cuadro de búsqueda; `state`: se está escribiendo en él, y el ratón está
-/// sobre su botón de borrar.
+/// A search box; `state`: it is being typed in, and the mouse is over its clear
+/// button.
 fn search_box(p: &Painter, pal: &Palette, r: Rect, clear: Option<Rect>, text: &str, hint: &str, (typing, over_clear): (bool, bool)) {
     p.fill_round_rect(r, size::RADIUS_CONTROL, if typing { pal.surface } else { pal.control }, 1.0);
     p.stroke_round_rect(inflate(r, -0.5), size::RADIUS_CONTROL - 0.5, pal.stroke, 1.0, 1.0);
     if typing {
-        // Caja de texto de Fluent: línea de énfasis abajo al escribir.
+        // Fluent text box: accent line at the bottom while typing.
         p.push_clip(rect(r.left, r.bottom - 2.0, r.right, r.bottom));
         p.fill_round_rect(r, size::RADIUS_CONTROL, pal.accent, 1.0);
         p.pop_clip();
@@ -4163,8 +4174,8 @@ fn search_box(p: &Painter, pal: &Palette, r: Rect, clear: Option<Rect>, text: &s
     }
 }
 
-/// Las páginas de atajos de la bienvenida pasando de una a otra. `r` es la
-/// tarjeta de la página a la que se va.
+/// The shortcut pages of the welcome moving from one to another. `r` is the
+/// card of the page it is going to.
 fn draw_sliding_keys(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, slide: f32) {
     let pages = welcome_shortcuts(cfg);
     let first = (slide.max(0.0) as usize).min(pages.len() - 1);
@@ -4178,7 +4189,7 @@ fn draw_sliding_keys(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect,
     let w = r.right - r.left;
     for (page, keys) in pages.iter().enumerate().take(next + 1).skip(first) {
         let dx = (page as f32 - slide) * w;
-        // La que se va se apaga un poco; la que llega se enciende.
+        // The one leaving fades a little; the one arriving lights up.
         let old = p.enter(dx, 0.0, 1.0, 1.0 - 0.6 * (page as f32 - slide).abs().min(1.0));
         for (i, &shortcut) in keys.iter().enumerate() {
             let top = r.top + i as f32 * row;
@@ -4245,7 +4256,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             p.text(&icon.to_string(), Font::Icon, icon_r, Align::Center, if *on { pal.accent } else { fg_icon }, 1.0);
             label(preset.label(), Some(preset.description()), r.right - 172.0);
             p.text(&tf!("{} funciones", preset.count()), Font::Caption, rect(r.right - 164.0, r.top, r.right - 52.0, r.bottom), Align::Right, fg_sub, 1.0);
-            // Botón de opción de Fluent: el elegido, relleno con un punto.
+            // Fluent radio button: the chosen one, filled with a dot.
             let cx = r.right - 30.0;
             let index = Preset::ALL.iter().position(|x| x == preset).unwrap_or(0);
             let k = ui.presets.map_or(if *on { 1.0 } else { 0.0 }, |all| all[index]);
@@ -4320,7 +4331,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             if *installed {
                 widgets::button(p, pal, button, glyph::DELETE, t!("Quitar"), hovered);
             } else {
-                // Instalar es la acción principal: botón de énfasis.
+                // Installing is the main action: accent button.
                 p.fill_round_rect(button, size::RADIUS_CONTROL, pal.accent, if hovered { 0.9 } else { 1.0 });
                 let label_r = rect(button.left + 8.0, button.top, button.right - 8.0, button.bottom);
                 p.text(t!("Instalar"), Font::Body, label_r, Align::Center, pal.on_accent, 1.0);
@@ -4340,7 +4351,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
                 None if shortcuts::normalize(combo) != shortcuts::normalize(&shortcut.default_combo()) => {
                     (tf!("De fábrica: {}", pretty_hotkey(&shortcut.default_combo())), false)
                 }
-                // Sin nada que contar, solo el nombre: la tecla ya parece un botón.
+                // With nothing to tell, only the name: the key already looks like a button.
                 None => (String::new(), false),
             };
             let status_fg = if warn { pal.danger } else { fg_sub };
@@ -4349,7 +4360,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             } else {
                 widgets::row_text(p, shortcut.label(), &status, (text_l, key.left - 16.0), cy, fg, status_fg);
             }
-            // La "tecla": la combinación actual, o la espera de una nueva.
+            // The "key": the current combination, or the wait for a new one.
             let hovered = ui.hover == Some(Hit::Hotkey(*shortcut));
             let fill = if hovered && enabled { pal.control_strong } else { pal.control };
             p.fill_round_rect(key, size::RADIUS_CONTROL, fill, 1.0);
@@ -4375,7 +4386,7 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
     }
 }
 
-/// Posición inicial: centrada en el monitor de trabajo, sin salirse de él.
+/// Initial position: centered on the work monitor, without leaving it.
 pub fn initial_rect(monitor: windows::Win32::Foundation::RECT, scale: f32) -> (POINT, (i32, i32)) {
     let mw = monitor.right - monitor.left;
     let mh = monitor.bottom - monitor.top;
@@ -4384,8 +4395,8 @@ pub fn initial_rect(monitor: windows::Win32::Foundation::RECT, scale: f32) -> (P
     (POINT { x: monitor.left + (mw - w) / 2, y: monitor.top + (mh - h) / 2 }, (w, h))
 }
 
-/// Un Dock en miniatura con el tamaño, la ampliación y la opacidad elegidos,
-/// con el ratón sobre el tercer icono.
+/// A miniature Dock with the chosen size, magnification and opacity, with the
+/// mouse over the third icon.
 fn dock_preview(p: &Painter, pal: &Palette, area: Rect, cfg: &Config, enabled: bool) {
     use crate::dock::layout::{layout, rest, Params, Slot};
     use crate::gfx::rgba;
@@ -4411,7 +4422,7 @@ fn dock_preview(p: &Painter, pal: &Palette, area: Rect, cfg: &Config, enabled: b
     let radius = (params.thickness() * 0.3).min(22.0);
     p.fill_round_rect(shelf, radius, bg, o * cfg.dock.opacity.min(100) as f32 / 100.0);
     p.stroke_round_rect(inflate(shelf, -0.5), radius - 0.5, pal.stroke, o, 1.0);
-    // Iconos de muestra: colores apagados, como apps cualquiera.
+    // Sample icons: muted colors, like any app.
     let tones = [
         rgba(0.30, 0.56, 0.95, 1.0),
         rgba(0.95, 0.62, 0.25, 1.0),
@@ -4428,8 +4439,8 @@ fn dock_preview(p: &Painter, pal: &Palette, area: Rect, cfg: &Config, enabled: b
     p.pop_clip();
 }
 
-/// Vista previa del redondeo: la isla cerrada y la abierta, en su negro de
-/// siempre sobre un trozo de "pantalla".
+/// Preview of the roundness: the closed island and the open one, in its usual
+/// black over a piece of "screen".
 fn island_shape_preview(p: &Painter, pal: &Palette, area: Rect, pct: u32, enabled: bool) {
     use crate::theme::island::{BORDER, CONTROL, FILL, TEXT, TEXT_SECONDARY};
     p.fill_round_rect(area, size::RADIUS_CONTROL, pal.control, 1.0);
@@ -4437,9 +4448,9 @@ fn island_shape_preview(p: &Painter, pal: &Palette, area: Rect, pct: u32, enable
     let o = if enabled { 1.0 } else { 0.45 };
     let cy = (area.top + area.bottom) / 2.0;
     let mid = (area.left + area.right) / 2.0;
-    // Cerrada: 150 × 34, con carátula y título.
+    // Closed: 150 × 34, with cover art and title.
     let closed = rect(mid - 190.0, cy - 17.0, mid - 40.0, cy + 17.0);
-    // Abierta: 200 × 76 (aquí se nota el radio máximo).
+    // Open: 200 × 76 (here the maximum radius shows).
     let open = rect(mid - 10.0, cy - 38.0, mid + 190.0, cy + 38.0);
     for (r, big) in [(closed, false), (open, true)] {
         let h = r.bottom - r.top;
@@ -4465,8 +4476,9 @@ fn island_shape_preview(p: &Painter, pal: &Palette, area: Rect, pct: u32, enable
 mod tests {
     use super::*;
 
-    /// Nada se corta en ningún idioma. Cambia el idioma de todo el proceso, así
-    /// que va aparte: `cargo test -p kyse-ui --lib every_language -- --ignored --test-threads=1`.
+    /// Nothing is cut in any language. It changes the language of the whole
+    /// process, so it goes apart: `cargo test -p kyse-ui --lib every_language --
+    /// --ignored --test-threads=1`.
     #[test]
     #[ignore]
     fn every_language_fits_settings() {
@@ -4533,7 +4545,7 @@ mod tests {
             });
             assert!(rows > 0 && buttons == if step == 0 { 1 } else { 2 });
             assert!(TOP_BAR + height <= DEFAULT_SIZE.1, "la página {step} cabe sin desplazar: {height}");
-            // Intro pasa de página: el foco ya está en Siguiente.
+            // Enter turns the page: the focus is already on Next.
             assert_eq!(s.on_key(Key::Activate, &cfg), Some(Action::WelcomeStep(true)));
             assert_eq!(s.welcome_step(true), step + 1 == WELCOME_STEPS);
         }
@@ -4645,11 +4657,11 @@ mod tests {
         }
         for (i, (name, pages)) in Page::GROUPS.iter().enumerate() {
             for page in *pages {
-                // Sin ninguna función no hay atajos que enseñar.
+                // Without any feature there are no shortcuts to show.
                 assert!(page.visible(&cfg, &live) == (i == 0 || i == Page::GROUPS.len() - 1) || *page == Page::Shortcuts, "{name}: {page:?}");
             }
         }
-        // El mantenimiento se quita herramienta a herramienta.
+        // Maintenance is removed tool by tool.
         cfg.set_installed(Module::DiskSpace, true);
         assert!(Page::Disk.visible(&cfg, &live) && !Page::Clean.visible(&cfg, &live));
     }
@@ -4664,7 +4676,7 @@ mod tests {
         assert!(found.iter().any(|f| f.label == "Arriba a la izquierda"), "también las filas de su tarjeta");
         assert!(search(&cfg, &Live::default(), "   ").is_empty());
         assert!(search(&cfg, &Live::default(), "xyzzy").is_empty());
-        // Busca también por los valores de un desplegable.
+        // It also searches by the values of a drop-down.
         assert!(search(&cfg, &Live::default(), "vista de tareas").iter().any(|f| f.label == "Arriba a la izquierda"));
         assert_eq!(fold("Ñandú ÁÉÍÓÚ"), "nandu aeiou");
     }
@@ -4688,7 +4700,7 @@ mod tests {
         });
         let r = toggle.expect("fila de esquinas");
         assert_eq!(s.hit_test(&cfg, r.right - 40.0, (r.top + r.bottom) / 2.0), Some(Hit::Toggle(Field::HotCorners)));
-        // Las esquinas están apagadas por defecto: sus desplegables no responden.
+        // The corners are off by default: their drop-downs don't respond.
         let corner = els.iter().find_map(|el| match el {
             El::Row { rect, item: Item::Choice { choice: Choice::Corner(_), .. }, .. } => Some(*rect),
             _ => None,
@@ -4697,8 +4709,8 @@ mod tests {
         assert_eq!(s.hit_test(&cfg, c.right - 40.0, (c.top + c.bottom) / 2.0), None);
     }
 
-    /// Fotos de las páginas en target/fotos, para mirarlas sin abrir ventanas:
-    /// `cargo test -p kyse-ui --lib photos -- --ignored`.
+    /// Pictures of the pages in target/fotos, to look at them without opening
+    /// windows: `cargo test -p kyse-ui --lib photos -- --ignored`.
     #[test]
     #[ignore]
     fn photos_of_settings() {
@@ -4722,8 +4734,8 @@ mod tests {
         }
     }
 
-    /// La página Funciones para el README: en target/fotos
-    /// (`photo_for_the_readme -- --ignored --test-threads=1`).
+    /// The Features page for the README: in target/fotos (`photo_for_the_readme --
+    /// --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn features_photo_for_the_readme() {
@@ -4745,8 +4757,8 @@ mod tests {
         }
     }
 
-    /// Lo que cuesta cada fotograma y cada movimiento del ratón, página a página:
-    /// `cargo test -p kyse-ui --lib cost_of -- --ignored --nocapture`.
+    /// What each frame and each mouse move cost, page by page: `cargo test -p
+    /// kyse-ui --lib cost_of -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn cost_of_settings() {
@@ -4758,7 +4770,7 @@ mod tests {
         s.visible = true;
         s.resize(1000, 700, 1.0);
         let time = |f: &mut dyn FnMut()| {
-            f(); // que las cachés no cuenten
+            f(); // so the caches don't count
             let start = Instant::now();
             for _ in 0..50 {
                 f();
@@ -4777,7 +4789,7 @@ mod tests {
         }
     }
 
-    /// La lista más larga (los botones del ratón), en una ventana baja.
+    /// The longest list (the mouse buttons), in a short window.
     #[test]
     #[ignore]
     fn photos_of_the_longest_menu() {
@@ -4795,7 +4807,7 @@ mod tests {
         s.surface.save(&dir.join("menu-largo.bmp"));
     }
 
-    /// Un icono repetido no ayuda a encontrar nada.
+    /// A repeated icon doesn't help to find anything.
     #[test]
     fn icons_are_not_repeated() {
         fn unique(place: &str, icons: impl IntoIterator<Item = (char, String)>, problems: &mut Vec<String>) {
@@ -4838,7 +4850,7 @@ mod tests {
         s.history(false);
         assert_eq!(s.page, Page::Desktop);
         assert!(s.forward.is_empty());
-        // Un resultado abre su página y deja la fila resaltada.
+        // A result opens its page and leaves the row highlighted.
         let found = search(&cfg, &Live::default(), "auriculares conectarlos")[0].key;
         s.reveal(found, &cfg);
         assert_eq!(s.page, Page::Island);
@@ -4851,7 +4863,7 @@ mod tests {
         let cfg = Config::default();
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         s.visible = true;
-        // Escribir sin foco empieza una búsqueda; el espacio solo no.
+        // Typing without focus starts a search; space alone doesn't.
         assert_eq!(s.on_char(' ', &cfg), None);
         assert!(s.query.is_empty());
         s.on_char('b', &cfg);
@@ -4862,7 +4874,7 @@ mod tests {
         assert_eq!(s.query, "b");
         s.on_key(Key::Escape, &cfg);
         assert!(s.query.is_empty());
-        // El foco recorre buscador, páginas y luego los controles.
+        // The focus goes through the search box, the pages and then the controls.
         s.searching = None;
         s.focus = None;
         s.on_key(Key::Next, &cfg);
@@ -4899,22 +4911,22 @@ mod tests {
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         assert_eq!(s.activate(Hit::Hotkey(Shortcut::MuteMic), &cfg), Some(Action::Capture(Some(Shortcut::MuteMic))));
         assert!(s.capturing());
-        // Solo modificadores: sigue esperando, sin queja.
+        // Only modifiers: it keeps waiting, without complaint.
         assert_eq!(s.on_capture_key(0x12, ALT, &cfg), None);
         assert!(s.capture_msg.is_none());
-        // Ctrl+C lo usan las apps; Win+Alt+P ya es de "Fijar ventana".
+        // Apps use Ctrl+C; Win+Alt+P already belongs to "Pin window".
         assert_eq!(s.on_capture_key(0x43, CTRL, &cfg), None);
         assert!(s.capture_msg.is_some() && s.capturing());
         assert_eq!(s.on_capture_key(0x50, WIN | ALT, &cfg), None);
         assert!(s.capture_msg.clone().unwrap().contains("Fijar"));
         assert_eq!(s.on_capture_key(0x4B, CTRL | ALT, &cfg), Some(Action::SetHotkey(Shortcut::MuteMic, CTRL | ALT, 0x4B)));
         assert!(!s.capturing());
-        // Esc cancela y Retroceso vuelve a la de fábrica.
+        // Esc cancels and Backspace goes back to the default.
         s.activate(Hit::Hotkey(Shortcut::CropLock), &cfg);
         assert_eq!(s.on_capture_key(0x1B, 0, &cfg), Some(Action::Capture(None)));
         s.activate(Hit::Hotkey(Shortcut::CropLock), &cfg);
         assert_eq!(s.on_capture_key(0x08, 0, &cfg), Some(Action::ResetHotkey(Shortcut::CropLock)));
-        // Un clic en otra parte también cancela.
+        // A click elsewhere cancels too.
         s.activate(Hit::Hotkey(Shortcut::CropLock), &cfg);
         s.on_click(1.0, 1.0, &cfg);
         assert!(!s.capturing());
@@ -4959,7 +4971,7 @@ mod tests {
         assert_eq!(nodes[nav].role, Role::ListItem { selected: true });
         assert!(matches!(nodes[find("Buscar un ajuste")].role, Role::Edit(_)));
         assert!(nodes[find("Cerrar")].enabled, "los botones de la ventana tienen nombre");
-        // Lo que pide el lector se traduce en las mismas acciones que un clic.
+        // What the reader asks for becomes the same actions as a click.
         assert_eq!(s.on_uia(awake, ACT, &cfg), Some(Action::Toggle(Field::KeepAwake)));
         assert_eq!(s.on_uia(duration, FOCUS, &cfg), None);
         assert_eq!(s.focus, Some(Hit::Open(Choice::AwakeFor)));
@@ -4973,8 +4985,8 @@ mod tests {
         assert_eq!(s.on_uia(usize::MAX, ACT, &cfg), None);
     }
 
-    /// Quieta de verdad: si algo no terminara de moverse, Ajustes se
-    /// dibujaría sin parar mientras está abierta.
+    /// Really still: if something never finished moving, Settings would draw
+    /// nonstop while it is open.
     #[test]
     fn every_page_comes_to_rest() {
         let mut cfg = Config::default();
@@ -5013,7 +5025,7 @@ mod tests {
             (titles, found)
         };
         assert_eq!(rows(&s).1.len(), Module::ALL.len());
-        // Escribir en esta página va a su buscador, no al de la barra lateral.
+        // Typing on this page goes to its search box, not the sidebar's.
         "pantallazo".chars().for_each(|c| {
             s.on_char(c, &cfg);
         });
@@ -5021,18 +5033,18 @@ mod tests {
         assert_eq!(s.focus, Some(Hit::Filter));
         let (titles, found) = rows(&s);
         assert_eq!((titles, found[0]), (vec!["Relacionadas"], Module::Capture));
-        // Lo exacto, aparte y antes.
+        // What is exact, apart and first.
         s.live.filter = "mac".into();
         assert_eq!(rows(&s).0, ["Coinciden", "Relacionadas"]);
         s.live.filter = "zzzz".into();
         assert_eq!(rows(&s), (Vec::new(), Vec::new()));
-        // Esc la borra; ir a otra página, también.
+        // Esc clears it; going to another page does too.
         s.on_key(Key::Escape, &cfg);
         assert_eq!(rows(&s).1.len(), Module::ALL.len());
         s.live.filter = "captura".into();
         s.go(Page::General);
         assert!(s.live.filter.is_empty());
-        // El de la barra lateral también encuentra lo relacionado.
+        // The one in the sidebar also finds what is related.
         assert!(search(&cfg, &s.live, "pantallazo").iter().any(|f| f.label == Module::Capture.label()));
     }
 
@@ -5067,14 +5079,14 @@ mod tests {
             s.scroll_into_view(&cfg);
             assert!(shown(&s, page), "{page:?}: enfocada, se ve");
         }
-        // Lo que no asoma se cuenta a los lectores como fuera de la vista.
+        // What doesn't peek out is reported to readers as off screen.
         s.nav_scroll = 0.0;
         s.update_accessibility(&cfg);
         let nodes = s.acc.lock().unwrap().nodes.clone();
         let hidden = |name: &str| nodes.iter().find(|n| n.name == name).map(|n| n.offscreen);
         assert_eq!(hidden("Desinstalar"), Some(true));
         assert_eq!(hidden("General"), Some(false));
-        // Llegar a una página por otro camino también la enseña en la lista.
+        // Reaching a page some other way also shows it in the list.
         s.resize(940, 680, 1.0);
         s.show_page(Page::Uninstall);
         s.render(&mut Gfx::new(96.0).unwrap(), &cfg, &Palette::new(true, crate::gfx::rgba(0.4, 0.6, 1.0, 1.0)));
@@ -5112,9 +5124,9 @@ mod tests {
         let first = |cfg: &Config, query| search(cfg, &Live::default(), query).into_iter().next().map(|f| (f.key.page, f.key.card));
         assert_eq!(first(&cfg, "desinstalar"), Some((Page::Uninstall, WHOLE_PAGE)));
         assert_eq!(first(&cfg, "raton"), Some((Page::Input, WHOLE_PAGE)));
-        // Esta ya tiene una fila con su nombre.
+        // This one already has a row with its name.
         assert!(first(&cfg, "esquinas activas").is_some_and(|(page, card)| page == Page::Desktop && card != WHOLE_PAGE));
-        // Y si se quitó la función, no hay página a la que ir.
+        // And if the feature was removed, there is no page to go to.
         cfg.removed.push(Module::Uninstaller);
         assert_eq!(first(&cfg, "desinstalar").map(|(page, _)| page), Some(Page::Features));
     }
@@ -5132,7 +5144,7 @@ mod tests {
         assert!(matches!(items[2], Item::Button { action: Action::Unpin(None), .. }));
         let live = Live { pinned: pinned.clone(), ..Live::default() };
         assert_eq!(search(&cfg, &live, "bloc")[0].label, "Bloc de notas");
-        // El botón Soltar de cada fila responde con su ventana.
+        // Each row's Release button answers with its window.
         let mut s = Settings::new(HWND::default(), &cfg).unwrap();
         s.set_pinned(pinned);
         s.page = Page::Windows;
@@ -5165,7 +5177,7 @@ mod tests {
             }),
             ..Default::default()
         });
-        // Limpieza: el botón Limpiar y la fila de la categoría.
+        // Cleanup: the Clean button and the category's row.
         s.show_page(Page::Clean);
         assert_eq!(s.take_opened(), Some(MaintPage::Clean), "avisa una vez al abrir");
         assert_eq!(s.take_opened(), None);
@@ -5181,7 +5193,8 @@ mod tests {
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::Clean))));
         let r = row.expect("fila de temporales");
         assert_eq!(s.hit_test(&cfg, r.left + 40.0, (r.top + r.bottom) / 2.0), Some(Hit::Command(Action::Maint(MaintAction::ToggleClean(0)))));
-        // Disco: el bloque del mapa entra en la carpeta y la papelera de la fila manda a la Papelera.
+        // Disk: the map's block goes into the folder and the row's bin sends it to the
+        // Recycle Bin.
         s.show_page(Page::Disk);
         let (mut tile, mut recycle) = (None, None);
         let view = s.view();
@@ -5194,7 +5207,7 @@ mod tests {
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::DiskEnter(0)))));
         let (x, y) = center(recycle.expect("papelera de big.iso"));
         assert_eq!(s.hit_test(&cfg, x, y), Some(Hit::Command(Action::Maint(MaintAction::DiskRecycle(1)))));
-        // La lista de páginas no cabe a la altura de siempre: la rueda la mueve.
+        // The list of pages doesn't fit at the usual height: the wheel moves it.
         let last_visible = |s: &Settings| {
             let mut seen = false;
             let view = s.view();
@@ -5206,7 +5219,7 @@ mod tests {
         s.on_wheel(-10.0, &cfg);
         assert!(s.nav_scroll > 0.0);
         assert!(last_visible(&s), "desplazada, se ve");
-        // A cualquier altura, la lista llega hasta el borde: sin huecos.
+        // At any height, the list reaches the edge: no gaps.
         for scroll in 0..60 {
             s.nav_scroll = scroll as f32;
             let mut first = f32::MAX;
@@ -5217,14 +5230,14 @@ mod tests {
             });
             assert!(first <= NAV_TOP + 2.0, "a {scroll}: {first}");
         }
-        // Sin datos todavía, las páginas no están vacías.
+        // Without data yet, the pages aren't empty.
         let empty = Live::default();
         for page in [Page::Clean, Page::Disk, Page::Performance] {
             assert!(page.visible(&cfg, &empty), "{page:?}");
         }
     }
 
-    /// Una foto de Ajustes con cada tema de colores.
+    /// A picture of Settings with each color theme.
     #[test]
     #[ignore]
     fn photos_of_themes() {

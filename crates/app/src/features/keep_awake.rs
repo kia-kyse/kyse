@@ -1,6 +1,6 @@
-//! Mantener despierto: impide la suspensión (y opcionalmente el apagado de
-//! pantalla) mientras la app esté abierta. Debe llamarse desde un hilo que
-//! viva toda la ejecución: usamos el hilo principal.
+//! Keep awake: prevents sleep (and optionally the screen turning off) while the
+//! app is open. It must be called from a thread that lives for the whole run:
+//! we use the main thread.
 
 use std::path::Path;
 
@@ -26,7 +26,7 @@ pub fn apply(enabled: bool, keep_display_on: bool) {
     }
 }
 
-/// El primero de `names` (`"vlc.exe"` o `"vlc"`) que esté abierto, si hay alguno.
+/// The first of `names` (`"vlc.exe"` or `"vlc"`) that is open, if any.
 pub fn running_any(names: &[String]) -> Option<String> {
     if names.is_empty() {
         return None;

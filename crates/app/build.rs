@@ -1,6 +1,6 @@
-//! Incrusta en el .exe el manifiesto (Common Controls v6, para que los
-//! controles nativos tengan el estilo actual) y los recursos: el icono y los
-//! datos que enseñan el Administrador de tareas y las Propiedades.
+//! Embeds in the .exe the manifest (Common Controls v6, so native controls get
+//! the current style) and the resources: the icon and the details shown by Task
+//! Manager and Properties.
 
 #[path = "../../assets/recursos.rs"]
 mod recursos;

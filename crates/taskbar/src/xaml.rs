@@ -1,5 +1,6 @@
-//! El árbol XAML del Explorador: encontrar el fondo de cada barra y pintarlo.
-#![allow(non_snake_case)] // los nombres de xamlOM.h
+//! Explorer's XAML tree: finding the background of each taskbar and painting
+//! it.
+#![allow(non_snake_case)] // the names in xamlOM.h
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -22,9 +23,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use crate::look::{Look, Looks, CLASS_NAME, COPYDATA_ID};
 
-// ---- Interfaces de xamlOM.h y de Windows.UI.Xaml ----
-// `windows` 0.58 no las trae. Solo se declara el principio de cada tabla: lo
-// que se usa y lo que hay antes.
+// ---- Interfaces from xamlOM.h and Windows.UI.Xaml ----
+// `windows` 0.58 doesn't have them. Only the beginning of each table is
+// declared: what is used and what comes before it.
 
 type InstanceHandle = u64;
 
@@ -46,7 +47,7 @@ pub struct SourceInfo {
     hash: *const u16,
 }
 
-/// Los textos son del que llama: solo se leen.
+/// The texts belong to the caller: they are only read.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct VisualElement {
@@ -99,36 +100,37 @@ unsafe trait IXamlReaderStatics: IUnknown {
     fn Load(&self, xaml: *mut c_void, out: *mut *mut c_void) -> HRESULT;
 }
 
-/// De windows.ui.xaml.hosting.desktopwindowxamlsource.h.
+/// From windows.ui.xaml.hosting.desktopwindowxamlsource.h.
 #[interface("3cbcf1bf-2f76-4e9c-96ab-e84b37972554")]
 unsafe trait IDesktopWindowXamlSourceNative: IUnknown {
     fn AttachToWindow(&self, parent: HWND) -> HRESULT;
     fn get_WindowHandle(&self, out: *mut HWND) -> HRESULT;
 }
 
-/// `Windows.UI.Xaml.Media.IBrush`: `put_Fill` espera justo esta interfaz.
+/// `Windows.UI.Xaml.Media.IBrush`: `put_Fill` expects exactly this interface.
 const IID_BRUSH: GUID = GUID::from_u128(0x8806a321_1e06_422c_a1cc_01696559e021);
 
-// ---- El objeto que Windows crea dentro del Explorador ----
+// ---- The object Windows creates inside Explorer ----
 
 #[implement(IObjectWithSite, IVisualTreeServiceCallback, IVisualTreeServiceCallback2)]
 #[derive(Default)]
 pub struct Tap {
     site: Mutex<Option<IUnknown>>,
     diagnostics: OnceLock<IXamlDiagnostics>,
-    /// Los fondos de barra y sus hijos directos: el rectángulo cuelga de ellos.
+    /// The taskbar backgrounds and their direct children: the rectangle hangs from
+    /// them.
     backgrounds: Mutex<HashSet<InstanceHandle>>,
-    /// Los elementos de arriba del árbol y de qué ventana cuelgan: así se sabe
-    /// de qué pantalla es cada barra.
+    /// The elements at the top of the tree and which window they hang from: that is
+    /// how we know which display each taskbar belongs to.
     sources: Mutex<HashMap<InstanceHandle, (InstanceHandle, u8)>>,
 }
 
-/// Hasta qué profundidad se apunta: el fondo está cerca de la raíz, y los
-/// iconos (que son casi todo) muy por debajo.
+/// How deep it notes elements: the background is near the root, and the icons
+/// (which are almost everything) far below.
 const MAX_DEPTH: u8 = 8;
 
-/// Para pasar interfaces a otro hilo. Las de diagnóstico valen desde
-/// cualquiera: es como las usa Visual Studio.
+/// To pass interfaces to another thread. The diagnostics ones are valid from
+/// any: that is how Visual Studio uses them.
 struct AnyThread<T>(T);
 unsafe impl<T> Send for AnyThread<T> {}
 
@@ -141,8 +143,8 @@ impl IObjectWithSite_Impl for Tap_Impl {
         let _ = self.diagnostics.set(site.cast()?);
         let service: IVisualTreeService = site.cast()?;
         let callback: IVisualTreeServiceCallback = unsafe { self.cast_callback() }?;
-        // Apuntarse desde este hilo (el de la interfaz) puede dejarlo colgado
-        // esperándose a sí mismo: se hace desde otro.
+        // Subscribing from this thread (the interface one) can leave it hung waiting
+        // for itself: it is done from another.
         let job = AnyThread((service, callback));
         let _ = std::thread::Builder::new().name("kyse".into()).spawn(move || {
             let job = job;
@@ -193,10 +195,10 @@ impl IVisualTreeServiceCallback_Impl for Tap_Impl {
                 sources.insert(element.handle, (source, depth + 1));
             }
         }
-        // Esto pasa por cada elemento que aparece en la barra: lo primero es
-        // descartar sin reservar memoria.
+        // This runs for each element that appears in the taskbar: the first thing is to
+        // discard without allocating memory.
         if same(element.kind, "Taskbar.TaskbarBackground") {
-            // El otro es el de las miniaturas al pasar el ratón: ese se queda.
+            // The other one belongs to the thumbnails on hover: that one stays.
             if same(element.name, "BackgroundControl") {
                 if let Ok(mut known) = self.backgrounds.lock() {
                     known.insert(element.handle);
@@ -214,7 +216,7 @@ impl IVisualTreeServiceCallback_Impl for Tap_Impl {
                 found(element.handle, shape, line, self.source(element.handle));
             }
         } else if let Ok(mut known) = self.backgrounds.lock() {
-            // La rejilla que hay entre el fondo y sus rectángulos.
+            // The grid between the background and its rectangles.
             known.insert(element.handle);
         }
         S_OK
@@ -232,7 +234,7 @@ impl Tap {
         self.object(handle)?.cast().ok()
     }
 
-    /// La isla de XAML de la que cuelga un elemento: sabe su ventana.
+    /// The XAML island an element hangs from: it knows its window.
     unsafe fn source(&self, handle: InstanceHandle) -> Option<IDesktopWindowXamlSourceNative> {
         let (source, _) = self.sources.lock().ok()?.get(&handle).copied()?;
         self.object(source)?.cast().ok()
@@ -248,7 +250,7 @@ impl Tap {
     }
 }
 
-/// Compara un texto de XAML con uno nuestro (ASCII).
+/// Compares a XAML text with one of ours (ASCII).
 unsafe fn same(text: *const u16, expected: &str) -> bool {
     if text.is_null() {
         return false;
@@ -256,7 +258,7 @@ unsafe fn same(text: *const u16, expected: &str) -> bool {
     let mut p = text;
     for c in expected.bytes() {
         if *p != c as u16 {
-            return false; // también corta en el cero final
+            return false; // also stops at the final zero
         }
         p = p.add(1);
     }
@@ -272,22 +274,23 @@ unsafe fn dump(relation: &ParentChildRelation, element: &VisualElement) {
     }
 }
 
-// ---- Las barras de este hilo ----
+// ---- The taskbars of this thread ----
 
 struct Part {
     handle: InstanceHandle,
     shape: IShape,
-    /// El pincel de Windows, para devolverlo.
+    /// The Windows brush, to give it back.
     original: Option<IUnknown>,
     line: bool,
     painted: bool,
     source: Option<IDesktopWindowXamlSourceNative>,
-    /// La ventana de su barra; 0 mientras no se sepa.
+    /// The window of its taskbar; 0 while it isn't known.
     bar: u64,
 }
 
 impl Part {
-    /// La isla se engancha a su ventana después de crearse: se mira al pintar.
+    /// The island attaches to its window after being created: it is looked at when
+    /// painting.
     unsafe fn bar(&mut self) -> u64 {
         if self.bar == 0 {
             let mut hwnd = HWND::default();
@@ -305,7 +308,7 @@ struct Bars {
     parts: Vec<Part>,
     looks: Looks,
     window: Option<HWND>,
-    /// Espera a que Kyse termine: el proceso y la espera registrada.
+    /// Waits for Kyse to end: the process and the registered wait.
     owner: Option<(u32, HANDLE, HANDLE)>,
 }
 
@@ -313,8 +316,8 @@ thread_local! {
     static BARS: RefCell<Bars> = RefCell::new(Bars::default());
 }
 
-/// Trabaja con las barras de este hilo. Si ya se están usando (una llamada
-/// dentro de otra), no hace nada: mejor eso que tirar el Explorador.
+/// Works with the taskbars of this thread. If they are already in use (one call
+/// inside another), it does nothing: better that than bringing Explorer down.
 fn with_bars(f: impl FnOnce(&mut Bars)) {
     let _ = BARS.try_with(|bars| {
         if let Ok(mut bars) = bars.try_borrow_mut() {
@@ -350,7 +353,7 @@ impl Bars {
         for part in &mut self.parts {
             let look = self.looks.of(part.bar());
             let look = match part.line {
-                // La línea se quita o se deja; nunca lleva color.
+                // The line is removed or left; it never has color.
                 true if look.hide_line && look.style != crate::Style::Normal => Look { style: crate::Style::Clear, ..look },
                 true => Look::default(),
                 false => look,
@@ -370,7 +373,7 @@ impl Bars {
         }
     }
 
-    /// Vigila el proceso de Kyse para deshacerlo todo si termina.
+    /// Watches Kyse's process to undo everything if it ends.
     unsafe fn watch_owner(&mut self, pid: u32) {
         if self.owner.is_some_and(|(p, ..)| p == pid) {
             return;
@@ -405,7 +408,7 @@ unsafe fn load_brush(xaml: &str) -> Option<IUnknown> {
     let reader: IXamlReaderStatics = RoGetActivationFactory(&HSTRING::from("Windows.UI.Xaml.Markup.XamlReader")).ok()?;
     let text = HSTRING::from(xaml);
     let mut out = std::ptr::null_mut();
-    // Un HSTRING es un puntero: la función lo recibe prestado.
+    // An HSTRING is a pointer: the function gets it borrowed.
     reader.Load(std::mem::transmute_copy(&text), &mut out).ok().ok()?;
     if out.is_null() {
         return None;
@@ -428,7 +431,8 @@ unsafe fn create_window() -> Option<HWND> {
     )
     .ok()?;
     let class = HSTRING::from(CLASS_NAME);
-    // Falla si ya está registrada (otro hilo con barra): da igual.
+    // It fails if it is already registered (another thread with a taskbar): it
+    // doesn't matter.
     RegisterClassExW(&WNDCLASSEXW {
         cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
         lpfnWndProc: Some(wndproc),

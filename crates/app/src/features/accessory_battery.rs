@@ -1,8 +1,8 @@
-//! Batería de los accesorios: cada dos minutos se lee el nivel que
-//! Windows conoce de cada dispositivo conectado (la propiedad PnP
-//! `{104EA319-…} 2`, la de Configuración › Bluetooth) y el de los que van con
-//! receptor (`wireless_battery`). La app avisa una vez cuando alguno baja del
-//! umbral, y la isla los enseña en su página Sistema.
+//! Accessory battery: every two minutes it reads the level Windows knows for
+//! each connected device (the PnP property `{104EA319-…} 2`, the one in
+//! Settings › Bluetooth) and that of the ones with a receiver
+//! (`wireless_battery`). The app alerts once when one drops below the
+//! threshold, and the island shows them on its System page.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
@@ -25,13 +25,13 @@ const FRIENDLY_NAME: DEVPROPKEY =
 const DEVICE_NAME: DEVPROPKEY =
     DEVPROPKEY { fmtid: GUID::from_u128(0xb725f130_47ef_101a_a5f1_02608c9eebac), pid: 10 };
 const EVERY: Duration = Duration::from_secs(120);
-/// Nombres de los nodos de perfil que sobran ("… Hands-Free AG").
+/// Names of the profile nodes that aren't wanted ("… Hands-Free AG").
 const SUFFIXES: [&str; 5] = [" Hands-Free AG", " Hands-Free", " Avrcp Transport", " Stereo", " A2DP SNK"];
 
-/// Hilo vigilante. `enabled` se puede apagar y encender en marcha.
+/// Watcher thread. `enabled` can be switched off and on while it runs.
 pub fn spawn(tx: Sender<Vec<(String, u8)>>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
     let spawned = std::thread::Builder::new().name("battery".into()).spawn(move || {
-        // Un poco después de arrancar, para no competir con el inicio.
+        // A little after startup, so as not to compete with it.
         std::thread::sleep(Duration::from_secs(20));
         let mut wireless = super::wireless_battery::Reader::default();
         loop {
@@ -57,7 +57,7 @@ pub fn spawn(tx: Sender<Vec<(String, u8)>>, main_thread: u32, wake: u32, enabled
     }
 }
 
-/// (nombre, nivel 0–100) de cada dispositivo presente que dice su batería.
+/// (name, level 0–100) of each present device that reports its battery.
 pub fn levels() -> Vec<(String, u8)> {
     let mut found: Vec<(String, u8)> = Vec::new();
     unsafe {
@@ -81,7 +81,7 @@ pub fn levels() -> Vec<(String, u8)> {
                 .or_else(|| string_prop(devices, &data, &DEVICE_NAME))
                 .unwrap_or_else(|| t!("Accesorio").into());
             let name = SUFFIXES.iter().fold(name, |n, s| n.strip_suffix(s).map(str::to_string).unwrap_or(n));
-            // Un mismo aparato tiene varios nodos: uno por nombre.
+            // One device has several nodes: one per name.
             if !found.iter().any(|(n, _)| *n == name) {
                 found.push((name, level[0].min(100)));
             }

@@ -1,33 +1,34 @@
-//! Recordatorios escritos con palabras: «en 20 min sacar la pizza» o
-//! «a las 18 llamar a Ana», en cualquiera de los idiomas de Kyse.
+//! Reminders written in words: "in 20 min take the pizza out" or "at 18 call
+//! Ana", in any of Kyse's languages.
 
-/// Cuándo avisar.
+/// When to alert.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum When {
-    /// Dentro de tantos segundos.
+    /// In this many seconds.
     In(i64),
-    /// A esa hora (minutos desde medianoche): hoy o, si ya pasó, mañana.
+    /// At that time (minutes since midnight): today or, if it already passed,
+    /// tomorrow.
     At { minutes: u32, tomorrow: bool },
 }
 
 const AFTER: &[&str] = &["en", "in", "em", "dentro de", "daqui a", "dans", "tra", "fra", "через"];
 const TOMORROW: &[&str] = &["manana", "amanha", "tomorrow", "demain", "morgen", "domani", "завтра", "明天", "明日"];
 const AT: &[&str] = &["a las", "a la", "as", "at", "um", "alle", "a", "в"];
-/// Detrás del número: segundos que vale cada una.
+/// After the number: seconds each one is worth.
 const SPANS: &[(&str, i64)] = &[
     ("minutos", 60), ("minuto", 60), ("minutes", 60), ("minute", 60), ("minuten", 60), ("minuti", 60), ("mins", 60), ("min", 60), ("m", 60),
     ("минут", 60), ("минуты", 60), ("минуту", 60), ("мин", 60),
     ("horas", 3600), ("hora", 3600), ("hours", 3600), ("hour", 3600), ("heures", 3600), ("heure", 3600), ("stunden", 3600), ("stunde", 3600),
     ("ore", 3600), ("ora", 3600), ("hs", 3600), ("h", 3600), ("часов", 3600), ("часа", 3600), ("час", 3600),
 ];
-/// Chino y japonés: el número va primero y «dentro de», detrás.
+/// Chinese and Japanese: the number goes first and "in", after it.
 const SPANS_AFTER: &[(&str, i64)] = &[
     ("分钟后", 60), ("分鐘後", 60), ("分後", 60), ("小时后", 3600), ("時間後", 3600),
 ];
-/// Lo más lejos que se deja un aviso «dentro de…».
+/// The furthest an "in…" alert can be.
 const LONGEST: i64 = 7 * 24 * 3600;
 
-/// `text` empieza por `word`, como palabra entera.
+/// `text` starts with `word`, as a whole word.
 fn strip_word<'a>(text: &'a str, word: &str) -> Option<&'a str> {
     let rest = text.strip_prefix(word)?;
     let joined = word.chars().next_back().is_some_and(|c| c as u32 >= 0x3000);
@@ -59,7 +60,7 @@ fn at(text: &str) -> Option<(When, &str)> {
     let rest = said.unwrap_or(text);
     let (minutes, rest) = match crate::convert::clock(rest) {
         Some(found) => found,
-        // «a las 18 llamar»: con estas palabras, el número solo ya es la hora.
+        // "at 18 call": with these words, the number alone is already the time.
         None if ["a las", "a la", "at", "um", "alle"].iter().any(|w| strip_word(text, w).is_some()) => {
             let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
             let hour: u32 = rest[..end].parse().ok().filter(|h| *h < 24)?;
@@ -74,14 +75,16 @@ fn at(text: &str) -> Option<(When, &str)> {
     Some((When::At { minutes, tomorrow: day.is_some() }, rest))
 }
 
-/// Cuándo y qué. Hace falta decir qué: «en 20 min» solo no es un recordatorio.
+/// When and what. It has to say what: "in 20 min" alone isn't a reminder.
 pub fn parse(text: &str) -> Option<(When, String)> {
     let text = text.trim();
-    // Se entiende sin tildes ni mayúsculas, pero lo que se recuerda va tal cual.
+    // It is understood without accents or capitals, but what is remembered stays as
+    // is.
     let folded = crate::fold(text);
     let (when, rest) = after(&folded).or_else(|| at(&folded))?;
     let kept = rest.trim_start_matches([',', ':', '.', ' ', '，', '、']).chars().count();
-    // Al plegar no cambia el número de letras: lo que sobra por el final es el texto.
+    // Folding doesn't change the number of letters: what is left at the end is the
+    // text.
     let total = text.chars().count();
     if kept == 0 || folded.chars().count() != total {
         return None;

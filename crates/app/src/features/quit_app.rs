@@ -1,8 +1,8 @@
-//! Cerrar la app en primer plano (como ⌘Q en Mac).
+//! Close the app in the foreground (like ⌘Q on a Mac).
 //!
-//! Se envía `WM_CLOSE` a todas las ventanas principales del proceso, igual
-//! que pulsar la X de cada una: la app puede pedir guardar cambios. Nunca
-//! se mata el proceso a la fuerza.
+//! `WM_CLOSE` is sent to all the main windows of the process, just like
+//! pressing the X on each one: the app can ask to save changes. The process is
+//! never killed.
 
 use std::path::Path;
 
@@ -17,19 +17,19 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowThreadProcessId, IsWindowVisible, PostMessageW, GA_ROOTOWNER, GW_OWNER, WM_CLOSE,
 };
 
-/// Ventanas del escritorio y de la barra de tareas: nunca se cierran.
+/// Desktop and taskbar windows: they are never closed.
 const SHELL_CLASSES: &[&str] = &["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
-/// Procesos que alojan ventanas de muchas "apps": solo se cierra la ventana
-/// activa (si no, Alt+Q en el Explorador cerraría también la barra de tareas).
+/// Processes that host windows of many "apps": only the active window is closed
+/// (otherwise Alt+Q in File Explorer would also close the taskbar).
 const SINGLE_WINDOW_HOSTS: &[&str] = &["explorer", "applicationframehost"];
 
 pub enum Outcome {
-    /// Se pidió cerrar la app con este nombre.
+    /// The app with this name was asked to close.
     Closing(String),
-    /// La app corre como administrador y Windows no deja enviarle mensajes.
+    /// The app runs as administrator and Windows doesn't allow sending it messages.
     Denied(String),
-    /// Escritorio, barra de tareas o nuestra propia app: no se hace nada.
+    /// Desktop, taskbar or our own app: nothing is done.
     Ignored,
 }
 
@@ -69,7 +69,7 @@ pub fn quit_foreground() -> Outcome {
     }
 }
 
-/// Escritorio o barra de tareas.
+/// Desktop or taskbar.
 pub fn is_shell(hwnd: HWND) -> bool {
     unsafe {
         let root = GetAncestor(hwnd, GA_ROOTOWNER);
@@ -78,8 +78,8 @@ pub fn is_shell(hwnd: HWND) -> bool {
     }
 }
 
-/// Nombre legible de la app dueña de la ventana (`"Chrome"`, o el título
-/// para el Explorador).
+/// Readable name of the app that owns the window (`"Chrome"`, or the title for
+/// File Explorer).
 pub fn window_app_name(hwnd: HWND) -> Option<String> {
     unsafe {
         let mut pid = 0u32;
@@ -93,8 +93,8 @@ pub fn window_app_name(hwnd: HWND) -> Option<String> {
     }
 }
 
-/// El programa de la ventana, tal cual (`"chrome"`), o el nombre de la app
-/// de la Tienda que hay dentro de su marco.
+/// The window's program, as is (`"chrome"`), or the name of the Store app
+/// inside its frame.
 pub fn program_of(hwnd: HWND) -> Option<String> {
     let mut pid = 0u32;
     unsafe {
@@ -109,8 +109,8 @@ struct Search {
     found: Vec<HWND>,
 }
 
-/// Ventanas visibles sin propietario del proceso (las de diálogo se cierran
-/// con su ventana dueña).
+/// Visible windows of the process without an owner (dialogs close with the
+/// window that owns them).
 unsafe fn main_windows(pid: u32, root: HWND) -> Vec<HWND> {
     unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
         let search = &mut *(lparam.0 as *mut Search);
@@ -147,7 +147,7 @@ unsafe fn window_title(hwnd: HWND) -> String {
     }
 }
 
-/// Nombre del ejecutable sin extensión (`"chrome"`).
+/// Name of the executable without extension (`"chrome"`).
 unsafe fn process_stem(pid: u32) -> Option<String> {
     let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
     let mut buf = [0u16; 1024];

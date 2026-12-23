@@ -1,6 +1,7 @@
-//! El instalador de Kyse. Solo descomprime la app en una carpeta temporal, la
-//! abre con `--instalar` (la ventana y todo lo demás son suyos), espera y
-//! limpia. Los argumentos pasan tal cual: `/S` instala sin ventana.
+//! The Kyse installer. It only unpacks the app into a temporary folder, opens
+//! it with `--instalar` (the window and everything else are the app's), waits
+//! and cleans up. The arguments go through as they are: `/S` installs without a
+//! window.
 #![windows_subsystem = "windows"]
 
 use std::io;
@@ -17,7 +18,7 @@ fn main() {
     std::process::exit(match run() {
         Ok(code) => code,
         Err(_) => {
-            // Aquí aún no hay idiomas: en los dos del autor.
+            // There are no languages here yet: in the author's two.
             complain(w!(
                 "Kyse could not be unpacked. Check that the disk has free space and download the installer again.\n\n\
                  No se pudo descomprimir Kyse. Mira si queda espacio en el disco y vuelve a descargar el instalador."
@@ -28,7 +29,7 @@ fn main() {
 }
 
 fn complain(text: PCWSTR) {
-    // Sin ventana (`/S`) nadie podría cerrar el aviso.
+    // Without a window (`/S`) nobody could close the message.
     if !std::env::args().any(|a| a.eq_ignore_ascii_case("/S")) {
         unsafe { MessageBoxW(None, text, w!("Kyse"), MB_ICONERROR) };
     }
@@ -38,7 +39,7 @@ fn run() -> io::Result<i32> {
     let folder = fresh_folder()?;
     let result = unpack(&decompress(FILES)?, &folder)
         .and_then(|()| Command::new(folder.join("kyse.exe")).arg("--instalar").args(std::env::args_os().skip(1)).current_dir(&folder).status());
-    // Al salir, Windows puede tardar un momento en soltar el programa.
+    // On exit, Windows may take a moment to let go of the program.
     for _ in 0..20 {
         if std::fs::remove_dir_all(&folder).is_ok() {
             break;
@@ -48,7 +49,8 @@ fn run() -> io::Result<i32> {
     Ok(result?.code().unwrap_or(1))
 }
 
-/// Una carpeta nueva: si ya existe es de otro, y se prueba con otro nombre.
+/// A new folder: if it already exists it is someone else's, and another name is
+/// tried.
 fn fresh_folder() -> io::Result<std::path::PathBuf> {
     let base = std::env::temp_dir();
     let mut last = io::Error::from(io::ErrorKind::AlreadyExists);
@@ -70,7 +72,7 @@ fn decompress(packed: &[u8]) -> io::Result<Vec<u8>> {
     unsafe {
         let mut handle = DECOMPRESSOR_HANDLE::default();
         CreateDecompressor(COMPRESS_ALGORITHM_LZMS, None, &mut handle)?;
-        // La primera vez solo dice cuánto ocupa.
+        // The first time it only says how much it takes up.
         let _ = Decompress(handle, Some(packed.as_ptr().cast()), packed.len(), None, 0, Some(&mut size));
         let mut out = vec![0u8; size];
         let result = Decompress(handle, Some(packed.as_ptr().cast()), packed.len(), Some(out.as_mut_ptr().cast()), out.len(), Some(&mut size));
@@ -81,7 +83,7 @@ fn decompress(packed: &[u8]) -> io::Result<Vec<u8>> {
     }
 }
 
-/// Deshace lo que hizo `bundle` en build.rs.
+/// Undoes what `bundle` did in build.rs.
 fn unpack(mut all: &[u8], folder: &Path) -> io::Result<()> {
     fn take<'a>(all: &mut &'a [u8]) -> Option<&'a [u8]> {
         let (size, rest) = all.split_first_chunk::<4>()?;

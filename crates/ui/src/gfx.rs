@@ -1,7 +1,7 @@
-//! Dibujo con Direct2D + DirectWrite sobre un DIB de 32 bits con alfa
-//! premultiplicado, que luego se entrega a `UpdateLayeredWindow`.
-//! Así la ventana tiene bordes suaves y los píxeles transparentes dejan
-//! pasar los clics a lo que haya debajo.
+//! Drawing with Direct2D + DirectWrite on a 32-bit DIB with premultiplied
+//! alpha, which is then handed to `UpdateLayeredWindow`. That way the window
+//! has smooth edges and transparent pixels let clicks through to whatever is
+//! below.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -40,7 +40,7 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{UpdateLayeredWindow, UpdateLayeredWindowIndirect, ULW_ALPHA, UPDATELAYEREDWINDOWINFO};
 
-/// Bitmap en memoria donde dibuja Direct2D.
+/// Bitmap in memory where Direct2D draws.
 pub struct Surface {
     dc: HDC,
     bitmap: HBITMAP,
@@ -58,7 +58,7 @@ impl Surface {
                 bmiHeader: BITMAPINFOHEADER {
                     biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
                     biWidth: width,
-                    biHeight: -height, // de arriba hacia abajo
+                    biHeight: -height, // top-down
                     biPlanes: 1,
                     biBitCount: 32,
                     biCompression: BI_RGB.0,
@@ -81,9 +81,9 @@ impl Surface {
         }
     }
 
-    /// Como [`Surface::present`], pero Windows solo copia `dirty` (px de la
-    /// superficie); el resto de la ventana se queda como estaba. La ventana
-    /// tiene que haberse presentado ya entera con este mismo tamaño.
+    /// Like [`Surface::present`], but Windows only copies `dirty` (px of the
+    /// surface); the rest of the window stays as it was. The window must already
+    /// have been presented whole at this same size.
     pub fn present_dirty(&self, hwnd: HWND, pos: POINT, opacity: f32, dirty: RECT) -> Result<()> {
         let size = SIZE { cx: self.width, cy: self.height };
         let src = POINT { x: 0, y: 0 };
@@ -108,7 +108,7 @@ impl Surface {
         unsafe { UpdateLayeredWindowIndirect(hwnd, &info).ok().map_err(Into::into) }
     }
 
-    /// Copia el bitmap a la ventana en `pos` (coordenadas de pantalla).
+    /// Copies the bitmap to the window at `pos` (screen coordinates).
     pub fn present(&self, hwnd: HWND, pos: POINT, opacity: f32) -> Result<()> {
         let size = SIZE { cx: self.width, cy: self.height };
         let src = POINT { x: 0, y: 0 };
@@ -136,7 +136,7 @@ impl Surface {
 }
 
 impl Surface {
-    /// Copia el bitmap (opaco) a una ventana normal, en su esquina superior izquierda.
+    /// Copies the (opaque) bitmap to a normal window, in its top left corner.
     pub fn blit(&self, hdc: HDC) {
         unsafe {
             let _ = BitBlt(hdc, 0, 0, self.width, self.height, self.dc, 0, 0, SRCCOPY);
@@ -146,7 +146,7 @@ impl Surface {
 
 #[cfg(test)]
 impl Surface {
-    /// Lo dibujado, en BGRA y de arriba abajo.
+    /// What was drawn, in BGRA and top-down.
     pub fn pixels(&self) -> Vec<u8> {
         use windows::Win32::Graphics::Gdi::{GetDIBits, SelectObject as select};
         let mut info = BITMAPINFO {
@@ -163,7 +163,7 @@ impl Surface {
         };
         let mut pixels = vec![0u8; (self.width * self.height * 4) as usize];
         unsafe {
-            // El bitmap no puede estar elegido en un DC mientras se copia.
+            // The bitmap can't be selected in a DC while it is copied.
             select(self.dc, self.previous);
             GetDIBits(self.dc, self.bitmap, 0, self.height as u32, Some(pixels.as_mut_ptr() as _), &mut info, DIB_RGB_COLORS);
             select(self.dc, self.bitmap);
@@ -171,7 +171,7 @@ impl Surface {
         pixels
     }
 
-    /// Guarda lo dibujado en un BMP, para mirarlo sin abrir ventanas.
+    /// Saves what was drawn in a BMP, to look at it without opening windows.
     pub fn save(&self, path: &std::path::Path) {
         let pixels = self.pixels();
         let mut out = b"BM".to_vec();
@@ -196,29 +196,29 @@ impl Drop for Surface {
     }
 }
 
-/// Estilos de texto disponibles.
+/// Available text styles.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Font {
-    /// Título en modo compacto / avisos.
+    /// Title in compact mode / alerts.
     Body,
-    /// Título grande en modo expandido.
+    /// Large title in expanded mode.
     Title,
-    /// Subtítulo gris (artista, fecha).
+    /// Gray subtitle (artist, date).
     Caption,
-    /// Texto pequeño (nombre de la app).
+    /// Small text (name of the app).
     Tiny,
-    /// Hora grande.
+    /// Large time.
     Clock,
-    /// Iconos de Segoe Fluent Icons.
+    /// Segoe Fluent Icons icons.
     Icon,
     IconSmall,
-    /// Botones de ventana (minimizar, maximizar, cerrar): 10 px, como Windows.
+    /// Window buttons (minimize, maximize, close): 10 px, like Windows.
     IconCaption,
-    /// Título de sección del panel.
+    /// Title of a panel section.
     Section,
-    /// Etiqueta normal de las filas del panel.
+    /// Normal label of the panel's rows.
     Label,
-    /// Título grande de una página de Ajustes.
+    /// Large title of a Settings page.
     Display,
 }
 
@@ -230,7 +230,7 @@ pub enum Align {
 }
 
 struct Formats {
-    /// Para saber qué iconos hay.
+    /// To know which icons there are.
     icons: Option<IDWriteFont>,
     body: IDWriteTextFormat,
     title: IDWriteTextFormat,
@@ -245,8 +245,8 @@ struct Formats {
     display: IDWriteTextFormat,
 }
 
-/// Las fuentes de Windows 11 o, si faltan, las de Windows 10. Los iconos de
-/// las dos llevan los mismos códigos.
+/// The Windows 11 fonts or, if they are missing, the Windows 10 ones. The icons
+/// of both have the same codes.
 struct Families {
     text: PCWSTR,
     display: PCWSTR,
@@ -255,7 +255,7 @@ struct Families {
 }
 
 unsafe fn find_font(dwrite: &IDWriteFactory, family: PCWSTR) -> Option<IDWriteFont> {
-    // Las pruebas y las fotos, como en Windows 10: con KYSE_WINDOWS_10=1.
+    // Tests and pictures, as on Windows 10: with KYSE_WINDOWS_10=1.
     #[cfg(test)]
     if std::env::var_os("KYSE_WINDOWS_10").is_some() && matches!(family.to_string().ok()?.as_str(), "Segoe UI Variable Text" | "Segoe Fluent Icons") {
         return None;
@@ -284,8 +284,8 @@ impl Families {
     }
 }
 
-/// Lo que se dibuja si la fuente de iconos de este Windows no tiene uno: las
-/// flechas y el punto salen de otra fuente.
+/// What is drawn if this Windows' icon font doesn't have one: the arrows and
+/// the dot come from another font.
 fn stand_in(icon: char) -> char {
     use crate::glyph;
     match icon {
@@ -318,7 +318,7 @@ impl Formats {
         })
     }
 
-    /// El texto tal como se dibuja: un icono que falte cambia por otro.
+    /// The text as it is drawn: a missing icon is replaced with another.
     fn wide(&self, text: &str, font: Font) -> Vec<u16> {
         let has = |c: char| match &self.icons {
             Some(icons) if ('\u{E000}'..='\u{F8FF}').contains(&c) => unsafe { icons.HasCharacter(c as u32) }.is_ok_and(|b| b.as_bool()),
@@ -348,13 +348,13 @@ impl Formats {
 }
 
 thread_local! {
-    /// Para medir sin estar dibujando: la maquetación se calcula también al
-    /// mover el ratón.
+    /// For measuring without drawing: the layout is also worked out when the mouse
+    /// moves.
     static TEXT: RefCell<Option<(IDWriteFactory, Formats)>> = const { RefCell::new(None) };
     static SIZES: RefCell<HashMap<(Font, i32, String), (usize, f32)>> = RefCell::new(Default::default());
 }
 
-/// Líneas y ancho de un texto que dispone de `room` (con caché).
+/// Lines and width of a text that has `room` available (cached).
 fn text_size(font: Font, text: &str, room: f32) -> (usize, f32) {
     if text.is_empty() || room < 1.0 {
         return (1, 0.0);
@@ -387,12 +387,12 @@ fn text_size(font: Font, text: &str, room: f32) -> (usize, f32) {
     size
 }
 
-/// Cuántas líneas ocupa un texto en ese ancho.
+/// How many lines a text takes at that width.
 pub fn lines(font: Font, text: &str, width: f32) -> usize {
     text_size(font, text, width).0
 }
 
-/// Lo que mide un texto en una sola línea.
+/// What a text measures on a single line.
 pub fn width(font: Font, text: &str) -> f32 {
     text_size(font, text, 4096.0).1
 }
@@ -403,15 +403,16 @@ pub struct Gfx {
     target: ID2D1DCRenderTarget,
     brush: ID2D1SolidColorBrush,
     formats: Formats,
-    /// Textos ya maquetados: maquetar cuesta más que dibujar, y casi todo se
-    /// repite igual en el fotograma siguiente.
+    /// Texts already laid out: laying out costs more than drawing, and almost
+    /// everything is the same in the next frame.
     layouts: RefCell<HashMap<u64, (String, IDWriteTextLayout)>>,
-    /// Caché de anchos de texto medidos: (fuente, texto) → ancho en DIPs.
+    /// Cache of measured text widths: (font, text) → width in DIPs.
     measure_cache: RefCell<Vec<(Font, String, f32)>>,
     dpi: f32,
-    /// Carátula subida a Direct2D: (id, pincel, ancho, alto).
+    /// Cover art uploaded to Direct2D: (id, brush, width, height).
     art: Option<(u64, ID2D1BitmapBrush, f32, f32)>,
-    /// Sube cada vez que se recrea el render target: lo subido antes ya no sirve.
+    /// Goes up each time the render target is recreated: what was uploaded before
+    /// is no longer valid.
     pub generation: u32,
 }
 
@@ -431,7 +432,7 @@ pub fn contains(r: &D2D_RECT_F, x: f32, y: f32) -> bool {
     x >= r.left && x < r.right && y >= r.top && y < r.bottom
 }
 
-/// Mezcla lineal entre dos colores.
+/// Linear mix of two colors.
 pub fn mix(a: D2D1_COLOR_F, b: D2D1_COLOR_F, t: f32) -> D2D1_COLOR_F {
     let t = t.clamp(0.0, 1.0);
     D2D1_COLOR_F {
@@ -460,18 +461,18 @@ impl Gfx {
         }
     }
 
-    /// Recrea el render target (p. ej. tras un cambio de DPI o pérdida de dispositivo).
+    /// Recreates the render target (e.g. after a DPI change or a lost device).
     pub fn reset(&mut self, dpi: f32) -> Result<()> {
         let (target, brush) = unsafe { create_target(&self.factory, dpi)? };
         self.target = target;
         self.brush = brush;
         self.dpi = dpi;
-        self.art = None; // los recursos del target viejo ya no sirven
+        self.art = None; // the old target's resources are no longer valid
         self.generation = self.generation.wrapping_add(1);
         Ok(())
     }
 
-    /// Rehace las fuentes para el idioma elegido.
+    /// Rebuilds the fonts for the chosen language.
     pub fn refresh_language(&mut self) {
         if let Ok(formats) = unsafe { Formats::new(&self.dwrite) } {
             self.formats = formats;
@@ -482,7 +483,7 @@ impl Gfx {
         SIZES.with_borrow_mut(|c| c.clear());
     }
 
-    /// Sube una imagen cuadrada BGRA premultiplicada (iconos del Dock).
+    /// Uploads a square premultiplied BGRA image (Dock icons).
     pub fn create_bitmap(&self, pixels: &[u8], side: u32) -> Option<ID2D1Bitmap> {
         let props = D2D1_BITMAP_PROPERTIES {
             pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
@@ -492,7 +493,7 @@ impl Gfx {
         unsafe { self.target.CreateBitmap(D2D_SIZE_U { width: side, height: side }, Some(pixels.as_ptr().cast()), side * 4, &props).ok() }
     }
 
-    /// Sube la carátula a Direct2D si cambió (se identifica por `id`).
+    /// Uploads the cover art to Direct2D if it changed (identified by `id`).
     pub fn set_art(&mut self, art: Option<&crate::media::Art>) {
         let Some(art) = art else {
             self.art = None;
@@ -532,7 +533,7 @@ impl Gfx {
         self.formats.get(font)
     }
 
-    /// Dibuja un frame completo. `draw` recibe un `Painter` en DIPs.
+    /// Draws a whole frame. `draw` receives a `Painter` in DIPs.
     pub fn frame(&mut self, surface: &Surface, draw: impl FnOnce(&Painter)) -> Result<()> {
         let bounds = RECT { left: 0, top: 0, right: surface.width, bottom: surface.height };
         let result = unsafe {
@@ -544,27 +545,28 @@ impl Gfx {
             self.target.EndDraw(None, None)
         };
         if let Err(err) = result {
-            // D2DERR_RECREATE_TARGET u otro fallo: recrear y seguir en el próximo frame.
+            // D2DERR_RECREATE_TARGET or another failure: recreate and go on in the next
+            // frame.
             tracing::debug!("EndDraw falló ({err}); recreo el render target");
             self.reset(self.dpi)?;
         }
         Ok(())
     }
 
-    /// Como [`Gfx::frame`], pero solo dentro de `dirty` (px de la superficie):
-    /// se borra y se dibuja esa zona y el resto del bitmap no se toca. El
-    /// `Painter` sigue en las coordenadas de la superficie entera.
+    /// Like [`Gfx::frame`], but only inside `dirty` (px of the surface): that area
+    /// is erased and drawn and the rest of the bitmap isn't touched. The `Painter`
+    /// stays in the coordinates of the whole surface.
     pub fn frame_region(&mut self, surface: &Surface, mut dirty: RECT, draw: impl FnOnce(&Painter)) -> Result<()> {
         let scale = self.dpi / 96.0;
-        // El origen, en un número entero de DIPs: si no (al 125 %, por ejemplo),
-        // Windows ajusta las letras a otro píxel y el texto baila.
+        // The origin, at a whole number of DIPs: otherwise (at 125 %, for example),
+        // Windows snaps the letters to another pixel and the text wobbles.
         let step = whole_dips(self.dpi.round() as i32);
         dirty.left -= dirty.left.rem_euclid(step);
         dirty.top -= dirty.top.rem_euclid(step);
         let result = unsafe {
             self.target.BindDC(surface.dc, &dirty)?;
             self.target.BeginDraw();
-            // El origen del target es la esquina de la zona: se compensa.
+            // The target's origin is the corner of the area: it is compensated.
             let shift = Matrix3x2 { M11: 1.0, M12: 0.0, M21: 0.0, M22: 1.0, M31: -dirty.left as f32 / scale, M32: -dirty.top as f32 / scale };
             self.target.SetTransform(&shift as *const Matrix3x2 as *const _);
             let clear = rgba(0.0, 0.0, 0.0, 0.0);
@@ -581,8 +583,8 @@ impl Gfx {
         Ok(())
     }
 
-    /// Como [`Gfx::frame`], pero ampliado `zoom` veces (tamaño de texto de
-    /// Windows): el `Painter` sigue en DIPs y todo crece por igual.
+    /// Like [`Gfx::frame`], but enlarged `zoom` times (Windows text size): the
+    /// `Painter` stays in DIPs and everything grows alike.
     pub fn frame_zoomed(&mut self, surface: &Surface, zoom: f32, draw: impl FnOnce(&Painter)) -> Result<()> {
         if (zoom - 1.0).abs() < 0.001 {
             return self.frame(surface, draw);
@@ -594,7 +596,7 @@ impl Gfx {
         result
     }
 
-    /// El texto maquetado en un hueco de `w` × `h` DIPs (con caché).
+    /// The text laid out in a space of `w` × `h` DIPs (cached).
     fn layout(&self, text: &str, font: Font, align: Align, wrap: bool, w: f32, h: f32) -> Option<IDWriteTextLayout> {
         const MAX: usize = 400;
         let mut hasher = std::hash::DefaultHasher::new();
@@ -628,7 +630,7 @@ impl Gfx {
         Some(layout)
     }
 
-    /// Ancho del texto en DIPs (con caché).
+    /// Width of the text in DIPs (cached).
     pub fn measure(&self, font: Font, text: &str) -> f32 {
         if let Some(hit) = self.measure_cache.borrow().iter().find(|(f, t, _)| *f == font && t == text) {
             return hit.2;
@@ -652,14 +654,14 @@ impl Gfx {
     }
 }
 
-/// Primitivas de dibujo; todas las coordenadas están en DIPs (píxeles a 96 ppp).
+/// Drawing primitives; all the coordinates are in DIPs (pixels at 96 dpi).
 pub struct Painter<'a> {
     gfx: &'a Gfx,
-    /// Opacidad de todo lo que se dibuja ([`Painter::enter`]).
+    /// Opacity of everything that is drawn ([`Painter::enter`]).
     alpha: Cell<f32>,
 }
 
-/// Cómo se dibujaba antes de [`Painter::enter`].
+/// How it was drawn before [`Painter::enter`].
 pub struct Placement(Matrix3x2, f32);
 
 impl Painter<'_> {
@@ -677,7 +679,7 @@ impl Painter<'_> {
     pub fn fill_round_rect(&self, r: D2D_RECT_F, radius: f32, color: D2D1_COLOR_F, opacity: f32) {
         self.set(color, opacity);
         if radius <= 0.0 {
-            // Sin esquinas es mucho más barato (fondos, líneas).
+            // Without corners it is much cheaper (backgrounds, lines).
             unsafe { self.gfx.target.FillRectangle(&r, &self.gfx.brush) };
             return;
         }
@@ -697,7 +699,7 @@ impl Painter<'_> {
         unsafe { self.gfx.target.FillEllipse(&e, &self.gfx.brush) };
     }
 
-    /// Un polígono relleno; donde se pisa a sí mismo queda un hueco.
+    /// A filled polygon; where it overlaps itself a hole is left.
     pub fn polygon(&self, points: &[(f32, f32)], color: D2D1_COLOR_F, opacity: f32) {
         let [first, rest @ ..] = points else { return };
         let point = |p: &(f32, f32)| D2D_POINT_2F { x: p.0, y: p.1 };
@@ -719,7 +721,7 @@ impl Painter<'_> {
         self.lay_out(text, font, r, align, false, color, opacity);
     }
 
-    /// Texto en varias líneas desde arriba; lo que no cabe en `r` acaba en «…».
+    /// Text on several lines from the top; what doesn't fit in `r` ends in "…".
     pub fn paragraph(&self, text: &str, font: Font, r: D2D_RECT_F, color: D2D1_COLOR_F, opacity: f32) {
         self.lay_out(text, font, r, Align::Left, true, color, opacity);
     }
@@ -735,8 +737,8 @@ impl Painter<'_> {
         unsafe { self.gfx.target.DrawTextLayout(origin, &layout, &self.gfx.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP) };
     }
 
-    /// Pinta la carátula cubriendo `r` (recortada al centro) con esquinas
-    /// redondeadas. Devuelve `false` si no hay carátula.
+    /// Paints the cover art covering `r` (cropped to the center) with rounded
+    /// corners. Returns `false` if there is no cover art.
     pub fn art(&self, r: D2D_RECT_F, radius: f32, opacity: f32) -> bool {
         let Some((_, brush, w, h)) = &self.gfx.art else { return false };
         let (rw, rh) = (r.right - r.left, r.bottom - r.top);
@@ -758,15 +760,15 @@ impl Painter<'_> {
         true
     }
 
-    /// Cuántos píxeles de pantalla son estas unidades.
+    /// How many screen pixels these units are.
     pub fn pixels(&self, dips: f32) -> u32 {
         let (mut dpi, mut dpi_y) = (96.0, 96.0);
         unsafe { self.gfx.target.GetDpi(&mut dpi, &mut dpi_y) };
         (dips * dpi / 96.0).round().max(0.0) as u32
     }
 
-    /// El logo de Kyse dentro de `r` (cuadrado), nítido a cualquier escala.
-    /// Los píxeles se guardan: solo se calculan la primera vez.
+    /// The Kyse logo inside `r` (square), sharp at any scale. The pixels are kept:
+    /// they are only worked out the first time.
     pub fn logo(&self, logo: kyse_core::icon::Logo, r: D2D_RECT_F, tint: Option<[u8; 3]>, opacity: f32) {
         type Cached = (kyse_core::icon::Logo, u32, Option<[u8; 3]>, std::rc::Rc<Vec<u8>>);
         thread_local! {
@@ -789,7 +791,7 @@ impl Painter<'_> {
             self.bitmap(&bitmap, r, opacity);
             return;
         }
-        // Los que llevan fondo, con las esquinas de un icono de Windows 11.
+        // The ones with a background, with the corners of a Windows 11 icon.
         let brush = unsafe { self.gfx.target.CreateBitmapBrush(&bitmap, None, None) };
         if let Ok(brush) = brush {
             let (w, k) = (r.right - r.left, (r.right - r.left) / side as f32);
@@ -807,17 +809,17 @@ impl Painter<'_> {
         self.gfx.create_bitmap(pixels, side)
     }
 
-    /// Dibuja una imagen subida con `create_bitmap`, escalada a `r`.
+    /// Draws an image uploaded with `create_bitmap`, scaled to `r`.
     pub fn bitmap(&self, bitmap: &ID2D1Bitmap, r: D2D_RECT_F, opacity: f32) {
         unsafe { self.gfx.target.DrawBitmap(bitmap, Some(&r), opacity * self.alpha.get(), D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, None) };
     }
 
-    /// Desde aquí se dibuja con el origen en (x, y), ampliado `scale` veces y
-    /// con esa opacidad, hasta [`Painter::leave`].
+    /// From here on it draws with the origin at (x, y), enlarged `scale` times and
+    /// with that opacity, until [`Painter::leave`].
     pub fn enter(&self, x: f32, y: f32, scale: f32, alpha: f32) -> Placement {
         let mut old = Matrix3x2::default();
         unsafe { self.gfx.target.GetTransform(&mut old) };
-        // `old` nunca gira: solo escala y mueve.
+        // `old` never rotates: it only scales and moves.
         let new = Matrix3x2 {
             M11: scale * old.M11,
             M12: 0.0,
@@ -835,7 +837,7 @@ impl Painter<'_> {
         self.alpha.set(alpha);
     }
 
-    /// Dibuja `draw` con su origen en (x, y) y ampliado `scale` veces.
+    /// Draws `draw` with its origin at (x, y) and enlarged `scale` times.
     pub fn placed(&self, x: f32, y: f32, scale: f32, draw: impl FnOnce(&Painter)) {
         let old = self.enter(x, y, scale, 1.0);
         draw(self);
@@ -851,7 +853,7 @@ impl Painter<'_> {
     }
 }
 
-/// Cada cuántos píxeles cae un número entero de DIPs: 5 al 125 % (4 DIPs).
+/// How many pixels between whole numbers of DIPs: 5 at 125 % (4 DIPs).
 fn whole_dips(dpi: i32) -> i32 {
     let (mut a, mut b) = (dpi.max(1), 96);
     while b != 0 {
@@ -862,9 +864,9 @@ fn whole_dips(dpi: i32) -> i32 {
 
 unsafe fn create_target(factory: &ID2D1Factory, dpi: f32) -> Result<(ID2D1DCRenderTarget, ID2D1SolidColorBrush)> {
     let props = D2D1_RENDER_TARGET_PROPERTIES {
-        // Por software: las ventanas son pequeñas y acaban en un mapa de bits de
-        // memoria (UpdateLayeredWindow). Por GPU habría que crear un dispositivo
-        // Direct3D y copiar cada fotograma de vuelta, que cuesta más RAM y CPU.
+        // In software: the windows are small and end up in a bitmap in memory
+        // (UpdateLayeredWindow). On the GPU a Direct3D device would have to be created
+        // and each frame copied back, which costs more RAM and CPU.
         r#type: D2D1_RENDER_TARGET_TYPE_SOFTWARE,
         pixelFormat: D2D1_PIXEL_FORMAT {
             format: DXGI_FORMAT_B8G8R8A8_UNORM,
@@ -895,7 +897,7 @@ unsafe fn text_format(
         DWRITE_FONT_STYLE_NORMAL,
         DWRITE_FONT_STRETCH_NORMAL,
         size,
-        // Decide la fuente y la forma de los caracteres chinos y japoneses.
+        // Decides the font and the shape of Chinese and Japanese characters.
         &windows::core::HSTRING::from(kyse_core::i18n::language().locale()),
     )?;
     format.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP)?;
@@ -916,8 +918,8 @@ unsafe fn text_format(
 mod tests {
     use super::*;
 
-    /// Los iconos que le faltan a la fuente de Windows 10, que Windows 11
-    /// también trae, tienen con qué dibujarse.
+    /// The icons missing from the Windows 10 font, which Windows 11 brings too,
+    /// have something to be drawn with.
     #[test]
     fn windows_10_has_every_icon() {
         let source = include_str!("lib.rs");

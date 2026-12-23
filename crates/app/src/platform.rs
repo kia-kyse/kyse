@@ -1,4 +1,4 @@
-//! Pequeñas utilidades de Win32 para el arranque de la app.
+//! Small Win32 helpers for starting the app.
 
 use windows::core::{w, HSTRING};
 use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE};
@@ -7,11 +7,11 @@ use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CON
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
-/// Mutex con nombre que impide abrir dos instancias a la vez.
+/// Named mutex that prevents opening two instances at once.
 pub struct SingleInstance(HANDLE);
 
 impl SingleInstance {
-    /// `None` si ya hay otra instancia en ejecución.
+    /// `None` if another instance is already running.
     pub fn acquire() -> Option<Self> {
         unsafe {
             let name = HSTRING::from(format!("Local\\{}.SingleInstance", kyse_core::APP_NAME));
@@ -33,7 +33,7 @@ impl Drop for SingleInstance {
     }
 }
 
-/// La compilación de Windows: 19045 es Windows 10; desde la 22000, Windows 11.
+/// The Windows build: 19045 is Windows 10; from 22000 on, Windows 11.
 pub fn build() -> Option<u32> {
     use crate::features::maint::reg::{get, Root, Value};
     match get(Root::Machine, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber")? {
@@ -42,15 +42,15 @@ pub fn build() -> Option<u32> {
     }
 }
 
-/// Coordenadas nítidas en monitores con distinta escala.
+/// Sharp coordinates on monitors with different scales.
 pub fn enable_dpi_awareness() {
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
 }
 
-/// Abre un archivo o carpeta con el programa indicado (o el predeterminado).
-/// `false` si Windows no pudo.
+/// Opens a file or folder with the given program (or the default one). `false`
+/// if Windows couldn't.
 pub fn open(program: &str, argument: Option<&str>) -> bool {
     let program = HSTRING::from(program);
     let argument = argument.map(HSTRING::from);
@@ -71,12 +71,12 @@ pub fn open(program: &str, argument: Option<&str>) -> bool {
     }
 }
 
-/// Abre un archivo de texto en el Bloc de notas.
+/// Opens a text file in Notepad.
 pub fn open_text(path: &std::path::Path) -> bool {
     path.is_file() && open("notepad.exe", Some(&format!("\"{}\"", path.display())))
 }
 
-/// Fecha de hoy con el formato corto del usuario ("19/12/2026").
+/// Today's date in the user's short format ("19/12/2026").
 pub fn local_date() -> String {
     use windows::Win32::Globalization::{GetDateFormatEx, DATE_SHORTDATE};
     let mut buf = [0u16; 64];
@@ -84,7 +84,7 @@ pub fn local_date() -> String {
     String::from_utf16_lossy(&buf[..(n.max(1) - 1) as usize])
 }
 
-/// Hora actual sin segundos, con el formato del usuario ("18:05").
+/// Current time without seconds, in the user's format ("18:05").
 pub fn local_time() -> String {
     use windows::Win32::Globalization::{GetTimeFormatEx, TIME_NOSECONDS};
     let mut buf = [0u16; 64];

@@ -1,6 +1,6 @@
-//! Convertir y reducir las imágenes seleccionadas en el Explorador, con los
-//! códecs de Windows. Cada una sale como un archivo nuevo al lado de la
-//! original, que no se toca.
+//! Convert and reduce the images selected in File Explorer, with the Windows
+//! codecs. Each one comes out as a new file next to the original, which isn't
+//! touched.
 
 use std::path::{Path, PathBuf};
 
@@ -17,17 +17,18 @@ use windows::Win32::Graphics::Imaging::{
 use windows::Win32::System::Com::StructuredStorage::{IPropertyBag2, PropVariantToUInt32, PROPBAG2};
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
 
-/// Lo que se sabe abrir. Los GIF no: perderían la animación.
+/// What it can open. Not GIFs: they would lose the animation.
 const KNOWN: &[&str] = &["jpg", "jpeg", "jfif", "png", "bmp", "tif", "tiff", "webp", "heic", "heif", "avif", "jxr", "ico"];
-/// Más grande que esto no se abre entera en memoria (bytes, a 4 por píxel).
+/// Anything bigger than this isn't opened whole in memory (bytes, at 4 per
+/// pixel).
 const MAX_RAW: u64 = 1 << 30;
 const QUALITY: f32 = 0.9;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Job {
-    /// JPG (`true`), PNG (`false`) o el que más se parezca al de ahora.
+    /// JPG (`true`), PNG (`false`) or the closest to the current one.
     jpeg: Option<bool>,
-    /// Lado más largo, en píxeles. Nunca agranda.
+    /// Longest side, in pixels. It never enlarges.
     longest: Option<u32>,
 }
 
@@ -43,7 +44,7 @@ fn extension(path: &Path) -> String {
     path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default()
 }
 
-/// Las imágenes de lo seleccionado.
+/// The images in the selection.
 pub fn pictures(mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
     paths.retain(|p| p.is_file() && KNOWN.contains(&extension(p).as_str()));
     paths
@@ -64,7 +65,7 @@ pub fn rows(count: usize) -> Vec<PickerItem> {
         .collect()
 }
 
-/// Un nombre que no exista: «foto.jpg», «foto (2).jpg»…
+/// A name that doesn't exist: "foto.jpg", "foto (2).jpg"…
 pub fn free_name(dir: &Path, stem: &str, extension: &str) -> PathBuf {
     let tail = if extension.is_empty() { String::new() } else { format!(".{extension}") };
     (1..)
@@ -73,7 +74,8 @@ pub fn free_name(dir: &Path, stem: &str, extension: &str) -> PathBuf {
         .expect("algún número queda libre")
 }
 
-/// Convierte una imagen y devuelve el archivo nuevo. `None`: ya era así.
+/// Converts an image and returns the new file. `None`: it already was like
+/// that.
 pub fn convert(path: &Path, job: Job) -> Result<Option<PathBuf>> {
     let ext = extension(path);
     let jpeg = job.jpeg.unwrap_or(!matches!(ext.as_str(), "png" | "ico" | "bmp"));
@@ -107,15 +109,15 @@ pub fn convert(path: &Path, job: Job) -> Result<Option<PathBuf>> {
         let to = free_name(dir, &name, if jpeg { "jpg" } else { "png" });
         let written = write(&factory, &source, turn(&frame), &to, jpeg);
         if written.is_err() {
-            // Medio archivo no le sirve a nadie (y lo acabamos de crear).
+            // Half a file is no use to anyone (and we just created it).
             let _ = std::fs::remove_file(&to);
         }
         written.map(|()| Some(to))
     }
 }
 
-/// Los móviles guardan la foto tumbada y apuntan cómo girarla: al perder ese
-/// apunte hay que girarla de verdad.
+/// Phones save the photo on its side and note how to turn it: since that note
+/// is lost, it has to be really turned.
 unsafe fn turn(frame: &IWICBitmapFrameDecode) -> WICBitmapTransformOptions {
     let value = (|| {
         let reader = frame.GetMetadataQueryReader().ok()?;
@@ -145,7 +147,8 @@ fn orientation(exif: u32) -> WICBitmapTransformOptions {
 unsafe fn write(factory: &IWICImagingFactory, source: &IWICBitmapSource, turn: WICBitmapTransformOptions, to: &Path, jpeg: bool) -> Result<()> {
     let converter = factory.CreateFormatConverter()?;
     converter.Initialize(source, &GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom)?;
-    // El giro lee en desorden: con todo en memoria no se eterniza.
+    // Rotating reads out of order: with everything in memory it doesn't take
+    // forever.
     let bitmap = factory.CreateBitmapFromSource(&converter, windows::Win32::Graphics::Imaging::WICBitmapCacheOnLoad)?;
     let rotator = factory.CreateBitmapFlipRotator()?;
     rotator.Initialize(&bitmap, turn)?;
@@ -181,7 +184,7 @@ unsafe fn write(factory: &IWICImagingFactory, source: &IWICBitmapSource, turn: W
     encoder.Commit()
 }
 
-/// JPG no tiene transparencia: lo transparente queda blanco, no negro.
+/// JPG has no transparency: transparent parts become white, not black.
 fn on_white(bgra: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(bgra.len() / 4 * 3);
     for p in bgra.chunks_exact(4) {
@@ -216,7 +219,7 @@ mod tests {
         let png = dir.join("foto.png");
         unsafe {
             let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).unwrap();
-            // Medio transparente, para el fondo blanco.
+            // Half transparent, for the white background.
             let raw: Vec<u8> = (0..400 * 200).flat_map(|i| [10, 20, 200, if i % 400 < 200 { 0 } else { 255 }]).collect();
             let bitmap = factory.CreateBitmapFromMemory(400, 200, &GUID_WICPixelFormat32bppBGRA, 1600, &raw).unwrap();
             write(&factory, &bitmap.into(), WICBitmapTransformRotate0, &png, false).unwrap();
@@ -230,7 +233,7 @@ mod tests {
         let small = convert(&png, Job { jpeg: None, longest: Some(100) }).unwrap().unwrap();
         assert_eq!((small.file_name().unwrap().to_str().unwrap(), size(&small)), ("foto 100px.png", (100, 50)));
         assert_eq!(std::fs::read(&png).unwrap(), before);
-        // Un archivo que no es una imagen no deja nada a medias.
+        // A file that isn't an image leaves nothing half done.
         let bad = dir.join("rota.png");
         std::fs::write(&bad, b"hola").unwrap();
         assert!(convert(&bad, JOBS[0]).is_err() && !dir.join("rota.jpg").exists());

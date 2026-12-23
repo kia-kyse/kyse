@@ -1,5 +1,5 @@
-//! Acciones con el texto seleccionado: Kyse lo copia (sin perder lo que
-//! había en el portapapeles), enseña qué se puede hacer con él y lo hace.
+//! Actions with the selected text: Kyse copies it (without losing what was in
+//! the clipboard), shows what can be done with it and does it.
 
 use std::path::Path;
 use std::thread;
@@ -20,16 +20,16 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::{clipboard_watch, paste_plain};
 
-/// Lo que había en el portapapeles, formato a formato.
+/// What was in the clipboard, format by format.
 struct Saved(Vec<(u32, Vec<u8>)>);
 
-/// Formatos que no son memoria (mapas de bits GDI, metarchivos): Windows
-/// los vuelve a sacar de sus versiones en memoria (CF_DIB…).
+/// Formats that aren't memory (GDI bitmaps, metafiles): Windows makes them
+/// again from their versions in memory (CF_DIB…).
 const GDI_FORMATS: [u32; 8] = [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E];
-/// Más que esto no se guarda (imágenes enormes).
+/// More than this isn't kept (huge images).
 const MAX_FORMAT: usize = 64 * 1024 * 1024;
 
-/// Ventana solo de mensajes: sin dueño, `SetClipboardData` falla.
+/// Message-only window: without an owner, `SetClipboardData` fails.
 struct Owner(HWND);
 
 impl Owner {
@@ -49,7 +49,7 @@ impl Drop for Owner {
     }
 }
 
-/// Abre el portapapeles (otra app puede tenerlo abierto un momento).
+/// Opens the clipboard (another app may have it open for a moment).
 fn open(owner: HWND) -> bool {
     for _ in 0..20 {
         if unsafe { OpenClipboard(owner) }.is_ok() {
@@ -60,8 +60,8 @@ fn open(owner: HWND) -> bool {
     false
 }
 
-/// `None` si no se pudo mirar (otra app lo tiene abierto): entonces no hay que
-/// devolver nada, o se vaciaría.
+/// `None` if it couldn't be looked at (another app has it open): then nothing
+/// should be put back, or it would be emptied.
 fn save(owner: &Owner) -> Option<Saved> {
     let mut out = Vec::new();
     if !open(owner.0) {
@@ -84,7 +84,7 @@ fn save(owner: &Owner) -> Option<Saved> {
                 continue;
             }
             if size == 0 {
-                // Una marca sin contenido («no guardar en el historial») también cuenta.
+                // A mark without content ("don't keep in the history") counts too.
                 if format >= 0xC000 {
                     out.push((format, vec![0]));
                 }
@@ -117,14 +117,15 @@ fn restore(owner: &Owner, saved: &Option<Saved>) {
             }
             std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
             let _ = GlobalUnlock(global);
-            // Si Windows la acepta, la memoria pasa a ser suya.
+            // If Windows accepts it, the memory now belongs to it.
             let _ = SetClipboardData(*format, HANDLE(global.0));
         }
         let _ = CloseClipboard();
     }
 }
 
-/// En las consolas Ctrl+C interrumpe el programa: allí se copia con Ctrl+Insert.
+/// In consoles Ctrl+C interrupts the program: there it is copied with
+/// Ctrl+Insert.
 fn is_terminal(hwnd: HWND) -> bool {
     let mut buf = [0u16; 128];
     let len = unsafe { GetClassNameW(hwnd, &mut buf) } as usize;
@@ -142,8 +143,8 @@ fn send_copy(terminal: bool) {
     }
 }
 
-/// Copia lo seleccionado en la ventana activa y deja el portapapeles como
-/// estaba. `None` si no había texto seleccionado. Bloquea: en un hilo.
+/// Copies what is selected in the active window and leaves the clipboard as it
+/// was. `None` if no text was selected. It blocks: on a thread.
 pub fn grab_selection() -> Option<String> {
     paste_plain::wait_for_modifiers_released(Duration::from_millis(1500));
     let terminal = is_terminal(unsafe { GetForegroundWindow() });
@@ -157,7 +158,7 @@ pub fn grab_selection() -> Option<String> {
         thread::sleep(Duration::from_millis(15));
     }
     let copied = unsafe { GetClipboardSequenceNumber() } != before;
-    // Algunas apps escriben el portapapeles en varios pasos.
+    // Some apps write the clipboard in several steps.
     thread::sleep(Duration::from_millis(40));
     let text = copied.then(|| arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok()).flatten();
     if copied {
@@ -167,12 +168,12 @@ pub fn grab_selection() -> Option<String> {
     text.filter(|t| !t.trim().is_empty())
 }
 
-/// Cambia el texto seleccionado por `text` (pega) y deja el portapapeles
-/// como estaba.
+/// Replaces the selected text with `text` (pastes) and leaves the clipboard as
+/// it was.
 pub fn replace_selection(text: String) {
     thread::spawn(move || {
         paste_plain::wait_for_modifiers_released(Duration::from_millis(1500));
-        // La ventana de antes tarda un momento en recuperar el foco.
+        // The previous window takes a moment to get the focus back.
         thread::sleep(Duration::from_millis(80));
         let Some(owner) = Owner::new() else { return };
         clipboard_watch::quiet_for(2000);
@@ -182,14 +183,15 @@ pub fn replace_selection(text: String) {
         }
         thread::sleep(Duration::from_millis(30));
         paste_plain::send_ctrl_v();
-        // La app lee el portapapeles al pegar: se le da tiempo antes de devolverlo.
+        // The app reads the clipboard when pasting: it gets some time before it is put
+        // back.
         thread::sleep(Duration::from_millis(400));
         restore(&owner, &saved);
         clipboard_watch::quiet_for(500);
     });
 }
 
-/// El idioma de Windows ("es", "en"…), para traducir a él.
+/// The Windows language ("es", "en"…), to translate into it.
 fn system_language() -> String {
     use windows::Win32::Globalization::GetUserDefaultLocaleName;
     let mut buf = [0u16; 85];
@@ -198,7 +200,7 @@ fn system_language() -> String {
     name.split('-').next().filter(|l| !l.is_empty()).unwrap_or("es").to_string()
 }
 
-/// Icono, título y explicación de cada acción en el buscador.
+/// Icon, title and explanation of each action in the launcher.
 pub fn describe(action: &TextAction, text: &str) -> (char, String, String) {
     use kyse_ui::glyph;
     let preview = preview(text);
@@ -238,7 +240,7 @@ fn language_name(code: &str) -> &'static str {
     }
 }
 
-/// Las primeras palabras, para enseñar qué se seleccionó.
+/// The first words, to show what was selected.
 fn preview(text: &str) -> String {
     let one: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut out: String = one.chars().take(60).collect();
@@ -248,7 +250,7 @@ fn preview(text: &str) -> String {
     format!("«{out}»")
 }
 
-/// Hace la acción. Devuelve un aviso para la isla, si hay.
+/// Does the action. Returns an alert for the island, if there is one.
 pub fn run(action: &TextAction, text: &str) -> Option<String> {
     let t = text.trim();
     let open = |url: &str| {
@@ -295,7 +297,7 @@ pub(crate) fn set_clipboard(text: &str) {
     }
 }
 
-/// `%USERPROFILE%\x` → la ruta de verdad.
+/// `%USERPROFILE%\x` → the real path.
 pub(crate) fn expand_env(p: &str) -> String {
     let mut out = String::new();
     let mut rest = p;
@@ -313,7 +315,7 @@ pub(crate) fn expand_env(p: &str) -> String {
     out
 }
 
-/// ¿Existe la ruta (con variables de entorno)?
+/// Does the path exist (with environment variables)?
 pub fn path_exists(p: &str) -> bool {
     Path::new(&expand_env(p)).exists()
 }
@@ -341,7 +343,7 @@ mod tests {
         arboard::Clipboard::new().unwrap().set_text("otra cosa".to_string()).unwrap();
         restore(&owner, &saved);
         assert_eq!(arboard::Clipboard::new().unwrap().get_text().unwrap(), "kyse: prueba");
-        // Deja el portapapeles de quien corre las pruebas como estaba.
+        // Leaves the clipboard of whoever runs the tests as it was.
         restore(&owner, &before);
     }
 }

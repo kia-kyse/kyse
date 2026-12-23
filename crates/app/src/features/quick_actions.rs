@@ -1,5 +1,5 @@
-//! Acciones de un clic del panel: tema claro/oscuro, vaciar la papelera y
-//! mostrar u ocultar los iconos del escritorio.
+//! One-click actions of the panel: light/dark theme, empty the Recycle Bin and
+//! show or hide the desktop icons.
 
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
@@ -8,27 +8,28 @@ use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW, IsWind
 
 use super::auto_theme;
 
-/// Cambia entre claro y oscuro; devuelve `true` si ahora es claro.
+/// Switches between light and dark; returns `true` if it is light now.
 pub fn toggle_theme() -> Option<bool> {
     let light = !auto_theme::current_light()?;
     auto_theme::apply(light);
     Some(light)
 }
 
-/// Vacía la papelera en otro hilo: Windows muestra su propia confirmación.
+/// Empties the Recycle Bin on another thread: Windows shows its own
+/// confirmation.
 pub fn empty_recycle_bin() {
     std::thread::spawn(|| unsafe {
         if let Err(err) = SHEmptyRecycleBinW(None, None, 0) {
-            // Papelera vacía o el usuario dijo que no.
+            // The Recycle Bin is empty or the user said no.
             tracing::debug!("vaciar la papelera: {err}");
         }
     });
 }
 
-/// Alterna los iconos del escritorio (lo mismo que Ver › Mostrar iconos).
-/// Devuelve si ahora se ven.
+/// Toggles the desktop icons (the same as View › Show desktop icons). Returns
+/// whether they are visible now.
 pub fn toggle_desktop_icons() -> Option<bool> {
-    /// Comando de la vista del escritorio que alterna los iconos.
+    /// Command of the desktop view that toggles the icons.
     const TOGGLE_ICONS: usize = 0x7402;
     let view = desktop_view()?;
     unsafe {
@@ -38,7 +39,7 @@ pub fn toggle_desktop_icons() -> Option<bool> {
     }
 }
 
-/// La vista de iconos del escritorio cuelga de Progman o de un WorkerW.
+/// The desktop's icon view hangs from Progman or from a WorkerW.
 fn desktop_view() -> Option<HWND> {
     unsafe {
         let progman = FindWindowW(w!("Progman"), None).ok()?;

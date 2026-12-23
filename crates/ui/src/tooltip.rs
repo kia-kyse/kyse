@@ -1,6 +1,6 @@
-//! Tooltips nativos de Windows (`tooltips_class32`): retardos del sistema,
-//! estilo del tema actual y legibles por el Narrador. Para los controles que
-//! solo tienen icono (el botón de la barra, atrás y adelante en Ajustes...).
+//! Native Windows tooltips (`tooltips_class32`): system delays, style of the
+//! current theme and readable by Narrator. For controls that only have an icon
+//! (the taskbar button, back and forward in Settings...).
 
 use windows::core::PWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
@@ -12,11 +12,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, SendMessageW, CW_USEDEFAULT, WINDOW_STYLE, WS_EX_TOPMOST, WS_POPUP,
 };
 
-/// Un control de tooltips para una ventana, con varias zonas (`id`).
+/// A tooltips control for a window, with several areas (`id`).
 pub struct Tooltips {
     tip: HWND,
     owner: HWND,
-    /// Zonas añadidas: id, rectángulo (px de cliente) y texto actual.
+    /// Added areas: id, rectangle (client px) and current text.
     tools: Vec<(usize, RECT, String)>,
 }
 
@@ -40,7 +40,7 @@ impl Tooltips {
         };
         match tip {
             Ok(tip) => {
-                // Permite textos de dos líneas ("\n").
+                // Allows two-line texts ("\n").
                 unsafe { SendMessageW(tip, TTM_SETMAXTIPWIDTH, WPARAM(0), LPARAM(360)) };
                 Some(Self { tip, owner, tools: Vec::new() })
             }
@@ -51,7 +51,7 @@ impl Tooltips {
         }
     }
 
-    /// Pone (o actualiza) la zona `id`. `None` la quita.
+    /// Sets (or updates) the area `id`. `None` removes it.
     pub fn set(&mut self, id: usize, zone: Option<(RECT, &str)>) {
         let existing = self.tools.iter().position(|(i, ..)| *i == id);
         match (zone, existing) {
@@ -112,7 +112,7 @@ fn same_rect(a: &RECT, b: &RECT) -> bool {
     (a.left, a.top, a.right, a.bottom) == (b.left, b.top, b.right, b.bottom)
 }
 
-/// Rectángulo en px de cliente a partir de uno en DIPs.
+/// Rectangle in client px from one in DIPs.
 pub fn px(r: crate::gfx::Rect, scale: f32) -> RECT {
     RECT {
         left: (r.left * scale).floor() as i32,

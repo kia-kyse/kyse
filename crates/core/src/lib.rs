@@ -1,6 +1,6 @@
-//! Código compartido sin dependencias de Win32: configuración, rutas y textos.
+//! Shared code without Win32 dependencies: configuration, paths and texts.
 
-// `t!`, `tf!` y `n!` se usan también aquí dentro.
+// `t!`, `tf!` and `n!` are used in here too.
 extern crate self as kyse_core;
 #[macro_use]
 extern crate kyse_macros;
@@ -37,13 +37,14 @@ pub use config::{
     TimerConfig, ToolsConfig, AWAKE_DURATIONS, CLEANING_DURATIONS, TIMER_PRESETS,
 };
 
-/// Nombre visible de la aplicación. **Es el único sitio que hay que tocar
-/// para renombrarla**: de aquí salen los textos de la UI, la carpeta de
-/// configuración, la entrada de inicio con Windows y los nombres internos de
-/// ventanas. (Al renombrar, la configuración anterior queda en la carpeta vieja.)
+/// Visible name of the application. **It is the only place to touch to rename
+/// it**: the texts in the UI, the configuration folder, the start with Windows
+/// entry and the internal window names come from here. (On renaming, the
+/// previous configuration stays in the old folder.)
 pub const APP_NAME: &str = "Kyse";
 
-/// Minúsculas y sin tildes, letra a letra: no cambia cuántas hay.
+/// Lower case and without accents, letter by letter: it doesn't change how many
+/// there are.
 pub(crate) fn fold(text: &str) -> String {
     text.chars()
         .map(|c| match c.to_lowercase().next().unwrap_or(c) {

@@ -1,10 +1,10 @@
-//! Pantalla congelada para elegir algo en ella con el ratón:
-//! - copiar el texto de una zona (OCR de Windows),
-//! - tomar el color de un punto,
-//! - medir huecos y zonas en píxeles,
-//! - marcar la parte de una ventana que se quiere recortar y fijar.
+//! Frozen screen to choose something on it with the mouse:
+//! - copy the text of an area (Windows OCR),
+//! - take the color of a point,
+//! - measure gaps and areas in pixels,
+//! - mark the part of a window to crop and pin.
 //!
-//! Esc o clic derecho cancelan.
+//! Esc or right-click cancel.
 
 use std::cell::RefCell;
 use std::sync::mpsc::Sender;
@@ -30,49 +30,49 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::overlay;
 
-/// Qué se elige en la pantalla congelada.
+/// What is chosen on the frozen screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Text,
     Color,
     Ruler,
-    /// Una parte de la ventana `target` (su HWND).
+    /// A part of the window `target` (its HWND).
     Crop { target: isize },
-    /// Una zona para guardarla como imagen.
+    /// An area to save as an image.
     Capture,
-    /// Una zona para dejarla flotando.
+    /// An area to leave floating.
     Pin,
-    /// Una zona para vigilar su texto desde la isla.
+    /// An area whose text the island will watch.
     Watch,
 }
 
-/// Lo que se le cuenta a la app al terminar.
+/// What the app is told at the end.
 pub enum Picked {
     Text(Result<String>),
-    /// Color en 0xRRGGBB.
+    /// Color in 0xRRGGBB.
     Color(u32),
-    /// Ancho y alto medidos, en píxeles.
+    /// Measured width and height, in pixels.
     Measure(i32, i32),
-    /// Zona elegida, en coordenadas de pantalla.
+    /// Chosen area, in screen coordinates.
     Region { target: isize, rect: RECT },
-    /// Píxeles BGRA de la zona capturada, con su ancho y alto.
+    /// BGRA pixels of the captured area, with its width and height.
     Capture(Vec<u8>, u32, u32),
-    /// Igual, y dónde estaba en la pantalla.
+    /// The same, and where it was on the screen.
     Pin(Vec<u8>, u32, u32, POINT),
-    /// Zona que vigilar, en coordenadas de pantalla.
+    /// Area to watch, in screen coordinates.
     Watch(RECT),
 }
 
 const WHITE: COLORREF = COLORREF(0x00FF_FFFF);
 const PANEL: COLORREF = COLORREF(0x0020_2020);
-/// Líneas de la regla: cian.
+/// Ruler lines: cyan.
 const RULER: COLORREF = COLORREF(0x00FF_C800);
-/// Lupa del selector de color: 9×9 píxeles a 13 px cada uno.
+/// Color picker magnifier: 9×9 pixels at 13 px each.
 const LOUPE_SRC: i32 = 9;
 const LOUPE_CELL: i32 = 13;
 const LOUPE: i32 = LOUPE_SRC * LOUPE_CELL;
 const LOUPE_LABEL: i32 = 36;
-/// Dos colores se consideran el mismo si ningún canal cambia más que esto.
+/// Two colors count as the same if no channel changes by more than this.
 const RULER_TOLERANCE: i32 = 12;
 
 struct Image {
@@ -83,7 +83,7 @@ struct Image {
 }
 
 impl Image {
-    /// Mapa de bits de 32 bits de arriba abajo, con su DC.
+    /// 32-bit top-down bitmap, with its DC.
     fn new(screen: HDC, w: i32, h: i32) -> Option<Self> {
         unsafe {
             let info = BITMAPINFO {
@@ -120,20 +120,21 @@ impl Drop for Image {
 struct State {
     hwnd: HWND,
     mode: Mode,
-    /// Esquina de la pantalla virtual (las coordenadas de la ventana parten de ahí).
+    /// Corner of the virtual screen (the window's coordinates start there).
     origin: POINT,
     w: i32,
     h: i32,
     bright: Image,
-    /// Copia oscurecida, para las zonas: lo no elegido se ve apagado.
+    /// Darkened copy, for the areas: what isn't chosen looks dimmed.
     dark: Option<Image>,
-    /// Donde se pinta antes de copiar a la ventana (sin parpadeo).
+    /// Where it is painted before copying to the window (no flicker).
     back: (HDC, HBITMAP, HGDIOBJ),
     start: Option<POINT>,
     current: POINT,
-    /// El ratón ya se movió sobre la ventana (antes no se dibuja la lupa).
+    /// The mouse has already moved over the window (before that the magnifier isn't
+    /// drawn).
     moved: bool,
-    /// Lo que ocupa la lupa ahora (para repintar solo eso).
+    /// What the magnifier takes up now (to repaint only that).
     loupe: RECT,
     tx: Sender<Picked>,
     wake: (u32, u32),
@@ -153,13 +154,14 @@ thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
-/// ¿Está abierta la pantalla congelada?
+/// Is the frozen screen open?
 pub fn active() -> bool {
     STATE.with(|s| s.borrow().is_some())
 }
 
-/// Congela la pantalla y deja elegir según `mode`. El resultado llega por
-/// `tx` y despierta el bucle principal con el mensaje `wake` (hilo `main_thread`).
+/// Freezes the screen and lets you choose according to `mode`. The result
+/// arrives through `tx` and wakes the main loop with the message `wake` (thread
+/// `main_thread`).
 pub fn start(mode: Mode, tx: Sender<Picked>, main_thread: u32, wake: u32) {
     if active() {
         return;
@@ -227,7 +229,7 @@ fn selection(s: &State) -> Option<RECT> {
     Some(RECT { left: a.x.min(b.x), top: a.y.min(b.y), right: a.x.max(b.x), bottom: a.y.max(b.y) })
 }
 
-/// Una zona de verdad, no un clic con un temblor.
+/// A real area, not a click with a tremor.
 fn big(r: &RECT) -> bool {
     r.right - r.left >= 6 && r.bottom - r.top >= 6
 }
@@ -236,7 +238,7 @@ fn point(lparam: LPARAM) -> POINT {
     POINT { x: (lparam.0 & 0xFFFF) as i16 as i32, y: ((lparam.0 >> 16) & 0xFFFF) as i16 as i32 }
 }
 
-/// Color del píxel (0xRRGGBB) en la captura.
+/// Color of the pixel (0xRRGGBB) in the capture.
 fn pixel(s: &State, x: i32, y: i32) -> u32 {
     let (x, y) = (x.clamp(0, s.w - 1), y.clamp(0, s.h - 1));
     let i = ((y * s.w + x) * 4) as usize;
@@ -248,7 +250,8 @@ fn close(a: u32, b: u32) -> bool {
     (0..3).all(|k| (((a >> (k * 8)) & 0xFF) as i32 - ((b >> (k * 8)) & 0xFF) as i32).abs() <= RULER_TOLERANCE)
 }
 
-/// Hueco del mismo color alrededor del punto: izquierda, derecha, arriba, abajo (incluidos).
+/// Gap of the same color around the point: left, right, top, bottom
+/// (inclusive).
 fn spacing(s: &State, x: i32, y: i32) -> (i32, i32, i32, i32) {
     let c = pixel(s, x, y);
     let (mut l, mut r, mut t, mut b) = (x, x, y, y);
@@ -289,7 +292,8 @@ fn union(a: RECT, b: RECT) -> RECT {
     RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) }
 }
 
-/// Dónde va la lupa: abajo a la derecha del puntero, o al otro lado si no cabe.
+/// Where the magnifier goes: below and to the right of the pointer, or on the
+/// other side if it doesn't fit.
 fn loupe_rect(s: &State, p: POINT) -> RECT {
     let (w, h) = (LOUPE, LOUPE + LOUPE_LABEL);
     let x = if p.x + 24 + w <= s.w { p.x + 24 } else { p.x - 24 - w };
@@ -376,7 +380,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     }
 }
 
-/// Se soltó el botón: según el modo, se acaba o se vuelve a empezar.
+/// The button was released: depending on the mode, it ends or starts again.
 fn on_release(hwnd: HWND, p: POINT) {
     enum Next {
         Done(Picked),
@@ -428,7 +432,7 @@ fn on_release(hwnd: HWND, p: POINT) {
                 std::thread::spawn(move || send(&tx, wake, Picked::Text(recognize(pixels, w, h))));
             }
         }
-        // Un clic sin arrastrar: se vuelve a empezar.
+        // A click without dragging: start again.
         Some(Next::Again) => STATE.with(|s| {
             if let Some(s) = s.borrow_mut().as_mut() {
                 s.start = None;
@@ -457,7 +461,7 @@ unsafe fn frame(dc: HDC, r: RECT, color: COLORREF, width: i32) {
     let _ = DeleteObject(brush);
 }
 
-/// Texto blanco centrado sobre una caja oscura.
+/// White text centered over a dark box.
 unsafe fn label(dc: HDC, mut r: RECT, text: &str, size: i32) {
     fill(dc, r, PANEL);
     let font = overlay::font(size, 400);
@@ -470,7 +474,7 @@ unsafe fn label(dc: HDC, mut r: RECT, text: &str, size: i32) {
     let _ = DeleteObject(font);
 }
 
-/// Caja de medida junto a un punto, sin salirse de la pantalla.
+/// Measurement box next to a point, without leaving the screen.
 unsafe fn measure_label(s: &State, dc: HDC, near: POINT, text: &str) {
     let (w, h) = (150, 34);
     let x = if near.x + 16 + w <= s.w { near.x + 16 } else { near.x - 16 - w };
@@ -511,7 +515,7 @@ unsafe fn paint(s: &State, dc: HDC, dirty: RECT) {
             SetStretchBltMode(back, COLORONCOLOR);
             let half = LOUPE_SRC / 2;
             let _ = StretchBlt(back, r.left, r.top, LOUPE, LOUPE, s.bright.dc, p.x - half, p.y - half, LOUPE_SRC, LOUPE_SRC, SRCCOPY);
-            // El píxel elegido, en el centro.
+            // The chosen pixel, in the center.
             let c = RECT { left: r.left + half * LOUPE_CELL, top: r.top + half * LOUPE_CELL, right: 0, bottom: 0 };
             let c = RECT { right: c.left + LOUPE_CELL, bottom: c.top + LOUPE_CELL, ..c };
             frame(back, RECT { left: c.left - 1, top: c.top - 1, right: c.right + 1, bottom: c.bottom + 1 }, COLORREF(0), 1);
@@ -521,7 +525,7 @@ unsafe fn paint(s: &State, dc: HDC, dirty: RECT) {
             let text_box = RECT { top: r.top + LOUPE, ..r };
             label(back, text_box, &format!("     #{color:06X}"), 18);
             let swatch = RECT { left: text_box.left + 8, top: text_box.top + 8, right: text_box.left + 28, bottom: text_box.bottom - 8 };
-            // COLORREF va en BGR.
+            // COLORREF is in BGR.
             let bgr = (color & 0xFF) << 16 | (color & 0xFF00) | (color >> 16);
             fill(back, swatch, COLORREF(bgr));
             frame(back, swatch, WHITE, 1);
@@ -547,7 +551,7 @@ unsafe fn paint(s: &State, dc: HDC, dirty: RECT) {
         }
     }
     if show_hint {
-        // Indicación arriba, en el centro del monitor principal.
+        // Hint at the top, in the center of the main monitor.
         let cx = -s.origin.x + GetSystemMetrics(SM_CXSCREEN) / 2;
         let top = -s.origin.y + 40;
         label(back, RECT { left: cx - 330, top, right: cx + 330, bottom: top + 52 }, hint(s.mode), 20);
@@ -555,7 +559,7 @@ unsafe fn paint(s: &State, dc: HDC, dirty: RECT) {
     let _ = BitBlt(dc, dirty.left, dirty.top, dw, dh, back, dirty.left, dirty.top, SRCCOPY);
 }
 
-/// Píxeles BGRA de la zona elegida (sin oscurecer).
+/// BGRA pixels of the chosen area (not darkened).
 fn crop(s: &State, r: RECT) -> (Vec<u8>, u32, u32) {
     let r = RECT { left: r.left.max(0), top: r.top.max(0), right: r.right.min(s.w), bottom: r.bottom.min(s.h) };
     let (w, h) = ((r.right - r.left).max(1) as usize, (r.bottom - r.top).max(1) as usize);
@@ -566,14 +570,14 @@ fn crop(s: &State, r: RECT) -> (Vec<u8>, u32, u32) {
         let row = y * stride + r.left as usize * 4;
         out.extend_from_slice(&src[row..row + w * 4]);
     }
-    // El fondo de una captura de pantalla es opaco.
+    // The background of a screen capture is opaque.
     for px in out.chunks_exact_mut(4) {
         px[3] = 255;
     }
     (out, w as u32, h as u32)
 }
 
-/// Escala al vecino más próximo (para el tamaño que mejor lee el OCR).
+/// Nearest-neighbor scaling (to the size OCR reads best).
 fn resize(src: &[u8], w: u32, h: u32, nw: u32, nh: u32) -> Vec<u8> {
     let mut out = vec![0u8; (nw * nh * 4) as usize];
     for y in 0..nh {
@@ -587,8 +591,8 @@ fn resize(src: &[u8], w: u32, h: u32, nw: u32, nh: u32) -> Vec<u8> {
     out
 }
 
-/// Lee el texto que hay ahora en una zona de la pantalla (para Vigilar).
-/// Se llama desde un hilo aparte: el OCR tarda.
+/// Reads the text there is now in an area of the screen (for Watch). It is
+/// called from a separate thread: OCR is slow.
 pub fn grab_text(r: RECT) -> Result<String> {
     let (w, h) = ((r.right - r.left).max(1), (r.bottom - r.top).max(1));
     let pixels = unsafe {
@@ -609,7 +613,7 @@ pub fn grab_text(r: RECT) -> Result<String> {
     recognize(pixels, w as u32, h as u32)
 }
 
-/// Texto de la imagen, línea a línea.
+/// Text of the image, line by line.
 fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
     unsafe {
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
@@ -618,7 +622,7 @@ fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
         .ok()
         .filter(|e| e.RecognizerLanguage().is_ok())
         .context("Windows no tiene el reconocimiento de texto de tu idioma")?;
-    // Las letras pequeñas se leen mejor al doble; sin pasar del máximo.
+    // Small letters are read better at double size; without going over the maximum.
     let max = OcrEngine::MaxImageDimension().unwrap_or(2600).max(1);
     let mut factor = if w.max(h) * 2 <= max { 2.0 } else { 1.0 };
     if w.max(h) > max {

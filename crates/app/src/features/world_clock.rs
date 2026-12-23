@@ -1,4 +1,5 @@
-//! Qué hora es en otro sitio, con los husos (y los cambios de hora) de Windows.
+//! What time it is somewhere else, with Windows' time zones (and clock
+//! changes).
 
 use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::System::Time::{
@@ -16,7 +17,7 @@ fn zone(name: &str) -> Option<DYNAMIC_TIME_ZONE_INFORMATION> {
     .find(|info| info.TimeZoneKeyName.starts_with(&wanted))
 }
 
-/// La hora de allí para un momento, en segundos «como si fuera UTC».
+/// The time there for a moment, in seconds "as if it were UTC".
 pub fn there(name: &str, utc: i64) -> Option<i64> {
     let (info, st) = (zone(name)?, st_from_seconds(utc)?);
     let mut local = SYSTEMTIME::default();
@@ -24,7 +25,8 @@ pub fn there(name: &str, utc: i64) -> Option<i64> {
     seconds_from_st(&local)
 }
 
-/// El momento (UTC) en que allí son esos minutos desde medianoche, en su día de hoy.
+/// The moment (UTC) when it is that many minutes past midnight there, on their
+/// today.
 pub fn when(name: &str, minutes: u32, now: i64) -> Option<i64> {
     let info = zone(name)?;
     let local = there(name, now)?.div_euclid(86_400) * 86_400 + i64::from(minutes) * 60;
@@ -39,7 +41,7 @@ mod tests {
 
     #[test]
     fn knows_summer_and_winter() {
-        // 2026-12-22 y 2026-07-01, a las 12:00 UTC.
+        // 2026-12-22 and 2026-07-01, at 12:00 UTC.
         let (winter, summer) = (1_797_940_800, 1_782_907_200);
         let off = |zone: &str, at: i64| (there(zone, at).unwrap() - at) / 60;
         assert_eq!((off("Romance Standard Time", winter), off("Romance Standard Time", summer)), (60, 120));

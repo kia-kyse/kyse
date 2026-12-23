@@ -1,7 +1,7 @@
-//! La ventana de instalar, actualizar y quitar Kyse, con los colores, el logo y
-//! los controles del resto de la app. A la izquierda está la navaja: cerrada al
-//! empezar, y se abre mientras se instala. Aquí solo se dibuja y se pregunta; lo
-//! que toca archivos lo hace la app ([`Work`]).
+//! The window for installing, updating and removing Kyse, with the colors, the
+//! logo and the controls of the rest of the app. On the left is the pocket
+//! knife: closed at the beginning, and it opens while installing. Here it only
+//! draws and asks; what touches files is done by the app ([`Work`]).
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -31,28 +31,28 @@ use crate::{glyph, widgets};
 
 const WIDTH: f32 = 680.0;
 const HEIGHT: f32 = 420.0;
-/// La parte de la navaja.
+/// The pocket knife's part.
 const ART: f32 = 252.0;
 const LEFT: f32 = ART + 36.0;
 const RIGHT: f32 = WIDTH - 36.0;
-/// Copiar tarda tan poco que no se vería abrirse la navaja.
+/// Copying takes so little that the knife wouldn't be seen opening.
 const AT_LEAST: Duration = Duration::from_millis(900);
 const FRAME: u32 = 15;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Install,
-    /// Ya está instalado: se cambian los archivos y nada más.
+    /// It is already installed: the files are replaced and nothing else.
     Update,
     Uninstall,
 }
 
-/// Lo elegido en la ventana.
+/// What was chosen in the window.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Choices {
     pub folder: PathBuf,
     pub desktop_shortcut: bool,
-    /// Al quitarlo, borrar también los ajustes.
+    /// When removing it, delete the settings too.
     pub forget: bool,
 }
 
@@ -60,15 +60,15 @@ pub struct Plan {
     pub kind: Kind,
     pub version: &'static str,
     pub choices: Choices,
-    /// Hay cambios de Windows hechos desde Kyse que se quedan al quitarlo.
+    /// There are Windows changes made from Kyse that stay when it is removed.
     pub tweaks_left: bool,
 }
 
-/// Hace el trabajo; si algo falla, el porqué en una frase.
+/// Does the work; if something fails, the reason in one sentence.
 pub type Work = Arc<dyn Fn(&Choices) -> Result<(), String> + Send + Sync>;
 
 pub struct Jobs {
-    /// Preguntar por otra carpeta.
+    /// Ask for another folder.
     pub pick_folder: fn(&Path) -> Option<PathBuf>,
     pub work: Work,
 }
@@ -89,11 +89,11 @@ enum Hit {
     Primary,
 }
 
-/// Lo que se dibuja, con su sitio.
+/// What is drawn, with its place.
 enum El {
     Title(Rect, &'static str),
     Text(Rect, String),
-    /// Letra pequeña.
+    /// Small print.
     Note(Rect, String),
     Card(Rect),
     Folder { row: Rect, button: Rect },
@@ -109,7 +109,7 @@ struct Setup {
     work: Work,
     pick: fn(&Path) -> Option<PathBuf>,
     step: Step,
-    /// Se cerró con el botón de abrir Kyse.
+    /// It was closed with the button to open Kyse.
     open: bool,
     gfx: Gfx,
     surface: Surface,
@@ -118,7 +118,7 @@ struct Setup {
     hover: Option<Hit>,
     focus: Option<Hit>,
     focus_visible: bool,
-    /// Cada hoja, de 0 (cerrada) a 100.
+    /// Each blade, from 0 (closed) to 100.
     blades: [Spring; 2],
     knob: f32,
     fade: f32,
@@ -134,25 +134,25 @@ thread_local! {
     static STATE: RefCell<Option<Setup>> = const { RefCell::new(None) };
 }
 
-/// Sin prestar dos veces el estado: un diálogo de Windows abierto desde aquí
-/// también manda mensajes a esta ventana.
+/// Without borrowing the state twice: a Windows dialog opened from here also
+/// sends messages to this window.
 fn with<R>(f: impl FnOnce(&mut Setup) -> R) -> Option<R> {
     STATE.with(|s| s.try_borrow_mut().ok()?.as_mut().map(f))
 }
 
-/// Los colores del logo, en claro o en oscuro como Windows.
+/// The logo's colors, light or dark like Windows.
 fn palette() -> Palette {
     let theme = if crate::theme::system_uses_light_theme() { UiTheme::KyseLight } else { UiTheme::KyseDark };
     Palette::with(&AppearanceConfig { theme, ..Default::default() })
 }
 
-/// El idioma de Windows, si está; si no, el inglés.
+/// The Windows language, if it is there; if not, English.
 pub fn use_system_language() {
     kyse_core::i18n::set_language(crate::theme::system_language().unwrap_or_default());
 }
 
-/// Enseña la ventana y espera a que se cierre. Devuelve lo elegido si se llegó
-/// a hacer, y si hay que abrir Kyse.
+/// Shows the window and waits for it to close. Returns what was chosen if it
+/// was carried out, and whether Kyse has to be opened.
 pub fn run(plan: Plan, jobs: Jobs) -> Result<Option<(Choices, bool)>> {
     crate::theme::refresh_motion();
     let pal = palette();
@@ -243,7 +243,7 @@ impl Setup {
     }
 
     fn resize(&mut self, scale: f32) -> Result<()> {
-        // El tamaño del texto de Windows amplía todo, como en Ajustes.
+        // The Windows text size enlarges everything, as in Settings.
         self.scale = scale * if self.hwnd.is_invalid() { 1.0 } else { crate::theme::text_scale() };
         self.surface = Surface::new((WIDTH * self.scale).round() as i32, (HEIGHT * self.scale).round() as i32)?;
         self.gfx.reset(96.0 * self.scale)?;
@@ -255,7 +255,7 @@ impl Setup {
         if self.plan.kind == Kind::Uninstall { self.plan.choices.forget } else { self.plan.choices.desktop_shortcut }
     }
 
-    /// Todo lo de la derecha, de arriba abajo.
+    /// Everything on the right, from top to bottom.
     fn elements(&self) -> Vec<El> {
         let mut out = Vec::new();
         let kind = self.plan.kind;
@@ -334,7 +334,7 @@ impl Setup {
                 _ => None,
             })
             .collect();
-        // Con el tabulador, cerrar va al final.
+        // With the Tab key, close goes last.
         out.sort_by_key(|(hit, _)| *hit == Hit::Close);
         out
     }
@@ -366,8 +366,8 @@ impl Setup {
         });
     }
 
-    /// Hacia dónde va cada hoja: la primera mientras se trabaja, la segunda al
-    /// acabar. Si falla, vuelven a como estaban.
+    /// Where each blade is heading: the first while working, the second when
+    /// finished. If it fails, they go back to how they were.
     fn blade_targets(&self) -> [f32; 2] {
         let turned = match self.step {
             Step::Ready | Step::Failed(_) => [false, false],
@@ -375,7 +375,7 @@ impl Setup {
             Step::Done => [true, true],
         };
         match self.plan.kind {
-            // Al quitarlo se cierra, empezando por la otra.
+            // When removing it, it closes, starting with the other one.
             Kind::Uninstall => [!turned[1], !turned[0]],
             _ => turned,
         }
@@ -395,7 +395,7 @@ impl Setup {
         let mut moving = false;
         let (targets, on) = (self.blade_targets(), self.option_on());
         for (blade, target) in self.blades.iter_mut().zip(targets) {
-            // Más despacio que los controles: es lo que hay que mirar.
+            // Slower than the controls: it is what there is to look at.
             moving |= blade.step(target, dt * 0.55);
         }
         moving |= approach(&mut self.knob, if on { 1.0 } else { 0.0 }, dt, 20.0);
@@ -417,7 +417,7 @@ impl Setup {
         let result = gfx.frame(surface, |p| {
             p.fill_round_rect(rect(0.0, 0.0, WIDTH, HEIGHT), 0.0, pal.surface, 1.0);
             knife(p, pal, blades.map(|b| b.value / 100.0));
-            // Lo nuevo entra desde la derecha, muy poco.
+            // What is new comes in from the right, very slightly.
             for el in &elements {
                 let alpha = if matches!(el, El::Close(_)) { 1.0 } else { *fade };
                 let old = p.enter((1.0 - alpha) * 10.0, 0.0, 1.0, alpha);
@@ -432,7 +432,7 @@ impl Setup {
         self.describe(&elements);
     }
 
-    /// Lo que leen los lectores de pantalla.
+    /// What screen readers read.
     fn describe(&mut self, elements: &[El]) {
         let (mut nodes, mut targets) = (Vec::new(), Vec::new());
         let mut push = |name: &str, help: &str, role: Role, r: Rect, hit: Option<Hit>| {
@@ -454,7 +454,7 @@ impl Setup {
                 El::Card(_) | El::Progress(_) => {}
             }
         }
-        // Mientras trabaja no hay nada que pulsar: se lee el título.
+        // While it works there is nothing to press: the title is read.
         let focus = targets.iter().position(|t| t.is_some() && *t == self.focus).or(Some(0));
         let title = nodes.first().map(|n| n.name.clone());
         let (moved, toggled) = {
@@ -484,13 +484,13 @@ impl Setup {
         let now = hits.iter().position(|(h, _)| Some(*h) == self.focus);
         let n = hits.len();
         let next = now.map_or(0, |i| if back { (i + n - 1) % n } else { (i + 1) % n });
-        // La primera vez se ve dónde está, sin moverse.
+        // The first time it is seen where it is, without moving.
         self.focus = Some(if self.focus_visible { hits[next].0 } else { hits[now.unwrap_or(0)].0 });
         self.focus_visible = true;
         self.dirty = true;
     }
 
-    /// Pulsar algo. Devuelve lo que hay que hacer con el estado ya devuelto.
+    /// Press something. Returns what has to be done once the state is given back.
     fn press(&mut self, hit: Hit) -> After {
         self.dirty = true;
         if !self.hits().iter().any(|(h, _)| *h == hit) {
@@ -530,7 +530,7 @@ fn follow(hwnd: HWND, after: Option<After>) {
             let _ = DestroyWindow(hwnd);
         },
         Some(After::Pick(pick, now)) => {
-            // Con el diálogo abierto, esta ventana espera.
+            // With the dialog open, this window waits.
             let folder = unsafe {
                 let _ = EnableWindow(hwnd, false);
                 let folder = pick(&now);
@@ -549,17 +549,19 @@ fn follow(hwnd: HWND, after: Option<After>) {
     }
 }
 
-/// La navaja del logo: el mango se aparta y las hojas salen de detrás de él.
+/// The logo's pocket knife: the handle moves aside and the blades come out from
+/// behind it.
 fn knife(p: &Painter, pal: &Palette, open: [f32; 2]) {
     let logo = if pal.dark { Logo::Dark } else { Logo::Main };
     let pieces = logo.pieces();
     let tint = |c: [u8; 3]| Color { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 };
     let [ground, handle, top, bottom] = pieces.as_slice() else { return };
-    // Dentro, el fondo del logo; un filo lo separa del resto de la ventana.
+    // Inside, the logo's background; a thin edge separates it from the rest of the
+    // window.
     p.fill_round_rect(rect(0.0, 0.0, ART, HEIGHT), 0.0, tint(ground.1), 1.0);
     p.fill_round_rect(rect(ART - 1.0, 0.0, ART, HEIGHT), 0.0, pal.stroke, 1.0);
     const SCALE: f32 = 1.72;
-    // Cerrada, el mango está en el centro; abierta, donde lo lleva la K.
+    // Closed, the handle is in the center; open, where the K has it.
     let aside = 28.6 * (1.0 - open[0].max(open[1]).clamp(0.0, 1.1));
     let (cx, cy) = (ART / 2.0, HEIGHT / 2.0);
     let place = |x: f32, y: f32| (cx + (x + aside - 64.0) * SCALE, cy + (y - 64.0) * SCALE);
@@ -627,7 +629,7 @@ fn draw(p: &Painter, pal: &Palette, el: &El, plan: &Plan, hover: Option<Hit>, fo
         }
         El::Progress(r) => {
             p.fill_round_rect(*r, 2.0, pal.control, 1.0);
-            // No se sabe cuánto falta (y falta poco): una marca que pasa.
+            // It isn't known how much is left (and it is little): a mark that passes by.
             let width = r.right - r.left;
             let t = if crate::theme::reduced_motion() { 0.5 } else { (time * 0.9).fract() };
             let left = r.left - width * 0.35 + t * width * 1.35;
@@ -643,7 +645,7 @@ fn draw(p: &Painter, pal: &Palette, el: &El, plan: &Plan, hover: Option<Hit>, fo
             }
         }
         El::Close(r) => {
-            // El rojo de Windows, como en Ajustes.
+            // The Windows red, as in Settings.
             let over = hover == Some(Hit::Close);
             if over {
                 p.fill_round_rect(*r, 0.0, crate::gfx::color(0.769, 0.169, 0.11), 1.0);
@@ -661,7 +663,8 @@ fn icon(p: &Painter, pal: &Palette, row: Rect, icon: char) {
     p.text(&icon.to_string(), Font::Icon, rect(row.left + 12.0, row.top, row.left + 40.0, row.bottom), Align::Center, pal.text, 1.0);
 }
 
-/// Una ruta larga, sin la parte del medio: importan el disco y el final.
+/// A long path, without the middle part: the drive and the end are what
+/// matters.
 fn shorten(path: &str, fits: impl Fn(&str) -> bool) -> String {
     if fits(path) {
         return path.to_string();
@@ -679,14 +682,14 @@ fn shorten(path: &str, fits: impl Fn(&str) -> bool) -> String {
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     let at = |lparam: LPARAM| ((lparam.0 & 0xFFFF) as i16 as i32, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32);
     match msg {
-        // Toda la ventana se dibuja aquí, también la barra de título.
+        // The whole window is drawn here, the title bar too.
         WM_NCCALCSIZE if wparam.0 != 0 => return LRESULT(0),
         WM_NCHITTEST => {
             let (x, y) = at(lparam);
             let mut pt = POINT { x, y };
             let _ = ScreenToClient(hwnd, &mut pt);
             let hit = with(|s| s.hit(pt.x as f32 / s.scale, pt.y as f32 / s.scale)).flatten();
-            // Se arrastra por donde no haya nada que pulsar.
+            // It is dragged from wherever there is nothing to press.
             return LRESULT(if hit.is_some() { HTCLIENT } else { HTCAPTION } as isize);
         }
         WM_ERASEBKGND => return LRESULT(1),
@@ -730,7 +733,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     s.move_focus(GetKeyState(VK_SHIFT.0 as i32) < 0);
                     After::Nothing
                 }
-                // Mantener Intro no debe pulsar también el botón siguiente.
+                // Holding Enter mustn't press the next button too.
                 v if (v == VK_RETURN.0 || v == VK_SPACE.0) && lparam.0 & (1 << 30) == 0 => s.focus.map_or(After::Nothing, |hit| s.press(hit)),
                 v if v == VK_ESCAPE.0 => s.press(Hit::Close),
                 _ => After::Nothing,
@@ -765,7 +768,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             return LRESULT(0);
         }
-        // Mientras copia no se puede cerrar: quedaría a medias.
+        // While copying it can't be closed: it would be left half done.
         WM_CLOSE if with(|s| s.step == Step::Working).unwrap_or(false) => return LRESULT(0),
         WM_DESTROY => {
             PostQuitMessage(0);
@@ -865,7 +868,8 @@ mod tests {
         assert!(problems.is_empty(), "{problems:#?}");
     }
 
-    /// `cargo test -p kyse-ui --lib photos_of_the_setup -- --ignored`: en target/fotos.
+    /// `cargo test -p kyse-ui --lib photos_of_the_setup -- --ignored`: in
+    /// target/fotos.
     #[test]
     #[ignore]
     fn photos_of_the_setup() {
@@ -886,7 +890,7 @@ mod tests {
                 }
             }
         }
-        // Cómo se abre la navaja.
+        // How the pocket knife opens.
         for i in 0..=5 {
             let mut s = setup(Kind::Install);
             s.resize(1.0).unwrap();
@@ -898,8 +902,8 @@ mod tests {
         }
     }
 
-    /// El instalador para el README: en target/fotos
-    /// (`photo_for_the_readme -- --ignored --test-threads=1`).
+    /// The installer for the README: in target/fotos (`photo_for_the_readme --
+    /// --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn setup_photo_for_the_readme() {
@@ -917,7 +921,7 @@ mod tests {
 
     #[test]
     fn the_name_is_kyse() {
-        // Los títulos llevan el nombre escrito para poder traducirlos enteros.
+        // The titles have the name written in them so they can be translated whole.
         assert!(heading(Kind::Install, &Step::Ready).contains(kyse_core::APP_NAME));
     }
 }

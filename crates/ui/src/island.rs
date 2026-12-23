@@ -1,7 +1,7 @@
-//! La Dynamic Island: una píldora que muestra lo que suena, la hora al pasar
-//! el ratón, avisos breves, el estante de archivos y qué app usa el micrófono
-//! o la cámara. Puede anclarse arriba (izquierda, centro, derecha) o dentro de
-//! la barra de tareas a la izquierda.
+//! The Dynamic Island: a pill that shows what is playing, the time when the
+//! mouse goes over it, brief alerts, the file shelf and which app is using the
+//! microphone or the camera. It can be anchored at the top (left, center,
+//! right) or inside the taskbar on the left.
 
 use kyse_core::i18n::percent;
 use std::path::{Path, PathBuf};
@@ -34,45 +34,47 @@ use crate::media::{self, MediaCmd, MediaInfo, SharedMedia};
 use crate::screen::{BarEdge, Geometry};
 use crate::theme::{self, island::{AWAKE, BORDER, CAMERA, CONTROL, FILL, MICROPHONE, ON_LIGHT, PLAYING, TEXT, TEXT_SECONDARY}};
 
-/// La ventana es fija y transparente; la píldora se dibuja dentro.
+/// The window is fixed and transparent; the pill is drawn inside.
 const WIN_W: f32 = 520.0;
 const WIN_H: f32 = 368.0;
 const TOP: f32 = 8.0;
-/// Lo más alta que puede ser abierta, con sus elementos en cualquier orden.
+/// The tallest it can be when open, with its items in any order.
 #[cfg(test)]
 pub const MAX_OPEN_H: f32 = WIN_H - 2.0 * TOP;
 const SIDE: f32 = 12.0;
 
 const IDLE: (f32, f32) = (116.0, 26.0);
-/// Lo más ancha que puede ser con texto, y el aire a cada lado en reposo.
+/// The widest it can be with text, and the space on each side at rest.
 const MAX_W: f32 = 460.0;
 const IDLE_PAD: f32 = 14.0;
 const PIECE_GAP: f32 = 12.0;
-/// Lo que espera para encogerse cuando un dato pasa a ocupar menos: si no,
-/// con cada medida la píldora daría un saltito.
+/// How long it waits before shrinking when a value takes less room: otherwise
+/// the pill would jump a little with each measurement.
 const SHRINK_AFTER: Duration = Duration::from_secs(4);
-/// Opacidad de la isla oculta que sigue atenta al ratón (1/255 al presentar).
+/// Opacity of the hidden island that still pays attention to the mouse (1/255
+/// when presented).
 const LURK_ALPHA: f32 = 0.004;
-/// Ancho (DIPs) del borde de la pantalla que abre la isla oculta cuando el
-/// botón de ajustes ocupa su sitio.
+/// Width (DIPs) of the edge of the screen that opens the hidden island when the
+/// settings button takes its place.
 const CORNER_W: f32 = 4.0;
-/// Margen para llegar desde la esquina hasta la isla ya abierta.
+/// Time to get from the corner to the island once it is open.
 const CORNER_GRACE: Duration = Duration::from_millis(900);
 const EXPANDED: (f32, f32) = (440.0, 92.0);
-/// Alto extra de la isla abierta para la línea de la letra.
+/// Extra height of the open island for the lyrics line.
 const LYRIC_H: f32 = 34.0;
-/// En la barra, la píldora se centra en la fila hasta esta altura; si es más
-/// alta crece hacia fuera de la barra (hacia arriba si la barra está abajo).
+/// In the taskbar, the pill is centered in the row up to this height; if it is
+/// taller, it grows out of the taskbar (upward if the taskbar is at the
+/// bottom).
 const BAR_ROW: f32 = 36.0;
 
 const HOVER_DELAY: Duration = Duration::from_millis(140);
 const LEAVE_GRACE: Duration = Duration::from_millis(320);
-/// Cuánto queda a la vista el volumen tras el último cambio.
+/// How long the volume stays in view after the last change.
 const LEVEL_TIME: Duration = Duration::from_millis(1500);
 const PAUSED_LINGER: Duration = Duration::from_secs(20);
-/// Durante un arrastre, a esta distancia de la isla aparece el estante.
+/// During a drag, at this distance from the island the shelf appears.
 const DROP_REACH: f32 = 90.0;
-/// Filas de archivos visibles en el estante abierto.
+/// Rows of files visible in the open shelf.
 const SHELF_ROWS: usize = 3;
 const SHELF_HEADER: f32 = 44.0;
 const SHELF_ROW: f32 = 30.0;
@@ -86,19 +88,19 @@ enum Mode {
     Expanded,
     Clock,
     Toast,
-    /// Volumen recién cambiado.
+    /// Volume just changed.
     Level,
-    /// Se está arrastrando algo cerca: "suéltalo aquí".
+    /// Something is being dragged nearby: "drop it here".
     Drop,
-    /// Archivos guardados en el estante.
+    /// Files kept in the shelf.
     Shelf,
-    /// El estante al pasar el ratón: un archivo por fila.
+    /// The shelf when the mouse goes over it: one file per row.
     ShelfOpen,
-    /// Abierta con un clic: pestañas y páginas.
+    /// Opened with a click: tabs and pages.
     Open,
 }
 
-/// Lo que la isla abierta pide a la interfaz (lo demás lo hace ella).
+/// What the open island asks of the interface (it does the rest itself).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum IslandAction {
     Output,
@@ -108,25 +110,26 @@ pub(crate) enum IslandAction {
     WatchPick,
     WatchStop,
     CopyCode(String),
-    /// «10 min más» en un recordatorio.
+    /// "10 more min" on a reminder.
     Snooze(String),
-    /// Pasar al móvil lo que hay en el estante.
+    /// Send what is in the shelf to the phone.
     ShareShelf(Vec<PathBuf>),
 }
 
-/// Tras cerrarse sola al salir el ratón, cuánto espera la isla abierta.
+/// How long the open island waits before closing by itself when the mouse
+/// leaves.
 const OPEN_LEAVE: Duration = Duration::from_millis(700);
-/// Lo que aguanta abierta si se encoge y el ratón, quieto, queda fuera.
+/// How long it stays open if it shrinks and the still mouse is left outside.
 const CLICK_HOLD: Duration = Duration::from_secs(8);
 
-/// Cuánto se ve, como poco, un aviso con un código.
+/// How long, at least, an alert with a code stays.
 const CODE_TIME: Duration = Duration::from_secs(10);
-/// Un recordatorio espera a que alguien lo cierre, pero no para siempre.
+/// A reminder waits for someone to close it, but not forever.
 const REMINDER_TIME: Duration = Duration::from_secs(120);
-/// Ancho del botón «+10 min» de un recordatorio, desde el borde derecho.
+/// Width of a reminder's "+10 min" button, from the right edge.
 const SNOOZE_W: f32 = 104.0;
 
-/// Dónde se pulsó dentro del estante.
+/// Where inside the shelf it was pressed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PressTarget {
     All,
@@ -140,13 +143,13 @@ enum LevelKind {
     Brightness,
 }
 
-/// Paso de volumen por cada muesca de la rueda, y de brillo (en puntos).
+/// Volume step for each notch of the wheel, and brightness step (in points).
 const WHEEL_BRIGHTNESS: i32 = 5;
 
 struct LevelState {
     kind: LevelKind,
     level: Level,
-    /// Lo que mide la barra ahora (se anima hacia `level.volume`).
+    /// What the bar measures now (it animates toward `level.volume`).
     shown: f32,
     until: Instant,
 }
@@ -156,24 +159,24 @@ enum Anchor {
     TopLeft,
     TopCenter,
     TopRight,
-    /// Píldora de avisos abajo: crece hacia arriba desde encima de la barra.
+    /// Alert pill at the bottom: it grows upward from above the taskbar.
     BottomCenter,
-    /// `left` y `row_center` en DIPs dentro de la ventana. Con `far`, `left`
-    /// se cuenta desde la derecha: va antes del reloj.
+    /// `left` and `row_center` in DIPs inside the window. With `far`, `left` counts
+    /// from the right: it goes before the clock.
     Bar { left: f32, far: bool, row_center: f32, grow_up: bool },
 }
 
 #[derive(Clone)]
 struct Toast {
     icon: char,
-    /// La app que avisa: sale su icono en vez del otro.
+    /// The app that alerts: its icon appears instead of the other one.
     app: AppIcon,
     text: String,
-    /// Dato a la derecha (icono + texto), p. ej. la batería.
+    /// Value on the right (icon + text), e.g. the battery.
     detail: Option<(char, String)>,
-    /// Lo que copia un clic.
+    /// What a click copies.
     code: Option<String>,
-    /// Es un recordatorio: ningún otro aviso lo tapa.
+    /// It is a reminder: no other alert covers it.
     reminder: bool,
     until: Instant,
 }
@@ -193,37 +196,37 @@ pub struct Island {
     anchor: Anchor,
 
     shared_media: SharedMedia,
-    /// Letra sincronizada: la de la pista actual y la línea que se ve.
+    /// Synced lyrics: those of the current track and the visible line.
     lyrics: crate::lyrics::Cache,
     lyrics_on: bool,
     lyrics_online: bool,
     show_media: bool,
-    /// Redondeo de las esquinas (0–100 %).
+    /// Corner roundness (0–100 %).
     roundness: u32,
     lyric_line: Option<String>,
     media: Option<MediaInfo>,
     paused_since: Option<Instant>,
     media_tx: Sender<MediaCmd>,
-    /// Fuentes de música permitidas (las lee el hilo multimedia).
+    /// Allowed music sources (read by the media thread).
     media_filter: media::SourceFilter,
-    /// Cuánto se ve un aviso (Ajustes › Dynamic Island).
+    /// How long an alert stays (Settings › Dynamic Island).
     toast_time: Duration,
 
     hover_since: Option<Instant>,
     leave_at: Option<Instant>,
-    /// Dónde y cuándo se pulsó algo en la isla abierta.
+    /// Where and when something was pressed on the open island.
     clicked: Option<(POINT, Instant)>,
     toast: Option<Toast>,
-    /// Recordatorios que esperan su turno.
+    /// Reminders waiting for their turn.
     reminders: std::collections::VecDeque<String>,
     clock: (String, String),
-    /// Próxima reunión del calendario ("Daily, en 10 min").
+    /// Next calendar meeting ("Daily, in 10 min").
     event: Option<String>,
-    /// Cuenta atrás de la reunión en la isla cerrada ("Daily 12 min").
+    /// Countdown to the meeting on the closed island ("Daily 12 min").
     badge: Option<String>,
-    /// Qué enseña en reposo y la batería del portátil (nivel, cargando).
+    /// What it shows at rest and the laptop's battery (level, charging).
     rest: kyse_core::IslandRest,
-    /// Ancho del contenido en reposo, con cuántas cosas y desde cuándo.
+    /// Width of the content at rest, with how many things and since when.
     idle_width: std::cell::Cell<(f32, usize, Instant)>,
 
     shared_level: SharedLevel,
@@ -238,27 +241,27 @@ pub struct Island {
     privacy: Vec<Usage>,
     privacy_ready: bool,
     awake_until: Option<Instant>,
-    /// Ventanas que Kyse dejó siempre encima.
+    /// Windows Kyse left always on top.
     pinned: usize,
     timer: Option<crate::TimerView>,
     meter: crate::meter::Meter,
-    /// Nivel suavizado del sonido para las barritas (0–1).
+    /// Smoothed sound level for the bars (0–1).
     bar_level: f32,
 
     shelf: Vec<PathBuf>,
-    /// Hay un arrastre en curso en algún sitio (lo dice el gancho del ratón).
+    /// There is a drag in progress somewhere (the mouse hook says so).
     dragging: bool,
-    /// Kyse en pausa: no se muestra nada.
+    /// Kyse paused: nothing is shown.
     paused: bool,
     hidden: bool,
-    /// Abierta con un clic, y en qué pestaña.
+    /// Opened with a click, and on which tab.
     open: bool,
     page: kyse_core::IslandPage,
     pages: Vec<kyse_core::IslandPage>,
-    /// Lo que se ve dentro de cada pestaña, y en qué orden.
+    /// What is shown inside each tab, and in what order.
     parts: kyse_core::Arrangement,
     open_on: kyse_core::IslandOpen,
-    /// Datos de las pestañas.
+    /// Data for the tabs.
     events: Vec<crate::EventView>,
     calendar_ready: bool,
     system: Option<crate::panel::SystemStats>,
@@ -266,19 +269,20 @@ pub struct Island {
     agents: Option<crate::AgentsView>,
     accessories: Vec<(String, u8)>,
     watch: Option<crate::WatchView>,
-    /// Va en la pantalla del ratón, y en cuál está ahora (HMONITOR).
+    /// It goes on the display with the mouse, and which one it is on now
+    /// (HMONITOR).
     follow_pointer: bool,
     monitor: isize,
-    /// El botón de ajustes va detrás de la isla en la barra.
+    /// The settings button goes after the island in the taskbar.
     launcher_after: bool,
-    /// Antes del reloj: lo que la ventana se aparta de él (px).
+    /// Before the clock: how far the window keeps from it (px).
     from_tray: i32,
-    /// Con el botón detrás y la isla oculta en la barra: la esquina de la
-    /// pantalla (en píxeles) que la abre, en vez de su sitio.
+    /// With the button after it and the island hidden in the taskbar: the corner of
+    /// the screen (in pixels) that opens it, instead of its place.
     corner: Option<(i32, i32, i32, i32)>,
     corner_held: bool,
     drag_near: bool,
-    /// El arrastre está encima de la isla.
+    /// The drag is over the island.
     drop_hover: bool,
     press: Option<(f32, f32, PressTarget)>,
 
@@ -293,18 +297,18 @@ pub struct Island {
     window_visible: bool,
     was_animating: bool,
     dirty: bool,
-    /// En este fotograma solo se mueven las barras de la música.
+    /// In this frame only the music bars move.
     bars_only: bool,
-    /// Alto de las barras ya dibujado (en medios píxeles).
+    /// Height of the bars already drawn (in half pixels).
     last_bars: [i16; 3],
-    /// Lo que ocupa en la ventana lo último que se enseñó, y con qué opacidad.
-    /// `None`: hay que entregar la ventana entera.
+    /// What the last thing shown takes up in the window, and at what opacity.
+    /// `None`: the whole window has to be handed over.
     painted: Option<(RECT, f32)>,
 }
 
-/// En la barra, la isla empieza tras un hueco (el margen y el botón). Si con él
-/// no cabe abierta en su ventana, parte del hueco pasa a mover la ventana:
-/// (hueco que queda dentro, cuánto se mueve).
+/// In the taskbar, the island starts after a gap (the margin and the button).
+/// If it doesn't fit open in its window with it, part of the gap goes into
+/// moving the window: (gap left inside, how much it moves).
 fn fit_open(room: f32) -> (f32, f32) {
     let moved = (room + crate::island_open::OPEN_W + TOP - WIN_W).max(0.0);
     (room - moved, moved)
@@ -433,7 +437,8 @@ impl Island {
         Ok(island)
     }
 
-    /// Recalcula la posición de la ventana según la configuración y la pantalla.
+    /// Works out the window's position again according to the configuration and the
+    /// screen.
     pub fn relayout(&mut self, geo: &Geometry, cfg: &Config) -> Result<()> {
         self.media_filter.store(media::filter_bits(&cfg.island.media_sources), std::sync::atomic::Ordering::Relaxed);
         self.lyrics_on = cfg.island.enabled && cfg.island.show_media && cfg.island.lyrics;
@@ -455,21 +460,23 @@ impl Island {
         let s = geo.scale();
         let w_px = (WIN_W * s).ceil() as i32;
         let h_px = (WIN_H * s).ceil() as i32;
-        // Que no salga en capturas ni al compartir pantalla, si así se pidió.
+        // Keep it out of screenshots and screen sharing, if that was asked for.
         unsafe {
             let affinity = if cfg.island.in_captures { WDA_NONE } else { WDA_EXCLUDEFROMCAPTURE };
             let _ = SetWindowDisplayAffinity(self.hwnd, affinity);
         }
-        // Arriba puede seguir a la pantalla del ratón; en la barra, siempre la principal.
+        // At the top it can follow the display with the mouse; in the taskbar, always
+        // the main one.
         self.follow_pointer = cfg.island.enabled
             && cfg.island.display == kyse_core::IslandDisplay::Pointer
             && cfg.island.position != IslandPosition::TaskbarLeft;
         let m = if self.follow_pointer { pointer_monitor().map_or(geo.monitor, |(_, r)| r) } else { geo.monitor };
         self.monitor = if self.follow_pointer { pointer_monitor().map_or(0, |(h, _)| h) } else { 0 };
-        // Apagada, solo queda la píldora de avisos (arriba, o abajo sobre la barra).
+        // When off, only the alert pill is left (at the top, or at the bottom above the
+        // taskbar).
         let position = if cfg.island.enabled { Some(cfg.island.position) } else { cfg.island.notice_pill_position.island_position() };
-        // Si Inicio está al principio de la barra, la isla va al otro lado,
-        // antes del reloj, y crece hacia la izquierda.
+        // If Start is at the start of the taskbar, the island goes to the other side,
+        // before the clock, and grows to the left.
         let far = !geo.edge.vertical() && crate::screen::start_button_first();
         let beside = !far && crate::launcher::at_start(cfg);
         let launcher_first = beside && cfg.taskbar.launcher_side == kyse_core::LauncherSide::Left;
@@ -483,8 +490,8 @@ impl Island {
             let pos = POINT { x: m.left + ((m.right - m.left) - w_px) / 2, y: bottom - h_px };
             return self.place(pos, Anchor::BottomCenter, w_px, h_px, s);
         };
-        // Barra a un lado de la pantalla: la isla no cabe dentro; va arriba,
-        // pegada a ella. Las esquinas también le dejan su sitio.
+        // Taskbar on one side of the screen: the island doesn't fit inside; it goes at
+        // the top, next to it. The corners also leave it room.
         let position = match (position, geo.edge) {
             (IslandPosition::TaskbarLeft, BarEdge::Left) => IslandPosition::TopLeft,
             (IslandPosition::TaskbarLeft, BarEdge::Right) => IslandPosition::TopRight,
@@ -501,7 +508,7 @@ impl Island {
             IslandPosition::TopRight => (POINT { x: right - w_px, y: m.top }, Anchor::TopRight),
             IslandPosition::TaskbarLeft => {
                 let bar_h = geo.bar_height();
-                // Con el botón a la izquierda, la isla va detrás de él.
+                // With the button on the left, the island goes after it.
                 let left = cfg.taskbar.left_margin + if launcher_first { crate::launcher::SLOT } else { 0.0 };
                 if self.launcher_after {
                     let (x, w) = (geo.bar.left, (CORNER_W * s).ceil() as i32);
@@ -536,7 +543,7 @@ impl Island {
             self.surface = Surface::new(w_px, h_px)?;
         }
         if (pos != self.pos || anchor != self.anchor) && self.window_visible {
-            self.alpha = 0.0; // aparece con un fundido en su nuevo sitio
+            self.alpha = 0.0; // it fades in at its new place
         }
         self.pos = pos;
         self.painted = None;
@@ -546,13 +553,14 @@ impl Island {
         Ok(())
     }
 
-    /// Con "la pantalla del ratón": ¿el ratón pasó a otra pantalla? (Entonces
-    /// hay que volver a colocarla.) Mientras se usa la isla no se mueve.
+    /// With "the display with the mouse": did the mouse go to another display?
+    /// (Then it has to be placed again.) While the island is in use it doesn't
+    /// move.
     pub fn pointer_moved_screen(&self) -> bool {
         self.follow_pointer && self.hover_since.is_none() && pointer_monitor().is_some_and(|(h, _)| h != self.monitor)
     }
 
-    /// Una regla o un perfil la esconde por ahora.
+    /// A rule or a profile hides it for now.
     pub fn set_hidden(&mut self, hidden: bool) {
         self.hidden = hidden;
     }
@@ -562,7 +570,8 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Oculta (o atenta al ratón sin verse): no ocupa sitio en la barra.
+    /// Hidden (or paying attention to the mouse unseen): it takes no room in the
+    /// taskbar.
     fn lurking(&self) -> bool {
         self.alpha < 0.05 && self.target_alpha < 0.05
     }
@@ -571,7 +580,7 @@ impl Island {
         matches!(self.anchor, Anchor::Bar { .. })
     }
 
-    /// Antes del reloj: se aparta cuando salen o se van iconos de su zona.
+    /// Before the clock: it moves aside when icons come and go in its area.
     pub fn follow_tray(&mut self, geo: &Geometry) -> bool {
         if !matches!(self.anchor, Anchor::Bar { far: true, .. }) {
             return false;
@@ -582,8 +591,8 @@ impl Island {
         std::mem::replace(&mut self.pos.x, x) != x
     }
 
-    /// Borde derecho de la píldora en píxeles de pantalla, si está visible en
-    /// la barra (para colocar el botón de ajustes a continuación).
+    /// Right edge of the pill in screen pixels, if it is visible in the taskbar (to
+    /// place the settings button after it).
     pub fn bar_right_edge(&self) -> Option<f32> {
         if !matches!(self.anchor, Anchor::Bar { far: false, .. }) || self.lurking() {
             return None;
@@ -592,8 +601,8 @@ impl Island {
         Some(self.pos.x as f32 + pill.right * self.scale)
     }
 
-    /// Cambió el volumen del sistema o el brillo (ambos avisan con el mismo
-    /// mensaje). Si la isla está desactivada para el volumen, no muestra nada.
+    /// The system volume or the brightness changed (both use the same message). If
+    /// the island is turned off for the volume, it shows nothing.
     pub fn on_level(&mut self, cfg: &IslandConfig) {
         let brightness_event = self.shared_brightness.lock().unwrap().take();
         if let Some(event) = brightness_event {
@@ -628,7 +637,8 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Rueda sobre la isla: volumen, o brillo con Ctrl. `notches` > 0 sube.
+    /// Wheel over the island: volume, or brightness with Ctrl. `notches` > 0
+    /// raises.
     pub fn on_wheel(&mut self, notches: f32, ctrl: bool, cfg: &IslandConfig) {
         if !cfg.enabled || !cfg.scroll_volume || !self.is_visible() {
             return;
@@ -643,7 +653,7 @@ impl Island {
         }
     }
 
-    /// Brillo de todos los monitores externos, con un atajo.
+    /// Brightness of all the external monitors, with a shortcut.
     pub fn step_brightness(&self, delta: i32) {
         if let Some(control) = &self.brightness {
             control.step(brightness::Which::All, delta);
@@ -656,7 +666,7 @@ impl Island {
         }
     }
 
-    /// Clic central: silenciar o quitar el silencio.
+    /// Middle click: mute or unmute.
     pub fn on_middle_click(&mut self, cfg: &IslandConfig) {
         if cfg.enabled && cfg.scroll_volume && self.is_visible() {
             if let Some(audio) = &self.audio {
@@ -669,7 +679,7 @@ impl Island {
         self.notify_detail(icon, text, None);
     }
 
-    /// Un aviso de una app, con su icono (`icon`, si no se encuentra).
+    /// An alert about an app, with its icon (`icon`, if it isn't found).
     pub fn notify_app(&mut self, app: AppIcon, icon: char, text: String) {
         self.notify(icon, text);
         if let Some(toast) = &mut self.toast {
@@ -683,13 +693,13 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Un recordatorio. Si hay otro a la vista, espera.
+    /// A reminder. If there is another one in view, it waits.
     pub fn remind(&mut self, text: String) {
         self.reminders.push_back(text);
         self.next_reminder();
     }
 
-    /// Otro aviso va a taparlo: volverá al acabar.
+    /// Another alert is going to cover it: it will come back when that ends.
     fn keep_reminder(&mut self) {
         if let Some(t) = self.toast.take_if(|t| t.reminder) {
             self.reminders.push_front(t.text);
@@ -706,7 +716,7 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Un aviso con un código: se queda un rato más y un clic lo copia.
+    /// An alert with a code: it stays a while longer and a click copies it.
     pub fn notify_code(&mut self, app: AppIcon, icon: char, text: String, code: String) {
         self.keep_reminder();
         let until = Instant::now() + self.toast_time.max(CODE_TIME);
@@ -714,12 +724,12 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Avisos de los hilos vigilantes (micrófono/cámara, Bluetooth).
+    /// Alerts from the watcher threads (microphone/camera, Bluetooth).
     pub fn on_notices(&mut self, cfg: &IslandConfig) {
         for notice in self.notices.drain() {
             match notice {
                 Notice::Privacy(now) => {
-                    // Lo que ya estaba en uso al arrancar solo enciende el indicador.
+                    // What was already in use at startup only turns on the indicator.
                     let first = !self.privacy_ready;
                     self.privacy_ready = true;
                     let started = now.iter().find(|u| !self.privacy.contains(u)).cloned().filter(|_| !first);
@@ -743,13 +753,13 @@ impl Island {
         self.dirty = true;
     }
 
-    /// Fin del "mantener despierto" con duración, para la cuenta atrás.
+    /// End of the "keep awake" with a duration, for the countdown.
     pub fn set_awake_until(&mut self, until: Option<Instant>) {
         self.awake_until = until;
         self.dirty = true;
     }
 
-    /// Cuántas ventanas hay fijadas encima (se ve en reposo).
+    /// How many windows are pinned on top (shown at rest).
     pub fn set_pinned(&mut self, count: usize) {
         if self.pinned != count {
             self.pinned = count;
@@ -757,7 +767,7 @@ impl Island {
         }
     }
 
-    /// Temporizador en marcha (o `None` para quitarlo).
+    /// Timer running (or `None` to remove it).
     pub fn set_event(&mut self, event: Option<String>) {
         if self.event != event {
             self.event = event;
@@ -765,7 +775,7 @@ impl Island {
         }
     }
 
-    /// Cuenta atrás de la reunión para la isla cerrada (o `None`).
+    /// Countdown to the meeting for the closed island (or `None`).
     pub fn set_badge(&mut self, badge: Option<String>) {
         if self.badge != badge {
             self.badge = badge;
@@ -814,7 +824,7 @@ impl Island {
         }
     }
 
-    /// La isla abierta enseña esta pestaña.
+    /// The open island shows this tab.
     pub fn showing(&self, page: kyse_core::IslandPage) -> bool {
         self.open && self.page == page
     }
@@ -823,7 +833,7 @@ impl Island {
         self.showing(kyse_core::IslandPage::System)
     }
 
-    /// Pestaña con la que se abre: lo que está pasando (música, temporizador…).
+    /// Tab it opens with: whatever is going on (music, timer…).
     fn default_page(&self) -> kyse_core::IslandPage {
         use kyse_core::IslandPage as P;
         let want = if self.media.is_some() {
@@ -840,7 +850,7 @@ impl Island {
         if self.pages.contains(&want) { want } else { self.pages.first().copied().unwrap_or(want) }
     }
 
-    /// Lo que dibuja la isla abierta.
+    /// What the open island draws.
     fn open_view(&self, cfg: &IslandConfig) -> crate::island_open::OpenView {
         let music = self.visible_media(cfg).map(|m| {
             let (position, duration) = match *media::TIMELINE.lock().unwrap() {
@@ -883,7 +893,7 @@ impl Island {
         }
     }
 
-    /// Las tres líneas de la letra alrededor de `ms` (si hay letra).
+    /// The three lines of the lyrics around `ms` (if there are lyrics).
     fn lyrics_around(&self, ms: u64) -> Option<[String; 3]> {
         if !self.lyrics_on {
             return None;
@@ -894,7 +904,7 @@ impl Island {
         Some([line(i.checked_sub(2)), line(i.checked_sub(1)), line(Some(i))])
     }
 
-    /// Lo elegido en "En reposo muestra", con lo que se sabe ahora.
+    /// What was chosen in "At rest it shows", with what is known now.
     fn rest_pieces(&self) -> Vec<Piece> {
         let mut out = Vec::new();
         let r = &self.rest;
@@ -917,7 +927,7 @@ impl Island {
             }
             for (on, label, rate) in [(r.download, "↓", s.down), (r.upload, "↑", s.up)] {
                 if on {
-                    // Por debajo de 1 KB/s es ruido: la unidad no baila.
+                    // Below 1 KB/s it is noise: the unit doesn't flicker.
                     let text = if rate < 1000 { "0 KB/s".to_string() } else { crate::panel::rate_label(rate) };
                     out.push(Piece { label, room: "88 KB/s", ..Piece::text(text) });
                 }
@@ -932,7 +942,7 @@ impl Island {
             out.push(Piece::icon(glyph::HEADPHONES, tint, percent(*level)));
         }
         if let Some(a) = &self.agents {
-            // El que antes se va a acabar.
+            // The one that will run out first.
             let limit = a.limits.iter().filter(|_| r.ai_limit).max_by(|x, y| x.used.total_cmp(&y.used));
             if let Some(limit) = limit {
                 let tint = if limit.used >= 80.0 { AWAKE } else { TEXT_SECONDARY };
@@ -940,7 +950,7 @@ impl Island {
             }
             if r.ai_tokens && a.today_tokens > 0 {
                 let text = tf!("{} tokens", crate::island_open::tokens_label(a.today_tokens));
-                // Con el límite al lado, la chispa ya está puesta.
+                // With the limit next to it, the spark is already there.
                 out.push(if limit.is_some() { Piece::text(text) } else { Piece::icon(glyph::EFFECTS, TEXT_SECONDARY, text) });
             }
         }
@@ -951,7 +961,7 @@ impl Island {
         self.mode == Mode::Idle && self.rest_pieces() != before
     }
 
-    /// Todo lo que lleva la píldora en reposo: primero lo que está pasando.
+    /// Everything the pill has at rest: first whatever is going on.
     fn idle_pieces(&self, cfg: &IslandConfig) -> Vec<Piece> {
         let mut out = Vec::new();
         let (mic, cam) = self.sensors(cfg);
@@ -968,7 +978,7 @@ impl Island {
         out
     }
 
-    /// El ancho que se usa para `need`: crece al momento y encoge con calma.
+    /// The width used for `need`: it grows at once and shrinks calmly.
     fn settled(&self, need: f32, count: usize) -> f32 {
         let (width, before, since) = self.idle_width.get();
         if need >= width || count != before || since.elapsed() >= SHRINK_AFTER {
@@ -985,7 +995,7 @@ impl Island {
         }
     }
 
-    /// "12:34" o "Descanso 4:59".
+    /// "12:34" or "Break 4:59".
     pub(crate) fn timer_text(&self) -> Option<String> {
         let timer = self.timer.as_ref()?;
         let left = timer.ends.saturating_duration_since(Instant::now()).as_secs();
@@ -1004,7 +1014,7 @@ impl Island {
         (self.pinned > 0).then(|| self.pinned.to_string())
     }
 
-    /// ¿Hay algo que dibujar en la píldora en reposo? (cuenta atrás o sensores)
+    /// Is there anything to draw in the pill at rest? (countdown or sensors)
     pub(crate) fn awake_text(&self) -> Option<String> {
         let left = self.awake_until?.checked_duration_since(Instant::now())?;
         let minutes = left.as_secs().div_ceil(60);
@@ -1020,7 +1030,7 @@ impl Island {
         (mic, cam)
     }
 
-    // --- Estante -----------------------------------------------------------
+    // --- Shelf -------------------------------------------------------------
 
     pub fn set_dragging(&mut self, active: bool) {
         self.dragging = active;
@@ -1056,7 +1066,7 @@ impl Island {
         matches!(self.mode, Mode::Shelf | Mode::ShelfOpen).then(|| (self.pill().0, self.mode))
     }
 
-    /// Botón pulsado dentro del estante (en píxeles de la ventana).
+    /// Button pressed inside the shelf (in window pixels).
     pub fn on_press(&mut self, px: f32, py: f32) {
         self.press = None;
         if self.mode == Mode::Open {
@@ -1084,7 +1094,8 @@ impl Island {
         self.press = Some((px, py, target));
     }
 
-    /// Con el botón pulsado: si ya es un arrastre, devuelve qué archivos sacar.
+    /// With the button pressed: if it is a drag by now, returns which files to take
+    /// out.
     pub fn on_drag_move(&mut self, px: f32, py: f32) -> Option<Vec<PathBuf>> {
         let (x0, y0, target) = self.press?;
         if target == PressTarget::Clear || (px - x0).abs().max((py - y0).abs()) < 6.0 * self.scale {
@@ -1097,7 +1108,7 @@ impl Island {
         }
     }
 
-    /// ¿Está el cursor cerca de la isla? (durante un arrastre)
+    /// Is the cursor near the island? (during a drag)
     fn cursor_near(&self) -> bool {
         let mut pt = POINT::default();
         if unsafe { GetCursorPos(&mut pt) }.is_err() {
@@ -1133,11 +1144,11 @@ impl Island {
     }
 
     fn target(&self, cfg: &IslandConfig, fullscreen: bool, gfx: &Gfx) -> Target {
-        // Oculta pero "al acecho": casi transparente (1/255), invisible a la
-        // vista pero todavía recibe el ratón para poder abrirse.
+        // Hidden but "lying in wait": almost transparent (1/255), invisible to the eye
+        // but still receiving the mouse so it can open.
         let idle_alpha = match (cfg.hide_when_idle, cfg.reveal_on_hover) {
             (false, _) => 1.0,
-            // Se abre desde la esquina: su sitio no recoge el ratón.
+            // It opens from the corner: its place doesn't take the mouse.
             (true, true) if self.corner_mode(cfg) => 0.0,
             (true, true) => LURK_ALPHA,
             (true, false) => 0.0,
@@ -1163,13 +1174,13 @@ impl Island {
             let w = (gfx.measure(Font::Body, &toast.text) + 60.0 + detail).min(MAX_W);
             return Target { mode: Mode::Toast, width: w, height: 40.0, alpha: 1.0 };
         }
-        // Píldora de avisos: fuera de un aviso no se ve.
+        // Alert pill: outside an alert it isn't visible.
         if !cfg.enabled {
             return hidden;
         }
         let media = self.visible_media(cfg);
         let shelf = cfg.shelf && !self.shelf.is_empty();
-        // "Solo con un clic": al pasar el ratón no se abre nada.
+        // "Only with a click": when the mouse goes over it nothing opens.
         if self.hovered() && self.open_on == kyse_core::IslandOpen::Hover {
             if shelf {
                 let rows = self.shelf.len().min(SHELF_ROWS) as f32;
@@ -1183,7 +1194,7 @@ impl Island {
             let (time, date) = &self.clock;
             let mut w = (gfx.measure(Font::Clock, time) + gfx.measure(Font::Caption, date) + 68.0).min(MAX_W);
             if let Some(event) = &self.event {
-                // Debajo de la hora, la próxima reunión.
+                // Below the time, the next meeting.
                 w = w.max((gfx.measure(Font::Caption, event) + 76.0).min(MAX_W));
                 return Target { mode: Mode::Clock, width: w, height: 82.0, alpha: 1.0 };
             }
@@ -1196,14 +1207,14 @@ impl Island {
         if let Some(m) = media {
             let lingering = self.paused_since.is_none_or(|t| t.elapsed() < PAUSED_LINGER);
             if m.playing || lingering {
-                // Con carátula: carátula a la izquierda y ecualizador a la derecha.
+                // With cover art: cover on the left and equalizer on the right.
                 let extra = if m.art.is_some() { 72.0 } else { 56.0 };
                 let w = (gfx.measure(Font::Body, &m.title) + extra + 2.0).clamp(90.0, MAX_W);
                 return Target { mode: Mode::Compact, width: w, height: 34.0, alpha: 1.0 };
             }
         }
-        // En reposo puede llevar la cuenta atrás y los sensores en uso; con
-        // ellos se ve aunque esté activado "ocultar cuando no hay nada".
+        // At rest it can have the countdown and the sensors in use; with them it is
+        // visible even if "hide when there's nothing" is on.
         let pieces = self.idle_pieces(cfg);
         if !pieces.is_empty() {
             let (count, need) = fitting(&pieces, |font, text| gfx.measure(font, text));
@@ -1212,20 +1223,20 @@ impl Island {
         Target { mode: Mode::Idle, width: IDLE.0, height: IDLE.1, alpha: idle_alpha }
     }
 
-    /// ¿Cambiaría de modo ahora mismo (p. ej. al vencer la pausa)?
+    /// Would it change mode right now (e.g. when the pause ends)?
     pub fn mode_outdated(&self, cfg: &IslandConfig, fullscreen: bool, gfx: &Gfx) -> bool {
         self.target(cfg, fullscreen, gfx).mode != self.mode
     }
 
-    /// Avanza la animación. Devuelve el intervalo del próximo frame o `None`
-    /// si está quieta.
+    /// Moves the animation forward. Returns the interval of the next frame, or
+    /// `None` if it is still.
     pub fn tick(&mut self, dt: f32, cfg: &IslandConfig, fullscreen: bool, gfx: &Gfx) -> Option<u32> {
         let now = Instant::now();
         if self.toast.as_ref().is_some_and(|t| now >= t.until) {
             self.toast = None;
         }
         self.next_reminder();
-        // Tapado por un juego o un vídeo a pantalla completa, no se gasta.
+        // Covered by a game or a full-screen video, it doesn't spend anything.
         if cfg.hide_in_fullscreen && fullscreen {
             if let Some(t) = self.toast.as_mut().filter(|t| t.reminder) {
                 t.until = now + REMINDER_TIME;
@@ -1243,13 +1254,13 @@ impl Island {
                 self.leave_at = None;
                 self.corner_held = true;
             } else if std::mem::take(&mut self.corner_held) && self.hover_since.is_some() {
-                // Tiempo para llevar el ratón de la esquina a la isla.
+                // Time to take the mouse from the corner to the island.
                 self.leave_at = Some(now + CORNER_GRACE - LEAVE_GRACE.min(CORNER_GRACE));
             }
         }
         let grace = if self.open { OPEN_LEAVE } else { LEAVE_GRACE };
         if self.open && self.leave_at.is_some() && self.resting_on_click() {
-            // No se fue el ratón: la isla cambió de alto al pasar de pestaña.
+            // The mouse didn't leave: the island changed height when switching tabs.
             self.leave_at = Some(now);
         }
         if self.leave_at.is_some_and(|t| t.elapsed() >= grace) {
@@ -1286,7 +1297,7 @@ impl Island {
 
         let playing = self.visible_media(cfg).is_some_and(|m| m.playing);
         if playing && cfg.music_bars && matches!(self.mode, Mode::Compact | Mode::Expanded) {
-            // Raíz para que la música bajita también se vea; sube rápido y cae suave.
+            // Square root so that quiet music shows too; it rises fast and falls gently.
             let target = self.meter.peak().unwrap_or(0.0).sqrt();
             if target > self.bar_level {
                 self.bar_level = target;
@@ -1296,9 +1307,10 @@ impl Island {
         } else {
             self.bar_level = 0.0;
         }
-        // Con las animaciones de Windows desactivadas, el ecualizador queda quieto.
+        // With Windows animations turned off, the equalizer stays still.
         let live = matches!(self.mode, Mode::Compact | Mode::Expanded) && playing && self.alpha > 0.0 && !theme::reduced_motion();
-        // Letra: la línea cambia con la canción; mientras se busca, se vigila.
+        // Lyrics: the line changes with the song; while they are being looked for, keep
+        // watching.
         let lyric = if self.mode == Mode::Expanded { self.current_lyric() } else { None };
         if lyric != self.lyric_line {
             self.lyric_line = lyric;
@@ -1318,7 +1330,7 @@ impl Island {
 
         self.bars_only = !moving && !waiting && live;
         if self.bars_only {
-            // Solo se mueven las barras: se redibuja si cambian al menos medio píxel.
+            // Only the bars move: it is redrawn if they change by at least half a pixel.
             let t = self.started.elapsed().as_secs_f32();
             let level = cfg.music_bars.then_some(self.bar_level);
             let key = bar_heights(true, t, level).map(|h| (h * self.scale * 2.0).round() as i16);
@@ -1336,17 +1348,18 @@ impl Island {
         } else if open_ticking {
             Some(500)
         } else if live {
-            // Las barras no necesitan más de 20 fotogramas por segundo.
+            // The bars don't need more than 20 frames per second.
             Some(50)
         } else if corner {
-            // Vigila la esquina sin gastar: diez veces por segundo.
+            // Watches the corner cheaply: ten times per second.
             Some(100)
         } else {
             None
         }
     }
 
-    /// Isla oculta en la barra con el botón en su sitio: se abre desde la esquina.
+    /// Island hidden in the taskbar with the button in its place: it opens from the
+    /// corner.
     fn corner_mode(&self, cfg: &IslandConfig) -> bool {
         self.corner.is_some() && cfg.enabled && cfg.hide_when_idle && cfg.reveal_on_hover && !self.paused && !self.hidden
     }
@@ -1369,8 +1382,8 @@ impl Island {
             Anchor::TopRight => (self.surface.width as f32 / self.scale - SIDE - w, TOP),
             Anchor::BottomCenter => ((WIN_W - w) / 2.0, self.surface.height as f32 / self.scale - TOP - h),
             Anchor::Bar { left, far, row_center, grow_up } => {
-                // Oculta con el botón detrás: el botón pasa al principio y la
-                // zona que la abre queda a continuación, sin hueco.
+                // Hidden with the button after it: the button goes to the start and the area
+                // that opens it comes next, without a gap.
                 let left = if self.launcher_after && self.lurking() { left + crate::launcher::SLOT } else { left };
                 let left = if far { self.surface.width as f32 / self.scale - left - w } else { left };
                 let top = if h <= BAR_ROW {
@@ -1386,8 +1399,8 @@ impl Island {
         (rect(left, top, left + w, top + h), corner_radius(h, self.roundness))
     }
 
-    /// Mientras se arrastra el slider de Ajustes: cambia al momento, sin
-    /// guardar ni recolocar nada.
+    /// While the Settings slider is dragged: it changes at once, without saving or
+    /// placing anything again.
     pub fn set_roundness(&mut self, pct: u32) {
         if self.roundness != pct.min(100) {
             self.roundness = pct.min(100);
@@ -1395,7 +1408,7 @@ impl Island {
         }
     }
 
-    /// Dibuja si hace falta (animando, recién quieta o marcada como sucia).
+    /// Draws if needed (animating, just stopped or marked as dirty).
     pub fn render_if_needed(&mut self, gfx: &mut Gfx, interval: Option<u32>, cfg: &IslandConfig) {
         let animating = interval.is_some() && !self.bars_only;
         if animating || self.was_animating || self.dirty {
@@ -1437,8 +1450,8 @@ impl Island {
             drop_hover: self.drop_hover,
             lyric: self.lyric_line.clone(),
         };
-        // La píldora es una parte pequeña de la ventana: se dibuja y se entrega
-        // solo lo que ocupa y lo que ocupaba (con música, 20 veces por segundo).
+        // The pill is a small part of the window: only what it takes up and what it
+        // took up before is drawn and handed over (with music, 20 times per second).
         let area = pixels(pill, self.scale, self.surface.width, self.surface.height);
         let shown = match self.painted.take() {
             Some((before, alpha)) if alpha == self.alpha && self.window_visible => {
@@ -1461,7 +1474,7 @@ impl Island {
         }
     }
 
-    /// La cuenta atrás de "mantener despierto" está a la vista.
+    /// The "keep awake" countdown is in view.
     pub fn counting_down(&self) -> bool {
         (self.awake_until.is_some() || self.timer.is_some()) && self.mode == Mode::Idle
     }
@@ -1470,7 +1483,7 @@ impl Island {
         self.window_visible
     }
 
-    /// Actualiza el reloj; devuelve `true` si hay que redibujar.
+    /// Updates the clock; returns `true` if it has to be redrawn.
     pub fn update_clock(&mut self) -> bool {
         let clock = local_clock();
         if clock == self.clock {
@@ -1496,14 +1509,14 @@ impl Island {
         self.dirty = true;
     }
 
-    /// La línea de la letra que suena ahora (si hay letra para esta pista).
+    /// The line of the lyrics playing now (if there are lyrics for this track).
     fn current_lyric(&self) -> Option<String> {
         if !self.lyrics_on {
             return None;
         }
         let lyrics = self.lyrics.ready()?;
         let ms = media::TIMELINE.lock().unwrap().as_ref()?.now_ms();
-        // Un poco antes: la línea aparece cuando empieza a cantarse, no después.
+        // A little early: the line appears when it starts being sung, not after.
         Some(lyrics.line_at(ms + 250).unwrap_or("").to_string())
     }
 
@@ -1528,7 +1541,8 @@ impl Island {
         }
     }
 
-    /// ¿Sigue el ratón donde pulsó la última vez? Vale un rato, no para siempre.
+    /// Is the mouse still where it pressed last time? It holds for a while, not
+    /// forever.
     fn resting_on_click(&self) -> bool {
         let Some((at, when)) = self.clicked else { return false };
         let mut pt = POINT::default();
@@ -1578,7 +1592,7 @@ impl Island {
             self.dirty = true;
             return Some(IslandAction::CopyCode(code));
         }
-        // Un clic en cualquier otro sitio la abre entera.
+        // A click anywhere else opens it fully.
         if self.pages.is_empty() || matches!(self.mode, Mode::Hidden | Mode::Toast | Mode::Level | Mode::Drop) {
             return None;
         }
@@ -1592,7 +1606,7 @@ impl Island {
         None
     }
 
-    /// La vista de la isla abierta con la configuración de la última vez.
+    /// The view of the open island with last time's configuration.
     fn open_view_cached(&self) -> crate::island_open::OpenView {
         self.open_view(&IslandConfig { show_media: self.show_media, ..Default::default() })
     }
@@ -1600,7 +1614,7 @@ impl Island {
     fn send_media(&mut self, cmd: MediaCmd) {
         let _ = self.media_tx.send(cmd);
         if let (MediaCmd::PlayPause, Some(m)) = (cmd, self.media.as_mut()) {
-            m.playing = !m.playing; // respuesta inmediata; el hilo confirmará
+            m.playing = !m.playing; // immediate response; the thread will confirm
         }
         self.dirty = true;
     }
@@ -1617,7 +1631,7 @@ impl Island {
                 let duration = view.music.as_ref().map_or(0, |m| m.duration);
                 let ms = (duration as f32 * frac) as u64;
                 let _ = self.media_tx.send(MediaCmd::Seek(ms));
-                // Que la barra salte ya; el hilo multimedia lo confirmará.
+                // Let the bar jump now; the media thread will confirm it.
                 if let Some(t) = media::TIMELINE.lock().unwrap().as_mut() {
                     t.position_ms = ms;
                     t.at = Instant::now();
@@ -1654,7 +1668,7 @@ impl Island {
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 
 struct Scene {
     pill: Rect,
@@ -1668,21 +1682,22 @@ struct Scene {
     event: Option<String>,
     level: Option<(LevelKind, Level, f32)>,
     toast_detail: Option<(char, String)>,
-    /// (micrófono, cámara) en uso.
+    /// (microphone, camera) in use.
     sensors: (bool, bool),
-    /// Lo que se ve en reposo.
+    /// What is shown at rest.
     pieces: Vec<Piece>,
     open: Option<crate::island_open::OpenView>,
-    /// Nivel del sonido para las barritas, si siguen la música.
+    /// Sound level for the bars, if they follow the music.
     bars: Option<f32>,
-    /// (es carpeta, nombre) de cada archivo del estante.
+    /// (is a folder, name) of each file in the shelf.
     shelf: Vec<(bool, String)>,
     drop_hover: bool,
-    /// Línea de la letra que suena (isla abierta).
+    /// Line of the lyrics playing (open island).
     lyric: Option<String>,
 }
 
-/// El volumen o el brillo: icono y márgenes, la barra y su número al lado.
+/// The volume or the brightness: icon and margins, the bar and its number next
+/// to it.
 const LEVEL_SIDES: f32 = 76.0;
 const LEVEL_TRACK: f32 = 136.0;
 
@@ -1690,15 +1705,15 @@ fn level_value_width(muted: bool, measure: impl Fn(Font, &str) -> f32) -> f32 {
     measure(Font::Body, if muted { t!("Silencio") } else { "100" })
 }
 
-/// Un dato de la píldora en reposo: icono o etiqueta, y su valor.
+/// A value of the pill at rest: icon or label, and its value.
 #[derive(Debug, Clone, PartialEq, Default)]
 struct Piece {
     icon: Option<(char, crate::gfx::Color)>,
     label: &'static str,
     text: String,
     dim: bool,
-    /// Sitio que guarda aunque el texto sea más corto, para que lo demás no
-    /// se mueva con cada medida.
+    /// Room it keeps even if the text is shorter, so the rest doesn't move with
+    /// each measurement.
     room: &'static str,
 }
 
@@ -1724,7 +1739,8 @@ impl Piece {
     }
 }
 
-/// Cuántos datos caben enteros (los últimos se quedan fuera) y lo que ocupan.
+/// How many values fit whole (the last ones are left out) and what they take
+/// up.
 fn fitting(pieces: &[Piece], measure: impl Fn(Font, &str) -> f32) -> (usize, f32) {
     let mut total = 0.0;
     for (i, piece) in pieces.iter().enumerate() {
@@ -1737,7 +1753,7 @@ fn fitting(pieces: &[Piece], measure: impl Fn(Font, &str) -> f32) -> (usize, f32
     (pieces.len(), total)
 }
 
-/// "3 archivos" o el nombre del único archivo.
+/// "3 files" or the name of the only file.
 fn shelf_label(paths: &[PathBuf]) -> String {
     match paths {
         [one] => shelf_item(one).1,
@@ -1745,7 +1761,7 @@ fn shelf_label(paths: &[PathBuf]) -> String {
     }
 }
 
-/// La pantalla donde está el ratón (HMONITOR y su rectángulo).
+/// The display where the mouse is (HMONITOR and its rectangle).
 fn pointer_monitor() -> Option<(isize, windows::Win32::Foundation::RECT)> {
     use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO};
     unsafe {
@@ -1763,7 +1779,7 @@ fn shelf_item(path: &Path) -> (bool, String) {
     (path.is_dir(), name)
 }
 
-/// Botón "vaciar" del estante: centro y radio.
+/// The shelf's "empty" button: center and radius.
 fn clear_button(pill: &Rect, mode: Mode) -> (f32, f32, f32) {
     if mode == Mode::ShelfOpen {
         (pill.right - 24.0, pill.top + SHELF_HEADER / 2.0, 12.0)
@@ -1772,9 +1788,9 @@ fn clear_button(pill: &Rect, mode: Mode) -> (f32, f32, f32) {
     }
 }
 
-/// Centros y radios de los botones anterior / reproducir / siguiente.
+/// Centers and radii of the previous / play / next buttons.
 fn media_buttons(pill: &Rect) -> [(f32, f32, f32, MediaCmd); 3] {
-    // En la franja de arriba: debajo puede ir la letra.
+    // In the top strip: the lyrics may go below.
     let cy = pill.top + EXPANDED.1 / 2.0;
     let next = pill.right - 38.0;
     let play = next - 46.0;
@@ -1782,15 +1798,15 @@ fn media_buttons(pill: &Rect) -> [(f32, f32, f32, MediaCmd); 3] {
     [(prev, cy, 16.0, MediaCmd::Previous), (play, cy, 20.0, MediaCmd::PlayPause), (next, cy, 16.0, MediaCmd::Next)]
 }
 
-/// Fondo de píldora compartido con el botón de ajustes.
-/// Radio de las esquinas para una isla de alto `h` con este redondeo (%).
-/// Al 100 % es una píldora (hasta 26 DIPs en las vistas altas).
+/// Pill background shared with the settings button. Radius of the corners for
+/// an island of height `h` with this roundness (%). At 100 % it is a pill (up
+/// to 26 DIPs in the tall views).
 pub fn corner_radius(h: f32, pct: u32) -> f32 {
     let full = (h / 2.0).min(26.0);
     (full * pct.min(100) as f32 / 100.0).max(3.0)
 }
 
-/// Los píxeles de la ventana que toca `r`, con un margen para el suavizado.
+/// The pixels of the window `r` touches, with a margin for antialiasing.
 fn pixels(r: Rect, scale: f32, width: i32, height: i32) -> RECT {
     RECT {
         left: ((r.left * scale).floor() as i32 - 2).clamp(0, width),
@@ -1953,7 +1969,7 @@ fn draw(p: &Painter, s: &Scene) {
         Mode::Idle => {
             let measure = |font, text: &str| p.measure(font, text);
             let (count, width) = fitting(&s.pieces, measure);
-            // Centrado: mientras la píldora cambia de ancho, no baila.
+            // Centered: while the pill changes width, it doesn't wobble.
             let mut x = (r.left + r.right - width) / 2.0;
             for piece in &s.pieces[..count] {
                 let end = x + piece.width(&measure);
@@ -1992,7 +2008,7 @@ fn draw(p: &Painter, s: &Scene) {
         }
         Mode::Hidden => {}
     }
-    // Punto de privacidad en las demás formas: naranja micrófono, verde cámara.
+    // Privacy dot in the other shapes: orange for microphone, green for camera.
     let (mic, cam) = s.sensors;
     if (mic || cam) && !matches!(s.mode, Mode::Idle | Mode::Hidden) {
         let tint = if cam { CAMERA } else { MICROPHONE };
@@ -2006,9 +2022,9 @@ fn close_button(p: &Painter, (cx, cy, radius): (f32, f32, f32), o: f32) {
     p.text(&glyph::CLOSE.to_string(), Font::IconSmall, rect(cx - radius, cy - radius, cx + radius, cy + radius), Align::Center, TEXT_SECONDARY, o);
 }
 
-/// Tres barritas tipo ecualizador; se mueven mientras suena algo.
-/// Con `level`, siguen el sonido real; si no, una animación fija.
-/// Alto de las tres barras del ecualizador, en DIPs.
+/// Three equalizer-like bars; they move while something is playing. With
+/// `level`, they follow the real sound; if not, a fixed animation. Height of
+/// the three equalizer bars, in DIPs.
 fn bar_heights(playing: bool, t: f32, level: Option<f32>) -> [f32; 3] {
     const WEIGHT: [f32; 3] = [0.8, 1.0, 0.7];
     std::array::from_fn(|i| {
@@ -2030,7 +2046,7 @@ fn eq_bars(p: &Painter, x: f32, cy: f32, playing: bool, t: f32, opacity: f32, le
     }
 }
 
-/// Hora y fecha con el formato regional del usuario.
+/// Time and date in the user's regional format.
 fn local_clock() -> (String, String) {
     unsafe {
         let mut time = [0u16; 64];
@@ -2087,17 +2103,17 @@ mod tests {
         let measure = |_: Font, text: &str| text.chars().count() as f32 * 6.0;
         assert_eq!(fitting(&[], measure), (0, 0.0));
         assert_eq!(fitting(&pieces()[..1], measure), (1, 30.0));
-        // Guarda sitio para dos cifras: 6 px por letra, "CPU" + 4 + "88%".
+        // It keeps room for two digits: 6 px per letter, "CPU" + 4 + "88%".
         assert_eq!(fitting(&pieces()[2..3], measure), (1, 18.0 + 4.0 + 18.0));
-        // Lo que no cabe entero no se enseña cortado.
+        // What doesn't fit whole isn't shown cut off.
         let (count, width) = fitting(&pieces(), measure);
         assert!(count < pieces().len() && width <= MAX_W - IDLE_PAD * 2.0, "{count} {width}");
-        // Uno solo se enseña siempre.
+        // A single one is always shown.
         assert_eq!(fitting(&[Piece::text("x".repeat(200))], measure).0, 1);
     }
 
-    /// Dibujar solo la zona de la píldora deja lo mismo que dibujarlo todo,
-    /// también al encoger, y en pantallas al 100, 125, 150, 175 y 200 %.
+    /// Drawing only the pill's area gives the same as drawing everything, also when
+    /// shrinking, and on displays at 100, 125, 150, 175 and 200 %.
     #[test]
     fn drawing_only_the_pill_leaves_the_same_picture() {
         for dpi in [96.0, 120.0, 144.0, 168.0, 192.0] {
@@ -2117,7 +2133,7 @@ mod tests {
         }
     }
 
-    /// Fotos de la isla en reposo en target/fotos.
+    /// Pictures of the island at rest in target/fotos.
     #[test]
     #[ignore]
     fn photos_of_the_idle_pill() {
@@ -2139,7 +2155,7 @@ mod tests {
         surface.save(&dir.join("isla-reposo.bmp"));
     }
 
-    /// Foto de un recordatorio en target/fotos.
+    /// Picture of a reminder in target/fotos.
     #[test]
     #[ignore]
     fn photos_of_a_reminder() {
@@ -2167,7 +2183,7 @@ mod tests {
         surface.save(&dir.join("isla-recordatorio.bmp"));
     }
 
-    /// Los recordatorios esperan turno y ningún otro aviso se los come.
+    /// Reminders wait their turn and no other alert swallows them.
     #[test]
     fn reminders_are_not_lost() {
         let mut island = Island::new(HWND::default(), &Geometry::current(), &Config::default(), 0, 0, 0).unwrap();

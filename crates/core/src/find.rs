@@ -1,13 +1,13 @@
-//! El buscador de funciones: por su nombre, por lo que hacen o por palabras
-//! parecidas («pantallazo» encuentra Captura rápida), con erratas y en el
-//! idioma elegido o en inglés.
+//! The feature search: by name, by what they do or by similar words
+//! ("screenshot" finds Quick capture), with typos and in the chosen language or
+//! in English.
 
 use std::sync::OnceLock;
 
 use crate::i18n::{language, tr, tr_in, Language};
 use crate::modules::Module;
 
-/// Palabras que no ayudan a elegir. Si se escribe solo una de estas, cuenta.
+/// Words that don't help to choose. If only one of these is typed, it counts.
 const FILLER: &[&str] = &[
     "sacar", "tomar", "usar", "poner", "se", "no", "me", "take", "make", "get",
     "a", "al", "con", "de", "del", "el", "en", "la", "las", "lo", "los", "mi", "mis", "o", "para", "por", "que", "un", "una", "y", "como", "quiero", "hacer",
@@ -19,17 +19,17 @@ const FILLER: &[&str] = &[
     "в", "для", "и", "как", "мой", "на", "с",
 ];
 
-/// Dónde coincide, de mejor a peor.
+/// Where it matches, from best to worst.
 const NAME: u32 = 0;
 const KEYWORD: u32 = 1;
 const DESCRIPTION: u32 = 2;
 const ENGLISH: u32 = 2;
 const CATEGORY: u32 = 4;
-/// Lo que suma una errata: más que cualquier parecido de familia.
+/// What a typo adds: more than any family likeness.
 const TYPO: u32 = 8;
 
-/// Una función encontrada. `exact`: lo escrito está tal cual en su nombre o
-/// en su descripción; si no, está relacionada.
+/// A feature that was found. `exact`: what was typed is in its name or
+/// description as is; if not, it is related.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Match {
     pub module: Module,
@@ -38,9 +38,9 @@ pub struct Match {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Care {
-    /// Palabras enteras, su principio o su familia.
+    /// Whole words, their beginning or their family.
     Exact,
-    /// También con una errata.
+    /// With a typo too.
     Typos,
 }
 
@@ -48,13 +48,13 @@ fn words(text: &str) -> Vec<String> {
     crate::fold(text).split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
 
-/// Chino y japonés no separan las palabras con espacios.
+/// Chinese and Japanese don't separate words with spaces.
 fn joined(word: &str) -> bool {
     word.chars().any(|c| c as u32 >= 0x3000)
 }
 
-/// Cuánto se aleja la palabra escrita de una de la función (0: es ella o
-/// empieza así).
+/// How far the typed word is from one of the feature's (0: it is that word or
+/// starts that way).
 fn distance(word: &str, token: &str, care: Care) -> Option<u32> {
     if token.starts_with(word) {
         return Some(0);
@@ -64,7 +64,7 @@ fn distance(word: &str, token: &str, care: Care) -> Option<u32> {
         return inside.then_some(1);
     }
     let (a, b): (Vec<char>, Vec<char>) = (word.chars().collect(), token.chars().collect());
-    // De la misma familia: capturar y captura, silenciar y silencio.
+    // Of the same family: "capturar" and "captura", "silenciar" and "silencio".
     let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
     let longest = a.len().max(b.len());
     if same >= 4 && longest - same <= 3 && same * 10 >= longest * 6 {
@@ -76,12 +76,12 @@ fn distance(word: &str, token: &str, care: Care) -> Option<u32> {
         5..=7 => 1,
         _ => 2,
     };
-    // Una errata vale también a medio escribir: se compara con el principio.
+    // A typo also counts in a half-typed word: it is compared with the beginning.
     let cut = b.len().min(a.len() + 1);
     [b.len(), cut, cut.saturating_sub(1)].into_iter().any(|n| typos(&a, &b[..n]) <= allowed).then_some(TYPO)
 }
 
-/// Letras cambiadas, de más, de menos o del revés entre dos palabras.
+/// Changed, extra, missing or swapped letters between two words.
 fn typos(a: &[char], b: &[char]) -> usize {
     let mut before: Vec<usize> = Vec::new();
     let mut last: Vec<usize> = (0..=b.len()).collect();
@@ -100,16 +100,16 @@ fn typos(a: &[char], b: &[char]) -> usize {
     last[b.len()]
 }
 
-/// Las palabras de una función, con lo que cuesta encontrarla por ahí.
+/// The words of a feature, with what it costs to find it that way.
 struct Entry {
     module: Module,
     tokens: Vec<(String, u32)>,
-    /// Cuántas de las primeras son de su nombre, su descripción y su categoría.
+    /// How many of the first ones belong to its name, description and category.
     own: usize,
 }
 
 impl Entry {
-    /// Todas las palabras están, tal cual, en su nombre o su descripción.
+    /// All the words are, as is, in its name or its description.
     fn says(&self, asked: &[String]) -> bool {
         asked.iter().all(|w| {
             let here = |(token, base): &(String, u32)| (*base == NAME || *base == DESCRIPTION) && (token.starts_with(w.as_str()) || (joined(w) && token.contains(w.as_str())));
@@ -117,7 +117,8 @@ impl Entry {
         })
     }
 
-    /// Las de su nombre, lo que hace y su categoría, sin las parecidas.
+    /// The ones in its name, what it does and its category, without the similar
+    /// ones.
     fn own(&self) -> impl Iterator<Item = &(String, u32)> {
         self.tokens[..self.own].iter()
     }
@@ -148,10 +149,10 @@ fn cost(entry: &Entry, word: &str, care: Care) -> Option<u32> {
     entry.tokens.iter().filter_map(|(token, base)| Some(base + distance(word, token, care)?)).min()
 }
 
-/// Las funciones que encajan con lo escrito: primero las exactas y después
-/// las relacionadas, de más a menos parecidas. Tienen que encajar todas las
-/// palabras; si ninguna función las tiene todas, se perdonan erratas y, por
-/// último, basta con alguna.
+/// The features that match what was typed: exact ones first and then the
+/// related ones, from most to least alike. All the words have to match; if no
+/// feature has them all, typos are forgiven and, as a last resort, any one is
+/// enough.
 pub fn modules(query: &str) -> Vec<Match> {
     let all = words(query);
     let useful: Vec<String> = all.iter().filter(|w| !FILLER.contains(&w.as_str())).cloned().collect();
@@ -169,7 +170,7 @@ pub fn modules(query: &str) -> Vec<Match> {
             })
             .collect();
         if !found.is_empty() {
-            // Estable: a igual parecido, el orden de siempre.
+            // Stable: with equal likeness, the usual order.
             found.sort_by_key(|(related, cost, _)| (*related, *cost));
             return found.into_iter().map(|(related, _, module)| Match { module, exact: !related }).collect();
         }
@@ -218,7 +219,7 @@ mod tests {
         ] {
             assert_eq!(first(query), Some(module), "{query}: {:?}", modules(query));
         }
-        // Lo relacionado también sale, detrás.
+        // What is related comes up too, after.
         let sound: Vec<Module> = modules("auriculares").iter().map(|m| m.module).collect();
         assert!([Module::BluetoothAudio, Module::SwitchOutput, Module::FollowOutput].iter().all(|m| sound.contains(m)), "{sound:?}");
         assert!(sound.len() < 10, "{sound:?}");
@@ -244,7 +245,7 @@ mod tests {
         assert_eq!(typos(&['a', 'b'], &['b', 'a']), 1);
     }
 
-    /// En cada idioma, cada función se encuentra con sus propias palabras.
+    /// In each language, each feature is found with its own words.
     #[test]
     fn every_language_finds_each_feature_by_its_words() {
         for language in Language::ALL {

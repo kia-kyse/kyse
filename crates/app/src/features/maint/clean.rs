@@ -1,13 +1,13 @@
-//! Limpieza: qué se puede borrar, cuánto ocupa y borrarlo.
+//! Cleanup: what can be deleted, how much it takes up, and deleting it.
 //!
-//! Las rutas de los navegadores siguen las definiciones de BleachBit
-//! (solo cachés: nunca historial, cookies ni contraseñas). Lo que está en
-//! uso se salta, y un navegador abierto no se toca.
+//! The browser paths follow BleachBit's definitions (only caches: never
+//! history, cookies or passwords). What is in use is skipped, and an open
+//! browser isn't touched.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-/// Una categoría de limpieza.
+/// A cleanup category.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CleanId {
     UserTemp,
@@ -44,7 +44,7 @@ impl CleanId {
         CleanId::Components,
     ];
 
-    /// Nombre corto para la tarea de administrador.
+    /// Short name for the administrator task.
     pub fn key(self) -> &'static str {
         match self {
             CleanId::UserTemp => "user_temp",
@@ -106,7 +106,7 @@ impl CleanId {
         }
     }
 
-    /// Necesita administrador (se hace en la copia de Kyse con permiso).
+    /// Needs administrator (done in the copy of Kyse with permission).
     pub fn admin(self) -> bool {
         matches!(
             self,
@@ -114,12 +114,12 @@ impl CleanId {
         )
     }
 
-    /// Marcada de entrada (lo seguro y que más se nota).
+    /// Checked from the start (the safe things that make the most difference).
     pub fn default_selected(self) -> bool {
         matches!(self, CleanId::UserTemp | CleanId::Chrome | CleanId::Edge | CleanId::Brave | CleanId::Firefox | CleanId::Shaders | CleanId::CrashReports)
     }
 
-    /// El programa que, abierto, impide limpiarla.
+    /// The program that, while open, prevents cleaning it.
     pub fn blocking_process(self) -> Option<&'static str> {
         match self {
             CleanId::Chrome => Some("chrome.exe"),
@@ -130,7 +130,7 @@ impl CleanId {
         }
     }
 
-    /// Se enseña: el navegador está instalado (los demás, siempre).
+    /// It is shown: the browser is installed (the others, always).
     pub fn applies(self) -> bool {
         match self {
             CleanId::Chrome | CleanId::Edge | CleanId::Brave => chromium_base(self).is_some_and(|b| b.exists()),
@@ -140,13 +140,14 @@ impl CleanId {
     }
 }
 
-/// Una carpeta que limpiar y qué de ella.
+/// A folder to clean and what in it.
 #[derive(Debug, Clone)]
 struct Target {
     dir: PathBuf,
-    /// Solo los archivos de esta carpeta cuyo nombre empiece así (sin bajar).
+    /// Only the files in this folder whose name starts like this (without going
+    /// down).
     prefix: Option<&'static str>,
-    /// Solo lo que no se tocó en este tiempo.
+    /// Only what wasn't touched in this time.
     min_age: Option<Duration>,
 }
 
@@ -178,7 +179,7 @@ fn chromium_base(id: CleanId) -> Option<PathBuf> {
     Some(local().join(rel))
 }
 
-/// Carpetas de perfil de un navegador Chromium: Default y Profile N.
+/// Profile folders of a Chromium browser: Default and Profile N.
 fn chromium_profiles(base: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Ok(entries) = std::fs::read_dir(base) {
@@ -258,23 +259,23 @@ fn targets(id: CleanId) -> Vec<Target> {
     t
 }
 
-/// Que de verdad sea una carpeta de temporales: sin la variable TEMP, Windows
-/// contesta con la carpeta del usuario, y ahí no se borra nada.
+/// It has to really be a temporary folder: without the TEMP variable, Windows
+/// answers with the user's folder, and nothing gets deleted there.
 fn is_temp(dir: &Path) -> bool {
     let name = dir.components().next_back().map(|c| c.as_os_str().to_string_lossy().to_lowercase()).unwrap_or_default();
     let holds = ["USERPROFILE", "WINDIR", "LOCALAPPDATA"].iter().filter_map(std::env::var_os).any(|v| Path::new(&v).starts_with(dir));
-    // `%TEMP%` puede acabar en el número de la sesión (`Temp\\2`, por escritorio remoto).
+    // `%TEMP%` can end in the session number (`Temp\\2`, over remote desktop).
     let parent = dir.parent().and_then(Path::file_name).map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let temp = |n: &str| n.contains("temp") || n.contains("tmp");
     dir.parent().is_some() && !holds && (temp(&name) || temp(&parent) && name.chars().all(|c| c.is_ascii_digit()))
 }
 
-/// Lo que ocupa una categoría.
+/// What a category takes up.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Measure {
-    /// `None`: no se sabe antes de limpiar (componentes de Windows).
+    /// `None`: not known before cleaning (Windows components).
     pub bytes: Option<u64>,
-    /// Faltó permiso para leer algo: es "al menos".
+    /// There was no permission to read something: it is "at least".
     pub partial: bool,
 }
 
@@ -292,12 +293,12 @@ pub fn measure(id: CleanId) -> Measure {
     Measure { bytes: Some(total.bytes), partial: total.denied }
 }
 
-/// Lo que se borró.
+/// What was deleted.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Freed {
     pub bytes: u64,
     pub files: u64,
-    /// Archivos que no se pudieron borrar (en uso o sin permiso).
+    /// Files that couldn't be deleted (in use or without permission).
     pub skipped: u64,
 }
 
@@ -309,8 +310,8 @@ impl std::ops::AddAssign for Freed {
     }
 }
 
-/// Borra una categoría. Las de administrador solo funcionan del todo desde
-/// la copia de Kyse con permiso.
+/// Deletes a category. The administrator ones only work fully from the copy of
+/// Kyse with permission.
 pub fn clean(id: CleanId) -> Freed {
     match id {
         CleanId::RecycleBin => {
@@ -319,12 +320,12 @@ pub fn clean(id: CleanId) -> Freed {
             return Freed { bytes, files: 0, skipped: 0 };
         }
         CleanId::Components => {
-            // Sin /ResetBase: las actualizaciones instaladas se pueden seguir quitando.
+            // Without /ResetBase: installed updates can still be removed.
             let ok = run_hidden("Dism.exe", &["/Online", "/Cleanup-Image", "/StartComponentCleanup", "/Quiet", "/NoRestart"]);
             return Freed { bytes: 0, files: 0, skipped: u64::from(!ok) };
         }
         CleanId::DeliveryOptimization => {
-            // La forma oficial; si no está, se borran sus carpetas.
+            // The official way; if it isn't there, its folders are deleted.
             let _ = run_hidden("powershell.exe", &["-NoProfile", "-NonInteractive", "-Command", "Delete-DeliveryOptimizationCache -Force"]);
         }
         _ => {}
@@ -346,9 +347,9 @@ struct Walk {
     denied: bool,
 }
 
-/// Recorre una carpeta midiendo (y borrando si `delete`). No sigue enlaces
-/// ni uniones (podrían llevar fuera de la caché). Al borrar, las subcarpetas
-/// que quedan vacías se quitan; la carpeta de arriba se deja.
+/// Goes through a folder measuring (and deleting if `delete`). It doesn't
+/// follow links or junctions (they could lead out of the cache). When deleting,
+/// subfolders left empty are removed; the top folder stays.
 fn walk(target: &Target, now: SystemTime, delete: bool, out: &mut Walk) {
     let entries = match std::fs::read_dir(&target.dir) {
         Ok(e) => e,
@@ -378,7 +379,7 @@ fn walk(target: &Target, now: SystemTime, delete: bool, out: &mut Walk) {
             let sub = Target { dir: path.clone(), prefix: None, min_age: target.min_age };
             walk(&sub, now, delete, out);
             if delete {
-                // Solo si quedó vacía (falla sola si no).
+                // Only if it ended up empty (otherwise it simply fails).
                 let _ = std::fs::remove_dir(&path);
             }
             continue;
@@ -407,7 +408,7 @@ fn remove_file(path: &Path, meta: &std::fs::Metadata) -> bool {
     if std::fs::remove_file(path).is_ok() {
         return true;
     }
-    // Los de solo lectura se dejan borrar quitándoles el atributo.
+    // Read-only ones can be deleted by removing the attribute.
     if meta.permissions().readonly() {
         let mut perms = meta.permissions();
         #[allow(clippy::permissions_set_readonly_false)]
@@ -438,7 +439,7 @@ fn empty_recycle_bin() {
     }
 }
 
-/// Ejecuta un programa sin ventana y espera; dice si acabó bien.
+/// Runs a program without a window and waits; says whether it ended well.
 pub fn run_hidden(program: &str, args: &[&str]) -> bool {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -450,7 +451,7 @@ pub fn run_hidden(program: &str, args: &[&str]) -> bool {
         .unwrap_or(false)
 }
 
-/// Nombres (en minúsculas) de los procesos en marcha.
+/// Names (in lower case) of the running processes.
 pub fn running_processes() -> Vec<String> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Diagnostics::ToolHelp::{
@@ -485,7 +486,7 @@ mod tests {
         }
         assert!(CleanId::WindowsTemp.admin() && CleanId::Components.admin());
         assert!(!CleanId::UserTemp.admin() && !CleanId::Chrome.admin());
-        // Nada de lo marcado de entrada pide permiso ni es irrecuperable.
+        // Nothing checked from the start asks for permission or can't be recovered.
         for id in CleanId::ALL.into_iter().filter(|c| c.default_selected()) {
             assert!(!id.admin() && id != CleanId::RecycleBin, "{id:?}");
         }
@@ -512,7 +513,7 @@ mod tests {
         std::fs::write(dir.join("thumbcache_1.db"), vec![0u8; 10]).unwrap();
         let now = SystemTime::now();
 
-        // Recién creados: con antigüedad mínima no cuentan.
+        // Just created: with a minimum age they don't count.
         let mut w = Walk::default();
         walk(&Target { dir: dir.clone(), prefix: None, min_age: Some(DAY) }, now, false, &mut w);
         assert_eq!(w.bytes, 0);

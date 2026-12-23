@@ -1,5 +1,5 @@
-/// `"Super+Alt+KeyV"` → `"Win+Alt+V"`, con los nombres que llevan las teclas
-/// en el idioma elegido.
+/// `"Super+Alt+KeyV"` → `"Win+Alt+V"`, with the names the keys have in the
+/// chosen language.
 pub fn pretty_hotkey(hotkey: &str) -> String {
     let german = crate::i18n::language() == crate::Language::German;
     hotkey
@@ -28,14 +28,14 @@ pub fn pretty_hotkey(hotkey: &str) -> String {
         .join("+")
 }
 
-/// Transformaciones del portapapeles.
+/// Clipboard transformations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transform {
-    /// Solo quita el formato.
+    /// Only removes the formatting.
     Plain,
     Upper,
     Lower,
-    /// Une las líneas y deja un solo espacio entre palabras.
+    /// Joins the lines and leaves a single space between words.
     SingleLine,
 }
 

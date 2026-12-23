@@ -1,8 +1,8 @@
-//! Instalar, actualizar y quitar Kyse. `Kyse-Setup` solo descomprime los
-//! archivos y abre este mismo programa con `--instalar`; Windows lo abre con
-//! `--desinstalar` desde Aplicaciones instaladas. Todo es del usuario: ni
-//! permisos de administrador ni nada fuera de su carpeta, el menú Inicio, el
-//! escritorio y su parte del registro.
+//! Install, update and remove Kyse. `Kyse-Setup` only unpacks the files and
+//! opens this same program with `--instalar`; Windows opens it with
+//! `--desinstalar` from Installed apps. Everything belongs to the user: no
+//! administrator permission and nothing outside its folder, the Start menu, the
+//! desktop and its part of the registry.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -28,14 +28,14 @@ use maint::reg::{self, Root, Value};
 
 const INSTALL: &str = "--instalar";
 const UNINSTALL: &str = "--desinstalar";
-/// Sin ventana ni preguntas, como lo piden winget y compañía.
+/// Without a window or questions, as winget and company ask for.
 const SILENT: &str = "/S";
 const EXE: &str = "kyse.exe";
-/// La ficha en Aplicaciones instaladas.
+/// The entry in Installed apps.
 const ENTRY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Kyse";
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
-/// Si se abrió para instalar o quitar, lo hace y devuelve el código de salida.
+/// If it was opened to install or remove, does it and returns the exit code.
 pub fn from_args() -> Option<i32> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let silent = args.iter().any(|a| a.eq_ignore_ascii_case(SILENT));
@@ -44,7 +44,7 @@ pub fn from_args() -> Option<i32> {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
-    // El idioma que ya se eligió en Kyse; la primera vez, el de Windows.
+    // The language already chosen in Kyse; the first time, the Windows one.
     if paths::config_file().is_file() {
         let _ = Config::reread();
     } else {
@@ -82,7 +82,7 @@ fn install(silent: bool) -> bool {
 }
 
 fn uninstall(args: &[String], silent: bool) -> bool {
-    // Un programa abierto no se puede borrar: sigue una copia en Temp.
+    // An open program can't be deleted: a copy in Temp carries on.
     let Some(folder) = args.iter().skip(1).find(|a| !a.eq_ignore_ascii_case(SILENT)).map(PathBuf::from) else {
         return continue_from_temp(silent);
     };
@@ -99,7 +99,7 @@ fn continue_from_temp(silent: bool) -> bool {
     let (Some(folder), Ok(exe)) = (own_folder(), std::env::current_exe()) else { return false };
     let temp = std::env::temp_dir().join("Kyse-quitar");
     let copy = temp.join(format!("kyse-{}.exe", std::process::id()));
-    let _ = std::fs::remove_dir_all(&temp); // lo que quedara de otra vez
+    let _ = std::fs::remove_dir_all(&temp); // whatever was left from another time
     if std::fs::create_dir_all(&temp).is_err() || std::fs::copy(&exe, &copy).is_err() {
         return false;
     }
@@ -108,11 +108,11 @@ fn continue_from_temp(silent: bool) -> bool {
     if silent {
         next.arg(SILENT);
     }
-    // Sin esperarla: mientras este programa siga abierto, no lo puede borrar.
+    // Without waiting for it: while this program is open, it can't delete it.
     next.spawn().is_ok()
 }
 
-/// Copia los archivos, crea los accesos y se apunta en Aplicaciones instaladas.
+/// Copies the files, creates the shortcuts and adds itself to Installed apps.
 fn put(source: &Path, choices: &Choices, kind: Kind) -> Result<(), String> {
     let folder = &choices.folder;
     if !folder.is_absolute() {
@@ -129,7 +129,7 @@ fn put(source: &Path, choices: &Choices, kind: Kind) -> Result<(), String> {
         }
     }
     let exe = folder.join(EXE);
-    // Al actualizar no vuelven los accesos que se borraron a propósito.
+    // When updating, shortcuts that were deleted on purpose don't come back.
     if kind == Kind::Install {
         let shortcut = |place: &GUID| known(place).is_some_and(|p| link(&p.join("Kyse.lnk"), &exe).is_ok());
         let start = shortcut(&FOLDERID_Programs);
@@ -163,7 +163,7 @@ fn register(folder: &Path) -> Result<(), String> {
     }
 }
 
-/// Kyse también se actualiza sola: que Windows enseñe la versión que hay.
+/// Kyse also updates itself: Windows should show the version that is there.
 pub fn refresh_entry() {
     let Some(folder) = installed_folder().filter(|f| Some(f) == own_folder().as_ref()) else { return };
     if reg::get(Root::User, ENTRY, "DisplayVersion") != Some(Value::Sz(APP_VERSION.into())) {
@@ -171,14 +171,14 @@ pub fn refresh_entry() {
     }
 }
 
-/// Quita lo que puso [`put`], y nada más: si en la carpeta hay algo que no es
-/// de Kyse, se queda.
+/// Removes what [`put`] placed, and nothing else: if there is something in the
+/// folder that isn't Kyse's, it stays.
 fn take_away(choices: &Choices) -> Result<(), String> {
     let folder = &choices.folder;
     let exe = folder.join(EXE);
     close_running()?;
     let locked = || t!("Otro programa está usando los archivos de Kyse. Ciérralo y prueba otra vez.").to_string();
-    // Primero los programas: si no se dejan borrar, lo demás sigue en su sitio.
+    // The programs first: if they can't be deleted, the rest is still in place.
     for name in PROGRAM.iter().rev() {
         let file = folder.join(name);
         let _ = std::fs::remove_file(self_update::aside(&file));
@@ -189,7 +189,7 @@ fn take_away(choices: &Choices) -> Result<(), String> {
     for name in EXTRAS {
         let _ = std::fs::remove_file(folder.join(name));
     }
-    let _ = std::fs::remove_dir(folder); // solo si quedó vacía
+    let _ = std::fs::remove_dir(folder); // only if it ended up empty
 
     if claude_limits::connected_to(&exe) {
         let _ = claude_limits::set_connected(false);
@@ -214,10 +214,10 @@ fn take_away(choices: &Choices) -> Result<(), String> {
     Ok(())
 }
 
-/// Borra una carpeta de datos de Kyse. La DLL de la barra puede seguir cargada
-/// en el Explorador: no se deja borrar, pero sí llevar a Temp.
+/// Deletes one of Kyse's data folders. The taskbar DLL may still be loaded in
+/// Explorer: it can't be deleted, but it can be moved to Temp.
 fn forget(folder: &Path) {
-    // Por si acaso: solo carpetas que se llaman como la app.
+    // Just in case: only folders with the app's name.
     if folder.file_name().is_none_or(|n| n != APP_NAME) || !folder.is_dir() {
         return;
     }
@@ -233,10 +233,10 @@ fn forget(folder: &Path) {
     let _ = std::fs::remove_dir_all(folder);
 }
 
-/// Los Kyse abiertos: su ventana y su proceso.
+/// The open Kyses: their window and their process.
 fn running() -> Vec<(HWND, u32)> {
     if cfg!(test) {
-        return Vec::new(); // las pruebas no cierran el Kyse de nadie
+        return Vec::new(); // the tests don't close anyone's Kyse
     }
     let mut out: Vec<(HWND, u32)> = Vec::new();
     let mut last = HWND::default();
@@ -253,8 +253,8 @@ fn running() -> Vec<(HWND, u32)> {
     out
 }
 
-/// Le pide a Kyse que se cierre, como con «Salir», y espera a que lo haga:
-/// así deja Windows como estaba.
+/// Asks Kyse to close, as with "Quit", and waits for it: that way it leaves
+/// Windows as it was.
 fn close_running() -> Result<(), String> {
     for (hwnd, pid) in running() {
         let closed = unsafe {
@@ -275,7 +275,7 @@ fn close_running() -> Result<(), String> {
     Ok(())
 }
 
-/// Recién cerrado, un antivirus puede tener el archivo un momento.
+/// Just after closing, an antivirus may hold the file for a moment.
 fn patiently(mut attempt: impl FnMut() -> bool) -> bool {
     (0..20).any(|i| {
         if i > 0 {
@@ -293,7 +293,7 @@ fn own_folder() -> Option<PathBuf> {
     Some(std::env::current_exe().ok()?.parent()?.to_path_buf())
 }
 
-/// Dónde está instalado, si lo está.
+/// Where it is installed, if it is.
 fn installed_folder() -> Option<PathBuf> {
     match reg::get(Root::User, ENTRY, "InstallLocation")? {
         Value::Sz(folder) => Some(PathBuf::from(folder)).filter(|f| f.join(EXE).is_file()),
@@ -301,7 +301,7 @@ fn installed_folder() -> Option<PathBuf> {
     }
 }
 
-/// Dentro de la carpeta elegida, una para Kyse sola.
+/// Inside the chosen folder, one just for Kyse.
 fn own_subfolder(chosen: &Path) -> PathBuf {
     match chosen.file_name() {
         Some(name) if name.eq_ignore_ascii_case(APP_NAME) => chosen.to_path_buf(),
@@ -314,7 +314,7 @@ fn same_path(a: &str, b: &Path) -> bool {
     plain(Path::new(a)) == plain(b)
 }
 
-/// Sin nombres cortos (`RUNNER~1`). Lo que ya no existe se queda como está.
+/// Without short names (`RUNNER~1`). What no longer exists stays as is.
 fn long_path(path: &Path) -> PathBuf {
     for known in path.ancestors() {
         let mut buf = [0u16; 1024];
@@ -339,10 +339,10 @@ fn known(id: &GUID) -> Option<PathBuf> {
     }
 }
 
-/// Crea un acceso directo.
+/// Creates a shortcut.
 fn link(file: &Path, exe: &Path) -> windows::core::Result<()> {
     unsafe {
-        // Se llama desde el hilo que instala, que no tiene COM.
+        // It is called from the installing thread, which has no COM.
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
         link.SetPath(&HSTRING::from(exe.as_os_str()))?;
@@ -353,7 +353,7 @@ fn link(file: &Path, exe: &Path) -> windows::core::Result<()> {
     }
 }
 
-/// A dónde lleva un acceso directo.
+/// Where a shortcut leads.
 fn target(file: &Path) -> Option<String> {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -392,19 +392,20 @@ mod tests {
         std::fs::write(&exe, "x").unwrap();
         let file = root.join("Kyse.lnk");
         link(&file, &exe).unwrap();
-        // El acceso guarda la ruta larga aunque se le dé la corta (RUNNER~1).
+        // The shortcut stores the long path even if it is given the short one
+        // (RUNNER~1).
         assert!(same_path(&target(&file).unwrap(), &exe));
         assert!(!same_path(&target(&file).unwrap(), &root.join(EXE)));
-        // Al quitar Kyse, el programa ya no está cuando se comparan.
+        // When removing Kyse, the program is already gone when they are compared.
         std::fs::remove_file(&exe).unwrap();
         assert!(same_path(&target(&file).unwrap(), &exe));
         assert_eq!(target(&root.join("no-está.lnk")), None);
         std::fs::remove_dir_all(root).unwrap();
     }
 
-    /// Instala y quita de verdad, con el menú Inicio, el escritorio y el
-    /// registro de esta cuenta. No se hace si Kyse ya está instalado:
-    /// `cargo test -p kyse installs_and_leaves_no_trace -- --ignored`.
+    /// Really installs and removes, with this account's Start menu, desktop and
+    /// registry. It isn't done if Kyse is already installed: `cargo test -p kyse
+    /// installs_and_leaves_no_trace -- --ignored`.
     #[test]
     #[ignore]
     fn installs_and_leaves_no_trace() {
@@ -422,7 +423,8 @@ mod tests {
         assert_eq!(installed_folder().as_deref(), Some(folder.as_path()));
         assert!(links.iter().all(|l| same_path(&target(l).unwrap(), &folder.join(EXE))));
 
-        // Actualizar no devuelve un acceso que se borró, ni deja restos.
+        // Updating doesn't bring back a shortcut that was deleted, or leave anything
+        // behind.
         std::fs::remove_file(&links[1]).unwrap();
         std::fs::write(source.join(EXE), "dos").unwrap();
         put(&source, &choices, Kind::Update).unwrap();
@@ -430,7 +432,7 @@ mod tests {
         assert!(!links[1].exists());
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), PROGRAM.len() + EXTRAS.len());
 
-        // Al quitarlo se queda lo que no es suyo.
+        // On removing it, what isn't its own stays.
         std::fs::write(folder.join("mio.txt"), "mío").unwrap();
         take_away(&choices).unwrap();
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);

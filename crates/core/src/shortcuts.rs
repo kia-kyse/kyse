@@ -1,9 +1,9 @@
-//! Los atajos globales de Kyse: cuáles hay, dónde se guardan en la config y
-//! qué combinaciones se pueden elegir.
+//! Kyse's global shortcuts: which ones there are, where they are saved in the
+//! configuration and which combinations can be chosen.
 
 use crate::config::Config;
 
-/// Un atajo de teclado global.
+/// A global keyboard shortcut.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Shortcut {
     PastePlain,
@@ -84,7 +84,7 @@ impl Shortcut {
         Shortcut::Monitors,
     ];
 
-    /// Qué hace, en pocas palabras.
+    /// What it does, in a few words.
     pub fn label(self) -> &'static str {
         match self {
             Shortcut::PastePlain => t!("Pegar como texto plano"),
@@ -126,7 +126,7 @@ impl Shortcut {
         }
     }
 
-    /// La combinación guardada, en el formato de `global-hotkey` ("Super+Alt+V").
+    /// The saved combination, in the `global-hotkey` format ("Super+Alt+V").
     pub fn get(self, c: &Config) -> &str {
         match self {
             Shortcut::PastePlain => &c.paste_plain.hotkey,
@@ -210,12 +210,12 @@ impl Shortcut {
         *slot = combo;
     }
 
-    /// La combinación de fábrica.
+    /// The default combination.
     pub fn default_combo(self) -> String {
         self.get(&Config::default()).to_string()
     }
 
-    /// Si su función está encendida (si no, el atajo no se registra).
+    /// Whether its feature is on (if not, the shortcut isn't registered).
     pub fn active(self, c: &Config) -> bool {
         match self {
             Shortcut::PastePlain => c.paste_plain.enabled,
@@ -255,7 +255,7 @@ impl Shortcut {
         }
     }
 
-    /// La función a la que pertenece.
+    /// The feature it belongs to.
     pub fn module(self) -> crate::modules::Module {
         use crate::modules::Module;
         match self {
@@ -296,20 +296,20 @@ impl Shortcut {
         }
     }
 
-    /// Otro atajo de Kyse que ya usa esa combinación.
+    /// Another Kyse shortcut that already uses that combination.
     pub fn clash(self, c: &Config, combo: &str) -> Option<Shortcut> {
         let wanted = normalize(combo)?;
         Shortcut::ALL.into_iter().find(|&other| other != self && normalize(other.get(c)).as_ref() == Some(&wanted))
     }
 }
 
-/// Bits de los modificadores.
+/// Bits of the modifiers.
 pub const CTRL: u8 = 1;
 pub const ALT: u8 = 2;
 pub const SHIFT: u8 = 4;
 pub const WIN: u8 = 8;
 
-/// Modificadores y tecla, en una forma comparable ("Win+Alt+KeyV" = "super+alt+v").
+/// Modifiers and key, in a comparable form ("Win+Alt+KeyV" = "super+alt+v").
 pub fn normalize(combo: &str) -> Option<(u8, String)> {
     let (mut mods, mut key) = (0u8, None);
     for part in combo.split('+').map(str::trim).filter(|p| !p.is_empty()) {
@@ -329,8 +329,8 @@ pub fn normalize(combo: &str) -> Option<(u8, String)> {
     Some((mods, key?))
 }
 
-/// Nombre de la tecla (en el formato de `global-hotkey`) de un código virtual
-/// de Windows; `None` si es un modificador o una tecla que no se admite.
+/// Name of the key (in the `global-hotkey` format) for a Windows virtual code;
+/// `None` if it is a modifier or a key that isn't accepted.
 pub fn key_name(vk: u16) -> Option<String> {
     let name = match vk {
         0x41..=0x5A | 0x30..=0x39 => (vk as u8 as char).to_string(),
@@ -354,7 +354,7 @@ pub fn key_name(vk: u16) -> Option<String> {
     Some(name)
 }
 
-/// Combinación en el formato de la config, a partir de lo que se pulsó.
+/// Combination in the configuration format, from what was pressed.
 pub fn combo(ctrl: bool, alt: bool, shift: bool, win: bool, key: &str) -> String {
     let mut parts = Vec::new();
     if win {
@@ -377,8 +377,8 @@ pub fn combo_from_mods(mods: u8, key: &str) -> String {
     combo(mods & CTRL != 0, mods & ALT != 0, mods & SHIFT != 0, mods & WIN != 0, key)
 }
 
-/// Por qué no se puede usar una combinación (sin contar otras apps: eso solo
-/// se sabe al intentar registrarla).
+/// Why a combination can't be used (not counting other apps: that is only known
+/// when trying to register it).
 pub fn problem(combo: &str) -> Option<&'static str> {
     let Some((mods, key)) = normalize(combo) else {
         return Some(t!("Falta la tecla"));

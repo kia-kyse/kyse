@@ -1,10 +1,11 @@
-//! Ventanas en su sitio: Kyse recuerda dónde está cada ventana con cada
-//! combinación de pantallas y, al volver a ella (conectar un monitor, salir
-//! de la suspensión), devuelve las ventanas que Windows movió.
+//! Windows back in place: Kyse remembers where each window is with each
+//! combination of displays and, on returning to it (connecting a monitor,
+//! waking up), puts back the windows Windows moved.
 //!
-//! Cada pocos segundos mira las pantallas y, si no han cambiado, apunta las
-//! ventanas. Cuando cambian, deja de apuntar; si las nuevas ya se conocían,
-//! espera a que Windows termine de moverlo todo y recoloca.
+//! Every few seconds it looks at the displays and, if they haven't changed,
+//! notes the windows. When they change, it stops noting; if the new ones were
+//! already known, it waits for Windows to finish moving everything and puts
+//! them back.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -21,9 +22,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SW_SHOWNOACTIVATE, WINDOWPLACEMENT, WPF_ASYNCWINDOWPLACEMENT, WS_EX_TOOLWINDOW,
 };
 
-/// Cuánto esperar a que las pantallas nuevas se queden quietas.
+/// How long to wait for the new displays to settle.
 const SETTLE: Duration = Duration::from_secs(3);
-/// Cada cuánto se apuntan las ventanas.
+/// How often the windows are noted.
 const CAPTURE_EVERY: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy)]
@@ -34,12 +35,12 @@ struct Saved {
 }
 
 pub struct Layouts {
-    /// Ventanas con cada combinación de pantallas (se va poniendo al día).
+    /// Windows with each combination of displays (kept up to date).
     known: HashMap<String, Vec<Saved>>,
-    /// Cómo estaban justo antes de dejar cada combinación: lo que se recoloca.
+    /// How they were right before leaving each combination: what is put back.
     frozen: HashMap<String, Vec<Saved>>,
     current: String,
-    /// Las pantallas cambiaron en este momento y aún no se recolocó.
+    /// The displays changed at this moment and nothing has been put back yet.
     changed_at: Option<Instant>,
     last_capture: Option<Instant>,
 }
@@ -51,8 +52,8 @@ impl Default for Layouts {
 }
 
 impl Layouts {
-    /// Cada segundo. Con `auto`, recoloca al volver a unas pantallas
-    /// conocidas; devuelve cuántas ventanas movió.
+    /// Every second. With `auto`, puts windows back on returning to known displays;
+    /// returns how many windows it moved.
     pub fn tick(&mut self, auto: bool) -> Option<usize> {
         let key = screens_key();
         if key != self.current {
@@ -83,8 +84,8 @@ impl Layouts {
         None
     }
 
-    /// Devuelve a su sitio las ventanas como estaban con estas pantallas
-    /// antes del último cambio. `None` si no hay nada apuntado.
+    /// Puts the windows back as they were with these displays before the last
+    /// change. `None` if nothing was noted.
     pub fn restore_now(&mut self) -> Option<usize> {
         self.frozen.contains_key(&self.current).then(|| {
             let moved = self.restore();
@@ -106,9 +107,9 @@ impl Layouts {
                 continue;
             }
             let mut p = s.placement;
-            // Sin esperarla: una app colgada no debe colgar a Kyse.
+            // Without waiting for it: a hung app must not hang Kyse.
             p.flags |= WPF_ASYNCWINDOWPLACEMENT;
-            // Sin activar: no cambia qué ventana tiene el foco.
+            // Without activating: it doesn't change which window has the focus.
             p.showCmd = match p.showCmd as i32 {
                 x if x == SW_SHOWMAXIMIZED.0 => SW_SHOWMAXIMIZED.0 as u32,
                 x if x == SW_SHOWMINIMIZED.0 || x == SW_SHOWMINNOACTIVE.0 => SW_SHOWMINNOACTIVE.0 as u32,
@@ -123,8 +124,8 @@ impl Layouts {
 }
 
 // ---------------------------------------------------------------------------
-// Distribuciones con nombre ("Trabajo", "Casa"): se guardan en un archivo y
-// cada ventana se reconoce por su programa (y su título, si coincide).
+// Layouts with a name ("Work", "Home"): they are saved in a file and each
+// window is recognized by its program (and its title, if it matches).
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Named {
@@ -145,7 +146,7 @@ impl Named {
         self.windows.len()
     }
 
-    /// Programas distintos que tiene, para enseñarlos ("Code, Edge, Spotify").
+    /// Different programs it has, to show them ("Code, Edge, Spotify").
     pub fn apps(&self) -> String {
         let mut names: Vec<String> = Vec::new();
         for w in &self.windows {
@@ -158,7 +159,7 @@ impl Named {
         names.join(", ")
     }
 
-    /// Cómo están ahora las ventanas.
+    /// How the windows are now.
     pub fn capture(name: &str) -> Self {
         let windows = windows()
             .into_iter()
@@ -170,8 +171,8 @@ impl Named {
         Self { name: name.trim().to_string(), windows }
     }
 
-    /// Coloca las ventanas abiertas; devuelve cuántas movió y cuántas no
-    /// encontró (programas cerrados).
+    /// Places the open windows; returns how many it moved and how many it didn't
+    /// find (closed programs).
     pub fn apply(&self) -> (usize, usize) {
         let open: Vec<(HWND, String, String)> = windows()
             .into_iter()
@@ -205,10 +206,10 @@ impl Named {
     }
 }
 
-/// Para cada ventana guardada (programa, título), la abierta que le toca:
-/// primero las de título igual, luego cualquiera del mismo programa y al final
-/// las de un programa que se llama igual (muchos llevan la versión en la ruta
-/// y cambia al actualizarse: `Discord\app-1.0.9\Discord.exe`).
+/// For each saved window (program, title), the open one that matches it: first
+/// the ones with the same title, then any of the same program and finally those
+/// of a program with the same name (many have the version in their path and it
+/// changes when they update: `Discord\app-1.0.9\Discord.exe`).
 fn match_windows(saved: &[(String, String)], open: &[(String, String)]) -> Vec<Option<usize>> {
     let mut used = vec![false; open.len()];
     let mut out = vec![None; saved.len()];
@@ -232,8 +233,8 @@ fn layouts_file() -> std::path::PathBuf {
     kyse_core::paths::data_dir().join("distribuciones.txt")
 }
 
-/// Formato: una línea `[nombre]` y debajo una por ventana, separada por
-/// tabuladores: programa, estado, izquierda, arriba, derecha, abajo, título.
+/// Format: a line `[name]` and below it one per window, separated by tabs:
+/// program, state, left, top, right, bottom, title.
 pub fn load_named() -> Vec<Named> {
     parse_named(&std::fs::read_to_string(layouts_file()).unwrap_or_default())
 }
@@ -281,7 +282,7 @@ fn title_of(hwnd: HWND) -> String {
     String::from_utf16_lossy(&buf[..n.max(0) as usize])
 }
 
-/// Ruta completa del ejecutable de un proceso.
+/// Full path of a process's executable.
 pub(crate) fn exe_path(pid: u32) -> Option<String> {
     unsafe {
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
@@ -293,7 +294,7 @@ pub(crate) fn exe_path(pid: u32) -> Option<String> {
     }
 }
 
-/// Ventanas de la barra de tareas, de la de delante a la de más atrás.
+/// Windows of the taskbar, front to back.
 pub(crate) fn app_windows() -> Vec<(HWND, u32)> {
     windows().into_iter().map(|w| (HWND(w.hwnd as *mut _), w.pid)).collect()
 }
@@ -305,7 +306,7 @@ fn same_place(a: &WINDOWPLACEMENT, b: &WINDOWPLACEMENT) -> bool {
     (ra.left, ra.top, ra.right, ra.bottom) == (rb.left, rb.top, rb.right, rb.bottom) && max(a) == max(b) && min(a) == min(b)
 }
 
-/// Las pantallas conectadas, como texto ("0,0,1920,1080|1920,0,…").
+/// The connected displays, as text ("0,0,1920,1080|1920,0,…").
 pub fn screens_key() -> String {
     let mut rects: Vec<RECT> = Vec::new();
     unsafe extern "system" fn each(monitor: HMONITOR, _: HDC, _: *mut RECT, data: LPARAM) -> BOOL {
@@ -340,14 +341,14 @@ fn placement(hwnd: HWND) -> Option<WINDOWPLACEMENT> {
     Some(p)
 }
 
-/// Oculta por Windows: en otro escritorio virtual o una app suspendida.
+/// Hidden by Windows: on another virtual desktop, or a suspended app.
 pub fn cloaked(hwnd: HWND) -> bool {
     let mut cloaked = 0u32;
     let _ = unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &mut cloaked as *mut u32 as *mut _, 4) };
     cloaked != 0
 }
 
-/// Las ventanas de apps (las de la barra de tareas), menos las de Kyse.
+/// App windows (the ones in the taskbar), except Kyse's.
 fn windows() -> Vec<Saved> {
     let mut out: Vec<Saved> = Vec::new();
     unsafe extern "system" fn each(hwnd: HWND, data: LPARAM) -> BOOL {
@@ -411,7 +412,7 @@ mod tests {
         let saved = [s("a.exe", "Uno"), s("a.exe", "Dos"), s("b.exe", "X")];
         let open = [s("A.EXE", "Dos"), s("a.exe", "Tres"), s("c.exe", "X")];
         assert_eq!(match_windows(&saved, &open), vec![Some(1), Some(0), None]);
-        // Actualizada: otra carpeta, el mismo programa.
+        // Updated: another folder, the same program.
         let saved = [s(r"C:\D\app-1\Discord.exe", "Amigos"), s(r"C:\X\otra.exe", "Y")];
         assert_eq!(match_windows(&saved, &[s(r"C:\D\app-2\discord.exe", "General")]), vec![Some(0), None]);
     }

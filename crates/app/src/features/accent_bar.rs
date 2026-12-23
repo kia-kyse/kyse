@@ -1,5 +1,5 @@
-//! Barra de acentos rápidos: las variantes de la letra que se mantiene
-//! pulsada, con la elegida marcada. No roba el foco a la app donde se escribe.
+//! Quick accents bar: the variants of the letter being held, with the chosen
+//! one marked. It doesn't steal the focus from the app being typed in.
 
 use std::cell::RefCell;
 
@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::overlay;
 
 const BG: COLORREF = COLORREF(0x0020_2020);
-/// Azul de Windows (#0078D4) en BGR.
+/// Windows blue (#0078D4) in BGR.
 const SELECTED: COLORREF = COLORREF(0x00D4_7800);
 const WHITE: COLORREF = COLORREF(0x00FF_FFFF);
 
@@ -41,7 +41,7 @@ fn cell(scale: f32) -> (i32, i32, i32) {
     ((44.0 * scale) as i32, (52.0 * scale) as i32, (6.0 * scale) as i32)
 }
 
-/// Muestra (o actualiza) la barra arriba, en el monitor del puntero.
+/// Shows (or updates) the bar at the top, on the pointer's monitor.
 pub fn show(choices: Vec<char>, selected: usize) {
     let scale = unsafe { GetDpiForSystem() as f32 / 96.0 };
     let exists = BAR.with(|b| b.borrow().is_some());

@@ -1,16 +1,16 @@
-//! Agentes de IA: cuánto se ha usado hoy Claude Code y Codex en este PC,
-//! leído de sus registros locales (no se conecta a nada).
+//! AI agents: how much Claude Code and Codex were used today on this PC, read
+//! from their local logs (it doesn't connect to anything).
 //!
-//! - Claude Code: `~/.claude/projects/**/*.jsonl`, una línea por mensaje con
-//!   su `usage` (tokens de entrada, salida y caché).
-//! - Codex: `~/.codex/sessions/AAAA/MM/DD/*.jsonl`, con el total de tokens de
-//!   la sesión en cada `token_count`.
+//! - Claude Code: `~/.claude/projects/**/*.jsonl`, one line per message with
+//!   its `usage` (input, output and cache tokens).
+//! - Codex: `~/.codex/sessions/YYYY/MM/DD/*.jsonl`, with the session's token
+//!   total in each `token_count`.
 //!
-//! Los límites (5 horas, semana) salen de los mismos registros en Codex y, en
-//! Claude Code, de lo que le cuenta a su línea de estado (`claude_limits`).
+//! The limits (5 hours, week) come from the same logs in Codex and, in Claude
+//! Code, from what it tells its status line (`claude_limits`).
 //!
-//! Se lee de forma incremental (solo lo añadido desde la última vez) y en un
-//! hilo aparte, y solo mientras la pestaña está a la vista.
+//! It is read incrementally (only what was added since last time), on a
+//! separate thread, and only while the tab is visible.
 
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
@@ -25,7 +25,7 @@ use kyse_ui::{AgentLimit, AgentSession, AgentsView};
 
 use super::calendar;
 
-/// Lo leído de un archivo hasta `offset`.
+/// What was read from a file up to `offset`.
 #[derive(Default, Clone)]
 struct FileState {
     offset: u64,
@@ -33,11 +33,11 @@ struct FileState {
     project: String,
     tokens: u64,
     cost: f64,
-    /// Mensajes ya contados (Claude Code repite líneas del mismo mensaje).
+    /// Messages already counted (Claude Code repeats lines of the same message).
     seen: HashSet<String>,
     modified: Option<SystemTime>,
-    /// Los últimos límites que apuntó Codex: minutos de la ventana,
-    /// porcentaje y cuándo se renueva.
+    /// The last limits Codex wrote down: minutes of the window, percentage and when
+    /// it resets.
     limits: Vec<(u32, f64, i64)>,
 }
 
@@ -46,12 +46,12 @@ pub struct Agents {
     files: Arc<Mutex<HashMap<PathBuf, FileState>>>,
     result: Arc<Mutex<Option<AgentsView>>>,
     busy: Arc<AtomicBool>,
-    /// Día (local) de lo leído: al cambiar, se empieza de cero.
+    /// (Local) day of what was read: when it changes, start from zero.
     day: i64,
 }
 
 impl Agents {
-    /// Lanza una lectura si no hay otra en marcha.
+    /// Starts a read if none is running.
     pub fn refresh(&mut self) {
         let now = calendar::now_utc();
         let day = calendar::utc_to_local(now).div_euclid(86_400);
@@ -73,7 +73,7 @@ impl Agents {
             .ok();
     }
 
-    /// Lo último leído (si cambió desde la última vez, lo devuelve una vez).
+    /// The last thing read (if it changed since last time, returned once).
     pub fn take(&self) -> Option<AgentsView> {
         self.result.lock().unwrap().take()
     }
@@ -83,7 +83,7 @@ fn home() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE").map(PathBuf::from)
 }
 
-/// Medianoche local de hoy, en UTC, como texto ISO ("2026-12-20T03:00:00").
+/// Today's local midnight, in UTC, as ISO text ("2026-12-20T03:00:00").
 fn midnight_iso(now: i64) -> (String, SystemTime) {
     let offset = calendar::utc_to_local(now) - now;
     let local_midnight = calendar::utc_to_local(now).div_euclid(86_400) * 86_400;
@@ -129,7 +129,7 @@ fn scan(files: &mut HashMap<PathBuf, FileState>, now: i64) -> AgentsView {
     let claude = super::claude_limits::read().into_iter().zip([300, 10_080]);
     let claude = claude.filter_map(|(w, minutes)| w.map(|w| limit("Claude Code", minutes, w.used, w.resets_at, now)));
     AgentsView {
-        // Los que ya se renovaron no dicen nada.
+        // The ones that already reset say nothing.
         limits: claude.chain(codex).filter(|l| l.resets_at > now).collect(),
         today_tokens: files.values().map(|f| f.tokens).sum(),
         today_cost: files.values().map(|f| f.cost).sum(),
@@ -146,13 +146,13 @@ fn limit(tool: &str, minutes: u32, used: f64, resets_at: i64, now: i64) -> Agent
     AgentLimit { label: format!("{tool} · {window}"), used: used.clamp(0.0, 100.0) as f32, resets_at, resets: tf!("hasta {}", calendar::day_clock(resets_at, now)) }
 }
 
-/// Los límites que acaban de pasar del 80 % o del 95 %, una vez por ventana.
+/// The limits that just went over 80 % or 95 %, once per window.
 pub fn crossed<'a>(limits: &'a [AgentLimit], warned: &mut HashMap<String, (i64, u32)>) -> Vec<&'a AgentLimit> {
     limits
         .iter()
         .filter(|l| {
             let step = if l.used >= 95.0 { 95 } else if l.used >= 80.0 { 80 } else { 0 };
-            // Unos minutos de diferencia son la misma ventana.
+            // A few minutes of difference are the same window.
             let before = warned.get(&l.label).filter(|(at, _)| (l.resets_at - at).abs() < 600).map_or(0, |w| w.1);
             warned.insert(l.label.clone(), (l.resets_at, step.max(before)));
             step > before
@@ -160,7 +160,7 @@ pub fn crossed<'a>(limits: &'a [AgentLimit], warned: &mut HashMap<String, (i64, 
         .collect()
 }
 
-/// Archivos `.jsonl` bajo `dir`, hasta `depth` carpetas más abajo.
+/// `.jsonl` files under `dir`, up to `depth` folders further down.
 fn walk(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {
@@ -173,7 +173,8 @@ fn walk(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Lee lo añadido a `path` desde la última vez (solo si se tocó hoy).
+/// Reads what was added to `path` since last time (only if it was touched
+/// today).
 fn read_new(
     files: &mut HashMap<PathBuf, FileState>,
     path: &Path,
@@ -199,7 +200,7 @@ fn read_new(
     if file.take(64 << 20).read_to_end(&mut bytes).is_err() {
         return;
     }
-    // Solo líneas completas: la última puede estar escribiéndose.
+    // Only whole lines: the last one may still be being written.
     let Some(end) = bytes.iter().rposition(|b| *b == b'\n') else { return };
     st.offset += end as u64 + 1;
     for line in String::from_utf8_lossy(&bytes[..end]).lines() {
@@ -245,7 +246,7 @@ fn codex_line(st: &mut FileState, line: &str) {
             st.limits = limits;
         }
     }
-    // El total de la sesión: vale el último.
+    // The session's total: the last one counts.
     if let Some(i) = line.find("\"total_token_usage\"") {
         let total = number_after(&line[i..], "\"total_tokens\":");
         if total > 0 {
@@ -261,7 +262,7 @@ fn codex_limits(line: &str) -> Option<Vec<(u32, f64, i64)>> {
         .filter_map(|name| {
             let window = json::get(limits, name)?;
             let number = |key: &str| json::get(window, key)?.parse::<f64>().ok();
-            // Según la versión, dice cuándo o cuánto falta.
+            // Depending on the version, it says when or how long is left.
             let at = number("resets_at").or_else(|| {
                 let since = calendar::parse_iso(&json::string(json::get(line, "timestamp")?)?)?;
                 Some(since as f64 + number("resets_in_seconds")?)
@@ -272,7 +273,7 @@ fn codex_limits(line: &str) -> Option<Vec<(u32, f64, i64)>> {
     (!found.is_empty()).then_some(found)
 }
 
-/// Precio aproximado por millón de tokens (entrada, salida), a precio de API.
+/// Approximate price per million tokens (input, output), at API prices.
 fn price(model: &str) -> (f64, f64) {
     if model.contains("haiku") {
         (1.0, 5.0)
@@ -291,7 +292,8 @@ fn number_after(line: &str, key: &str) -> u64 {
     rest.bytes().take_while(u8::is_ascii_digit).fold(0u64, |n, b| n * 10 + (b - b'0') as u64)
 }
 
-/// El texto JSON que empieza justo tras `key` (sin las comillas, con `\\` resuelto).
+/// The JSON text that starts right after `key` (without the quotes, with `\\`
+/// resolved).
 fn string_after(line: &str, key: &str) -> Option<String> {
     let i = line.find(key)? + key.len();
     let mut out = String::new();
@@ -327,7 +329,7 @@ mod tests {
         assert_eq!(st.tokens, 170);
         assert_eq!(st.project, "Kyse");
         assert!(st.cost > 0.0);
-        // De ayer: no cuenta.
+        // From yesterday: it doesn't count.
         let mut st = FileState::default();
         claude_line(&mut st, &line.replace("msg_1", "msg_2"), "2026-12-21T03:00:00");
         assert_eq!(st.tokens, 0);

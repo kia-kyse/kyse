@@ -1,31 +1,31 @@
-//! Funciones propias: archivos `.kyse` que cualquiera puede escribir y
-//! compartir. Son TOML, con las claves en inglés o en español:
+//! Custom functions: `.kyse` files anyone can write and share. They are TOML,
+//! with the keys in English or in Spanish:
 //!
 //! ```toml
 //! name = "Search Wikipedia"          # nombre
 //! description = "The selected text"  # descripcion
-//! icon = "E721"                      # icono: de Segoe Fluent Icons, opcional
-//! hotkey = "Ctrl+Alt+W"              # atajo, opcional
+//! icon = "E721"                      # icono: from Segoe Fluent Icons, optional
+//! hotkey = "Ctrl+Alt+W"              # atajo, optional
 //! input = "selection"                # entrada: none, selection, clipboard, ask, files
-//! ask = ["client", "amount"]         # preguntas: más datos que se escriben al lanzarla
+//! ask = ["client", "amount"]         # preguntas: more data typed when launching it
 //! open = "https://en.wikipedia.org/w/index.php?search={text}"
 //! ```
 //!
-//! Hace una cosa: `open` (enlace, programa o ruta), `text` (una plantilla),
-//! `script` (código en `language`: powershell, python o node) o `function`
-//! (otra función). O varias seguidas, cada una en su `[[steps]]`: lo que sale
-//! de un paso es el `{text}` del siguiente. Con `output` se elige qué pasa con
-//! el resultado: paste, copy, notify o none.
+//! It does one thing: `open` (link, program or path), `text` (a template),
+//! `script` (code in `language`: powershell, python or node) or `function`
+//! (another function). Or several in a row, each in its own `[[steps]]`: what
+//! comes out of one step is the `{text}` of the next. `output` chooses what
+//! happens to the result: paste, copy, notify or none.
 
 use serde::Deserialize;
 
 use crate::text_actions::percent_encode;
 
-/// Extensión de los archivos.
+/// Extension of the files.
 pub const EXTENSION: &str = "kyse";
-/// Más grande que esto no es una función.
+/// Anything bigger than this isn't a function.
 pub const MAX_FILE: u64 = 256 * 1024;
-/// Pasos y datos que puede tener una.
+/// Steps and questions one can have.
 const MAX_STEPS: usize = 20;
 const MAX_ASK: usize = 8;
 
@@ -34,17 +34,17 @@ pub struct Function {
     pub name: String,
     pub description: String,
     pub icon: Option<char>,
-    /// Vacío: sin atajo.
+    /// Empty: no shortcut.
     pub hotkey: String,
     pub input: Input,
-    /// Los datos que se preguntan, uno detrás de otro.
+    /// The data that is asked for, one after another.
     pub ask: Vec<String>,
-    /// Al menos uno.
+    /// At least one.
     pub steps: Vec<Step>,
     pub output: Output,
 }
 
-/// De dónde sale `{text}`.
+/// Where `{text}` comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Input {
@@ -55,10 +55,10 @@ pub enum Input {
     Selection,
     #[serde(alias = "portapapeles")]
     Clipboard,
-    /// Se escribe al lanzarla.
+    /// It is typed when launching it.
     #[serde(alias = "pregunta")]
     Ask,
-    /// Los seleccionados en el Explorador, uno por línea.
+    /// The ones selected in File Explorer, one per line.
     #[serde(alias = "archivos")]
     Files,
 }
@@ -68,7 +68,7 @@ pub enum Step {
     Open(String),
     Text(String),
     Script(Language, String),
-    /// Otra función, por su archivo o su nombre.
+    /// Another function, by its file or its name.
     Function(String),
 }
 
@@ -91,11 +91,11 @@ impl Language {
     }
 }
 
-/// Qué se hace con el resultado.
+/// What is done with the result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Output {
-    /// En lugar de lo seleccionado (o donde esté el cursor).
+    /// In place of the selection (or where the cursor is).
     #[serde(alias = "pegar")]
     Paste,
     #[serde(alias = "copiar")]
@@ -106,8 +106,8 @@ pub enum Output {
     None,
 }
 
-/// El archivo tal cual. Una clave desconocida es un error: casi siempre es
-/// una errata y, si se ignorase, la función haría otra cosa sin decirlo.
+/// The file as is. An unknown key is an error: it is almost always a typo and,
+/// if it were ignored, the function would do something else without saying so.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
@@ -177,7 +177,7 @@ impl StepFile {
 }
 
 impl Function {
-    /// Lee un archivo. El error es para enseñarlo a la persona.
+    /// Reads a file. The error is meant to be shown to the person.
     pub fn parse(text: &str) -> Result<Self, String> {
         let file: File = toml::from_str(text.trim_start_matches('\u{FEFF}')).map_err(|err| explain(&err, text))?;
         let name = one_line(&file.name, 60);
@@ -213,7 +213,7 @@ impl Function {
         Ok(Self { name, description: one_line(&file.description, 120), icon, hotkey: file.hotkey.trim().to_string(), input: file.input, ask, steps, output })
     }
 
-    /// El código que ejecuta: al importarla hay que enseñarlo.
+    /// The code it runs: it has to be shown when importing it.
     pub fn code(&self) -> Vec<(Language, &str)> {
         let code = |step| match step {
             &Step::Script(language, ref code) => Some((language, code.as_str())),
@@ -222,12 +222,12 @@ impl Function {
         self.steps.iter().filter_map(code).collect()
     }
 
-    /// Las otras funciones que usa.
+    /// The other functions it uses.
     pub fn uses(&self) -> impl Iterator<Item = &str> {
         self.steps.iter().filter_map(|step| if let Step::Function(name) = step { Some(name.as_str()) } else { None })
     }
 
-    /// "Abre https://…", para enseñar qué hace sin leer el archivo.
+    /// "Opens https://…", to show what it does without reading the file.
     pub fn summary(&self) -> String {
         self.steps.iter().map(Step::summary).collect::<Vec<_>>().join(" \u{2192} ")
     }
@@ -244,14 +244,15 @@ impl Step {
     }
 }
 
-/// Nombres que ya significan algo, en las plantillas o en algún lenguaje.
+/// Names that already mean something, in the templates or in some language.
 const TAKEN: &str = " text texto original date fecha time hora input entrada and as assert async await break case catch class const continue \
 debugger def default del delete do elif else enum error except export extends false finally for from function global globalthis home host if \
 import in instanceof interface is lambda let matches new none nonlocal not null or os outvar package pass print private process profile \
 protected psitem public pwd pid raise require return self static super switch sys this throw true try typeof undefined var void while with yield args event exports module foreach ";
 
-/// Los datos que se piden: cada nombre es un hueco `{nombre}` en los textos y
-/// una variable en el código, así que solo letras sin tilde, números y `_`.
+/// The data that is asked for: each name is a `{name}` placeholder in the texts
+/// and a variable in the code, so only letters without accents, numbers and
+/// `_`.
 fn check_ask(names: Vec<String>) -> Result<Vec<String>, String> {
     if names.len() > MAX_ASK {
         return Err(tf!("pide demasiados datos: caben {max}", max = MAX_ASK));
@@ -271,8 +272,8 @@ fn check_ask(names: Vec<String>) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-/// Un programa con un hueco detrás dejaría que lo seleccionado se colase como
-/// opciones suyas: solo se admiten en enlaces, donde van codificados.
+/// A program followed by a placeholder would let the selection slip in as
+/// options of its own: they are only allowed in links, where they are encoded.
 fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
     if target.is_empty() {
         return Err(t!("«open» está vacío").into());
@@ -287,7 +288,7 @@ fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
             return Err(t!("los huecos como {text} solo se pueden usar en enlaces, como https://…; para pasarlos a un programa, usa «script»").into());
         }
         let web = scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https");
-        // Sin esto, el texto elegiría a qué web se va.
+        // Without this, the text would choose which website to go to.
         if web && !fixed.split_once("://").is_some_and(|(_, rest)| rest.contains(['/', '?', '#'])) {
             return Err(t!("{text} tiene que ir detrás de la dirección: https://web.com/{text}").into());
         }
@@ -295,12 +296,13 @@ fn check_target(target: &str, ask: &[String]) -> Result<String, String> {
     Ok(target.to_string())
 }
 
-/// Lo que rellena los huecos.
+/// What fills in the placeholders.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Values {
-    /// Lo que entra en el paso: lo de partida o lo que salió del anterior.
+    /// What goes into the step: the starting text or what came out of the previous
+    /// one.
     pub text: String,
-    /// Lo de partida.
+    /// The starting text.
     pub original: String,
     pub date: String,
     pub time: String,
@@ -318,18 +320,18 @@ impl Values {
         }
     }
 
-    /// El enlace con los valores dentro.
+    /// The link with the values inside.
     pub fn fill_link(&self, target: &str) -> String {
         self.fill(target, |value| percent_encode(value.trim()))
     }
 
-    /// Una plantilla con sus huecos rellenos.
+    /// A template with its placeholders filled in.
     pub fn fill_text(&self, template: &str) -> String {
         self.fill(template, str::to_string)
     }
 
-    /// De una pasada: lo que traigan dentro los valores no se vuelve a mirar.
-    /// Unas llaves con otra cosa se quedan como están.
+    /// In one pass: whatever the values bring inside isn't looked at again. Braces
+    /// with anything else stay as they are.
     fn fill(&self, template: &str, write: impl Fn(&str) -> String) -> String {
         let mut out = String::with_capacity(template.len());
         let mut rest = template;
@@ -356,7 +358,7 @@ fn one_line(text: &str, max: usize) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect()
 }
 
-/// El error de TOML, en corto y en el idioma de la persona.
+/// The TOML error, short and in the person's language.
 fn explain(err: &toml::de::Error, text: &str) -> String {
     let line = err.span().map(|s| text.get(..s.start).map_or(1, |t| t.matches('\n').count() + 1));
     let message = err.message();
@@ -378,7 +380,7 @@ fn explain(err: &toml::de::Error, text: &str) -> String {
     }
 }
 
-/// El archivo que se abre al crear una función: funciona tal cual.
+/// The file that opens when creating a function: it works as is.
 pub fn template() -> &'static str {
     if crate::i18n::language() == crate::Language::Spanish { TEMPLATE_ES } else { TEMPLATE_EN }
 }
@@ -479,7 +481,7 @@ output = "paste"
 # text = "{date}\n{text}"
 "#;
 
-/// Los ejemplos que se pueden añadir: nombre del archivo y contenido.
+/// The examples that can be added: file name and content.
 pub fn examples() -> [(&'static str, &'static str); 4] {
     if crate::i18n::language() == crate::Language::Spanish { EXAMPLES_ES } else { EXAMPLES_EN }
 }
@@ -582,7 +584,7 @@ text = "{text}\n\n¡Gracias!"
     ),
 ];
 
-/// Nombre de archivo a partir del nombre de la función: "¡Hola, tú!" → "hola-tu".
+/// File name from the function's name: "¡Hola, tú!" → "hola-tu".
 pub fn file_stem(name: &str) -> String {
     let mut out = String::new();
     for c in name.to_lowercase().chars() {
@@ -603,7 +605,7 @@ pub fn file_stem(name: &str) -> String {
         }
     }
     let stem: String = out.trim_end_matches('-').chars().take(40).collect();
-    // Nombres que Windows se reserva, y los que se quedan en nada.
+    // Names Windows reserves, and the ones that end up empty.
     let reserved = matches!(stem.as_str(), "" | "con" | "prn" | "aux" | "nul") || (stem.len() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")));
     if reserved { format!("function{}{stem}", if stem.is_empty() { "" } else { "-" }) } else { stem }
 }

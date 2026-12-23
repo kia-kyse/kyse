@@ -1,9 +1,9 @@
-//! La isla abierta (con un clic): una fila de pestañas arriba y debajo la
-//! página elegida: música, calendario, sistema, temporizador, estante,
-//! portapapeles, agentes de IA y vigilar una zona de la pantalla.
+//! The open island (with a click): a row of tabs at the top and below it the
+//! chosen page: music, calendar, system, timer, shelf, clipboard, AI agents and
+//! watching an area of the screen.
 //!
-//! Aquí solo se dibuja y se decide qué hay debajo del ratón; la isla guarda
-//! el estado y la app hace lo que haga falta.
+//! Here it is only drawn, and what is under the mouse is decided; the island
+//! keeps the state and the app does whatever is needed.
 
 use kyse_core::i18n::percent;
 use kyse_core::{IslandPage, IslandPart};
@@ -31,58 +31,58 @@ const MAX_ROWS: usize = 5;
 const MAX_LIMITS: usize = 4;
 const MAX_ACCESSORIES: usize = 4;
 
-/// Lo que suena, para la página de música.
+/// What is playing, for the music page.
 pub struct MusicView {
     pub title: String,
     pub artist: String,
     pub app: String,
     pub playing: bool,
     pub has_art: bool,
-    /// De la vista previa de Ajustes: un hueco en vez de una carátula.
+    /// From the Settings preview: a gap instead of cover art.
     pub sample: bool,
-    /// Posición y duración (ms); duración 0 si no se sabe.
+    /// Position and length (ms); length 0 if it isn't known.
     pub position: u64,
     pub duration: u64,
-    /// Línea anterior, la que suena y la siguiente.
+    /// Previous line, the current one and the next.
     pub lyrics: Option<[String; 3]>,
 }
 
-/// Todo lo que dibuja la isla abierta.
+/// Everything the open island draws.
 pub struct OpenView {
     pub pages: Vec<IslandPage>,
     pub page: IslandPage,
-    /// Lo que se ve en esa página, en orden (Ajustes › Isla abierta).
+    /// What is shown on that page, in order (Settings › Open island).
     pub parts: Vec<IslandPart>,
     pub music: Option<MusicView>,
-    /// Volumen (0–1), silencio y nombre de la salida.
+    /// Volume (0–1), mute and name of the output.
     pub volume: Option<(f32, bool, String)>,
     pub events: Vec<EventView>,
-    /// Hay un calendario conectado.
+    /// There is a calendar connected.
     pub calendar_ready: bool,
     pub stats: Option<SystemStats>,
-    /// Lo que queda ("12:34") y la fase ("Trabajo"), si corre.
+    /// What is left ("12:34") and the phase ("Work"), if it is running.
     pub timer: Option<(String, Option<String>)>,
-    /// (es carpeta, nombre) de cada archivo del estante.
+    /// (is a folder, name) of each file in the shelf.
     pub shelf: Vec<(bool, String)>,
     pub clips: Vec<crate::Clip>,
     pub agents: Option<AgentsView>,
-    /// (nombre, nivel) de los accesorios con batería.
+    /// (name, level) of the accessories with a battery.
     pub accessories: Vec<(String, u8)>,
     pub watch: Option<WatchView>,
 }
 
-/// Lo que hay debajo del ratón en la isla abierta.
+/// What is under the mouse on the open island.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Hit {
     Tab(IslandPage),
     Media(MediaCmd),
-    /// Punto de la pista (0–1).
+    /// Point of the track (0–1).
     Seek(f32),
-    /// Volumen (0–1).
+    /// Volume (0–1).
     Volume(f32),
     Mute,
     Output,
-    /// Empezar el temporizador (minutos; 0 = pomodoro) o pararlo.
+    /// Start the timer (minutes; 0 = pomodoro) or stop it.
     StartTimer(u32),
     StopTimer,
     ShelfRow(usize),
@@ -93,7 +93,7 @@ pub enum Hit {
     WatchStop,
 }
 
-/// Alto de la isla abierta en esta página.
+/// Height of the open island on this page.
 pub fn height(v: &OpenView) -> f32 {
     let parts = || layout(v, &rect(0.0, 0.0, OPEN_W - 2.0 * PAD, 0.0)).1.max(60.0);
     let body = match v.page {
@@ -128,21 +128,21 @@ pub fn page_glyph(page: IslandPage) -> char {
 }
 
 // ---------------------------------------------------------------------------
-// Geometría compartida por el dibujo y el ratón
+// Geometry shared by the drawing and the mouse
 
 fn content(r: &Rect) -> Rect {
     rect(r.left + PAD, r.top + HEADER, r.right - PAD, r.bottom - 12.0)
 }
 
-/// Centro de cada pestaña (a la derecha de la cabecera).
+/// Center of each tab (to the right of the header).
 fn tabs(r: &Rect, n: usize) -> (f32, Vec<f32>) {
     let total = n as f32 * (TAB + TAB_GAP) - TAB_GAP;
     let start = r.right - 14.0 - total;
     (start, (0..n).map(|i| start + TAB / 2.0 + i as f32 * (TAB + TAB_GAP)).collect())
 }
 
-/// Dónde va cada elemento de la página dentro de `c`, y el alto de todo. Los
-/// anchos ocupan su propia línea; los demás comparten la suya con sus vecinos.
+/// Where each item of the page goes inside `c`, and the height of everything.
+/// Wide ones take their own line; the rest share theirs with their neighbors.
 fn layout(v: &OpenView, c: &Rect) -> (Vec<(IslandPart, Rect)>, f32) {
     use IslandPart as P;
     match v.page {
@@ -156,7 +156,7 @@ fn layout(v: &OpenView, c: &Rect) -> (Vec<(IslandPart, Rect)>, f32) {
             flow(c, &v.parts, wide, (40.0, 0.0), 3, controls_row)
         }
         IslandPage::System => {
-            // Sin medir aún se cuenta con lo que tienen todos los equipos.
+            // Not measured yet: count on what every PC has.
             let (gpu, battery) = v.stats.as_ref().map_or((false, false), |s| (s.gpu.is_some(), s.battery.is_some()));
             let missing = |part: &P| (*part == P::Gpu && !gpu) || (*part == P::Battery && !battery);
             let parts: Vec<P> = v.parts.iter().copied().filter(|part| !missing(part)).collect();
@@ -170,7 +170,7 @@ fn layout(v: &OpenView, c: &Rect) -> (Vec<(IslandPart, Rect)>, f32) {
             (v.parts.iter().copied().zip(columns(&row, v.parts.len())).collect(), 100.0)
         }
         IslandPage::Files if !v.shelf.is_empty() => {
-            // Pegados a la derecha: el último, en la esquina.
+            // Against the right: the last one, in the corner.
             let top = c.top + v.shelf.len().min(MAX_ROWS) as f32 * ROW_FILE + 6.0;
             let n = v.parts.len();
             let place = |i: usize| {
@@ -195,20 +195,21 @@ fn layout(v: &OpenView, c: &Rect) -> (Vec<(IslandPart, Rect)>, f32) {
     }
 }
 
-/// Dónde está cada elemento de la página con la isla abierta en `r`.
+/// Where each item of the page is with the island open at `r`.
 pub fn parts(r: &Rect, v: &OpenView) -> Vec<(IslandPart, Rect)> {
     layout(v, &content(r)).0
 }
 
-/// Dónde está cada pestaña con la isla abierta en `r`.
+/// Where each tab is with the island open at `r`.
 pub fn tab_rects(r: &Rect, v: &OpenView) -> Vec<(IslandPage, Rect)> {
     let (_, centers) = tabs(r, v.pages.len());
     let (half, cy) = (TAB / 2.0, r.top + 24.0);
     v.pages.iter().zip(centers).map(|(&page, cx)| (page, rect(cx - half, cy - half, cx + half, cy + half))).collect()
 }
 
-/// Pone unos debajo de otros los anchos (`wide` dice su alto; 0, no se ve) y
-/// en líneas de hasta `per_row` los demás. `row`: alto de esas líneas y separación.
+/// Puts the wide ones one below another (`wide` says their height; 0, not
+/// shown) and the rest in lines of up to `per_row`. `row`: height of those
+/// lines, and spacing.
 fn flow(
     c: &Rect,
     parts: &[IslandPart],
@@ -236,8 +237,8 @@ fn flow(
     (out, top - c.top)
 }
 
-/// La línea de los controles de la música: el volumen se estira y el resto
-/// tiene su ancho. Sin volumen, a los lados; uno solo, en el centro.
+/// The line of the music controls: the volume stretches and the rest have their
+/// own width. Without the volume, at the sides; a single one, in the center.
 fn controls_row(row: &[IslandPart], r: &Rect) -> Vec<Rect> {
     const GAP: f32 = 12.0;
     let width = |part: IslandPart| match part {
@@ -259,7 +260,7 @@ fn controls_row(row: &[IslandPart], r: &Rect) -> Vec<Rect> {
         .collect()
 }
 
-/// Los tres botones de la música: centro, radio y qué hacen.
+/// The three music buttons: center, radius and what they do.
 fn transport(b: &Rect) -> [(f32, f32, f32, MediaCmd); 3] {
     let cy = (b.top + b.bottom) / 2.0;
     [
@@ -269,13 +270,13 @@ fn transport(b: &Rect) -> [(f32, f32, f32, MediaCmd); 3] {
     ]
 }
 
-/// Dónde empieza el texto de lo que suena, y su barra.
+/// Where the text of what is playing starts, and its bar.
 fn track_geo(b: &Rect, has_art: bool) -> (f32, Rect) {
     let left = if has_art { b.left + ART + 14.0 } else { b.left };
     (left, rect(left, b.top + 68.0, b.right, b.top + 72.0))
 }
 
-/// Centro del altavoz y barra del volumen.
+/// Center of the speaker, and the volume bar.
 fn volume_geo(b: &Rect) -> ((f32, f32), Rect) {
     let cy = (b.top + b.bottom) / 2.0;
     ((b.left + 12.0, cy), rect(b.left + 32.0, cy - 2.0, b.right, cy + 2.0))
@@ -286,7 +287,7 @@ fn output_geo(b: &Rect) -> Rect {
     rect(b.left, cy - 14.0, b.right, cy + 14.0)
 }
 
-/// Columnas iguales que reparten el ancho.
+/// Equal columns that share the width.
 fn columns(r: &Rect, n: usize) -> Vec<Rect> {
     let gap = 8.0;
     let w = ((r.right - r.left) - gap * (n as f32 - 1.0)) / n as f32;
@@ -298,7 +299,7 @@ fn columns(r: &Rect, n: usize) -> Vec<Rect> {
         .collect()
 }
 
-/// Minutos de un botón del temporizador (0 = pomodoro).
+/// Minutes of a timer button (0 = pomodoro).
 fn timer_minutes(part: IslandPart) -> u32 {
     match part {
         IslandPart::Timer5 => 5,
@@ -330,7 +331,7 @@ fn inside(r: &Rect, x: f32, y: f32, slack: f32) -> bool {
     x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack
 }
 
-/// Qué hay en (x, y) (DIPs dentro de la ventana) con la isla abierta en `r`.
+/// What is at (x, y) (DIPs inside the window) with the island open at `r`.
 pub fn hit(r: &Rect, v: &OpenView, x: f32, y: f32) -> Option<Hit> {
     let (_, centers) = tabs(r, v.pages.len());
     for (cx, page) in centers.iter().zip(&v.pages) {
@@ -404,7 +405,7 @@ pub fn hit(r: &Rect, v: &OpenView, x: f32, y: f32) -> Option<Hit> {
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 
 pub fn draw(p: &Painter, r: &Rect, v: &OpenView, o: f32) {
     let (start, centers) = tabs(r, v.pages.len());
@@ -435,7 +436,7 @@ fn empty(p: &Painter, c: &Rect, text: &str, o: f32) {
     p.text(text, Font::Caption, rect(c.left, c.top, c.right, c.top + 48.0), Align::Center, TEXT_SECONDARY, o);
 }
 
-/// Lo que se ve en una página sin nada que enseñar.
+/// What is shown on a page with nothing to show.
 fn nothing(p: &Painter, c: &Rect, o: f32) {
     empty(p, c, t!("Nada que mostrar en esta pestaña"), o);
 }
@@ -663,7 +664,7 @@ fn draw_clips(p: &Painter, c: &Rect, v: &OpenView, o: f32) {
     }
 }
 
-/// "1,2 M", "340 K", "820".
+/// "1.2 M", "340 K", "820".
 pub fn tokens_label(n: u64) -> String {
     match n {
         n if n >= 1_000_000 => format!("{} M", kyse_core::i18n::decimal(n as f64 / 1e6, 1)),
@@ -784,7 +785,7 @@ mod tests {
         }
     }
 
-    /// Fotos de la isla abierta en target/fotos.
+    /// Pictures of the open island in target/fotos.
     #[test]
     #[ignore]
     fn photos_of_the_island() {
@@ -805,8 +806,8 @@ mod tests {
         shoot(&mut gfx, &v, &dir.join("isla-sistema.bmp"));
     }
 
-    /// Todas las páginas, con datos y vacías, en cada idioma: una hoja por
-    /// idioma en target/fotos, para ver si algún texto se corta o se monta.
+    /// All the pages, with data and empty, in each language: one sheet per language
+    /// in target/fotos, to see whether any text is cut or overlaps.
     #[test]
     #[ignore]
     fn photos_of_every_island_page() {
@@ -843,8 +844,8 @@ mod tests {
         kyse_core::i18n::set_language(kyse_core::Language::Spanish);
     }
 
-    /// La imagen de la isla que sale en el README, en español y en inglés, con
-    /// datos inventados: en target/fotos.
+    /// The picture of the island in the README, in Spanish and in English, with
+    /// made-up data: in target/fotos.
     #[test]
     #[ignore]
     fn photo_for_the_readme() {
@@ -921,7 +922,7 @@ mod tests {
         assert_eq!(hit(&r, &v, px, py), Some(Hit::Media(MediaCmd::PlayPause)));
         let out = place(&v, IslandPart::Output);
         assert_eq!(hit(&r, &v, out.left + 5.0, out.top + 10.0), Some(Hit::Output));
-        // Movido, el botón responde en su sitio nuevo; escondido, no está.
+        // When moved, the button answers in its new place; when hidden, it isn't there.
         let mut moved = view(IslandPage::Music);
         moved.parts = vec![IslandPart::Output, IslandPart::Volume, IslandPart::Track];
         let out = place(&moved, IslandPart::Output);
@@ -933,7 +934,7 @@ mod tests {
         assert_eq!(hit(&r, &timer, c.right - 20.0, c.top + 20.0), Some(Hit::StartTimer(5)));
     }
 
-    /// Sin tocar nada, cada cosa está donde ha estado siempre.
+    /// Without touching anything, each thing is where it has always been.
     #[test]
     fn factory_layout_is_the_one_it_always_had() {
         let c = rect(0.0, 0.0, 448.0, 0.0);
@@ -948,7 +949,7 @@ mod tests {
         assert_eq!(at(&shelf), [(260.0, 156.0, 350.0), (358.0, 156.0, 448.0)]);
     }
 
-    /// Ni con el peor orden se sale de la ventana de la isla.
+    /// Even in the worst order it doesn't leave the island's window.
     #[test]
     fn any_order_fits_the_window() {
         use IslandPart as P;
@@ -972,7 +973,7 @@ mod tests {
         assert_eq!(hit(&r, &files, c.left + 40.0, c.top + ROW_FILE * 6.5), None, "solo 5 filas");
         let clips = view(IslandPage::Clipboard);
         assert_eq!(hit(&r, &clips, c.left + 40.0, c.top + ROW_CLIP * 2.5), Some(Hit::Clip(2)));
-        // Ninguna página pasa del alto de la ventana de la isla.
+        // No page is taller than the island's window.
         for page in IslandPage::ALL {
             assert!(height(&view(page)) <= 276.0, "{page:?}");
         }

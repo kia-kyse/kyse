@@ -1,11 +1,11 @@
-//! Desinstalar apps y lo que dejan olvidado.
+//! Uninstall apps and what they leave behind.
 //!
-//! La lista sale de las claves «Uninstall» del registro (las de 64 y 32 bits
-//! de la máquina y las del usuario). Para quitar una app se abre su propio
-//! desinstalador; cuando su clave desaparece, se buscan carpetas con su
-//! nombre en AppData, ProgramData y Archivos de programa y claves suyas en
-//! HKCU\Software. Nada se borra sin que la persona lo pida: las carpetas
-//! van a la Papelera y las claves se guardan antes en un .reg.
+//! The list comes from the "Uninstall" keys of the registry (the machine's 64
+//! and 32-bit ones and the user's). To remove an app, its own uninstaller is
+//! opened; when its key disappears, folders with its name are looked for in
+//! AppData, ProgramData and Program Files, and its keys in HKCU\Software.
+//! Nothing is deleted unless the person asks: folders go to the Recycle Bin and
+//! keys are saved in a .reg first.
 
 use std::path::{Path, PathBuf};
 
@@ -19,7 +19,7 @@ const KEYS: [(Root, &str); 3] = [
     (Root::User, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
 ];
 
-/// Nombres que nunca se toman por restos de una app.
+/// Names that are never taken for leftovers of an app.
 const NEVER: [&str; 22] = [
     "microsoft", "windows", "google", "common files", "intel", "amd", "nvidia", "nvidia corporation", "packages", "programs", "temp", "microsoft shared",
     "windowsapps", "system32", "kyse", "app", "apps", "data", "cache", "software", "classes", "policies",
@@ -32,19 +32,19 @@ pub struct App {
     pub name: String,
     pub publisher: String,
     pub version: String,
-    /// Bytes (lo que dice el instalador; 0 si no lo dice).
+    /// Bytes (what the installer says; 0 if it doesn't say).
     pub size: u64,
     command: String,
     location: Option<PathBuf>,
     pub icon: AppIcon,
-    /// Al leer la lista ya no estaba en el disco (ver `gone`).
+    /// When the list was read it was no longer on the disk (see `gone`).
     pub lost: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Leftover {
     Folder(PathBuf, u64),
-    /// Ruta dentro de HKCU.
+    /// Path inside HKCU.
     Key(String),
 }
 
@@ -64,7 +64,7 @@ impl Leftover {
     }
 }
 
-/// Las apps instaladas, por nombre.
+/// The installed apps, by name.
 pub fn list() -> Vec<App> {
     let mut apps: Vec<App> = Vec::new();
     for (root, base) in KEYS {
@@ -117,22 +117,22 @@ fn read_app(root: Root, key: String, sub: &str) -> Option<App> {
 }
 
 impl App {
-    /// La clave de desinstalación sigue ahí.
+    /// The uninstall key is still there.
     pub fn installed(&self) -> bool {
         reg::key_exists(self.root, &self.key)
     }
 
-    /// Ni su desinstalador ni su carpeta siguen en el disco: solo queda la
-    /// entrada en la lista de Windows.
+    /// Neither its uninstaller nor its folder are on the disk any more: only the
+    /// entry in the Windows list is left.
     pub fn gone(&self) -> bool {
         is_gone(&split_command(&self.command).0, self.location.as_deref())
     }
 
-    /// Quita la entrada de una app que ya no está, tras guardarla en
-    /// `backup_dir`. Las de todo el PC piden permiso de administrador.
+    /// Removes the entry of an app that is gone, after saving it in `backup_dir`.
+    /// The ones for the whole PC ask for administrator permission.
     pub fn forget(&self, backup_dir: &Path) -> Result<(), String> {
         let failed = || tf!("No se pudo quitar {} de la lista.", self.name);
-        // Puede haber vuelto desde que se leyó la lista (un disco externo).
+        // It may have come back since the list was read (an external drive).
         if !self.gone() {
             return Err(failed());
         }
@@ -155,7 +155,7 @@ impl App {
         if self.installed() { Err(failed()) } else { Ok(()) }
     }
 
-    /// Abre el desinstalador de la app y espera a que se cierre. Bloquea.
+    /// Opens the app's uninstaller and waits for it to close. It blocks.
     pub fn run_uninstaller(&self) -> Result<(), String> {
         use windows::core::{HSTRING, PCWSTR};
         use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED};
@@ -184,9 +184,9 @@ impl App {
         Ok(())
     }
 
-    /// Lo que quedó de la app: carpetas con su nombre y claves suyas.
-    /// `others` son las apps que siguen instaladas: lo que también sea suyo
-    /// (la carpeta «Python» con otras versiones dentro) no se propone.
+    /// What was left of the app: folders with its name and its keys. `others` are
+    /// the apps still installed: anything that is also theirs (the "Python" folder
+    /// with other versions inside) isn't suggested.
     pub fn leftovers(&self, others: &[App]) -> Vec<Leftover> {
         let others: Vec<&App> = others.iter().filter(|o| o.key != self.key).collect();
         let taken: Vec<String> = others.iter().flat_map(|o| candidates(&o.name)).map(|n| n.to_lowercase()).collect();
@@ -239,32 +239,34 @@ impl App {
     }
 }
 
-/// En la copia de administrador: borra la entrada de una app de todo el PC,
-/// solo si es de la lista de apps y la app de verdad ya no está.
+/// In the administrator copy: deletes the entry of an app installed for the
+/// whole PC, only if it is in the list of apps and the app is really gone.
 pub fn forget_machine(key: &str) -> bool {
     let Some(sub) = entry_of_list(key) else { return false };
     let Some(app) = read_app(Root::Machine, key.to_string(), sub) else { return false };
     app.gone() && super::clean::run_hidden("reg.exe", &["delete", &format!(r"HKLM\{key}"), "/f"])
 }
 
-/// El nombre de la entrada, si `key` cuelga justo de la lista de apps.
+/// The name of the entry, if `key` hangs right from the list of apps.
 fn entry_of_list(key: &str) -> Option<&str> {
     let (base, sub) = key.rsplit_once('\\')?;
     (!sub.trim().is_empty() && KEYS.iter().any(|(root, k)| *root == Root::Machine && k.eq_ignore_ascii_case(base))).then_some(sub)
 }
 
-/// Ante la duda (Windows Installer, una orden rara, un disco sin conectar,
-/// una carpeta que no se deja mirar) la app sigue ahí.
+/// When in doubt (Windows Installer, an odd command, a drive that isn't
+/// connected, a folder that can't be looked into) the app is still there.
 fn is_gone(uninstaller: &str, location: Option<&Path>) -> bool {
     let missing = |p: &Path| p.is_absolute() && p.ancestors().last().is_some_and(Path::is_dir) && matches!(p.try_exists(), Ok(false));
     let file = Path::new(uninstaller);
     let program = file.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"));
-    // Sin su carpeta apuntada, manda la del desinstalador: puede faltar solo él.
+    // Without its folder on record, the uninstaller's decides: only the uninstaller
+    // may be missing.
     program && missing(file) && location.map_or_else(|| file.parent().is_some_and(missing), missing)
 }
 
-/// Manda las carpetas a la Papelera (una sola pregunta de Windows) y borra
-/// las claves tras guardarlas en `backup_dir`. Devuelve (quitados, fallidos).
+/// Sends the folders to the Recycle Bin (a single question from Windows) and
+/// deletes the keys after saving them in `backup_dir`. Returns (removed,
+/// failed).
 pub fn remove(items: &[Leftover], backup_dir: &Path) -> (usize, usize) {
     use windows::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW};
     let folders: Vec<&PathBuf> = items.iter().filter_map(|i| if let Leftover::Folder(p, _) = i { Some(p) } else { None }).collect();
@@ -305,14 +307,14 @@ pub fn remove(items: &[Leftover], backup_dir: &Path) -> (usize, usize) {
     (removed, failed)
 }
 
-/// Dónde puede estar el icono de una app: el que apuntó su instalador, el de
-/// su entrada en el menú Inicio, el de su programa y, si no queda otra, el de
-/// su desinstalador.
+/// Where an app's icon can be: the one its installer wrote down, the one of its
+/// Start menu entry, its program's and, if nothing else is left, its
+/// uninstaller's.
 fn icon_sources(name: &str, display: Option<&str>, product: Option<&str>, location: Option<&Path>, command: &str) -> AppIcon {
     let mut good = Vec::new();
     let mut last = Vec::new();
     if let Some((file, index)) = display.and_then(icon_place) {
-        // Muchos apuntan al desinstalador, que lleva un dibujo cualquiera.
+        // Many point to the uninstaller, which carries any old picture.
         let own = !Path::new(&file).file_stem().is_some_and(|s| ["unins", "setup", "install"].iter().any(|w| s.to_string_lossy().to_lowercase().contains(w)));
         if own { &mut good } else { &mut last }.push(IconSource::Inside(file, index));
     }
@@ -329,7 +331,7 @@ fn icon_sources(name: &str, display: Option<&str>, product: Option<&str>, locati
     good.into()
 }
 
-/// `"C:\App\app.exe",0` → la ruta y el número del icono.
+/// `"C:\App\app.exe",0` → the path and the icon number.
 fn icon_place(text: &str) -> Option<(String, i32)> {
     let text = text.trim();
     let (path, index) = match text.rsplit_once(',') {
@@ -340,7 +342,7 @@ fn icon_place(text: &str) -> Option<(String, i32)> {
     (!path.is_empty()).then(|| (path.to_string(), index))
 }
 
-/// El icono de una app instalada, por su nombre (winget corta los largos).
+/// The icon of an installed app, by its name (winget cuts long ones).
 pub fn icon_of(apps: &[App], name: &str) -> AppIcon {
     let start = name.trim_end_matches('…').trim().to_lowercase();
     let cut = name.ends_with('…');
@@ -351,14 +353,14 @@ pub fn icon_of(apps: &[App], name: &str) -> AppIcon {
     found.map_or_else(|| [IconSource::Named(name.to_string())].into(), |a| a.icon.clone())
 }
 
-/// Programa y argumentos de una orden de desinstalar.
+/// Program and arguments of an uninstall command.
 pub fn split_command(cmd: &str) -> (String, String) {
     let cmd = cmd.trim();
-    // Solo ASCII: así las posiciones valen también para `cmd`.
+    // ASCII only: that way positions are also valid for `cmd`.
     let lower = cmd.to_ascii_lowercase();
     if lower.starts_with("msiexec") {
         let rest = cmd.split_once(char::is_whitespace).map_or("", |(_, r)| r).trim();
-        // «/I{…}» abre el instalador en modo cambiar; «/X{…}» desinstala.
+        // "/I{…}" opens the installer in change mode; "/X{…}" uninstalls.
         let rest = if rest.len() > 2 && rest.get(..2).is_some_and(|s| s.eq_ignore_ascii_case("/i")) { format!("/X{}", &rest[2..]) } else { rest.to_string() };
         return ("msiexec.exe".into(), rest);
     }
@@ -374,8 +376,8 @@ pub fn split_command(cmd: &str) -> (String, String) {
     (cmd.to_string(), String::new())
 }
 
-/// El nombre tal cual y sin versión ni lo de entre paréntesis
-/// («Mozilla Firefox (x64 es-ES)» también busca «Mozilla Firefox»).
+/// The name as is, and without the version or what is in brackets ("Mozilla
+/// Firefox (x64 es-ES)" also looks for "Mozilla Firefox").
 fn candidates(name: &str) -> Vec<String> {
     let mut out = vec![name.trim().to_string()];
     let mut base = name.split(" (").next().unwrap_or(name).trim().to_string();
@@ -397,7 +399,7 @@ fn candidates(name: &str) -> Vec<String> {
     out
 }
 
-/// El editor tal cual y sin «Inc.», «Ltd», «Corporation»…
+/// The publisher as is, and without "Inc.", "Ltd", "Corporation"…
 fn publisher_names(publisher: &str) -> Vec<String> {
     let mut out = Vec::new();
     let p = publisher.trim();
@@ -419,8 +421,8 @@ fn publisher_names(publisher: &str) -> Vec<String> {
     out
 }
 
-/// Una carpeta que se puede proponer quitar: dentro de algo, nunca una
-/// raíz de las de buscar, ni Windows, ni la carpeta del usuario.
+/// A folder that can be suggested for removal: inside something, never one of
+/// the roots that are searched, or Windows, or the user's folder.
 fn safe_folder(path: &Path, roots: &[PathBuf]) -> bool {
     let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     if path.components().count() < 3 || NEVER.contains(&name.as_str()) {
@@ -431,9 +433,9 @@ fn safe_folder(path: &Path, roots: &[PathBuf]) -> bool {
     !roots.iter().chain(&guarded).any(|r| same_or_inside(r, path)) && !windows.is_some_and(|w| same_or_inside(path, &w))
 }
 
-/// La carpeta que dice el instalador es de la app. Colgando del disco
-/// (`D:\\Juegos`) puede ser la que alguien eligió para varias: solo vale si
-/// se llama como ella.
+/// The folder the installer gives belongs to the app. Hanging right from the
+/// drive (`D:\\Juegos`) it may be one somebody chose for several: it only
+/// counts if it has the app's name.
 fn own_folder(path: &Path, app: &str) -> bool {
     let plain = |s: &str| s.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect::<String>();
     let folder = plain(&path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
@@ -441,7 +443,7 @@ fn own_folder(path: &Path, app: &str) -> bool {
     path.components().count() > 3 || (!first.is_empty() && folder.contains(&first)) || (folder.len() >= 3 && plain(app).contains(&folder))
 }
 
-/// `a` es `b` o está dentro (sin distinguir mayúsculas).
+/// `a` is `b` or is inside it (ignoring case).
 fn same_or_inside(a: &Path, b: &Path) -> bool {
     let (a, b) = (a.to_string_lossy().to_lowercase(), b.to_string_lossy().to_lowercase());
     let (a, b) = (a.trim_end_matches('\\'), b.trim_end_matches('\\'));
@@ -479,7 +481,7 @@ mod tests {
         assert_eq!(icon_place(r"C:\Apps\a.ico"), Some((r"C:\Apps\a.ico".into(), 0)));
         assert_eq!(icon_place(" "), None);
         let named = IconSource::Named("Cosa".into());
-        // El del instalador va delante; el del desinstalador, detrás.
+        // The installer's goes first; the uninstaller's, last.
         let own = icon_sources("Cosa", Some(r"C:\Cosa\cosa.exe,1"), None, None, r"C:\Cosa\unins000.exe /S");
         assert_eq!(*own, [IconSource::Inside(r"C:\Cosa\cosa.exe".into(), 1), named.clone(), IconSource::File(r"C:\Cosa\unins000.exe".into())]);
         let generic = icon_sources("Cosa", Some(r"C:\Cosa\unins000.exe"), None, Some(Path::new(r"C:\Cosa")), "MsiExec.exe /X{1}");
@@ -501,10 +503,10 @@ mod tests {
         assert!(is_gone(&lost.to_string_lossy(), None));
         assert!(is_gone(&lost.to_string_lossy(), lost.parent()));
         assert!(!is_gone(&here.to_string_lossy(), None));
-        // Falta el desinstalador, pero la app no.
+        // The uninstaller is missing, but the app isn't.
         assert!(!is_gone(&lost.to_string_lossy(), Some(folder)));
         assert!(!is_gone(&folder.join("no-existe.exe").to_string_lossy(), None));
-        // Ante la duda, sigue ahí.
+        // When in doubt, it is still there.
         for odd in ["msiexec.exe", "", r"C:\no-existe\quitar.bat /x", "%ProgramFiles%\\a.exe", r"\\no-hay-tal-pc\x\a.exe"] {
             assert!(!is_gone(odd, None), "{odd}");
         }
@@ -513,7 +515,7 @@ mod tests {
         }
     }
 
-    /// Toca el registro de verdad, con una entrada propia: a mano.
+    /// It touches the real registry, with an entry of its own: by hand.
     #[test]
     #[ignore]
     fn a_lost_entry_is_saved_and_removed() {

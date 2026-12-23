@@ -1,5 +1,5 @@
-//! Geometría del monitor principal y de la barra de tareas, más utilidades
-//! para ventanas que viven encima de la barra.
+//! Geometry of the main monitor and the taskbar, plus helpers for windows that
+//! live on top of the taskbar.
 
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTOPRIMARY};
@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 pub enum BarEdge {
     Bottom,
     Top,
-    /// Vertical (Windows 11 26H2 deja ponerla a los lados).
+    /// Vertical (Windows 11 26H2 lets you put it on the sides).
     Left,
     Right,
 }
@@ -26,7 +26,7 @@ impl BarEdge {
         matches!(self, BarEdge::Left | BarEdge::Right)
     }
 
-    /// El lado del monitor al que está pegada, por su forma y su sitio.
+    /// The side of the monitor it is stuck to, by its shape and its place.
     fn of(bar: &RECT, monitor: &RECT) -> BarEdge {
         if bar.right - bar.left >= bar.bottom - bar.top {
             if bar.top - monitor.top < monitor.bottom - bar.bottom { BarEdge::Top } else { BarEdge::Bottom }
@@ -40,13 +40,13 @@ impl BarEdge {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Geometry {
-    /// Monitor principal completo, en píxeles físicos.
+    /// Whole main monitor, in physical pixels.
     pub monitor: RECT,
     pub dpi: f32,
-    /// La barra de tareas (o una franja al pie si no se encuentra).
+    /// The taskbar (or a strip at the bottom if it isn't found).
     pub bar: RECT,
     pub edge: BarEdge,
-    /// Área de trabajo del monitor principal (sin la barra de tareas).
+    /// Work area of the main monitor (without the taskbar).
     pub work: RECT,
 }
 
@@ -70,7 +70,7 @@ impl Geometry {
             let (bar, edge) = if on_primary {
                 (data.rc, BarEdge::of(&data.rc, &monitor))
             } else {
-                // Sin barra en esta pantalla: una franja de 48 px lógicos al pie.
+                // No taskbar on this display: a strip of 48 logical px at the bottom.
                 let h = (48.0 * dpi / 96.0).round() as i32;
                 let r = RECT { left: work.left, top: work.bottom - h, right: work.right, bottom: work.bottom };
                 (r, BarEdge::Bottom)
@@ -83,13 +83,13 @@ impl Geometry {
         self.dpi / 96.0
     }
 
-    /// Alto de la barra en DIPs.
+    /// Height of the taskbar in DIPs.
     pub fn bar_height(&self) -> f32 {
         (self.bar.bottom - self.bar.top) as f32 / self.scale()
     }
 }
 
-/// Dónde empieza la zona del reloj a lo largo de la barra (px de pantalla).
+/// Where the clock area starts along the taskbar (screen px).
 pub fn tray_start(vertical: bool) -> Option<i32> {
     use windows::core::w;
     use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW, GetWindowRect};
@@ -102,8 +102,8 @@ pub fn tray_start(vertical: bool) -> Option<i32> {
     }
 }
 
-/// ¿Está el botón de Inicio al principio de la barra? Siempre en Windows 10;
-/// en Windows 11, si se alinearon los iconos a la izquierda.
+/// Is the Start button at the start of the taskbar? Always on Windows 10; on
+/// Windows 11, if the icons were aligned to the left.
 pub fn start_button_first() -> bool {
     use windows::core::w;
     use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
@@ -113,19 +113,19 @@ pub fn start_button_first() -> bool {
     let (mut left, mut size) = (0u32, 4u32);
     let key = w!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced");
     let read = unsafe { RegGetValueW(HKEY_CURRENT_USER, key, w!("TaskbarAl"), RRF_RT_REG_DWORD, None, Some((&raw mut left).cast()), Some(&mut size)) };
-    // Sin el valor, los iconos van centrados.
+    // Without the value, the icons are centered.
     read.is_ok() && left == 0
 }
 
-/// ¿Hay un juego, vídeo a pantalla completa o presentación en primer plano?
+/// Is there a game, full-screen video or presentation in the foreground?
 pub fn fullscreen_active() -> bool {
     unsafe { SHQueryUserNotificationState() }
         .map(|s| s == QUNS_BUSY || s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE)
         .unwrap_or(false)
 }
 
-/// Vuelve a poner la ventana encima de las demás "siempre visibles"
-/// (la barra de tareas se coloca encima al hacerle clic).
+/// Puts the window back above the other "always on top" ones (the taskbar goes
+/// on top when it is clicked).
 pub fn raise(hwnd: HWND) {
     unsafe {
         let _ = SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -144,7 +144,7 @@ mod tests {
         assert_eq!(at(0, 0, 1920, 48), BarEdge::Top);
         assert_eq!(at(0, 0, 72, 1080), BarEdge::Left);
         assert_eq!(at(1848, 0, 1920, 1080), BarEdge::Right);
-        // Oculta sola, asoma dos píxeles.
+        // Auto-hidden, it peeks out two pixels.
         assert_eq!(at(0, 1078, 1920, 1080), BarEdge::Bottom);
         assert_eq!(at(1918, 0, 1920, 1080), BarEdge::Right);
     }

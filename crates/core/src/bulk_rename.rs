@@ -1,18 +1,18 @@
-//! Cambiar el nombre a varios archivos con un patrón corto:
+//! Rename several files with a short pattern:
 //!
-//! - `viejo>nuevo` cambia ese trozo en cada nombre (sin mirar mayúsculas).
-//! - `*` es el nombre de ahora y `#` un número (`##` = 01, 02…).
-//! - Texto sin `*`, `#` ni `>`: ese nombre, y si hay varios archivos, " 1",
-//!   " 2"… detrás.
+//! - `old>new` changes that piece in each name (ignoring case).
+//! - `*` is the current name and `#` a number (`##` = 01, 02…).
+//! - Text without `*`, `#` or `>`: that name and, if there are several files, "
+//!   1", " 2"… after it.
 //!
-//! La extensión no cambia nunca. `*` y `>` no pueden ir en un nombre de
-//! archivo de Windows, así que no se confunden con texto normal.
+//! The extension never changes. `*` and `>` can't be in a Windows file name, so
+//! they aren't confused with normal text.
 
-/// Caracteres que Windows no deja poner en un nombre.
+/// Characters Windows doesn't allow in a name.
 const INVALID: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
 
-/// Nombres nuevos para `items` (nombre y si es carpeta), en el mismo orden.
-/// Con el patrón vacío, los de ahora.
+/// New names for `items` (name and whether it is a folder), in the same order.
+/// With an empty pattern, the current ones.
 pub fn preview(items: &[(&str, bool)], pattern: &str) -> Vec<String> {
     let pattern = pattern.trim();
     if pattern.is_empty() {
@@ -33,15 +33,15 @@ pub fn preview(items: &[(&str, bool)], pattern: &str) -> Vec<String> {
             } else {
                 pattern.to_string()
             };
-            // Windows no admite espacios ni puntos al final.
+            // Windows doesn't accept spaces or dots at the end.
             let new_stem = new_stem.trim_end_matches([' ', '.']).trim_start();
             format!("{new_stem}{ext}")
         })
         .collect()
 }
 
-/// Por qué no se puede aplicar (`None` si se puede). `exists` dice si ya hay
-/// algo con ese nombre en la carpeta.
+/// Why it can't be applied (`None` if it can). `exists` says whether something
+/// with that name is already in the folder.
 pub fn problem(old: &[&str], new: &[String], exists: impl Fn(&str) -> bool) -> Option<String> {
     if old.iter().zip(new).all(|(a, b)| *a == b) {
         return Some(t!("Escribe cómo quieres que se llamen").into());
@@ -69,7 +69,7 @@ pub fn problem(old: &[&str], new: &[String], exists: impl Fn(&str) -> bool) -> O
     None
 }
 
-/// Nombre sin extensión y extensión con su punto (las carpetas no tienen).
+/// Name without extension, and extension with its dot (folders have none).
 fn split(name: &str, dir: bool) -> (&str, &str) {
     if dir {
         return (name, "");
@@ -106,7 +106,8 @@ fn replace_ci(text: &str, old: &str, new: &str) -> String {
     }
     let lower_text = text.to_lowercase();
     let lower_old = old.to_lowercase();
-    // Si cambiar a minúsculas cambia las longitudes (raro), sin mirar mayúsculas no se puede.
+    // If changing to lower case changes the lengths (rare), ignoring case isn't
+    // possible.
     let same_places = |t: &str| t.chars().all(|c| c.to_lowercase().map(char::len_utf8).sum::<usize>() == c.len_utf8());
     if !same_places(text) || !same_places(old) {
         return text.replace(old, new);
@@ -154,7 +155,7 @@ mod tests {
 
     #[test]
     fn letters_that_change_size_do_not_break_it() {
-        // «Ⱥ» crece en minúsculas y «K» (kelvin) encoge: el total queda igual.
+        // "Ⱥ" grows in lower case and "K" (kelvin) shrinks: the total stays the same.
         assert_eq!(preview(&[("ȺȺ\u{212a}ñ.txt", false)], "ñ>n"), ["ȺȺ\u{212a}n.txt"]);
     }
 
@@ -177,7 +178,7 @@ mod tests {
         assert!(problem(&old, &["x.txt".into(), "X.TXT".into()], none).unwrap().contains("Dos archivos"));
         assert!(problem(&old, &["x?.txt".into(), "y.txt".into()], none).is_some());
         assert!(problem(&old, &["c.txt".into(), "d.txt".into()], |n| n == "d.txt").unwrap().contains("Ya hay"));
-        // Intercambiar nombres entre ellos sí se puede.
+        // Swapping names among themselves is allowed.
         assert_eq!(problem(&old, &["b.txt".into(), "a.txt".into()], |_| true), None);
     }
 }

@@ -1,6 +1,6 @@
-//! `tf!("Quedan {n} min", …)`: como `format!`, pero la plantilla se busca en
-//! el idioma elegido al ejecutarse. Los huecos se rellenan por nombre (o por
-//! orden, los `{}`), así que cada idioma puede moverlos.
+//! `tf!("{n} min left", …)`: like `format!`, but the template is looked up in
+//! the chosen language at run time. Placeholders are filled in by name (or in
+//! order, the `{}` ones), so each language can move them.
 
 use proc_macro::{Delimiter, Group, TokenStream, TokenTree};
 
@@ -49,7 +49,7 @@ pub fn tf(input: TokenStream) -> TokenStream {
                 Some(v) => v.clone(),
                 None => return error("faltan valores para los huecos de tf!"),
             },
-            // Con nombre: el que se dio, o la variable que se llama así.
+            // With a name: the one given, or the variable with that name.
             Err(_) => named.iter().find(|(n, _)| *n == name).map_or_else(|| name.clone(), |(_, v)| v.clone()),
         };
         args.push_str(&format!("({name:?}, ::std::format!(\"{{{spec}}}\", {value})),"));
@@ -58,7 +58,7 @@ pub fn tf(input: TokenStream) -> TokenStream {
     format!("::kyse_core::i18n::fill(::kyse_core::i18n::tr({source}), &[{args}])").parse().unwrap()
 }
 
-/// Lo que hay entre comas (de primer nivel).
+/// What is between commas (at the top level).
 fn split(input: TokenStream) -> Vec<TokenStream> {
     let mut out = vec![TokenStream::new()];
     for token in input {
@@ -70,7 +70,8 @@ fn split(input: TokenStream) -> Vec<TokenStream> {
     out
 }
 
-/// Un literal que pasó por otra macro llega envuelto en un grupo invisible.
+/// A literal that went through another macro arrives wrapped in an invisible
+/// group.
 fn unwrap(tokens: TokenStream) -> TokenStream {
     let list: Vec<TokenTree> = tokens.clone().into_iter().collect();
     match list.as_slice() {
@@ -79,13 +80,13 @@ fn unwrap(tokens: TokenStream) -> TokenStream {
     }
 }
 
-/// Los huecos `{…}` del texto tal como está en el código.
+/// The `{…}` placeholders of the text as it is in the code.
 fn holes(source: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut chars = source.chars().peekable();
     while let Some(c) = chars.next() {
         match c {
-            // `\u{2192}` no es un hueco.
+            // `\u{2192}` isn't a placeholder.
             '\\' => {
                 if chars.next() == Some('u') {
                     while chars.next().is_some_and(|c| c != '}') {}

@@ -1,5 +1,5 @@
-//! Lo que se escribe en un cuadro de texto de Kyse: junta las dos mitades de
-//! un emoji (Windows manda cada una por separado) y pega con Ctrl+V.
+//! What is typed in a Kyse text box: joins the two halves of an emoji (Windows
+//! sends each one separately) and pastes with Ctrl+V.
 
 use std::cell::Cell;
 
@@ -8,12 +8,12 @@ use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, Ope
 use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::System::Ole::CF_UNICODETEXT;
 
-/// Como mucho se pega esto en un cuadro de una línea.
+/// At most this much is pasted into a one-line box.
 const MAX_PASTE: usize = 500;
-/// Lo que manda `WM_CHAR` con Ctrl+V.
+/// What `WM_CHAR` sends with Ctrl+V.
 const PASTE: u16 = 0x16;
 
-/// El texto de un `WM_CHAR` (vacío si es la primera mitad de un emoji).
+/// The text of a `WM_CHAR` (empty if it is the first half of an emoji).
 pub fn text(hwnd: HWND, unit: u16) -> String {
     if unit == PASTE {
         return clipboard(hwnd).map(|t| one_line(&t)).unwrap_or_default();
@@ -67,7 +67,7 @@ mod tests {
         let none = HWND::default();
         let typed: String = "a😀ñ".encode_utf16().map(|u| text(none, u)).collect();
         assert_eq!(typed, "a😀ñ");
-        // Media letra suelta no es nada, y no estropea la siguiente.
+        // Half a letter on its own is nothing, and doesn't spoil the next one.
         assert_eq!(text(none, 0xDE00), "");
         assert_eq!(text(none, 0xD83D), "");
         assert_eq!(text(none, u16::from(b'x')), "x");

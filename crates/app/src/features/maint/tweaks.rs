@@ -1,23 +1,23 @@
-//! Ajustes de Windows que se pueden deshacer de verdad.
+//! Windows tweaks that can really be undone.
 //!
-//! Antes de cambiar algo se apunta su valor de antes en un archivo de
-//! originales; al apagar el ajuste se deja tal cual estaba (y si no se
-//! apuntó, con el valor de fábrica de Windows). La lista sale de lo que
-//! hacen Chris Titus WinUtil y similares, sin los trucos arriesgados o que
-//! no sirven (limpiar la RAM, SysMain, archivo de paginación, HPET).
+//! Before changing something, its previous value is written to a file of
+//! originals; turning the tweak off leaves it exactly as it was (and if it
+//! wasn't written down, with the Windows default). The list comes from what
+//! Chris Titus WinUtil and similar tools do, without the tricks that are risky
+//! or do nothing (cleaning the RAM, SysMain, page file, HPET).
 
 use std::path::{Path, PathBuf};
 
 use super::reg::{self, Root, Value};
 
-/// Un cambio pequeño dentro de un ajuste.
+/// One small change inside a tweak.
 #[derive(Debug, Clone, Copy)]
 pub enum Op {
-    /// Un DWORD del registro; `default` es el de Windows (`None`: no existe).
+    /// A registry DWORD; `default` is the Windows one (`None`: it doesn't exist).
     Reg { root: Root, key: &'static str, name: &'static str, on: u32, default: Option<u32> },
-    /// Un efecto de SystemParametersInfo que se apaga (`get`/`set`).
+    /// A SystemParametersInfo effect that is turned off (`get`/`set`).
     Spi { get: u32, set: u32 },
-    /// La animación al minimizar y maximizar.
+    /// The animation when minimizing and maximizing.
     Animation,
     PowerPlan,
     Hibernate,
@@ -53,8 +53,8 @@ const fn machine(key: &'static str, name: &'static str, on: u32) -> Op {
     Op::Reg { root: Root::Machine, key, name, on, default: None }
 }
 
-/// Los que se ofrecen en este Windows. «Finalizar tarea» es de la barra de
-/// Windows 11.
+/// The ones offered on this Windows. "End task" belongs to the Windows 11
+/// taskbar.
 pub fn offered() -> Vec<&'static Tweak> {
     TWEAKS.iter().filter(|t| t.key != "end_task" || !kyse_core::modules::windows_10()).collect()
 }
@@ -80,15 +80,15 @@ pub const TWEAKS: [Tweak; 8] = [
         label: n!("Efectos visuales al mínimo"),
         sub: n!("Sin sombras, fundidos ni animaciones de menús y ventanas. Las de Kyse siguen"),
         ops: &[
-            Op::Spi { get: 0x1002, set: 0x1003 }, // animación de menús
-            Op::Spi { get: 0x1004, set: 0x1005 }, // listas desplegables
-            Op::Spi { get: 0x1006, set: 0x1007 }, // desplazamiento suave de listas
-            Op::Spi { get: 0x1012, set: 0x1013 }, // fundido de menús
-            Op::Spi { get: 0x1014, set: 0x1015 }, // fundido de la selección
-            Op::Spi { get: 0x1016, set: 0x1017 }, // animación de información sobre herramientas
-            Op::Spi { get: 0x1018, set: 0x1019 }, // fundido de información sobre herramientas
-            Op::Spi { get: 0x101A, set: 0x101B }, // sombra del cursor
-            Op::Spi { get: 0x1024, set: 0x1025 }, // sombra de las ventanas
+            Op::Spi { get: 0x1002, set: 0x1003 }, // menu animation
+            Op::Spi { get: 0x1004, set: 0x1005 }, // drop-down lists
+            Op::Spi { get: 0x1006, set: 0x1007 }, // smooth scrolling of lists
+            Op::Spi { get: 0x1012, set: 0x1013 }, // menu fade
+            Op::Spi { get: 0x1014, set: 0x1015 }, // selection fade
+            Op::Spi { get: 0x1016, set: 0x1017 }, // tooltip animation
+            Op::Spi { get: 0x1018, set: 0x1019 }, // tooltip fade
+            Op::Spi { get: 0x101A, set: 0x101B }, // cursor shadow
+            Op::Spi { get: 0x1024, set: 0x1025 }, // window shadow
             Op::Animation,
             user(ADV, "TaskbarAnimations", 0),
             user(ADV, "ListviewAlphaSelect", 0),
@@ -131,7 +131,7 @@ pub const TWEAKS: [Tweak; 8] = [
             machine(r"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0),
             machine(r"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0),
             machine(r"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1),
-            // El servicio de telemetría, desactivado (de fábrica arranca solo).
+            // The telemetry service, disabled (by default it starts on its own).
             Op::Reg { root: Root::Machine, key: r"SYSTEM\CurrentControlSet\Services\DiagTrack", name: "Start", on: 4, default: Some(2) },
         ],
     },
@@ -153,10 +153,10 @@ pub fn find(key: &str) -> Option<&'static Tweak> {
     TWEAKS.iter().find(|t| t.key == key)
 }
 
-/// Los valores de antes de cada ajuste.
+/// The values from before each tweak.
 pub struct Store {
     path: PathBuf,
-    /// (ajuste, tipo, qué, valor)
+    /// (tweak, kind, what, value)
     entries: Vec<[String; 4]>,
 }
 
@@ -180,7 +180,7 @@ impl Store {
         }
     }
 
-    /// Apunta el valor de antes, solo la primera vez.
+    /// Writes down the previous value, only the first time.
     fn record(&mut self, tweak: &str, kind: &str, target: &str, value: String) {
         if !self.entries.iter().any(|e| e[0] == tweak && e[1] == kind && e[2] == target) {
             self.entries.push([tweak.into(), kind.into(), target.into(), value]);
@@ -195,7 +195,7 @@ impl Store {
         self.entries.retain(|e| !(e[0] == tweak && e[1] == kind && e[2] == target));
     }
 
-    /// ¿Hay algún ajuste puesto, sin deshacer?
+    /// Is any tweak applied and not undone?
     pub fn pending(&self) -> bool {
         self.entries.iter().any(|e| e[0] != "_")
     }
@@ -213,7 +213,7 @@ fn reg_target(root: Root, key: &str, name: &str) -> String {
     format!("{}|{key}|{name}", root.key())
 }
 
-/// ¿Está puesto este cambio?
+/// Is this change applied?
 fn op_on(op: &Op, store: &Store) -> bool {
     match *op {
         Op::Reg { root, key, name, on, .. } => reg::get_dword(root, key, name) == Some(on),
@@ -227,13 +227,13 @@ fn op_on(op: &Op, store: &Store) -> bool {
     }
 }
 
-/// Un ajuste está encendido si están puestos todos sus cambios.
+/// A tweak is on if all its changes are applied.
 pub fn is_on(tweak: &Tweak, store: &Store) -> bool {
     tweak.ops.iter().all(|op| op_on(op, store))
 }
 
-/// Pone (o quita) los cambios de un ajuste: los de administrador si `admin`,
-/// si no los demás. Devuelve si fue todo bien.
+/// Applies (or removes) the changes of a tweak: the administrator ones if
+/// `admin`, the others if not. Returns whether everything went well.
 pub fn run(tweak: &Tweak, enable: bool, admin: bool, store: &mut Store) -> bool {
     let mut ok = true;
     for op in tweak.ops.iter().filter(|op| op.admin() == admin) {
@@ -270,7 +270,7 @@ fn apply(tk: &str, op: &Op, store: &mut Store) -> bool {
             if powercfg(&["/setactive", HIGH_PERFORMANCE]).is_some() {
                 return true;
             }
-            // Sin el plan de fábrica (portátiles nuevos): una copia suya.
+            // Without the default plan (new laptops): a copy of it.
             let copy = match store.get(tk, "plan_new", "-") {
                 Some(g) => g.to_string(),
                 None => match powercfg(&["-duplicatescheme", HIGH_PERFORMANCE]).as_deref().and_then(find_guid) {
@@ -335,7 +335,7 @@ fn undo(tk: &str, op: &Op, store: &mut Store) -> bool {
 const HIGH_PERFORMANCE: &str = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
 const BALANCED: &str = "381b4222-f694-41f0-9685-ff5bb260df2e";
 
-/// Ejecuta powercfg sin ventana; su salida si acabó bien.
+/// Runs powercfg without a window; its output if it ended well.
 fn powercfg(args: &[&str]) -> Option<String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -347,7 +347,7 @@ fn active_scheme() -> Option<String> {
     find_guid(&powercfg(&["/getactivescheme"])?)
 }
 
-/// El primer GUID de un texto (powercfg escribe en el idioma del sistema).
+/// The first GUID in a text (powercfg writes in the system language).
 fn find_guid(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let groups = [8, 4, 4, 4, 12];
@@ -416,7 +416,7 @@ pub(crate) fn animation_set(on: bool) -> bool {
     unsafe { SystemParametersInfoW(SPI_SETANIMATION, info.cbSize, Some(&mut info as *mut _ as *mut _), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE).is_ok() }
 }
 
-/// Avisa al Explorador de que cambiaron ajustes suyos.
+/// Tells Explorer that some of its settings changed.
 fn broadcast_settings() {
     use windows::core::w;
     use windows::Win32::Foundation::{LPARAM, WPARAM};
@@ -475,7 +475,7 @@ mod tests {
 
     #[test]
     fn a_user_tweak_goes_on_and_comes_back_exactly() {
-        // Un valor de prueba en HKCU, no uno de Windows.
+        // A test value in HKCU, not one of Windows'.
         const KEY: &str = r"Software\Kyse\PruebaAjustes";
         static OPS: [Op; 1] = [Op::Reg { root: Root::User, key: KEY, name: "v", on: 1, default: None }];
         let tweak = Tweak { key: "prueba", label: "", sub: "", ops: &OPS };

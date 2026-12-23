@@ -1,5 +1,6 @@
-//! Chuleta de atajos de la app de delante: los conocidos de las apps más
-//! comunes o, si no, los que enseña el menú de la ventana; y los de Windows.
+//! Shortcut cheat sheet for the app in front: the known ones for the most
+//! common apps or, if not, the ones the window's menu shows; and the Windows
+//! ones.
 
 use kyse_core::i18n::tr;
 use kyse_core::shortcut_sheets::{for_app, from_menu_item, keys, Group, WINDOWS};
@@ -11,7 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::window_layout::exe_path;
 
-/// Como mucho estas líneas sacadas de un menú.
+/// At most this many lines taken from a menu.
 const MENU_MAX: usize = 30;
 
 pub fn for_foreground() -> Option<SheetView> {
@@ -50,8 +51,8 @@ fn to_group(g: &Group) -> SheetGroup {
     SheetGroup { title: tr(g.0).to_string(), keys: g.1.iter().map(|(k, d)| (keys(k), tr(d).to_string())).collect() }
 }
 
-/// Un grupo por menú de la barra ("Archivo", "Edición"…) con las líneas que
-/// tienen atajo.
+/// One group per menu of the bar ("File", "Edit"…) with the lines that have a
+/// shortcut.
 fn menu_groups(menu: HMENU) -> Vec<SheetGroup> {
     let mut out = Vec::new();
     if menu.is_invalid() {

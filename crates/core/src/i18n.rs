@@ -1,8 +1,8 @@
-//! Idiomas. Los textos del código están en español y son la clave: `t!("…")`
-//! devuelve el texto en el idioma elegido, `tf!("… {n} …")` además rellena los
-//! huecos, y `n!("…")` solo marca un texto que se traduce más tarde con
-//! [`tr`]. Cada idioma es un archivo de `crates/core/lang`, con una línea
-//! `español<TAB>traducción`; una prueba avisa de lo que falte.
+//! Languages. The texts in the code are in English and are the key: `t!("…")`
+//! returns the text in the chosen language, `tf!("… {n} …")` also fills in the
+//! placeholders, and `n!("…")` only marks a text that is translated later with
+//! [`tr`]. Each other language is a file in `crates/core/lang`, with one line
+//! per text, `English<TAB>translation`; a test tells which ones are missing.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicPtr, Ordering};
@@ -10,7 +10,7 @@ use std::sync::RwLock;
 
 use serde::{Deserialize, Serialize};
 
-/// Texto fijo en el idioma elegido.
+/// A fixed text in the chosen language.
 #[macro_export]
 macro_rules! t {
     ($text:literal) => {
@@ -18,7 +18,7 @@ macro_rules! t {
     };
 }
 
-/// Marca un texto para traducir (en constantes); se enseña con `tr`.
+/// Marks a text to translate (in constants); it is shown with `tr`.
 #[macro_export]
 macro_rules! n {
     ($text:literal) => {
@@ -62,12 +62,12 @@ impl Language {
         Language::Japanese,
     ];
 
-    /// El único que había antes de poder elegir.
+    /// The only one there was before it could be chosen.
     pub(crate) fn before() -> Language {
         Language::Spanish
     }
 
-    /// Cómo se llama en su propio idioma.
+    /// What it is called in its own language.
     pub fn label(self) -> &'static str {
         match self {
             Language::English => "English",
@@ -82,7 +82,7 @@ impl Language {
         }
     }
 
-    /// "Usa Kyse en español", en ese idioma.
+    /// "Use Kyse in English", in that language.
     pub fn invite(self) -> &'static str {
         match self {
             Language::English => "Use Kyse in English",
@@ -111,18 +111,18 @@ impl Language {
         }
     }
 
-    /// Para elegir fuentes: el chino va en simplificado.
+    /// For choosing fonts: Chinese is simplified.
     pub fn locale(self) -> &'static str {
         if self == Language::Chinese { "zh-Hans" } else { self.code() }
     }
 
-    /// El que corresponde a un código de Windows ("es-AR", "zh-Hans-CN").
+    /// The one for a Windows code ("es-AR", "zh-Hans-CN").
     pub fn from_locale(locale: &str) -> Option<Language> {
         let code = locale.split(['-', '_']).next()?.to_lowercase();
         Language::ALL.into_iter().find(|l| l.code() == code)
     }
 
-    /// Coma decimal (todos menos inglés, chino y japonés).
+    /// Decimal comma (all but English, Chinese and Japanese).
     pub fn decimal_comma(self) -> bool {
         !matches!(self, Language::English | Language::Chinese | Language::Japanese)
     }
@@ -145,15 +145,15 @@ impl Language {
 type Table = HashMap<&'static str, &'static str>;
 
 static CURRENT: RwLock<Language> = RwLock::new(Language::Spanish);
-/// La tabla del idioma elegido; nula en español. Las que se cargan no se
-/// liberan: los textos que ya se repartieron apuntan a ellas.
+/// The table of the chosen language; null in English. The ones that are loaded
+/// are never freed: the texts already handed out point to them.
 static TABLE: AtomicPtr<Table> = AtomicPtr::new(std::ptr::null_mut());
 
 pub fn language() -> Language {
     CURRENT.read().map_or(Language::Spanish, |l| *l)
 }
 
-/// Cambia el idioma de todos los textos a partir de ahora.
+/// Changes the language of all the texts from now on.
 pub fn set_language(language: Language) {
     static LOADED: RwLock<Vec<(Language, &'static Table)>> = RwLock::new(Vec::new());
     let Ok(mut current) = CURRENT.write() else { return };
@@ -174,23 +174,24 @@ pub fn set_language(language: Language) {
     TABLE.store(table as *const Table as *mut Table, Ordering::Release);
 }
 
-/// El texto en un idioma concreto.
+/// The text in a given language.
 pub fn tr_in(language: Language, text: &'static str) -> &'static str {
     let line = language.file().lines().find_map(|line| line.split_once('\t').filter(|(key, _)| *key == text));
     line.map_or(text, |(_, value)| value)
 }
 
-/// El texto en el idioma elegido (o el mismo, si falta su traducción).
+/// The text in the chosen language (or the same one, if its translation is
+/// missing).
 pub fn tr(text: &'static str) -> &'static str {
     let table = TABLE.load(Ordering::Acquire);
-    // Solo se guardan punteros a tablas que no se liberan nunca.
+    // Only pointers to tables that are never freed are stored.
     match unsafe { table.as_ref() } {
         Some(table) => table.get(text).copied().unwrap_or(text),
         None => text,
     }
 }
 
-/// Un número con decimales, con la coma o el punto del idioma.
+/// A number with decimals, with the language's comma or period.
 pub fn decimal(value: f64, digits: usize) -> String {
     let text = format!("{value:.digits$}");
     if language().decimal_comma() {
@@ -200,7 +201,7 @@ pub fn decimal(value: f64, digits: usize) -> String {
     }
 }
 
-/// Rellena los huecos de una plantilla: `{nombre}`, o `{}` por orden.
+/// Fills in the placeholders of a template: `{name}`, or `{}` in order.
 pub fn fill(template: &str, args: &[(&str, String)]) -> String {
     let mut out = String::with_capacity(template.len() + 16);
     let mut rest = template;
@@ -234,7 +235,7 @@ pub fn fill(template: &str, args: &[(&str, String)]) -> String {
     out
 }
 
-/// "30 %", o "30%" donde se escribe junto.
+/// "30 %", or "30%" where it is written together.
 pub fn percent(value: impl std::fmt::Display) -> String {
     match language() {
         Language::English | Language::Italian | Language::Portuguese | Language::Chinese | Language::Japanese => format!("{value}%"),
@@ -242,7 +243,7 @@ pub fn percent(value: impl std::fmt::Display) -> String {
     }
 }
 
-/// "120.345", con el separador de miles del idioma.
+/// "120.345", with the language's thousands separator.
 pub fn thousands(n: u64) -> String {
     let separator = match language() {
         Language::English | Language::Chinese | Language::Japanese => ',',
@@ -268,7 +269,7 @@ fn parse(file: &'static str) -> Table {
         .collect()
 }
 
-/// `\n`, `\t` y `\\` se escriben así en los archivos.
+/// `\n`, `\t` and `\\` are written like that in the files.
 fn unescape(text: &'static str) -> &'static str {
     if !text.contains('\\') {
         return text;
@@ -294,7 +295,7 @@ mod tests {
     use super::*;
     use std::collections::BTreeSet;
 
-    /// Los textos marcados en el código de todos los crates, con sus huecos.
+    /// The texts marked in the code of all the crates, with their placeholders.
     fn marked() -> BTreeSet<String> {
         fn visit(dir: &std::path::Path, out: &mut BTreeSet<String>) {
             for entry in std::fs::read_dir(dir).unwrap().flatten() {
@@ -329,7 +330,7 @@ mod tests {
         }
     }
 
-    /// Un literal de Rust, desde detrás de sus comillas.
+    /// A Rust literal, from after its quotes.
     fn literal(source: &str) -> Option<String> {
         let mut out = String::new();
         let mut chars = source.chars().peekable();
@@ -369,7 +370,7 @@ mod tests {
         out
     }
 
-    /// Los ejemplos de recordatorios que se enseñan tienen que funcionar.
+    /// The reminder examples that are shown have to work.
     #[test]
     fn reminder_examples_work_in_every_language() {
         let key = "Escribe cuándo y qué: en 20 min sacar la pizza";

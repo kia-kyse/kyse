@@ -1,4 +1,4 @@
-//! Exportar, importar y restablecer la configuración.
+//! Export, import and reset the configuration.
 
 use anyhow::{Context, Result};
 use kyse_core::{Config, APP_NAME};
@@ -11,8 +11,8 @@ use windows::Win32::UI::Controls::Dialogs::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_DEFBUTTON2, MB_ICONQUESTION, MB_ICONWARNING, MB_TOPMOST, MB_YESNO};
 
-/// Nombre y patrón, separados y terminados en NUL.
-/// Los tipos de archivo de un diálogo: nombre y patrones.
+/// Name and pattern, separated and ended by NUL. The file types of a dialog:
+/// name and patterns.
 pub fn filter(kinds: &[(&str, &str)]) -> String {
     let mut out: String = kinds.iter().map(|(name, pattern)| format!("{name} ({})\0{pattern}\0", pattern.replace(';', "; "))).collect();
     out.push('\0');
@@ -24,13 +24,13 @@ fn toml_filter(all: bool) -> String {
     filter(if all { &kinds } else { &kinds[..1] })
 }
 
-/// La ventana de Kyse desde la que se pide (Ajustes): el diálogo sale sobre
-/// ella y la bloquea mientras tanto.
+/// The Kyse window that asks (Settings): the dialog appears over it and blocks
+/// it meanwhile.
 fn owner() -> HWND {
     unsafe { GetActiveWindow() }
 }
 
-/// Pide dónde guardar. `None` si se canceló.
+/// Asks where to save. `None` if canceled.
 pub fn pick_save(title: &str, filter: &str, name: &str, extension: &str) -> Option<String> {
     let mut file: Vec<u16> = name.encode_utf16().collect();
     file.resize(1024, 0);
@@ -50,7 +50,7 @@ pub fn pick_save(title: &str, filter: &str, name: &str, extension: &str) -> Opti
     unsafe { GetSaveFileNameW(&mut ofn) }.as_bool().then(|| from_wide(&file))
 }
 
-/// Pide un archivo que ya existe. `None` si se canceló.
+/// Asks for an existing file. `None` if canceled.
 pub fn pick_file(title: &str, filter: &str) -> Option<String> {
     let mut file = vec![0u16; 1024];
     let filter: Vec<u16> = filter.encode_utf16().collect();
@@ -68,14 +68,14 @@ pub fn pick_file(title: &str, filter: &str) -> Option<String> {
     unsafe { GetOpenFileNameW(&mut ofn) }.as_bool().then(|| from_wide(&file))
 }
 
-/// Pregunta de sí o no. Con `risky`, la respuesta de partida es «No».
+/// A yes or no question. With `risky`, the default answer is "No".
 pub fn confirm(title: &str, text: &str, risky: bool) -> bool {
     let (text, title) = (HSTRING::from(text), HSTRING::from(title));
     let look = if risky { MB_ICONWARNING | MB_DEFBUTTON2 } else { MB_ICONQUESTION };
     unsafe { MessageBoxW(owner(), &text, &title, MB_YESNO | MB_TOPMOST | look) == IDYES }
 }
 
-/// Pide dónde guardar y guarda una copia. `Ok(None)` si se canceló.
+/// Asks where to save and saves a copy. `Ok(None)` if canceled.
 pub fn export(cfg: &Config) -> Result<Option<String>> {
     let name = format!("{APP_NAME}-ajustes-{}.toml", chrono_like_today());
     let Some(path) = pick_save(t!("Exportar los ajustes"), &toml_filter(false), &name, "toml") else { return Ok(None) };
@@ -84,14 +84,14 @@ pub fn export(cfg: &Config) -> Result<Option<String>> {
     Ok(Some(path))
 }
 
-/// Pide un archivo y lo lee como configuración. `Ok(None)` si se canceló.
+/// Asks for a file and reads it as configuration. `Ok(None)` if canceled.
 pub fn import() -> Result<Option<Config>> {
     let Some(path) = pick_file(t!("Importar ajustes"), &toml_filter(true)) else { return Ok(None) };
     let text = std::fs::read_to_string(&path).with_context(|| tf!("leer {path}"))?;
     Config::parse(&text).map(Some)
 }
 
-/// Pregunta antes de volver a los valores de fábrica.
+/// Asks before going back to the defaults.
 pub fn confirm_reset() -> bool {
     let text = t!("Todos los ajustes vuelven a los de fábrica, atajos incluidos, y quedan solo las funciones de la lista «Esenciales». Antes puedes exportarlos para guardar una copia.\n\n¿Restablecer?");
     confirm(&tf!("Restablecer {APP_NAME}"), text, true)
@@ -102,7 +102,7 @@ fn from_wide(buf: &[u16]) -> String {
     String::from_utf16_lossy(&buf[..end])
 }
 
-/// Fecha de hoy (AAAA-MM-DD) sin depender de chrono.
+/// Today's date (YYYY-MM-DD) without depending on chrono.
 fn chrono_like_today() -> String {
     let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
     format!("{:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)

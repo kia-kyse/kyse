@@ -1,6 +1,6 @@
-//! Estante de archivos: se sueltan sobre la isla (OLE `IDropTarget`) y se
-//! sacan arrastrándolos a cualquier carpeta o app (`SHDoDragDrop`). Solo se
-//! guardan las rutas: los archivos no se copian ni se mueven.
+//! File shelf: files are dropped on the island (OLE `IDropTarget`) and taken
+//! out by dragging them to any folder or app (`SHDoDragDrop`). Only the paths
+//! are kept: the files are neither copied nor moved.
 
 use std::cell::Cell;
 use std::os::windows::ffi::OsStrExt;
@@ -17,10 +17,10 @@ use windows::Win32::System::SystemServices::MODIFIERKEYS_FLAGS;
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows::Win32::UI::Shell::{DragQueryFileW, ILCreateFromPathW, ILFree, SHCreateDataObject, SHDoDragDrop, HDROP};
 
-/// Lo que pasa sobre la isla mientras se arrastra algo encima.
+/// What happens over the island while something is dragged on top.
 pub enum DropEvent {
     Hover(bool),
-    /// El arrastre se mueve por encima (para quien quiera seguirlo).
+    /// The drag moves over it (for whoever wants to follow it).
     Over,
     Drop(Vec<PathBuf>),
 }
@@ -50,7 +50,7 @@ impl IDropTarget_Impl for DropTarget_Impl {
         if self.accept.get() {
             (self.on_event)(DropEvent::Over);
         }
-        // Nunca "mover": el origen borraría el archivo.
+        // Never "move": the source would delete the file.
         unsafe { *effect = if self.accept.get() { DROPEFFECT_COPY } else { DROPEFFECT_NONE } };
         Ok(())
     }
@@ -88,10 +88,11 @@ unsafe fn dropped_files(data: &IDataObject) -> Vec<PathBuf> {
     paths
 }
 
-/// Registra la isla como destino de arrastre. Debe llamarse en el hilo de la UI.
+/// Registers the island as a drop target. It must be called on the UI thread.
 pub fn register(hwnd: HWND, on_event: impl Fn(DropEvent) + 'static) -> Result<()> {
     unsafe {
-        // Puede fallar si el hilo ya tenía COM en modo MTA: entonces no hay estante.
+        // It can fail if the thread already had COM in MTA mode: then there is no
+        // shelf.
         OleInitialize(None)?;
         let target: IDropTarget = DropTarget { accept: Cell::new(false), on_event: Box::new(on_event) }.into();
         RegisterDragDrop(hwnd, &target)
@@ -104,8 +105,8 @@ pub fn unregister(hwnd: HWND) {
     }
 }
 
-/// Arrastra estos archivos desde la isla. Bloquea hasta que se sueltan.
-/// Devuelve `true` si se soltaron en algún sitio.
+/// Drags these files out of the island. It blocks until they are dropped.
+/// Returns `true` if they were dropped somewhere.
 pub fn drag_out(hwnd: HWND, paths: &[PathBuf]) -> bool {
     unsafe {
         let pidls: Vec<*mut ITEMIDLIST> = paths

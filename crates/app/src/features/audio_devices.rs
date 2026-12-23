@@ -1,9 +1,9 @@
-//! Atajos de sonido: silenciar el micrófono y pasar a la siguiente salida de
-//! audio (altavoces → auriculares → …).
+//! Sound shortcuts: mute the microphone and go to the next audio output
+//! (speakers → headphones → …).
 //!
-//! Windows no tiene API pública para cambiar el dispositivo predeterminado;
-//! se usa `IPolicyConfig`, la interfaz interna que usa el propio panel de
-//! Sonido (y apps como EarTrumpet o SoundSwitch).
+//! Windows has no public API to change the default device; this uses
+//! `IPolicyConfig`, the internal interface the Sound panel itself uses (and
+//! apps like EarTrumpet or SoundSwitch).
 
 #![allow(non_snake_case)]
 
@@ -21,13 +21,13 @@ use windows::Win32::UI::Shell::PropertiesSystem::PROPERTYKEY;
 /// `PKEY_Device_FriendlyName`.
 const FRIENDLY_NAME: PROPERTYKEY =
     PROPERTYKEY { fmtid: GUID::from_u128(0xa45c254e_df1c_4efd_8020_67d146a850e0), pid: 14 };
-/// `PKEY_AudioEndpoint_FormFactor`: 3 = auriculares, 5 = auriculares con micro.
+/// `PKEY_AudioEndpoint_FormFactor`: 3 = headphones, 5 = headset.
 const FORM_FACTOR: PROPERTYKEY =
     PROPERTYKEY { fmtid: GUID::from_u128(0x1da5d803_d492_4edd_8c23_e0c0ffee7f0e), pid: 0 };
 /// `CPolicyConfigClient`.
 const POLICY_CONFIG: GUID = GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
 
-/// Solo se llama a `SetDefaultEndpoint`; el resto ocupa su sitio en la tabla.
+/// Only `SetDefaultEndpoint` is called; the rest hold their place in the table.
 #[interface("f8679f50-850a-41cf-9c72-430f290290c8")]
 unsafe trait IPolicyConfig: IUnknown {
     fn GetMixFormat(&self) -> HRESULT;
@@ -60,7 +60,7 @@ fn device_id(device: &IMMDevice) -> Result<String> {
     Ok(take_pwstr(unsafe { device.GetId()? }))
 }
 
-/// Nombre que se ve en Windows ("Auriculares (WH-1000XM4)").
+/// Name shown in Windows ("Headphones (WH-1000XM4)").
 pub(super) fn device_name(device: &IMMDevice) -> String {
     let name = || -> Result<String> {
         unsafe {
@@ -72,7 +72,7 @@ pub(super) fn device_name(device: &IMMDevice) -> String {
     name().unwrap_or_else(|_| t!("Dispositivo de audio").into())
 }
 
-/// Salida de audio predeterminada: nombre y si son auriculares.
+/// Default audio output: name and whether it is headphones.
 pub fn default_output() -> Option<(String, bool)> {
     let enumerator = enumerator().ok()?;
     unsafe {
@@ -94,7 +94,8 @@ fn output_volume() -> Option<IAudioEndpointVolume> {
     unsafe { enumerator.GetDefaultAudioEndpoint(eRender, eConsole).ok()?.Activate(CLSCTX_ALL, None).ok() }
 }
 
-/// Silencia la salida de audio. Devuelve cuál era y si ya lo estaba.
+/// Mutes the audio output. Returns which one it was and whether it already was
+/// muted.
 pub fn mute_output() -> Option<(String, bool)> {
     unsafe {
         let device = enumerator().ok()?.GetDefaultAudioEndpoint(eRender, eConsole).ok()?;
@@ -105,8 +106,8 @@ pub fn mute_output() -> Option<(String, bool)> {
     }
 }
 
-/// Silencia o no esa salida, aunque ya no sea la predeterminada (se enchufaron
-/// otros auriculares mientras tanto).
+/// Mutes or unmutes that output, even if it is no longer the default (other
+/// headphones were plugged in meanwhile).
 pub fn set_mute_of(id: &str, muted: bool) -> bool {
     let set = || -> Result<()> {
         unsafe {
@@ -118,7 +119,7 @@ pub fn set_mute_of(id: &str, muted: bool) -> bool {
     set().is_ok()
 }
 
-/// Volumen de la salida, de 0 a 100.
+/// Volume of the output, 0 to 100.
 pub fn set_output_volume(percent: u8) {
     if let Some(volume) = output_volume() {
         unsafe {
@@ -127,8 +128,8 @@ pub fn set_output_volume(percent: u8) {
     }
 }
 
-/// Silencia (o reactiva) el micrófono predeterminado. Devuelve si quedó
-/// silenciado y su nombre.
+/// Mutes (or unmutes) the default microphone. Returns whether it ended up muted
+/// and its name.
 pub fn toggle_mic_mute() -> Result<(bool, String)> {
     let enumerator = enumerator()?;
     unsafe {
@@ -136,7 +137,7 @@ pub fn toggle_mic_mute() -> Result<(bool, String)> {
         let volume: IAudioEndpointVolume = main.Activate(CLSCTX_ALL, None)?;
         let muted = !volume.GetMute()?.as_bool();
         volume.SetMute(muted, std::ptr::null())?;
-        // El de comunicaciones (Teams, Discord…) puede ser otro: igual.
+        // The communications one (Teams, Discord…) may be another: same thing.
         if let Ok(calls) = enumerator.GetDefaultAudioEndpoint(eCapture, eCommunications) {
             if device_id(&calls).ok() != device_id(&main).ok() {
                 if let Ok(volume) = calls.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
@@ -148,7 +149,7 @@ pub fn toggle_mic_mute() -> Result<(bool, String)> {
     }
 }
 
-/// Salidas de audio activas: (id, nombre).
+/// Active audio outputs: (id, name).
 pub fn outputs() -> Result<Vec<(String, String)>> {
     let enumerator = enumerator()?;
     unsafe {
@@ -162,7 +163,7 @@ pub fn outputs() -> Result<Vec<(String, String)>> {
     }
 }
 
-/// Hace de `id` la salida predeterminada (para todo: juegos, música y llamadas).
+/// Makes `id` the default output (for everything: games, music and calls).
 pub fn set_default_output(id: &str) -> Result<()> {
     unsafe {
         let policy: IPolicyConfig = CoCreateInstance(&POLICY_CONFIG, None, CLSCTX_ALL).context("IPolicyConfig")?;
@@ -174,8 +175,8 @@ pub fn set_default_output(id: &str) -> Result<()> {
     }
 }
 
-/// Pasa a la siguiente salida de audio activa. Devuelve su nombre, o `None`
-/// si solo hay una.
+/// Goes to the next active audio output. Returns its name, or `None` if there
+/// is only one.
 pub fn next_output() -> Result<Option<String>> {
     let devices = outputs()?;
     if devices.len() < 2 {
@@ -188,8 +189,8 @@ pub fn next_output() -> Result<Option<String>> {
     Ok(Some(name))
 }
 
-/// Recuerda las salidas que había y dice cuál es nueva (auriculares recién
-/// conectados). La primera vez solo aprende.
+/// Remembers which outputs there were and says which one is new (headphones
+/// just connected). The first time it only learns.
 #[derive(Default)]
 pub struct OutputWatch {
     known: Option<Vec<String>>,
@@ -207,7 +208,7 @@ impl OutputWatch {
         fresh
     }
 
-    /// Apagado: olvida lo visto para no saltar al volver a encenderlo.
+    /// Off: forgets what it saw so it doesn't jump when turned back on.
     pub fn reset(&mut self) {
         self.known = None;
     }

@@ -1,8 +1,8 @@
-//! Efectos del puntero, en ventanas por capas que dejan pasar los clics:
-//! - Encontrar el ratón: la pantalla se oscurece salvo un círculo que se
-//!   cierra sobre el puntero.
-//! - Resaltar clics: un círculo bajo el puntero mientras se pulsa un botón
-//!   (amarillo el izquierdo, azul el derecho), que se apaga al soltar.
+//! Pointer effects, in layered windows that let clicks through:
+//! - Find the mouse: the screen goes dark except for a circle that closes in on
+//!   the pointer.
+//! - Highlight clicks: a circle under the pointer while a button is pressed
+//!   (yellow for the left one, blue for the right), which fades on release.
 
 use std::cell::RefCell;
 use std::time::Instant;
@@ -25,10 +25,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::overlay;
 
-/// Lo que se pinta en este color es transparente.
+/// Whatever is painted in this color is transparent.
 const KEY: COLORREF = COLORREF(0x00FF_00FF);
 const SPOT_ALPHA: f32 = 170.0;
-/// El círculo se cierra en este tiempo, se queda y luego se desvanece.
+/// The circle closes in this time, stays, and then fades out.
 const SPOT_CLOSE_MS: f32 = 380.0;
 const SPOT_HOLD_MS: f32 = 1100.0;
 const SPOT_FADE_MS: f32 = 260.0;
@@ -66,7 +66,7 @@ unsafe fn circle(dc: HDC, cx: i32, cy: i32, radius: i32, color: COLORREF) {
     let _ = DeleteObject(brush);
 }
 
-/// Memoria donde se pinta cada fotograma antes de pasarlo a la ventana.
+/// Memory where each frame is painted before going to the window.
 struct Buffer {
     dc: HDC,
     bitmap: HBITMAP,
@@ -93,7 +93,7 @@ impl Drop for Buffer {
 }
 
 // ---------------------------------------------------------------------------
-// Encontrar el ratón
+// Find the mouse
 
 struct Spot {
     origin: POINT,
@@ -107,7 +107,7 @@ thread_local! {
     static MARK: RefCell<Option<Mark>> = const { RefCell::new(None) };
 }
 
-/// Oscurece la pantalla y cierra un círculo sobre el puntero.
+/// Darkens the screen and closes a circle on the pointer.
 pub fn find_mouse() {
     let restarted = SPOT.with(|s| {
         if let Some(s) = s.borrow_mut().as_mut() {
@@ -136,7 +136,7 @@ pub fn find_mouse() {
     }
 }
 
-/// Avanza la animación: alfa de la ventana y repintado.
+/// Moves the animation forward: window alpha and repaint.
 unsafe fn spot_frame(hwnd: HWND) {
     let t = SPOT.with(|s| s.borrow().as_ref().map(|s| s.started.elapsed().as_secs_f32() * 1000.0));
     let Some(t) = t else { return };
@@ -158,7 +158,7 @@ unsafe fn spot_paint(dc: HDC) {
         let (w, h) = s.size;
         let buffer = s.buffer.get_or_insert_with(|| Buffer::new(dc, w, h));
         let t = s.started.elapsed().as_secs_f32() * 1000.0;
-        // De grande a pequeño, frenando al final.
+        // From large to small, slowing down at the end.
         let k = (t / SPOT_CLOSE_MS).min(1.0);
         let ease = 1.0 - (1.0 - k).powi(3);
         let small = 70.0 * scale();
@@ -191,17 +191,17 @@ unsafe extern "system" fn spot_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam
 }
 
 // ---------------------------------------------------------------------------
-// Resaltar clics
+// Highlight clicks
 
 struct Mark {
     hwnd: HWND,
     radius: i32,
     color: COLORREF,
-    /// Botón soltado en este momento (empieza a desvanecerse).
+    /// Button released at this moment (it starts fading).
     released: Option<Instant>,
 }
 
-/// Botón pulsado (`right`: el derecho) en `pt`, en coordenadas de pantalla.
+/// Button pressed (`right`: the right one) at `pt`, in screen coordinates.
 pub fn click_down(pt: POINT, right: bool) {
     let color = if right { COLORREF(0x00F6_823B) } else { COLORREF(0x0000_D4FF) };
     let radius = (26.0 * scale()) as i32;
@@ -228,7 +228,7 @@ pub fn click_down(pt: POINT, right: bool) {
     click_move(pt);
 }
 
-/// El puntero se mueve con el botón pulsado: el círculo lo sigue.
+/// The pointer moves with the button pressed: the circle follows it.
 pub fn click_move(pt: POINT) {
     MARK.with(|m| {
         if let Some(m) = m.borrow().as_ref() {
@@ -241,7 +241,7 @@ pub fn click_move(pt: POINT) {
     });
 }
 
-/// Botón soltado: el círculo se desvanece.
+/// Button released: the circle fades out.
 pub fn click_up() {
     MARK.with(|m| {
         if let Some(m) = m.borrow_mut().as_mut() {
@@ -253,7 +253,7 @@ pub fn click_up() {
     });
 }
 
-/// Se apagó el resaltado: fuera la ventana.
+/// Highlighting was turned off: remove the window.
 pub fn stop_highlighting() {
     if let Some(m) = MARK.with(|m| m.borrow_mut().take()) {
         unsafe {

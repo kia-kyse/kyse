@@ -1,6 +1,6 @@
-//! El cambio de monedas del buscador: una tabla al día de
-//! open.er-api.com (gratis y sin cuenta). Solo se pide la tabla entera: ni
-//! las cantidades ni las monedas que se escriben salen del PC.
+//! The launcher's currency exchange: one table a day from open.er-api.com (free
+//! and without an account). Only the whole table is requested: neither the
+//! amounts nor the currencies typed leave the PC.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -12,15 +12,15 @@ use kyse_core::json;
 use super::calendar::now_utc;
 
 const URL: &str = "https://open.er-api.com/v6/latest/USD";
-/// La tabla cambia una vez al día.
+/// The table changes once a day.
 const FRESH: i64 = 12 * 3600;
-/// Más vieja no vale ni sin conexión.
+/// Older than this isn't good even without a connection.
 const STALE: i64 = 7 * 24 * 3600;
 const RETRY: Duration = Duration::from_secs(120);
 
 #[derive(Default)]
 pub struct Rates {
-    /// Cuántas de cada una da un dólar.
+    /// How many of each one a dollar gives.
     table: HashMap<String, f64>,
     at: i64,
     read: bool,
@@ -33,7 +33,7 @@ fn file() -> PathBuf {
 
 fn parse(body: &str) -> Option<HashMap<String, f64>> {
     let rates = json::get(body, "rates")?;
-    // `{"USD":1,"AED":3.67,…}`: plano y solo con números.
+    // `{"USD":1,"AED":3.67,…}`: flat and only with numbers.
     let table: HashMap<String, f64> = rates
         .trim()
         .trim_start_matches('{')
@@ -60,7 +60,7 @@ impl Rates {
         }
     }
 
-    /// Con lo que ya se tiene, sin esperar a nadie.
+    /// With what is already there, without waiting for anyone.
     pub fn known(&mut self, money: &Money) -> Option<f64> {
         self.load();
         if now_utc() - self.at > STALE {
@@ -69,7 +69,7 @@ impl Rates {
         Some(money.amount / self.table.get(&money.from)? * self.table.get(&money.to)?)
     }
 
-    /// Hace falta pedirla (y no se acaba de intentar).
+    /// It has to be requested (and wasn't just tried).
     pub fn outdated(&mut self) -> bool {
         self.load();
         now_utc() - self.at > FRESH && self.tried.is_none_or(|t| t.elapsed() > RETRY)
@@ -94,7 +94,7 @@ impl Rates {
 mod tests {
     use super::*;
 
-    /// Pide la tabla de verdad (usa internet).
+    /// Requests the real table (uses the internet).
     #[test]
     #[ignore]
     fn the_real_table_still_reads() {

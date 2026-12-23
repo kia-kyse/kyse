@@ -1,8 +1,8 @@
-//! Archivos repetidos: mismo tamaño, mismo principio y mismo contenido.
+//! Duplicate files: same size, same beginning and same content.
 //!
-//! Primero agrupa por tamaño (gratis: viene con el listado), luego por un
-//! resumen de los primeros 64 KB y al final por el contenido entero. Así
-//! solo se leen del todo los archivos que de verdad pueden ser iguales.
+//! First it groups by size (free: it comes with the listing), then by a digest
+//! of the first 64 KB and finally by the whole content. That way it only reads
+//! in full the files that could really be the same.
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hasher};
@@ -10,7 +10,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-/// Lo más pequeño que se compara: lo de menos no merece la pena.
+/// The smallest file that is compared: anything below isn't worth it.
 pub const MIN_SIZE: u64 = 256 * 1024;
 const MAX_GROUPS: usize = 200;
 const HEAD: usize = 64 * 1024;
@@ -22,18 +22,18 @@ pub struct Group {
 }
 
 impl Group {
-    /// Lo que se liberaría dejando una sola copia.
+    /// What would be freed by leaving a single copy.
     pub fn wasted(&self) -> u64 {
         self.size * self.files.len().saturating_sub(1) as u64
     }
 
-    /// Sigue habiendo otra copia, además de `path`.
+    /// There is still another copy, besides `path`.
     pub fn another_copy(&self, path: &Path) -> bool {
         self.files.iter().any(|f| f != path && std::fs::metadata(f).is_ok_and(|m| m.is_file() && m.len() == self.size))
     }
 }
 
-/// Documentos, Descargas, Imágenes, Vídeos, Música y Escritorio.
+/// Documents, Downloads, Pictures, Videos, Music and Desktop.
 pub fn home_folders() -> Vec<PathBuf> {
     use windows::Win32::System::Com::CoTaskMemFree;
     use windows::Win32::UI::Shell::{
@@ -46,7 +46,7 @@ pub fn home_folders() -> Vec<PathBuf> {
             let Ok(p) = SHGetKnownFolderPath(&id, KF_FLAG_DEFAULT, None) else { continue };
             if let Ok(s) = p.to_string() {
                 let path = PathBuf::from(s);
-                // Una carpeta dentro de otra ya elegida no se repite.
+                // A folder inside another one already chosen isn't repeated.
                 if path.is_dir() && !out.iter().any(|o| path.starts_with(o)) {
                     out.retain(|o| !o.starts_with(&path));
                     out.push(path);
@@ -58,7 +58,7 @@ pub fn home_folders() -> Vec<PathBuf> {
     out
 }
 
-/// Busca repetidos en estas carpetas. `seen` cuenta los archivos vistos.
+/// Looks for duplicates in these folders. `seen` counts the files seen.
 pub fn find(roots: &[PathBuf], min_size: u64, seen: &AtomicU64, cancel: &AtomicBool) -> Vec<Group> {
     let mut by_size: HashMap<u64, Vec<PathBuf>> = HashMap::new();
     let mut visited = HashSet::new();
@@ -92,7 +92,7 @@ fn walk(root: &Path, min_size: u64, by_size: &mut HashMap<u64, Vec<PathBuf>>, vi
     const SYSTEM: u32 = 0x4;
     const REPARSE: u32 = 0x400;
     const OFFLINE: u32 = 0x1000;
-    // Archivos de OneDrive que solo están en la nube: leerlos los descargaría.
+    // OneDrive files that are only in the cloud: reading them would download them.
     const RECALL_ON_OPEN: u32 = 0x4_0000;
     const RECALL_ON_DATA: u32 = 0x40_0000;
     let mut stack = vec![root.to_path_buf()];
@@ -123,7 +123,7 @@ fn walk(root: &Path, min_size: u64, by_size: &mut HashMap<u64, Vec<PathBuf>>, vi
     }
 }
 
-/// Reparte los archivos según `key`, quedándose con los grupos de dos o más.
+/// Splits the files by `key`, keeping the groups of two or more.
 fn split_by(files: Vec<PathBuf>, key: impl Fn(&Path) -> Option<u64>) -> Vec<Vec<PathBuf>> {
     let mut map: HashMap<u64, Vec<PathBuf>> = HashMap::new();
     for f in files {
@@ -134,7 +134,7 @@ fn split_by(files: Vec<PathBuf>, key: impl Fn(&Path) -> Option<u64>) -> Vec<Vec<
     map.into_values().filter(|g| g.len() > 1).collect()
 }
 
-/// Resumen del contenido (de los primeros `limit` bytes, o de todo).
+/// Digest of the content (of the first `limit` bytes, or of everything).
 fn digest(path: &Path, limit: Option<usize>) -> Option<u64> {
     let mut file = std::fs::File::open(path).ok()?;
     let mut hasher = DefaultHasher::new();
@@ -163,7 +163,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("sub")).unwrap();
         let big: Vec<u8> = (0..200_000u32).map(|i| (i % 251) as u8).collect();
         let mut other = big.clone();
-        *other.last_mut().unwrap() ^= 1; // igual tamaño y principio, distinto final
+        *other.last_mut().unwrap() ^= 1; // same size and beginning, different end
         std::fs::write(dir.join("a.bin"), &big).unwrap();
         std::fs::write(dir.join("sub").join("copia de a.bin"), &big).unwrap();
         std::fs::write(dir.join("b.bin"), &other).unwrap();

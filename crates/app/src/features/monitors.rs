@@ -1,5 +1,5 @@
-//! Lo que se le puede cambiar a cada monitor (brillo, contraste y entrada),
-//! como filas para el buscador. Quien habla con ellos es `kyse_ui`.
+//! What can be changed on each monitor (brightness, contrast and input), as
+//! launcher rows. `kyse_ui` is what talks to them.
 
 use kyse_core::automations::input_name;
 use kyse_ui::{glyph, MonitorInfo, MonitorSet, PickerItem, WhichMonitor};
@@ -8,10 +8,10 @@ use windows::Win32::Graphics::Gdi::HMONITOR;
 const BRIGHTNESS: [u8; 5] = [10, 30, 50, 75, 100];
 const CONTRAST: [u8; 3] = [40, 60, 75];
 
-/// Un cambio posible, por el `id` de su fila.
+/// A possible change, by the `id` of its row.
 pub type Change = (WhichMonitor, MonitorSet);
 
-/// El nombre que les pone el fabricante, o "Monitor 2".
+/// The name the manufacturer gives them, or "Monitor 2".
 pub fn names(monitors: &[MonitorInfo]) -> Vec<String> {
     let screens = super::screens::list();
     let name = |(i, m): (usize, &MonitorInfo)| {
@@ -22,7 +22,7 @@ pub fn names(monitors: &[MonitorInfo]) -> Vec<String> {
     monitors.iter().enumerate().map(name).collect()
 }
 
-/// El monitor que se llama así (o cuyo nombre lo contiene).
+/// The monitor with that name (or whose name contains it).
 pub fn find(name: &str) -> Option<isize> {
     use windows::Win32::Foundation::{BOOL, LPARAM, RECT};
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC};
@@ -53,7 +53,7 @@ pub fn rows(monitors: &[MonitorInfo], names: &[String]) -> (Vec<PickerItem>, Vec
     }
     for (m, name) in monitors.iter().zip(names) {
         let which = WhichMonitor::One(m.monitor);
-        // La que ya se ve no se ofrece. Algunos no dicen cuáles tienen.
+        // The one already showing isn't offered. Some don't say which ones they have.
         for &code in m.inputs.iter().filter(|&&c| Some(c) != m.input) {
             add(glyph::MONITOR, tf!("Pasar a {}", input_name(code)), name.clone(), (which, MonitorSet::Input(code)));
         }

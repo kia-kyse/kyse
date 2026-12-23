@@ -1,7 +1,7 @@
-//! Kyse se pone al día sola: pregunta a GitHub una vez al día si hay una
-//! versión nueva, la descarga y cambia sus archivos por los nuevos.
+//! Kyse keeps itself up to date: it asks GitHub once a day whether there is a
+//! new version, downloads it and replaces its files with the new ones.
 //!
-//! La suma SHA-256 solo dice que la descarga llegó entera, no quién la hizo.
+//! The SHA-256 sum only says the download arrived complete, not who made it.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -9,19 +9,19 @@ use std::time::Duration;
 use anyhow::{anyhow, bail, Context, Result};
 use kyse_core::{json, paths};
 
-/// Dónde se publican las versiones. Es lo único que hay que cambiar si el
-/// repositorio se llama de otra forma.
+/// Where versions are published. It is the only thing to change if the
+/// repository has another name.
 const REPO: &str = "kia-kyse/kyse";
-/// Entre una pregunta y la siguiente, en segundos.
+/// Between one check and the next, in seconds.
 const EVERY: i64 = 24 * 3600;
-/// Lo que se cambia: sin estos dos no hay versión que instalar.
+/// What is replaced: without these two there is no version to install.
 pub const PROGRAM: [&str; 2] = ["kyse.exe", "kyse_taskbar.dll"];
-/// Los que los acompañan.
+/// The ones that come along.
 pub const EXTRAS: [&str; 3] = ["README.md", "LICENSE", "licencias-de-terceros.txt"];
-/// Argumento con el que la versión nueva espera a que se cierre la vieja.
+/// Argument with which the new version waits for the old one to close.
 const ARG: &str = "--tras";
 
-/// La descarga de este procesador.
+/// The download for this processor.
 fn package() -> &'static str {
     if cfg!(target_arch = "aarch64") { "Kyse-arm64.zip" } else { "Kyse-x64.zip" }
 }
@@ -30,21 +30,22 @@ fn stamp() -> PathBuf {
     paths::data_dir().join("actualizacion.txt")
 }
 
-/// ¿Pasó un día desde la última pregunta? Un reloj atrasado también cuenta.
+/// Has a day passed since the last check? A clock set back counts too.
 pub fn due(now: i64) -> bool {
     let last = std::fs::read_to_string(stamp()).ok().and_then(|t| t.trim().parse::<i64>().ok());
     last.is_none_or(|at| !(0..EVERY).contains(&(now - at)))
 }
 
-/// La versión publicada, si es más nueva que esta. Tarda: en un hilo.
+/// The published version, if it is newer than this one. It is slow: on a
+/// thread.
 pub fn check(now: i64) -> Result<Option<String>> {
-    // Se apunta antes: sin conexión tampoco hay que insistir.
+    // It is noted first: without a connection there is no need to insist either.
     let _ = std::fs::write(stamp(), now.to_string());
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
     let (status, body) = kyse_ui::http::get(&url, Duration::from_secs(20))?;
     match status {
         200 => {}
-        // Aún no hay ninguna publicada.
+        // None has been published yet.
         404 => return Ok(None),
         other => bail!("GitHub contestó {other}"),
     }
@@ -59,14 +60,15 @@ fn parts(version: &str) -> Option<[u32; 3]> {
     numbers.next().is_none().then_some(found)
 }
 
-/// `tag` sin la «v», si va por delante de `current`. Solo vale `v1.2.3`: así
-/// lo que se pone en la dirección de descarga son números y puntos.
+/// `tag` without the "v", if it is ahead of `current`. Only `v1.2.3` is valid:
+/// that way what goes in the download address is numbers and dots.
 fn newer(tag: &str, current: &str) -> Option<String> {
     let (new, old) = (parts(tag)?, parts(current)?);
     (new > old).then(|| new.map(|n| n.to_string()).join("."))
 }
 
-/// Descarga esa versión y la deja puesta: se usa al volver a abrir Kyse.
+/// Downloads that version and puts it in place: it is used the next time Kyse
+/// opens.
 pub fn install(version: &str) -> Result<()> {
     let folder = std::env::current_exe()?.parent().context("sin carpeta")?.to_path_buf();
     let base = format!("https://github.com/{REPO}/releases/download/v{version}/{}", package());
@@ -90,7 +92,7 @@ pub fn install(version: &str) -> Result<()> {
     done
 }
 
-/// `tar.exe` viene con Windows desde la 1803 y sabe abrir un .zip.
+/// `tar.exe` comes with Windows since 1803 and can open a .zip.
 fn unpack(zip: &[u8], work: &Path) -> Result<()> {
     let file = work.join("kyse.zip");
     std::fs::write(&file, zip)?;
@@ -107,9 +109,9 @@ pub fn aside(file: &Path) -> PathBuf {
     name.into()
 }
 
-/// Cambia los archivos de `to` por los de `from`. Un programa abierto no se
-/// puede sobrescribir, pero sí apartar con otro nombre. Si algo falla, todo
-/// vuelve a su sitio.
+/// Replaces the files in `to` with the ones in `from`. An open program can't be
+/// overwritten, but it can be moved aside under another name. If something
+/// fails, everything goes back to its place.
 pub fn swap(from: &Path, to: &Path) -> Result<()> {
     if let Some(missing) = PROGRAM.iter().find(|name| !from.join(name).is_file()) {
         bail!("la descarga no trae {missing}");
@@ -140,14 +142,14 @@ pub fn swap(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Abre la versión recién puesta, que espera a que esta se cierre.
+/// Opens the version just installed, which waits for this one to close.
 pub fn reopen(version: &str) -> Result<()> {
     std::process::Command::new(std::env::current_exe()?).args([ARG, &std::process::id().to_string(), version]).spawn()?;
     Ok(())
 }
 
-/// Al arrancar tras actualizarse: espera a la versión vieja y devuelve el
-/// número de la nueva.
+/// On starting after an update: waits for the old version and returns the
+/// number of the new one.
 pub fn wait_for_old() -> Option<String> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
@@ -163,7 +165,7 @@ pub fn wait_for_old() -> Option<String> {
     Some(version.clone())
 }
 
-/// Borra lo que se apartó en la última actualización.
+/// Deletes what was moved aside in the last update.
 pub fn clean_up() {
     let Some(folder) = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.to_path_buf())) else { return };
     for name in PROGRAM {
@@ -171,7 +173,7 @@ pub fn clean_up() {
     }
 }
 
-/// La línea del .sha256: la suma, dos espacios y el nombre del .zip.
+/// The line of the .sha256: the sum, two spaces and the name of the .zip.
 fn same_sum(line: &str, sum: &str) -> bool {
     line.split_whitespace().next().is_some_and(|told| told.len() == 64 && told.eq_ignore_ascii_case(sum))
 }
@@ -232,7 +234,7 @@ mod tests {
             assert_eq!(std::fs::read_to_string(aside(&to.join(file))).unwrap(), "vieja");
         }
         assert!(to.join("LICENSE").is_file() && to.join("mio.txt").is_file());
-        // Otra vez, con lo apartado de antes todavía ahí.
+        // Again, with what was moved aside before still there.
         swap(&from, &to).unwrap();
         std::fs::remove_dir_all(to.parent().unwrap()).unwrap();
     }
@@ -240,14 +242,15 @@ mod tests {
     #[test]
     fn a_failed_change_leaves_everything_as_it_was() {
         let (from, to) = scratch("fallo");
-        // El segundo no se puede apartar: hay una carpeta llena con ese nombre.
+        // The second one can't be moved aside: there is a non-empty folder with that
+        // name.
         let wall = aside(&to.join(PROGRAM[1]));
         std::fs::create_dir_all(wall.join("dentro")).unwrap();
         assert!(swap(&from, &to).is_err());
         for file in PROGRAM {
             assert_eq!(std::fs::read_to_string(to.join(file)).unwrap(), "vieja", "{file}");
         }
-        // Y si a la descarga le falta algo, ni se empieza.
+        // And if the download is missing something, it doesn't even start.
         std::fs::remove_file(from.join(PROGRAM[1])).unwrap();
         assert!(swap(&from, &to).is_err());
         assert!(!aside(&to.join(PROGRAM[0])).exists());

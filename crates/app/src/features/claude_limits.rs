@@ -1,10 +1,11 @@
-//! Los límites de Claude Code (cuánto llevas de las 5 horas y de la semana).
-//! Claude Code se los cuenta a su «línea de estado», un programa que elige
-//! cada uno: Kyse se ofrece como tal (`kyse.exe --statusline`), guarda los
-//! porcentajes en `~/.claude/kyse-limits.json` y contesta con una línea.
+//! Claude Code limits (how much of the 5 hours and of the week is used). Claude
+//! Code tells its "status line", a program each person chooses: Kyse offers
+//! itself as one (`kyse.exe --statusline`), saves the percentages in
+//! `~/.claude/kyse-limits.json` and answers with one line.
 //!
-//! Si ya había otra línea de estado, Kyse se pone delante y le pasa todo tal
-//! cual (`--statusline-tee | la de antes`): se sigue viendo la misma.
+//! If there already was a status line, Kyse goes in front and passes everything
+//! through as is (`--statusline-tee | the previous one`): the same one is still
+//! shown.
 
 use std::io::{Read, Write};
 use std::path::PathBuf;
@@ -16,7 +17,7 @@ const SHOW: &str = "--statusline";
 const PASS: &str = "--statusline-tee";
 
 pub(super) fn claude_dir() -> Option<PathBuf> {
-    // Claude Code deja cambiar su carpeta con esta variable.
+    // Claude Code lets you change its folder with this variable.
     std::env::var_os("CLAUDE_CONFIG_DIR").map(PathBuf::from).or_else(|| Some(PathBuf::from(std::env::var_os("USERPROFILE")?).join(".claude")))
 }
 
@@ -28,14 +29,15 @@ fn settings_file() -> Option<PathBuf> {
     Some(claude_dir()?.join("settings.json"))
 }
 
-/// Un límite: cuánto se ha gastado y cuándo se renueva (segundos UTC).
+/// A limit: how much is used and when it resets (UTC seconds).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Window {
     pub used: f64,
     pub resets_at: i64,
 }
 
-/// `kyse.exe --statusline`, llamado por Claude Code. `None` si no es el caso.
+/// `kyse.exe --statusline`, called by Claude Code. `None` if that isn't the
+/// case.
 pub fn from_args() -> Option<i32> {
     let mode = std::env::args().nth(1)?;
     if mode != SHOW && mode != PASS {
@@ -43,8 +45,8 @@ pub fn from_args() -> Option<i32> {
     }
     let mut input = String::new();
     let _ = std::io::stdin().take(1 << 20).read_to_string(&mut input);
-    // Los límites no vienen hasta la primera respuesta de cada sesión: así no
-    // se borran los de antes.
+    // The limits don't come until the first answer of each session: this way the
+    // previous ones aren't erased.
     if let (Some(limits), Some(file)) = (json::get(&input, "rate_limits"), limits_file()) {
         if limits.starts_with('{') {
             let _ = std::fs::write(file, limits);
@@ -56,7 +58,7 @@ pub fn from_args() -> Option<i32> {
     Some(0)
 }
 
-/// Lo que se ve en Claude Code: el modelo y los límites.
+/// What Claude Code shows: the model and the limits.
 fn status_line(input: &str) -> String {
     let model = json::path(input, &["model", "display_name"]).and_then(json::string);
     let limits = json::get(input, "rate_limits").map(windows).unwrap_or_default();
@@ -65,7 +67,7 @@ fn status_line(input: &str) -> String {
     parts.join("  ")
 }
 
-/// Las 5 horas y la semana.
+/// The 5 hours and the week.
 fn windows(limits: &str) -> [Option<Window>; 2] {
     ["five_hour", "seven_day"].map(|name| {
         let window = json::get(limits, name)?;
@@ -79,7 +81,7 @@ fn windows(limits: &str) -> [Option<Window>; 2] {
     })
 }
 
-/// Lo último que contó Claude Code.
+/// The last thing Claude Code told us.
 pub fn read() -> [Option<Window>; 2] {
     limits_file().and_then(|f| std::fs::read_to_string(f).ok()).map(|t| windows(&t)).unwrap_or_default()
 }
@@ -89,21 +91,21 @@ fn command() -> Option<String> {
     json::string(json::path(&text, &["statusLine", "command"])?)
 }
 
-/// ¿Está conectado?
+/// Is it connected?
 pub fn connected() -> bool {
     command().is_some_and(|c| c.contains(SHOW))
 }
 
-/// ¿Lo que está conectado es ese programa, y no otra copia de Kyse?
+/// Is what is connected this program, and not another copy of Kyse?
 pub fn connected_to(exe: &std::path::Path) -> bool {
     let exe = exe.display().to_string().replace('\\', "/").to_lowercase();
     command().is_some_and(|c| c.contains(SHOW) && c.to_lowercase().contains(&exe))
 }
 
-/// La línea de estado con Kyse delante.
+/// The status line with Kyse in front.
 fn with_kyse(before: Option<&str>, exe: &str) -> String {
-    // Con barras normales y, si se puede, sin comillas: así la entienden
-    // igual Git Bash y PowerShell.
+    // With forward slashes and, if possible, without quotes: Git Bash and
+    // PowerShell both understand it that way.
     let exe = exe.replace('\\', "/");
     let exe = if exe.contains(' ') { format!("\"{exe}\"") } else { exe };
     match before {
@@ -112,13 +114,13 @@ fn with_kyse(before: Option<&str>, exe: &str) -> String {
     }
 }
 
-/// La que había antes; `None` si no había.
+/// The previous one; `None` if there was none.
 fn without_kyse(now: &str) -> Option<String> {
     now.split_once(PASS).and_then(|(_, rest)| rest.trim_start().strip_prefix('|')).map(|other| other.trim_start().to_string())
 }
 
-/// Lo conecta o lo quita de la configuración de Claude Code, sin tocar nada
-/// más de ese archivo.
+/// Connects it to or removes it from the Claude Code configuration, without
+/// touching anything else in that file.
 pub fn set_connected(on: bool) -> Result<()> {
     let dir = claude_dir().filter(|d| d.is_dir()).context(t!("No encuentro Claude Code en este PC"))?;
     let file = dir.join("settings.json");
@@ -132,7 +134,7 @@ pub fn set_connected(on: bool) -> Result<()> {
     if edited == text {
         return Ok(());
     }
-    // Entera o nada: primero al lado y luego en su sitio.
+    // All or nothing: first next to it and then in its place.
     let fresh = dir.join("settings.json.kyse-new");
     std::fs::write(&fresh, edited).and_then(|()| std::fs::rename(&fresh, &file)).context(t!("No pude guardar la configuración de Claude Code"))?;
     tracing::info!("límites de Claude Code: {}", if on { "conectados" } else { "desconectados" });
@@ -140,7 +142,7 @@ pub fn set_connected(on: bool) -> Result<()> {
 }
 
 fn edit(text: &str, on: bool, exe: &str) -> Option<String> {
-    // Que sea un objeto válido antes de nada.
+    // It has to be a valid object before anything else.
     json::set(text, "statusLine", json::get(text, "statusLine"))?;
     let line = json::get(text, "statusLine");
     let command = line.and_then(|l| json::string(json::get(l, "command")?));

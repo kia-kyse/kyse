@@ -1,9 +1,9 @@
-//! Imágenes del portapapeles: leerlas, guardarlas como PNG en memoria con su
-//! miniatura y devolverlas al portapapeles.
+//! Clipboard images: read them, keep them as PNG in memory with their thumbnail
+//! and put them back in the clipboard.
 //!
-//! Se lee el formato "PNG" si lo hay (conserva la transparencia) y, si no, el
-//! mapa de bits de siempre (`CF_DIB`). Al pegar se ponen los dos: cada app
-//! coge el que entiende.
+//! The "PNG" format is read if there is one (it keeps transparency) and, if
+//! not, the usual bitmap (`CF_DIB`). When pasting, both are provided: each app
+//! takes the one it understands.
 
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -23,41 +23,41 @@ use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, Global
 use windows::Win32::UI::Shell::SHCreateMemStream;
 
 const CF_DIB: u32 = 8;
-/// Más grande que esto no se guarda (una pantalla 8K sin comprimir son 133 MB).
+/// Anything bigger than this isn't kept (an uncompressed 8K screen is 133 MB).
 const MAX_RAW: usize = 200 * 1024 * 1024;
-/// Lado de la miniatura, en píxeles.
+/// Side of the thumbnail, in pixels.
 const THUMB: u32 = 80;
 
-/// Una imagen copiada.
+/// A copied image.
 #[derive(Debug)]
 pub struct Image {
     pub png: Vec<u8>,
     pub width: u32,
     pub height: u32,
-    /// Resume los píxeles: reconoce la misma imagen copiada otra vez.
+    /// Digest of the pixels: recognizes the same image copied again.
     pub hash: u64,
     pub thumb: Thumb,
 }
 
-/// Lo que había en el portapapeles, sin descomprimir.
+/// What was in the clipboard, not decompressed.
 pub enum Raw {
     Png(Vec<u8>),
     Dib(Vec<u8>),
 }
 
-/// Los píxeles (BGRA sin premultiplicar, de arriba abajo).
+/// The pixels (BGRA, not premultiplied, top-down).
 struct Pixels {
     bytes: Vec<u8>,
     width: u32,
     height: u32,
 }
 
-/// El portapapeles abierto; se cierra solo.
+/// The open clipboard; it closes by itself.
 struct Open;
 
 impl Open {
     fn new(hwnd: HWND) -> Option<Self> {
-        // Otra app puede tenerlo abierto un instante.
+        // Another app may have it open for an instant.
         for attempt in 0..5 {
             if attempt > 0 {
                 std::thread::sleep(std::time::Duration::from_millis(10));
@@ -82,7 +82,7 @@ fn png_format() -> u32 {
     unsafe { RegisterClipboardFormatW(w!("PNG")) }
 }
 
-/// La imagen que hay copiada, si hay alguna. Rápido: solo copia los bytes.
+/// The copied image, if there is one. Fast: it only copies the bytes.
 pub fn read(hwnd: HWND) -> Option<Raw> {
     let has = |format: u32| format != 0 && unsafe { IsClipboardFormatAvailable(format) }.is_ok();
     let png = png_format();
@@ -98,7 +98,7 @@ pub fn read(hwnd: HWND) -> Option<Raw> {
     copy_out(CF_DIB).map(Raw::Dib)
 }
 
-/// El número que guarda un formato (las marcas de privacidad de Windows).
+/// The number a format holds (the Windows privacy marks).
 pub fn read_number(hwnd: HWND, format: u32) -> Option<u32> {
     let _open = Open::new(hwnd)?;
     Some(u32::from_le_bytes(copy_out(format)?.get(..4)?.try_into().ok()?))
@@ -121,7 +121,8 @@ fn copy_out(format: u32) -> Option<Vec<u8>> {
     }
 }
 
-/// Descomprime, hace la miniatura y la guarda como PNG. Tarda: en un hilo con COM.
+/// Decompresses, makes the thumbnail and keeps it as PNG. It is slow: on a
+/// thread with COM.
 pub fn build(raw: Raw) -> Result<Image> {
     let (pixels, png) = match raw {
         Raw::Png(png) => (decode(&png)?, Some(png)),
@@ -138,7 +139,7 @@ pub fn build(raw: Raw) -> Result<Image> {
     Ok(Image { png, width: pixels.width, height: pixels.height, hash, thumb })
 }
 
-/// Pone la imagen en el portapapeles. En un hilo con COM.
+/// Puts the image in the clipboard. On a thread with COM.
 pub fn write(png: &[u8]) -> Result<()> {
     let dib = dib_of(&decode(png)?);
     let _open = Open::new(HWND::default()).ok_or_else(|| Error::from(HRESULT(0x800401D0u32 as i32)))?;
@@ -147,7 +148,7 @@ pub fn write(png: &[u8]) -> Result<()> {
     put(CF_DIB, &dib)
 }
 
-/// Pone en el portapapeles unos píxeles BGRA, de arriba abajo.
+/// Puts some BGRA pixels, top-down, in the clipboard.
 pub fn write_pixels(bytes: Vec<u8>, width: u32, height: u32) -> Result<()> {
     write(&encode(&Pixels { width, height, bytes })?)
 }
@@ -162,7 +163,7 @@ fn put(format: u32, bytes: &[u8]) -> Result<()> {
         }
         std::ptr::copy_nonoverlapping(bytes.as_ptr(), to as *mut u8, bytes.len());
         let _ = GlobalUnlock(global);
-        // Si va bien, la memoria pasa a ser del sistema.
+        // If it goes well, the memory now belongs to the system.
         if let Err(err) = SetClipboardData(format, HANDLE(global.0)) {
             let _ = GlobalFree(global);
             return Err(err);
@@ -222,14 +223,14 @@ fn encode(pixels: &Pixels) -> Result<Vec<u8>> {
     }
 }
 
-/// Le pone delante la cabecera de archivo `.bmp` para que lo lea Windows.
+/// Adds the `.bmp` file header in front so Windows can read it.
 fn bmp_file(dib: &[u8]) -> Option<Vec<u8>> {
     let u32_at = |i: usize| Some(u32::from_le_bytes(dib.get(i..i + 4)?.try_into().ok()?));
     let header = u32_at(0)?;
     let bits = u16::from_le_bytes(dib.get(14..16)?.try_into().ok()?);
     let (compression, used) = (u32_at(16)?, u32_at(32)?);
     let colors = if used > 0 { used } else if bits <= 8 { 1 << bits } else { 0 };
-    // Con la cabecera corta, las máscaras de color van detrás.
+    // With the short header, the color masks come after it.
     let masks = match (header, compression) {
         (40, 3) => 12,
         (40, 6) => 16,
@@ -248,8 +249,8 @@ fn bmp_file(dib: &[u8]) -> Option<Vec<u8>> {
     Some(file)
 }
 
-/// Mapa de bits de 32 bits para las apps que no leen PNG. Lo transparente va
-/// sobre blanco: ellas no miran la transparencia y saldría negro.
+/// A 32-bit bitmap for the apps that don't read PNG. Transparent parts go over
+/// white: those apps ignore transparency and they would come out black.
 fn dib_of(pixels: &Pixels) -> Vec<u8> {
     let stride = pixels.width as usize * 4;
     let mut out = Vec::with_capacity(40 + pixels.bytes.len());
@@ -271,14 +272,14 @@ fn dib_of(pixels: &Pixels) -> Vec<u8> {
     out
 }
 
-/// El centro de la imagen, cuadrado y reducido (BGRA premultiplicado).
+/// The center of the image, square and reduced (premultiplied BGRA).
 fn thumbnail(pixels: &Pixels, side: u32) -> Arc<[u8]> {
     let (w, h) = (pixels.width as usize, pixels.height as usize);
     let crop = w.min(h);
     let (x0, y0) = ((w - crop) / 2, (h - crop) / 2);
     let side = side as usize;
     let mut out = Vec::with_capacity(side * side * 4);
-    /// Muestras por lado en cada píxel de la miniatura.
+    /// Samples per side in each pixel of the thumbnail.
     const TAPS: usize = 4;
     for ty in 0..side {
         for tx in 0..side {
@@ -312,14 +313,14 @@ mod tests {
     fn images_survive_the_round_trip() {
         let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
         let original = sample(37, 21, 255);
-        // De mapa de bits a PNG y vuelta: mismos píxeles, misma huella.
+        // From bitmap to PNG and back: same pixels, same digest.
         let from_dib = build(Raw::Dib(dib_of(&original))).unwrap();
         assert_eq!((from_dib.width, from_dib.height), (37, 21));
         assert_eq!(decode(&from_dib.png).unwrap().bytes, original.bytes);
         let from_png = build(Raw::Png(from_dib.png.clone())).unwrap();
         assert_eq!(from_png.hash, from_dib.hash);
         assert_eq!(from_png.thumb.pixels.len(), (THUMB * THUMB * 4) as usize);
-        // Una captura 4K, para que el límite no la deje fuera.
+        // A 4K capture, so the limit doesn't leave it out.
         const { assert!(3840 * 2160 * 4 < MAX_RAW) };
     }
 

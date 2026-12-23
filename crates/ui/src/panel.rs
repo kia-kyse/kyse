@@ -1,22 +1,22 @@
-//! Panel de ajustes que se despliega sobre el botón de la barra de tareas.
+//! Settings panel that opens above the taskbar button.
 //!
-//! Sigue el lenguaje de los menús flotantes de Windows 11: sigue el modo
-//! claro/oscuro del sistema, iconos monocromos, interruptores con el color de
-//! énfasis del usuario y un pie con un segundo neutro. Todos los colores
-//! salen de [`crate::theme`].
+//! It follows the language of Windows 11 flyouts: the system's light/dark mode,
+//! monochrome icons, switches in the user's accent color and a footer in a
+//! second neutral. All the colors come from [`crate::theme`].
 //!
-//! Las categorías son pestañas con icono bajo la cabecera; solo se ve una a
-//! la vez. El panel mide siempre lo mismo (lo que la pestaña más alta) para
-//! que la fila de iconos no se mueva bajo el ratón al cambiar de pestaña.
+//! The categories are tabs with an icon below the header; only one is shown at
+//! a time. The panel is always the same size (that of the tallest tab) so the
+//! row of icons doesn't move under the mouse when switching tabs.
 //!
-//! Qué pestañas, filas y botones salen, y en qué orden, lo elige cada uno en
-//! Ajustes › Panel rápido ([`crate::editor`]), que lo enseña con este dibujo.
+//! Which tabs, rows and buttons appear, and in what order, is up to each person
+//! in Settings › Quick panel ([`crate::editor`]), which shows it with this
+//! drawing.
 //!
-//! Teclado: Tab / Mayús+Tab y las flechas recorren los controles; las
-//! pestañas y las posiciones de la isla son grupos de radio (una parada de
-//! Tab, ← → eligen). Espacio o Intro activan, y en una fila de opciones abren
-//! su menú desplegable (↑ ↓ eligen, Intro confirma, Escape cierra el menú).
-//! Escape, sin menú abierto, cierra el panel.
+//! Keyboard: Tab / Shift+Tab and the arrows go through the controls; the tabs
+//! and the island's positions are radio groups (one Tab stop, ← → choose).
+//! Space or Enter activate, and on an options row they open its drop-down menu
+//! (↑ ↓ choose, Enter confirms, Escape closes the menu). Escape, with no menu
+//! open, closes the panel.
 
 use kyse_core::i18n::percent;
 use std::time::Instant;
@@ -44,22 +44,22 @@ use crate::theme::{size, Palette};
 use crate::widgets::{self, focus_ring, shadow, toggle_switch};
 
 const PW: f32 = 360.0;
-/// Margen transparente alrededor del panel para la sombra.
+/// Transparent margin around the panel for the shadow.
 const SH: f32 = 28.0;
-/// Aire sobre la primera fila.
+/// Space above the first row.
 const TOP_PAD: f32 = 8.0;
 const FOOTER: f32 = 60.0;
-/// Fila de opciones (sin subtítulo): algo más baja que un interruptor.
+/// Options row (without a subtitle): a bit shorter than a switch.
 const CHOICE_ROW: f32 = 40.0;
 const GAP_TO_BAR: f32 = 8.0;
-/// Menú desplegable.
+/// Drop-down menu.
 const MENU_W: f32 = 236.0;
 const OPTION_H: f32 = 32.0;
-/// Ancho fijo de los botones desplegables, para que queden en columna.
+/// Fixed width of the drop-down buttons, so they line up in a column.
 const CHOICE_W: f32 = 160.0;
 
-/// El desplegable se encoge si el nombre de la fila es largo y crece si lo
-/// largo son sus opciones (cada idioma pide lo suyo).
+/// The drop-down shrinks if the row's name is long and grows if what is long
+/// are its options (each language needs its own).
 fn choice_width(choice: Choice, cfg: &Config) -> f32 {
     use crate::gfx::width;
     let room = PW - 8.0 - 44.0 - 16.0;
@@ -67,20 +67,20 @@ fn choice_width(choice: Choice, cfg: &Config) -> f32 {
     let widest = choice.options(cfg).iter().map(|o| width(Font::Body, o)).fold(0.0, f32::max);
     (widest + 42.0).max(CHOICE_W).min((room - label - 2.0).max(110.0))
 }
-/// Ancho de "Pausar" y "Salir" en el pie; el resto es "Ajustes".
+/// Width of "Pause" and "Quit" in the footer; the rest is "Settings".
 const QUIT_W: f32 = 96.0;
 
-/// Kyse en pausa (lo pone la app): el pie ofrece reanudar.
+/// Kyse paused (set by the app): the footer offers to resume.
 pub(crate) static PAUSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub(crate) fn paused() -> bool {
     PAUSED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// Claude Code le cuenta a Kyse sus límites (lo dice la app).
+/// Claude Code tells Kyse its limits (the app says so).
 pub(crate) static CLAUDE_LIMITS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// El perfil puesto ahora, aunque lo haya puesto una regla (lo dice la app).
+/// The profile in use now, even if a rule applied it (the app says so).
 static PROFILE: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(None);
 
 pub(crate) fn set_active_profile(name: Option<String>) {
@@ -89,9 +89,9 @@ pub(crate) fn set_active_profile(name: Option<String>) {
     }
 }
 
-/// Las pantallas conectadas (identificador y nombre), que dice la app.
+/// The connected displays (identifier and name), given by the app.
 static SCREENS: std::sync::RwLock<Vec<(String, String)>> = std::sync::RwLock::new(Vec::new());
-/// La que se ajusta en Barra de tareas; `None`: todas.
+/// The one being adjusted in Taskbar; `None`: all of them.
 static BAR_SCREEN: std::sync::RwLock<Option<(String, String)>> = std::sync::RwLock::new(None);
 
 pub(crate) fn set_screens(screens: Vec<(String, String)>) {
@@ -100,7 +100,8 @@ pub(crate) fn set_screens(screens: Vec<(String, String)>) {
     }
 }
 
-/// Las conectadas y las que tienen aspecto propio aunque ahora no estén.
+/// The connected ones, and the ones with their own look even if they aren't
+/// there now.
 fn bar_screens(c: &Config) -> Vec<(String, String)> {
     let mut list = SCREENS.read().map(|s| s.clone()).unwrap_or_default();
     for own in &c.bar.screens {
@@ -111,7 +112,7 @@ fn bar_screens(c: &Config) -> Vec<(String, String)> {
     list
 }
 
-/// Con una sola pantalla no hay nada que elegir.
+/// With a single display there is nothing to choose.
 pub(crate) fn many_screens(c: &Config) -> bool {
     bar_screens(c).len() > 1
 }
@@ -138,20 +139,20 @@ fn set_bar_face(c: &mut Config, change: impl FnOnce(&mut BarFace)) {
     c.bar.set_face(screen.as_ref().map(|(id, name)| (id.as_str(), name.as_str())), face);
 }
 
-/// Su puesto en la lista.
+/// Its place in the list.
 pub(crate) fn active_profile(c: &Config) -> Option<usize> {
     let name = PROFILE.read().ok()?.clone()?;
     c.profiles.list.iter().position(|p| p.name == name)
 }
 
-/// Fila del monitor del sistema y fila de acciones rápidas.
+/// Row of the system monitor and row of quick actions.
 const STATS_H: f32 = 52.0;
 const ACTIONS_H: f32 = 72.0;
-/// Fila de pestañas y nombre de la pestaña abierta.
+/// Row of tabs and name of the open tab.
 const TABS_H: f32 = 44.0;
 const TITLE_H: f32 = 30.0;
 
-/// Interruptores del panel y su campo en la configuración.
+/// The panel's switches and their field in the configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Field {
     KeepAwake,
@@ -170,10 +171,10 @@ pub enum Field {
     IslandDevices,
     IslandShelf,
     IslandHideIdle,
-    /// Oculta, reaparece al pasar el ratón.
+    /// Hidden, it reappears when the mouse goes over it.
     IslandRevealHover,
     IslandFullscreen,
-    /// Píldora de avisos con la isla apagada.
+    /// Alert pill with the island off.
     NoticePill,
     HotCorners,
     BarLook,
@@ -629,8 +630,8 @@ impl Field {
         *slot = value;
     }
 
-    /// Las opciones que dependen de otra se desactivan cuando esa está apagada.
-    /// La función instalable a la que pertenece (si se quita, no se ve).
+    /// Options that depend on another one are disabled when that one is off. The
+    /// installable feature it belongs to (if it is removed, it isn't shown).
     pub(crate) fn module(self) -> Option<Module> {
         use Field::*;
         Some(match self {
@@ -706,7 +707,8 @@ impl Field {
         })
     }
 
-    /// Visible: su función está instalada (y, si es de la isla, también la isla).
+    /// Visible: its feature is installed (and, if it belongs to the island, the
+    /// island too).
     pub(crate) fn installed(self, c: &Config) -> bool {
         let island_part = matches!(self, Field::IslandShelf | Field::Downloads);
         self.module().is_none_or(|m| c.installed(m)) && (!island_part || c.installed(Module::Island))
@@ -758,60 +760,60 @@ impl Field {
     }
 }
 
-/// Filas con un valor que se elige de una lista (menú desplegable).
+/// Rows with a value chosen from a list (drop-down menu).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
     AwakeFor,
     Corner(Corner),
     ThemeMode,
-    /// Duración del temporizador (o pomodoro).
+    /// Length of the timer (or pomodoro).
     TimerFor,
-    /// Cuánto dura el modo limpieza.
+    /// How long the cleaning mode lasts.
     CleaningFor,
-    /// Icono y color del botón de la barra.
+    /// Icon and color of the taskbar button.
     LauncherIcon,
     LauncherColor,
-    /// En qué parte de la barra va el botón.
+    /// Which part of the taskbar the button goes in.
     LauncherPlace,
-    /// Lado del botón respecto a la isla en la barra.
+    /// Side of the button relative to the island in the taskbar.
     LauncherSide,
-    /// Dónde sale la píldora de avisos.
+    /// Where the alert pill comes out.
     PillPosition,
-    /// Qué muestra la isla en reposo, cómo se abre y en qué pantalla va.
+    /// What the island shows at rest, how it opens and which display it goes on.
     IslandOpen,
     IslandDisplay,
-    /// Dónde va el Dock y cuándo se esconde.
+    /// Where the Dock goes and when it hides.
     DockPosition,
     DockHide,
-    /// Modo y color de énfasis de las ventanas de Kyse.
+    /// Mode and accent color of Kyse's windows.
     UiTheme,
     Accent,
-    /// Formato del color copiado.
+    /// Format of the copied color.
     ColorFormat,
-    /// Reparto de la pantalla en zonas.
+    /// How the screen is split into zones.
     ZoneLayout,
-    /// Tecla de la vista previa.
+    /// Preview key.
     PeekKey,
-    /// Aspecto y color de la barra de tareas.
+    /// Look and color of the taskbar.
     BarStyle,
     BarColor,
     Language,
-    /// Qué pantalla se ajusta en Barra de tareas. No es configuración.
+    /// Which display is adjusted in Taskbar. It isn't configuration.
     BarScreen,
-    /// El perfil puesto (o ninguno). Lo cambia la app, no la configuración.
+    /// The current profile (or none). The app changes it, not the configuration.
     Profile,
-    /// Qué hace un botón lateral del ratón (`true`: el de adelante).
+    /// What a side button of the mouse does (`true`: the forward one).
     MouseButton(bool),
     CopilotKey,
-    /// Qué hacer con las versiones nuevas de Kyse.
+    /// What to do with new versions of Kyse.
     SelfUpdate,
-    /// Las teclas que, con un número, llevan a un escritorio.
+    /// The keys that, with a number, go to a desktop.
     DesktopKeys,
-    /// Un número de una lista (segundos, porcentaje…).
+    /// A number from a list (seconds, percentage…).
     Num(Num),
 }
 
-/// Ajustes numéricos que se eligen de una lista.
+/// Numeric settings chosen from a list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Num {
     NoticeSeconds,
@@ -827,7 +829,7 @@ pub enum Num {
     RemindMinutes,
 }
 
-/// Un valor que se elige con un slider en Ajustes.
+/// A value chosen with a slider in Settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Slider {
     IslandRoundness,
@@ -858,7 +860,7 @@ impl Slider {
         }
     }
 
-    /// Mínimo, máximo y paso (el de las flechas y al que se redondea).
+    /// Minimum, maximum and step (the one the arrows use and it is rounded to).
     pub(crate) fn range(self) -> (u32, u32, u32) {
         match self {
             Slider::IslandRoundness => (0, 100, 5),
@@ -904,12 +906,12 @@ impl Slider {
         }
     }
 
-    /// Lleva una vista previa encima de la barra.
+    /// It has a preview above the bar.
     pub(crate) fn has_preview(self) -> bool {
         matches!(self, Slider::IslandRoundness | Slider::DockSize)
     }
 
-    /// La función a la que pertenece.
+    /// The feature it belongs to.
     pub(crate) fn module(self) -> Module {
         match self {
             Slider::IslandRoundness => Module::Island,
@@ -918,14 +920,14 @@ impl Slider {
         }
     }
 
-    /// El valor en la fracción `t` (0–1) del recorrido, redondeado al paso.
+    /// The value at the fraction `t` (0–1) of the track, rounded to the step.
     pub(crate) fn at(self, t: f32) -> u32 {
         let (min, max, step) = self.range();
         let raw = min as f32 + (max - min) as f32 * t.clamp(0.0, 1.0);
         ((raw / step as f32).round() as u32 * step).clamp(min, max)
     }
 
-    /// Un paso más (`true`) o menos.
+    /// One step more (`true`) or less.
     pub(crate) fn stepped(self, c: &Config, up: bool) -> u32 {
         let (min, max, step) = self.range();
         let v = self.get(c);
@@ -950,7 +952,7 @@ mod slider_tests {
         assert_eq!(s.stepped(&c, false), 95);
         s.set(&mut c, 400);
         assert_eq!(s.get(&c), 100);
-        // 100 % es la forma de siempre; 0 % casi cuadrada pero no en punta.
+        // 100 % is the usual shape; 0 % almost square but not pointed.
         assert_eq!(crate::island::corner_radius(34.0, 100), 17.0);
         assert_eq!(crate::island::corner_radius(80.0, 100), 26.0);
         assert_eq!(crate::island::corner_radius(80.0, 0), 3.0);
@@ -1061,7 +1063,7 @@ impl Num {
         }
     }
 
-    /// La opción más cercana a lo guardado (por si se editó a mano).
+    /// The option closest to what is saved (in case it was edited by hand).
     fn index(self, c: &Config) -> usize {
         let v = self.get(c);
         let values = self.values();
@@ -1126,7 +1128,7 @@ impl Choice {
             Choice::Accent => AccentColor::ALL
                 .iter()
                 .map(|a| match a {
-                    // Un tema de colores trae el suyo.
+                    // A color theme brings its own.
                     AccentColor::Windows if c.appearance.theme.colors().is_some() => t!("El del tema").to_string(),
                     a => a.label().to_string(),
                 })
@@ -1217,7 +1219,8 @@ impl Choice {
         }
     }
 
-    /// Muestra de color de una opción (fondo y color), si las de esta lista la llevan.
+    /// An option's color sample (background and color), if the ones in this list
+    /// have it.
     pub(crate) fn sample(self, index: usize, c: &Config) -> Option<(crate::gfx::Color, crate::gfx::Color)> {
         match self {
             Choice::UiTheme => UiTheme::ALL.get(index).map(|&t| Palette::preview(t, AccentColor::Windows)),
@@ -1226,7 +1229,7 @@ impl Choice {
         }
     }
 
-    /// Elige la opción `index` de [`Choice::options`].
+    /// Chooses option `index` of [`Choice::options`].
     pub fn choose(self, c: &mut Config, index: usize) {
         match self {
             Choice::AwakeFor => c.keep_awake.duration_minutes = AWAKE_DURATIONS[index.min(AWAKE_DURATIONS.len() - 1)],
@@ -1267,7 +1270,7 @@ impl Choice {
         }
     }
 
-    /// La función instalable a la que pertenece (si se quita, no se ve).
+    /// The installable feature it belongs to (if it is removed, it isn't shown).
     pub(crate) fn module(self) -> Option<Module> {
         Some(match self {
             Choice::AwakeFor => Module::KeepAwake,
@@ -1297,7 +1300,7 @@ impl Choice {
         })
     }
 
-    /// Opción siguiente o anterior (← → sobre la fila), dando la vuelta.
+    /// Next or previous option (← → on the row), wrapping around.
     pub fn step(self, c: &mut Config, forward: bool) {
         let n = self.options(c).len();
         let i = self.selected(c);
@@ -1305,8 +1308,8 @@ impl Choice {
     }
 }
 
-/// Categorías del panel rápido: una fila de iconos arriba y una sola a la
-/// vista. Lo mismo, con más explicación, está en la ventana de Ajustes.
+/// Quick panel categories: a row of icons at the top and only one in view. The
+/// same, with more explanation, is in the Settings window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
     General,
@@ -1349,7 +1352,7 @@ impl Tab {
         }
     }
 
-    /// El nombre con el que se guarda.
+    /// The name it is saved with.
     pub fn id(self) -> &'static str {
         match self {
             Tab::General => "general",
@@ -1363,7 +1366,7 @@ impl Tab {
         }
     }
 
-    /// La de al lado, entre las que se ven.
+    /// The one next to it, among the visible ones.
     fn step(self, cfg: &Config, forward: bool) -> Tab {
         let tabs = shown_tabs(cfg);
         let n = tabs.len();
@@ -1372,8 +1375,8 @@ impl Tab {
     }
 }
 
-/// Interruptores instalados (uno por campo), con su nombre e icono: los
-/// comandos "activar/desactivar" del buscador.
+/// Installed switches (one per field), with their name and icon: the launcher's
+/// "turn on/off" commands.
 pub(crate) fn toggle_commands(cfg: &Config) -> Vec<(Field, char, &'static str)> {
     let mut out: Vec<(Field, char, &'static str)> = Vec::new();
     for tab in Tab::ALL {
@@ -1388,8 +1391,8 @@ pub(crate) fn toggle_commands(cfg: &Config) -> Vec<(Field, char, &'static str)> 
     out
 }
 
-/// Las filas de una pestaña, sin las de funciones quitadas (pero con las que
-/// se hayan escondido).
+/// The rows of a tab, without those of removed features (but with the ones that
+/// were hidden).
 fn tab_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     let mut rows = all_tab_rows(cfg, tab);
     rows.retain(|row| match row {
@@ -1402,7 +1405,8 @@ fn tab_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     rows
 }
 
-/// Si se ve una fila. El monitor y las acciones ya tenían su interruptor.
+/// Whether a row is shown. The monitor and the actions already had their own
+/// switch.
 pub(crate) fn row_shown(cfg: &Config, id: &str) -> bool {
     match id {
         STATS => cfg.tools.monitor_in_panel,
@@ -1411,12 +1415,12 @@ pub(crate) fn row_shown(cfg: &Config, id: &str) -> bool {
     }
 }
 
-/// Los nombres de todas las filas de una pestaña, en su orden de fábrica.
+/// The names of all the rows of a tab, in their default order.
 pub(crate) fn row_ids(cfg: &Config, tab: Tab) -> Vec<&'static str> {
     all_tab_rows(cfg, tab).iter().map(Row::id).collect()
 }
 
-/// Lo que se ve en una pestaña, en el orden elegido.
+/// What is shown in a tab, in the chosen order.
 fn shown_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     let mut rows = tab_rows(cfg, tab);
     rows.retain(|row| row_shown(cfg, row.id()) && (!matches!(row, Row::Actions) || !shown_actions(cfg).is_empty()));
@@ -1427,7 +1431,7 @@ fn shown_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     rows
 }
 
-/// Las pestañas que se ven, en el orden elegido; las vacías no salen.
+/// The visible tabs, in the chosen order; empty ones don't appear.
 pub(crate) fn shown_tabs(cfg: &Config) -> Vec<Tab> {
     let mut tabs = cfg.panel.tabs.visible(&Tab::ALL, Tab::id);
     tabs.retain(|&tab| !shown_rows(cfg, tab).is_empty());
@@ -1438,12 +1442,12 @@ pub(crate) fn shown_actions(cfg: &Config) -> Vec<QuickAction> {
     cfg.panel.actions.visible(&QuickAction::ALL, QuickAction::id)
 }
 
-/// Cuántas filas instaladas tiene una pestaña, escondidas o no.
+/// How many installed rows a tab has, hidden or not.
 pub(crate) fn installed_rows(cfg: &Config, tab: Tab) -> usize {
     tab_rows(cfg, tab).len()
 }
 
-/// Las filas instaladas que se han escondido, con su pestaña.
+/// The installed rows that were hidden, with their tab.
 pub(crate) fn hidden_rows(cfg: &Config) -> Vec<(Tab, &'static str)> {
     Tab::ALL
         .into_iter()
@@ -1452,14 +1456,14 @@ pub(crate) fn hidden_rows(cfg: &Config) -> Vec<(Tab, &'static str)> {
         .collect()
 }
 
-/// La pestaña de una fila, con el nombre y el icono de la fila.
+/// A row's tab, with the row's name and icon.
 pub(crate) fn row_info(cfg: &Config, id: &str) -> Option<(Tab, String, char)> {
     Tab::ALL.into_iter().find_map(|tab| {
         let row = all_tab_rows(cfg, tab).into_iter().find(|row| row.id() == id)?;
         let (label, icon) = match row {
             Row::Toggle { label, icon, .. } => (label.to_string(), icon),
             Row::Choice { choice, icon } => {
-                // Las que van debajo de otra no enseñan icono en la pestaña.
+                // The ones that go under another don't show an icon in the tab.
                 let own = icon.unwrap_or(match choice {
                     Choice::Corner(Corner::TopLeft) => glyph::TOP_LEFT,
                     Choice::Corner(Corner::TopRight) => glyph::TOP_RIGHT,
@@ -1554,23 +1558,23 @@ fn all_tab_rows(cfg: &Config, tab: Tab) -> Vec<Row> {
     }
 }
 
-/// Alto de las filas de la pestaña más alta: el panel mide siempre eso.
+/// Height of the rows of the tallest tab: the panel always measures that.
 fn body_height(cfg: &Config, tabs: &[Tab]) -> f32 {
     tabs.iter().map(|&tab| shown_rows(cfg, tab).iter().map(Row::height).sum::<f32>()).fold(0.0, f32::max)
 }
 
-/// Acciones de un clic de la fila de botones del panel.
+/// One-click actions of the panel's row of buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QuickAction {
-    /// Cambiar entre modo claro y oscuro.
+    /// Switch between light and dark mode.
     Theme,
-    /// Vaciar la papelera (Windows pide confirmación).
+    /// Empty the Recycle Bin (Windows asks for confirmation).
     EmptyBin,
-    /// Mostrar u ocultar los iconos del escritorio.
+    /// Show or hide the desktop icons.
     DesktopIcons,
-    /// Copiar el texto de una zona de la pantalla.
+    /// Copy the text of an area of the screen.
     CopyText,
-    /// Bloquear teclado y ratón un rato para limpiarlos.
+    /// Lock the keyboard and mouse for a while to clean them.
     Cleaning,
 }
 
@@ -1598,7 +1602,7 @@ impl QuickAction {
         }
     }
 
-    /// El nombre con el que se guarda.
+    /// The name it is saved with.
     pub fn id(self) -> &'static str {
         match self {
             QuickAction::Theme => "theme",
@@ -1609,7 +1613,7 @@ impl QuickAction {
         }
     }
 
-    /// Nombre completo (lector de pantalla, búsqueda).
+    /// Full name (screen reader, search).
     pub fn description(self) -> &'static str {
         match self {
             QuickAction::Theme => t!("Cambiar entre modo claro y oscuro"),
@@ -1621,22 +1625,22 @@ impl QuickAction {
     }
 }
 
-/// CPU, memoria, red y batería para la fila del monitor del sistema.
+/// CPU, memory, network and battery for the system monitor row.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct SystemStats {
     /// 0–100.
     pub cpu: f32,
     pub memory: f32,
-    /// Bytes por segundo.
+    /// Bytes per second.
     pub down: u64,
     pub up: u64,
-    /// Nivel y si está cargando (solo en portátiles).
+    /// Level and whether it is charging (laptops only).
     pub battery: Option<(u8, bool)>,
-    /// 0–100; solo se mide si se va a ver.
+    /// 0–100; only measured if it is going to be seen.
     pub gpu: Option<f32>,
 }
 
-/// "1,2 MB/s", "80 KB/s".
+/// "1.2 MB/s", "80 KB/s".
 pub fn rate_label(bytes: u64) -> String {
     let b = bytes as f64;
     if b >= 1_000_000.0 {
@@ -1649,7 +1653,7 @@ pub fn rate_label(bytes: u64) -> String {
 }
 
 impl SystemStats {
-    /// (etiqueta, valor) de cada columna.
+    /// (label, value) of each column.
     pub fn columns(&self) -> Vec<(&'static str, String)> {
         let mut cols = vec![
             ("CPU", percent(self.cpu.round() as u32)),
@@ -1667,93 +1671,96 @@ impl SystemStats {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Toggle(Field),
-    /// Pausar todo Kyse o reanudarlo.
+    /// Pause all of Kyse or resume it.
     TogglePause,
-    /// Guardar como calendario el enlace iCal que hay en el portapapeles.
+    /// Save the iCal link in the clipboard as the calendar.
     PasteCalendar,
-    /// Elegir la app que abre la tecla Copilot.
+    /// Choose the app the Copilot key opens.
     PickCopilotApp,
-    /// Buscar una versión nueva de Kyse, instalarla o abrirla: lo que toque.
+    /// Look for a new version of Kyse, install it or open it: whatever comes next.
     SelfUpdate,
-    /// Que Claude Code le cuente a Kyse cuánto queda de los límites (o dejar de hacerlo).
+    /// Have Claude Code tell Kyse how much of the limits is left (or stop doing
+    /// it).
     ClaudeLimits,
-    /// Volver a llenar el Dock con las apps ancladas a la barra de tareas.
+    /// Fill the Dock again with the apps pinned to the taskbar.
     DockReseed,
-    /// Devolver las ventanas a donde estaban con estas pantallas.
+    /// Put the windows back where they were with these displays.
     RestoreWindows,
-    /// Hacer lo mismo que un atajo (botones de Ajustes).
+    /// Do the same as a shortcut (Settings buttons).
     RunShortcut(Shortcut),
-    /// Encender o apagar una regla de automatización.
+    /// Turn an automation rule on or off.
     ToggleRule(usize),
-    /// Crear una regla, sumarle una acción o quitarla.
+    /// Create a rule, add an action to it or remove one.
     NewRule,
     AddRuleAction(usize),
     DeleteRule(usize),
-    /// Algo de las funciones propias.
+    /// Something from the custom functions.
     Function(crate::FunctionAction),
-    /// Enseñar otra vez la bienvenida; pasar de página y acabarla.
+    /// Show the welcome again; turn its pages and finish it.
     Welcome,
     WelcomeStep(bool),
-    /// La barra de la pantalla que se ajusta vuelve a ser como las demás.
+    /// The taskbar of the display being adjusted goes back to being like the
+    /// others.
     BarSame,
-    /// Poner un perfil (por su puesto) o quitarlo, y editarlos.
+    /// Apply a profile (by its place) or remove it, and edit them.
     SetProfile(Option<usize>),
     Profile(crate::ProfileAction),
-    /// Dejar solo las funciones de una lista preparada.
+    /// Leave only the features of a preset.
     UsePreset(kyse_core::modules::Preset),
-    /// Algo de las páginas de mantenimiento.
+    /// Something from the maintenance pages.
     Maint(crate::maint::MaintAction),
-    /// La emite la ventana de Ajustes (selector de posición de la isla).
+    /// Sent by the Settings window (island position picker).
     Position(IslandPosition),
-    /// Abre el menú desplegable de una fila de opciones (lo gestiona el panel).
+    /// Opens the drop-down menu of an options row (the panel handles it).
     Open(Choice),
-    /// Opción elegida en un menú desplegable.
+    /// Option chosen in a drop-down menu.
     Choose(Choice, usize),
-    /// Opción siguiente (`true`) o anterior con ← → sobre la fila.
+    /// Next (`true`) or previous option with ← → on the row.
     Step(Choice, bool),
-    /// Valor de un slider de Ajustes. Con `false` se está arrastrando (se
-    /// aplica sin guardar); con `true`, se guarda.
+    /// Value of a slider in Settings. With `false` it is being dragged (applied
+    /// without saving); with `true`, it is saved.
     Slide(Slider, u32, bool),
-    /// Abre la ventana de Ajustes.
+    /// Opens the Settings window.
     OpenSettings,
-    /// Estas tres las emite la ventana de Ajustes (página Avanzado).
+    /// These three are sent by the Settings window (Advanced page).
     EditConfig,
     OpenLog,
-    /// La página de Vorssaint, la app para Mac en la que se inspira Kyse.
+    /// The page of Vorssaint, the Mac app Kyse is inspired by.
     OpenInspiration,
     OpenDataFolder,
-    /// Guardar una copia de los ajustes, cargar una o volver a los de fábrica.
+    /// Save a copy of the settings, load one or go back to the defaults.
     ExportConfig,
     ImportConfig,
     ResetConfig,
-    /// Soltar una ventana fijada encima (o todas, con `None`).
+    /// Release a window pinned on top (or all of them, with `None`).
     Unpin(Option<isize>),
-    /// Botón de la fila de acciones rápidas (o de Ajustes).
+    /// Button in the quick actions row (or in Settings).
     Quick(QuickAction),
-    /// Cambiar de pestaña (lo gestiona el propio panel).
+    /// Switch tabs (the panel itself handles it).
     Tab(Tab),
-    /// Ajustes empieza (`Some`) o deja de esperar un atajo nuevo: mientras
-    /// espera, la app suelta los suyos para que lleguen a la ventana.
+    /// Settings starts (`Some`) or stops waiting for a new shortcut: while it
+    /// waits, the app releases its own so they reach the window.
     Capture(Option<Shortcut>),
-    /// Atajo nuevo: modificadores (`shortcuts::mods`) y tecla virtual.
+    /// New shortcut: modifiers (`shortcuts::mods`) and virtual key.
     SetHotkey(Shortcut, u8, u16),
-    /// Volver a la combinación de fábrica.
+    /// Go back to the default combination.
     ResetHotkey(Shortcut),
-    /// Instalar (`true`) o quitar una función.
+    /// Install (`true`) or remove a feature.
     Install(Module, bool),
-    /// Esconder, mover o restablecer algo del panel rápido o de la isla abierta.
+    /// Hide, move or reset something in the quick panel or the open island.
     Arrange(crate::editor::Edit),
     Quit,
 }
 
 // ---------------------------------------------------------------------------
-// Maquetación: un único recorrido sirve para dibujar, detectar clics y
-// ordenar el foco del teclado.
+// Layout: a single pass serves for drawing, detecting clicks and ordering the
+// keyboard focus.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Layout {
     top: f32,
-    /// Ventanas fijadas al abrir el panel (la fila "Soltar" solo sale si hay).
+    /// Windows pinned when the panel was opened (the "Release" row only appears if
+    /// there are any).
     pinned: usize,
     tab: Tab,
 }
@@ -1768,20 +1775,20 @@ enum El {
     Toggle { rect: Rect, field: Field, icon: char, label: &'static str, sub: Option<String>, enabled: bool },
     Choice { rect: Rect, choice: Choice, icon: Option<char>, value: String, enabled: bool },
     Pinned { rect: Rect, count: usize, button: Rect },
-    /// Pestaña de la fila de iconos.
+    /// Tab in the row of icons.
     Tab { rect: Rect, tab: Tab, selected: bool },
-    /// Nombre de la pestaña abierta.
+    /// Name of the open tab.
     Title { rect: Rect, text: &'static str },
-    /// Fila del monitor del sistema.
+    /// System monitor row.
     Stats(Rect),
-    /// Botón de acción rápida (icono y nombre debajo).
+    /// Quick action button (icon with the name below).
     Quick { rect: Rect, action: QuickAction },
     Footer(Rect),
     Button { rect: Rect, action: Action, icon: char, label: &'static str },
 }
 
 impl El {
-    /// Acción, rectángulo de foco y zona de clic si el elemento es un control activo.
+    /// Action, focus rectangle and click area if the element is an active control.
     fn control(&self) -> Option<(Action, Rect, Rect)> {
         match self {
             El::Toggle { rect, field, enabled: true, .. } => Some((Action::Toggle(*field), row_highlight(*rect), *rect)),
@@ -1798,18 +1805,18 @@ impl El {
 enum Row {
     Toggle { field: Field, icon: char, label: &'static str, sub: Option<String> },
     Choice { choice: Choice, icon: Option<char> },
-    /// "2 ventanas fijadas" con un botón para soltarlas.
+    /// "2 pinned windows" with a button to release them.
     Pinned(usize),
     Stats,
     Actions,
 }
 
-/// Los nombres de las filas que no son un interruptor ni una lista.
+/// The names of the rows that are neither a switch nor a list.
 const STATS: &str = "stats";
 const ACTIONS: &str = "actions";
 
 impl Row {
-    /// El nombre con el que se guarda (el de su campo en la configuración).
+    /// The name it is saved with (that of its field in the configuration).
     fn id(&self) -> &'static str {
         match self {
             Row::Toggle { field, .. } => match field {
@@ -1857,7 +1864,7 @@ impl Row {
                 Field::MouseHighlighter => "mouse_highlighter",
                 Field::MonitorPanel => "monitor_panel",
                 Field::QuickActions => "quick_actions",
-                // Solo están en Ajustes.
+                // They are only in Settings.
                 _ => "",
             },
             Row::Choice { choice, .. } => match choice {
@@ -1892,13 +1899,13 @@ fn toggle(field: Field, icon: char, label: &'static str, sub: Option<String>) ->
     Row::Toggle { field, icon, label, sub }
 }
 
-/// Recorre el panel emitiendo cada elemento con su rectángulo (en DIPs de la
-/// ventana). Devuelve el borde inferior del panel.
+/// Goes through the panel emitting each element with its rectangle (in DIPs of
+/// the window). Returns the bottom edge of the panel.
 fn walk(cfg: &Config, lay: &Layout, f: &mut dyn FnMut(El)) -> f32 {
     let (x0, x1) = (SH, SH + PW);
     let mut y = lay.top + TOP_PAD;
     let tabs = shown_tabs(cfg);
-    // La que se veía pudo quedarse sin filas.
+    // The one in view may have been left without rows.
     let open = tabs.iter().copied().find(|tab| *tab == lay.tab).or(tabs.first().copied());
     let mut rows = Vec::new();
     if let Some(open) = open {
@@ -1953,7 +1960,7 @@ fn walk(cfg: &Config, lay: &Layout, f: &mut dyn FnMut(El)) -> f32 {
 
     let footer = rect(x0, y, x1, y + FOOTER);
     f(El::Footer(footer));
-    // "Ajustes" se lleva el ancho; "Pausar" y "Salir" quedan discretos, sin rojo.
+    // "Settings" takes the width; "Pause" and "Quit" stay discreet, without red.
     let (top, bottom) = (y + 12.0, y + 12.0 + 36.0);
     let (icon, label) = if paused() { (glyph::PLAY, t!("Reanudar")) } else { (glyph::PAUSE, t!("Pausar")) };
     let split = x1 - 12.0 - widgets::button_width(t!("Salir"), QUIT_W);
@@ -1964,7 +1971,7 @@ fn walk(cfg: &Config, lay: &Layout, f: &mut dyn FnMut(El)) -> f32 {
     y + FOOTER
 }
 
-/// Fondo de hover/foco de una fila.
+/// Hover/focus background of a row.
 fn row_highlight(r: Rect) -> Rect {
     rect(r.left, r.top + 2.0, r.right, r.bottom - 2.0)
 }
@@ -1981,7 +1988,7 @@ fn hit_test(cfg: &Config, lay: &Layout, x: f32, y: f32) -> Option<Action> {
     found
 }
 
-/// Controles activos en orden de lectura (orden del foco).
+/// Active controls in reading order (focus order).
 fn focus_order(cfg: &Config, lay: &Layout) -> Vec<Action> {
     let mut order = Vec::new();
     walk(cfg, lay, &mut |el| {
@@ -1992,8 +1999,8 @@ fn focus_order(cfg: &Config, lay: &Layout) -> Vec<Action> {
     order
 }
 
-/// Menú desplegable de una fila: su caja y la de cada opción. Se abre bajo
-/// la fila, o encima si no cabe antes del pie.
+/// A row's drop-down menu: its box and each option's. It opens below the row,
+/// or above if it doesn't fit before the footer.
 fn menu_layout(cfg: &Config, lay: &Layout, choice: Choice) -> Option<(Rect, Vec<Rect>)> {
     let mut row = None;
     let mut footer_top = f32::MAX;
@@ -2021,7 +2028,7 @@ fn menu_layout(cfg: &Config, lay: &Layout, choice: Choice) -> Option<(Rect, Vec<
 
 // ---------------------------------------------------------------------------
 
-/// Teclas que entiende el panel.
+/// Keys the panel understands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
     Next,
@@ -2033,11 +2040,11 @@ pub enum Key {
     Activate,
 }
 
-/// Menú desplegable abierto.
+/// Open drop-down menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Menu {
     choice: Choice,
-    /// Opción resaltada (ratón encima o elegida con ↑ ↓).
+    /// Highlighted option (mouse on top or chosen with ↑ ↓).
     highlight: Option<usize>,
 }
 
@@ -2046,11 +2053,12 @@ pub struct Panel {
     surface: Surface,
     scale: f32,
     pos: POINT,
-    /// Tamaño del texto de Windows al abrir (zoom de todo el panel).
+    /// Windows text size when opening (zoom of the whole panel).
     zoom: f32,
-    /// Alto de la ventana (DIPs): el panel más su margen de sombra.
+    /// Height of the window (DIPs): the panel plus its shadow margin.
     height: f32,
-    /// Desde dónde entra: (0, 1) con la barra abajo, (-1, 0) con ella a la izquierda…
+    /// Where it comes in from: (0, 1) with the taskbar at the bottom, (-1, 0) with
+    /// it on the left…
     direction: (f32, f32),
 
     pub open: bool,
@@ -2061,18 +2069,20 @@ pub struct Panel {
     hover: Option<Action>,
     focus: Option<Action>,
     menu: Option<Menu>,
-    /// Aparición del menú (0 → 1).
+    /// The menu's appearance (0 → 1).
     menu_alpha: f32,
-    /// El anillo de foco solo se ve tras usar el teclado (como `:focus-visible`).
+    /// The focus ring is only seen after using the keyboard (like
+    /// `:focus-visible`).
     focus_visible: bool,
     tracking: bool,
     needs_activation: bool,
-    /// Ventanas fijadas ahora, y las que había al abrir (las que maqueta).
+    /// Windows pinned now, and the ones there were when opening (the ones it lays
+    /// out).
     pinned: usize,
     pinned_shown: usize,
-    /// Último dato del monitor del sistema.
+    /// Last reading of the system monitor.
     stats: Option<SystemStats>,
-    /// Pestaña abierta (se recuerda mientras Kyse siga abierto).
+    /// Open tab (remembered while Kyse stays open).
     tab: Tab,
     tips: Option<crate::tooltip::Tooltips>,
 
@@ -2114,8 +2124,8 @@ impl Panel {
         })
     }
 
-    /// Abre el panel junto a la barra, alineado a `anchor` (px): el borde
-    /// izquierdo o, con la barra vertical, el de arriba.
+    /// Opens the panel next to the taskbar, aligned to `anchor` (px): the left edge
+    /// or, with a vertical taskbar, the top one.
     pub fn show(&mut self, anchor: i32, geo: &crate::screen::Geometry, cfg: &Config) -> Result<()> {
         use crate::screen::BarEdge;
         self.zoom = crate::theme::text_scale();
@@ -2170,7 +2180,8 @@ impl Panel {
         }
     }
 
-    /// Escape: cierra el menú desplegable si hay uno. Devuelve `true` si lo cerró.
+    /// Escape: closes the drop-down menu if there is one. Returns `true` if it
+    /// closed it.
     pub fn close_menu(&mut self) -> bool {
         let had = self.menu.take().is_some();
         self.dirty |= had;
@@ -2181,17 +2192,17 @@ impl Panel {
         self.dirty = true;
     }
 
-    /// Cuántas ventanas hay fijadas. Con el panel abierto, la fila se
-    /// actualiza al volver a abrirlo (su alto es el de la ventana).
+    /// How many windows are pinned. With the panel open, the row is updated when it
+    /// is opened again (its height is the window's).
     pub fn set_pinned(&mut self, count: usize) {
         self.pinned = count;
         if self.open && count == 0 && self.pinned_shown > 0 {
-            // Se soltaron desde aquí: el botón ya no tiene nada que hacer.
+            // They were released from here: the button has nothing left to do.
             self.dirty = true;
         }
     }
 
-    /// Nuevo dato del monitor del sistema (cada segundo).
+    /// New reading of the system monitor (every second).
     pub fn set_stats(&mut self, stats: SystemStats) {
         if self.stats != Some(stats) {
             self.stats = Some(stats);
@@ -2211,7 +2222,7 @@ impl Panel {
         }
     }
 
-    /// Tooltips con el nombre de cada pestaña (solo tienen icono).
+    /// Tooltips with the name of each tab (they only have an icon).
     fn update_tooltips(&mut self, cfg: &Config) {
         let Some(tips) = &mut self.tips else { return };
         let (scale, lay) = (self.scale, Layout::new(self.pinned_shown, self.tab));
@@ -2231,7 +2242,7 @@ impl Panel {
         if !self.open && !self.window_visible {
             return None;
         }
-        // Al cerrar, más rápido que al abrir.
+        // Closing is faster than opening.
         let fade = if self.open { 16.0 } else { 24.0 };
         let mut moving = approach(&mut self.alpha, if self.open { 1.0 } else { 0.0 }, dt, fade);
         moving |= self.slide.step(if self.open { 0.0 } else { 6.0 }, dt);
@@ -2257,7 +2268,7 @@ impl Panel {
                     let _ = ShowWindow(self.hwnd, SW_HIDE);
                 }
                 self.window_visible = false;
-                // Cerrado: fuera su mapa de bits (`show` lo vuelve a crear).
+                // Closed: out with its bitmap (`show` creates it again).
                 if let Ok(surface) = Surface::new(1, 1) {
                     self.surface = surface;
                 }
@@ -2290,7 +2301,7 @@ impl Panel {
             self.window_visible = true;
         }
         if self.needs_activation {
-            // Con el foco, un clic fuera (WM_ACTIVATE) o Escape lo cierran.
+            // With the focus, a click outside (WM_ACTIVATE) or Escape closes it.
             unsafe {
                 let _ = SetForegroundWindow(self.hwnd);
             }
@@ -2354,14 +2365,14 @@ impl Panel {
         }
         let (x, y) = (px / self.scale, py / self.scale);
         let lay = self.layout();
-        // Con un menú abierto, el clic es para él: elegir o cerrarlo.
+        // With a menu open, the click is for it: choose or close it.
         if let Some(menu) = self.menu.take() {
             self.dirty = true;
             let (_, options) = menu_layout(cfg, &lay, menu.choice)?;
             return options.iter().position(|r| contains(r, x, y)).map(|i| Action::Choose(menu.choice, i));
         }
         let action = hit_test(cfg, &lay, x, y)?;
-        // El ratón mueve el foco pero no muestra el anillo.
+        // The mouse moves the focus but doesn't show the ring.
         self.focus = Some(action);
         if self.focus_visible {
             self.focus_visible = false;
@@ -2380,7 +2391,7 @@ impl Panel {
         }
     }
 
-    /// Mueve el foco o activa el control enfocado.
+    /// Moves the focus or activates the focused control.
     pub fn on_key(&mut self, key: Key, cfg: &Config) -> Option<Action> {
         if !self.open {
             return None;
@@ -2425,9 +2436,9 @@ impl Panel {
             Key::Left | Key::Right => {
                 let forward = key == Key::Right;
                 match self.focus {
-                    // En una fila de opciones, ← → cambian el valor sin abrir el menú.
+                    // On an options row, ← → change the value without opening the menu.
                     Some(Action::Open(choice)) => return Some(Action::Step(choice, forward)),
-                    // Las pestañas son un grupo: ← → cambian de pestaña.
+                    // The tabs are a group: ← → switch tabs.
                     Some(Action::Tab(tab)) => {
                         let next = tab.step(cfg, forward);
                         self.select_tab(next);
@@ -2454,25 +2465,25 @@ impl Panel {
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 
 struct UiState {
     knobs: [f32; Field::ALL.len()],
     hover: Option<Action>,
     focus: Option<Action>,
     menu: Option<(Menu, f32)>,
-    /// El menú se maneja con el teclado: anillo en la opción resaltada.
+    /// The menu is used with the keyboard: ring on the highlighted option.
     menu_focus: bool,
     stats: Option<SystemStats>,
 }
 
-/// Medidas del panel en la vista previa de Ajustes, sin el margen de la sombra.
+/// The panel's measurements in the Settings preview, without the shadow margin.
 pub(crate) const PREVIEW_W: f32 = PW;
-/// Asa de la fila de acciones: sus botones no dejan sitio para agarrarla.
+/// Handle of the actions row: its buttons leave no room to grab it.
 pub(crate) const PREVIEW_GRIP: f32 = 26.0;
 
-/// Dónde está cada cosa que se puede mover o esconder, con la esquina del
-/// panel en (0, 0), y el alto del panel.
+/// Where each thing that can be moved or hidden is, with the panel's corner at
+/// (0, 0), and the panel's height.
 pub(crate) fn preview_slots(cfg: &Config, tab: Tab) -> (Vec<(crate::editor::Slot, Rect)>, f32) {
     use crate::editor::Slot;
     let mut slots: Vec<(Slot, Rect)> = Vec::new();
@@ -2499,7 +2510,7 @@ pub(crate) fn preview_slots(cfg: &Config, tab: Tab) -> (Vec<(crate::editor::Slot
     (slots, bottom - SH)
 }
 
-/// El panel tal como sale, con la esquina en (0, 0).
+/// The panel as it appears, with the corner at (0, 0).
 pub(crate) fn draw_preview(p: &Painter, cfg: &Config, pal: &Palette, tab: Tab, stats: SystemStats) {
     let knobs = Field::ALL.map(|field| if field.get(cfg) { 1.0 } else { 0.0 });
     let ui = UiState { knobs, hover: None, focus: None, menu: None, menu_focus: false, stats: Some(stats) };
@@ -2593,7 +2604,7 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &UiState, lay: &Layout) {
                 p.text(action.label(), Font::Caption, rect(r.left, r.top + 34.0, r.right, r.bottom - 4.0), Align::Center, pal.text_secondary, 1.0);
             }
             El::Footer(r) => {
-                // Segundo neutro con las esquinas inferiores del panel.
+                // Second neutral with the panel's bottom corners.
                 p.push_clip(*r);
                 p.fill_round_rect(panel, radius, pal.layer, 1.0);
                 p.pop_clip();
@@ -2607,14 +2618,14 @@ fn draw(p: &Painter, cfg: &Config, pal: &Palette, ui: &UiState, lay: &Layout) {
                 p.text(label, Font::Body, rect(start + 24.0, r.top, r.right, r.bottom), Align::Left, fg, 1.0);
             }
         }
-        // Anillo de foco: aparece al instante, solo con teclado.
+        // Focus ring: it appears instantly, only with the keyboard.
         if let Some((action, r, _)) = el.control() {
             if ui.focus == Some(action) {
                 focus_ring(p, pal, r);
             }
         }
     });
-    // Borde fino encima de todo (también sobre el pie).
+    // Thin border on top of everything (over the footer too).
     p.stroke_round_rect(inflate(panel, -0.5), radius - 0.5, pal.stroke, 1.0, 1.0);
 
     if let Some((menu, alpha)) = ui.menu {
@@ -2633,8 +2644,9 @@ fn draw_menu(p: &Painter, cfg: &Config, pal: &Palette, lay: &Layout, menu: Menu,
 mod tests {
     use super::*;
 
-    /// Nada se corta en ningún idioma. Cambia el idioma de todo el proceso, así
-    /// que va aparte: `cargo test -p kyse-ui --lib every_language -- --ignored --test-threads=1`.
+    /// Nothing is cut in any language. It changes the language of the whole
+    /// process, so it goes apart: `cargo test -p kyse-ui --lib every_language --
+    /// --ignored --test-threads=1`.
     #[test]
     #[ignore]
     fn every_language_fits_the_panel() {
@@ -2666,8 +2678,8 @@ mod tests {
         assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
-    /// Las fotos del panel que salen en el README, con datos inventados: en
-    /// target/fotos (`photo_for_the_readme -- --ignored --test-threads=1`).
+    /// The pictures of the panel in the README, with made-up data: in target/fotos
+    /// (`photo_for_the_readme -- --ignored --test-threads=1`).
     #[test]
     #[ignore]
     fn panel_photo_for_the_readme() {
@@ -2711,7 +2723,7 @@ mod tests {
     #[test]
     fn tabs_show_one_category_at_a_time() {
         let mut cfg = Config::default();
-        // "Pantalla siempre encendida" depende de "Mantener despierto".
+        // "Screen always on" depends on "Keep awake".
         cfg.keep_awake.enabled = true;
         let mut heights = Vec::new();
         let mut seen = Vec::new();
@@ -2738,17 +2750,17 @@ mod tests {
                 seen.push(field);
             }
         }
-        // La fila de pestañas no se mueve: todas miden lo mismo.
+        // The row of tabs doesn't move: they all measure the same.
         assert!(heights.windows(2).all(|h| h[0] == h[1]), "{heights:?}");
         assert!(heights[0] < 600.0, "panel razonable: {}", heights[0]);
-        // Cada interruptor sale en una sola pestaña.
+        // Each switch appears in a single tab.
         let mut sorted = seen.clone();
         sorted.sort_by_key(|f| *f as usize);
         sorted.dedup();
         assert_eq!(sorted.len(), seen.len(), "sin repetidos");
         assert!(seen.len() >= 35, "casi todo está en el panel: {}", seen.len());
 
-        // Herramientas: monitor y acciones rápidas, que se pueden quitar.
+        // Tools: monitor and quick actions, which can be removed.
         let tools = Layout::new(0, Tab::Tools);
         let mut quick = Vec::new();
         walk(&cfg, &tools, &mut |el| if let El::Quick { rect, action } = el { quick.push((rect, action)) });
@@ -2760,7 +2772,7 @@ mod tests {
         assert_eq!(hit_test(&cfg, &tools, 1.0, 1.0), None);
     }
 
-    /// Cada fila tiene un nombre propio con el que guardarla.
+    /// Each row has a name of its own to be saved with.
     #[test]
     fn icons_are_not_repeated() {
         let cfg = Config::default();
@@ -2768,7 +2780,7 @@ mod tests {
             let mut seen = std::collections::HashMap::new();
             for row in all_tab_rows(&cfg, tab) {
                 let Some((_, label, icon)) = row_info(&cfg, row.id()) else { continue };
-                // El monitor sale dos veces: su vista y su interruptor.
+                // The monitor appears twice: its view and its switch.
                 if let Some(other) = seen.insert(icon, label.clone()).filter(|other| *other != label) {
                     panic!("{tab:?}: «{other}» y «{label}» llevan el mismo icono ({:X})", icon as u32);
                 }
@@ -2791,20 +2803,20 @@ mod tests {
     fn the_panel_follows_the_chosen_order() {
         let mut cfg = Config::default();
         let full = walk(&cfg, &lay(0), &mut |_| {});
-        // Pestañas: Herramientas la primera y sin Avisos.
+        // Tabs: Tools first and without Alerts.
         cfg.panel.tabs.move_next_to(&Tab::ALL, Tab::id, Tab::Tools, Tab::General, false);
         cfg.panel.tabs.toggle("alerts");
         let tabs = shown_tabs(&cfg);
         assert_eq!((tabs.len(), tabs[0], tabs[1]), (7, Tab::Tools, Tab::General));
         assert_eq!(Tab::Tools.step(&cfg, false), Tab::Utilities, "las flechas siguen el orden nuevo");
-        // Filas: arrancar con Windows arriba, sin perfiles.
+        // Rows: start with Windows at the top, without profiles.
         let ids = row_ids(&cfg, Tab::General);
         cfg.panel.rows.move_next_to(&ids, |id| id, "autostart", "keep_awake", false);
         cfg.panel.rows.toggle("profile");
         assert_eq!(focus_order(&cfg, &lay(0))[7], Action::Toggle(Field::Autostart));
         assert_eq!(hidden_rows(&cfg), [(Tab::General, "profile")]);
         assert!(toggle_commands(&cfg).iter().any(|c| c.0 == Field::Autostart), "el buscador no cambia");
-        // Botones: solo dos, y sin ninguno la fila no sale.
+        // Buttons: only two, and with none the row doesn't appear.
         for action in [QuickAction::Theme, QuickAction::CopyText, QuickAction::Cleaning] {
             cfg.panel.actions.toggle(action.id());
         }
@@ -2812,7 +2824,7 @@ mod tests {
         cfg.panel.actions.toggle("empty_bin");
         cfg.panel.actions.toggle("desktop_icons");
         assert!(!shown_rows(&cfg, Tab::Tools).iter().any(|r| matches!(r, Row::Actions)));
-        // Una pestaña sin filas no sale; sin ninguna, queda el pie.
+        // A tab without rows doesn't appear; without any, the footer is left.
         for id in row_ids(&cfg, Tab::Input) {
             cfg.panel.rows.toggle(id);
         }
@@ -2838,7 +2850,7 @@ mod tests {
         let (x, y) = center(target.unwrap());
         assert_eq!(panel.on_click(x, y, &cfg), None, "cambiar de pestaña no es un cambio de ajustes");
         assert_eq!(panel.tab, Tab::Desktop);
-        // ← → sobre una pestaña recorren el grupo.
+        // ← → on a tab go through the group.
         panel.focus = Some(Action::Tab(Tab::Desktop));
         assert_eq!(panel.on_key(Key::Right, &cfg), None);
         assert_eq!(panel.tab, Tab::Tools);
@@ -2862,7 +2874,7 @@ mod tests {
         let (x, y) = center(button);
         assert_eq!(hit_test(&cfg, &lay(2), x, y), Some(Action::Unpin(None)));
         assert!(walk(&cfg, &lay(2), &mut |_| {}) > walk(&cfg, &lay(0), &mut |_| {}), "el panel crece con la fila");
-        // Lo que maqueta es lo que había al abrir.
+        // What it lays out is what there was when opening.
         let mut panel = Panel::new(HWND::default()).unwrap();
         panel.set_pinned(3);
         assert_eq!(panel.layout().pinned, 0);
@@ -2898,7 +2910,8 @@ mod tests {
         let mut cfg = Config::default();
         cfg.keep_awake.enabled = false;
         let order = focus_order(&cfg, &lay(0));
-        // Duración vale siempre (se elige antes de activar), así que sigue en el foco.
+        // Duration always works (it is chosen before turning it on), so it stays in the
+        // focus order.
         assert!(order.contains(&Action::Open(Choice::AwakeFor)));
         assert_eq!(order.first(), Some(&Action::Tab(Tab::General)));
         assert!(!order.contains(&Action::Toggle(Field::KeepDisplay)), "depende de mantener despierto");
@@ -2910,7 +2923,7 @@ mod tests {
         let mut cfg = Config::default();
         let mut panel = Panel::new(HWND::default()).unwrap();
         panel.open = true;
-        // Teclado: Intro abre, ↓ baja, Intro elige.
+        // Keyboard: Enter opens, ↓ goes down, Enter chooses.
         panel.focus = Some(Action::Open(Choice::AwakeFor));
         assert_eq!(panel.on_key(Key::Activate, &cfg), None);
         assert_eq!(panel.menu.map(|m| m.highlight), Some(Some(0)), "resalta la opción actual");
@@ -2919,12 +2932,13 @@ mod tests {
         assert!(panel.menu.is_none());
         Choice::AwakeFor.choose(&mut cfg, 1);
         assert_eq!(Choice::AwakeFor.value(&cfg), "30 min");
-        // Escape cierra solo el menú.
+        // Escape closes only the menu.
         panel.focus = Some(Action::Open(Choice::AwakeFor));
         panel.on_key(Key::Activate, &cfg);
         assert!(panel.close_menu());
         assert!(!panel.close_menu());
-        // Ratón: clic en la fila abre; clic en una opción elige; clic fuera cierra.
+        // Mouse: a click on the row opens; a click on an option chooses; a click
+        // outside closes.
         let lay = lay(0);
         let (menu, options) = menu_layout(&cfg, &lay, Choice::AwakeFor).unwrap();
         assert_eq!(options.len(), AWAKE_DURATIONS.len());

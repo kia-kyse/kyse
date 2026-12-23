@@ -1,4 +1,4 @@
-//! Las funciones propias: la carpeta donde viven, importarlas y ejecutarlas.
+//! Custom functions: the folder they live in, importing them and running them.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -12,24 +12,24 @@ use anyhow::{bail, Context, Result};
 use kyse_core::functions::{examples, file_stem, template, Function, Input, Language, Output, Step, Values, EXTENSION, MAX_FILE};
 use kyse_core::paths;
 
-/// Un guion que tarda más se corta.
+/// A script that takes longer is stopped.
 const TIMEOUT: Duration = Duration::from_secs(60);
-/// Lo que puede escribir un guion.
+/// How much a script can write.
 const MAX_OUTPUT: u64 = 1024 * 1024;
 
-/// Una de la carpeta.
+/// One of the folder.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Loaded {
-    /// Nombre del archivo sin extensión: con él se guarda si está encendida.
+    /// File name without extension: whether it is on is saved under it.
     pub id: String,
-    /// La función, o qué tiene mal el archivo.
+    /// The function, or what is wrong with the file.
     pub function: Result<Function, String>,
 }
 
 #[derive(Default)]
 pub struct Library {
     pub list: Vec<Loaded>,
-    /// Archivos y fechas con los que se leyó `list`.
+    /// Files and dates `list` was read with.
     seen: Option<Vec<(PathBuf, Option<SystemTime>, u64)>>,
 }
 
@@ -42,7 +42,7 @@ fn path_of(id: &str) -> PathBuf {
 }
 
 impl Library {
-    /// Vuelve a leer la carpeta si cambió algo. `true` si hay novedades.
+    /// Reads the folder again if something changed. `true` if there is news.
     pub fn refresh(&mut self) -> bool {
         let mut files: Vec<_> = std::fs::read_dir(dir())
             .into_iter()
@@ -73,12 +73,12 @@ impl Library {
         self.list.iter().find(|l| l.id == id)?.function.as_ref().ok()
     }
 
-    /// La que se llama así, por su archivo o por su nombre.
+    /// The one with this name, by its file or by its name.
     fn named(&self, name: &str) -> Option<&Function> {
         self.get(name).or_else(|| self.list.iter().filter_map(|l| l.function.as_ref().ok()).find(|f| f.name.eq_ignore_ascii_case(name)))
     }
 
-    /// La función con todo lo que usa, o qué le falta.
+    /// The function with everything it uses, or what it is missing.
     pub fn prepare(&self, id: &str) -> Result<Ready, String> {
         let function = self.get(id).ok_or_else(|| tf!("no encuentro la función «{name}»", name = id))?.clone();
         let mut ready = Ready { ask: function.ask.clone(), parts: HashMap::new(), function };
@@ -107,11 +107,11 @@ impl Library {
     }
 }
 
-/// Una función lista para ejecutarse.
+/// A function ready to run.
 #[derive(Debug, Clone)]
 pub struct Ready {
     pub function: Function,
-    /// Los datos que hay que preguntar, también los de las que usa.
+    /// The data that has to be asked for, also for the ones it uses.
     pub ask: Vec<String>,
     parts: HashMap<String, Function>,
 }
@@ -121,7 +121,7 @@ fn read(path: &Path) -> Result<Function, String> {
     Function::parse(&text)
 }
 
-/// Un nombre de archivo libre.
+/// A free file name.
 fn free_id(stem: &str) -> String {
     (1..).map(|n| if n == 1 { stem.to_string() } else { format!("{stem}-{n}") }).find(|id| !path_of(id).exists()).unwrap_or_else(|| stem.to_string())
 }
@@ -133,7 +133,7 @@ fn add(stem: &str, text: &str) -> Result<String> {
     Ok(id)
 }
 
-/// Crea una a partir de la plantilla y la abre para editarla.
+/// Creates one from the template and opens it for editing.
 pub fn create() -> Result<String> {
     let id = add(&file_stem(t!("Mi función")), template())?;
     edit(&id);
@@ -144,7 +144,7 @@ pub fn edit(id: &str) -> bool {
     crate::platform::open_text(&path_of(id))
 }
 
-/// Añade los ejemplos que falten.
+/// Adds the missing examples.
 pub fn add_examples() -> Result<usize> {
     let mut added = 0;
     for (stem, text) in examples() {
@@ -156,8 +156,8 @@ pub fn add_examples() -> Result<usize> {
     Ok(added)
 }
 
-/// Pide un archivo, enseña qué hace y, si se acepta, lo copia a la carpeta.
-/// `Ok(None)` si se canceló.
+/// Asks for a file, shows what it does and, if accepted, copies it to the
+/// folder. `Ok(None)` if canceled.
 pub fn import() -> Result<Option<(String, String)>> {
     let Some(path) = super::config_io::pick_file(t!("Importar una función"), &super::config_io::filter(&[(t!("Funciones de Kyse"), "*.kyse;*.toml"), (t!("Todos los archivos"), "*.*")])) else {
         return Ok(None);
@@ -174,8 +174,8 @@ pub fn import() -> Result<Option<(String, String)>> {
     Ok(Some((id, function.name)))
 }
 
-/// Lo que se pregunta antes de importar. Un guion se enseña entero o se dice
-/// que falta un trozo: nadie debería aceptar código sin saberlo.
+/// What is asked before importing. A script is shown whole, or it says a piece
+/// is missing: nobody should accept code without knowing.
 fn question(f: &Function) -> String {
     let mut text = format!("«{}»\n{}\n\n{}.", f.name, f.description, f.summary());
     if !f.hotkey.is_empty() {
@@ -200,7 +200,7 @@ fn question(f: &Function) -> String {
     text
 }
 
-/// Guarda una copia para compartirla. `Ok(false)` si se canceló.
+/// Saves a copy to share it. `Ok(false)` if canceled.
 pub fn export(id: &str) -> Result<bool> {
     let filter = &super::config_io::filter(&[(t!("Funciones de Kyse"), "*.kyse")]);
     let Some(target) = super::config_io::pick_save(t!("Compartir la función"), filter, &format!("{id}.{EXTENSION}"), EXTENSION) else {
@@ -210,23 +210,23 @@ pub fn export(id: &str) -> Result<bool> {
     Ok(true)
 }
 
-/// A la papelera (Windows pregunta si no cabe).
+/// To the Recycle Bin (Windows asks if it doesn't fit).
 pub fn delete(id: &str) -> bool {
     super::maint::send_to_recycle_bin(&path_of(id));
     !path_of(id).exists()
 }
 
-/// Lo que pasó al ejecutarla.
+/// What happened when it ran.
 #[derive(Debug)]
 pub enum Outcome {
-    /// Un aviso para la isla.
+    /// An alert for the island.
     Notice(String),
     Failed(String),
     Quiet,
 }
 
-/// Hace la función con el texto de entrada y los datos preguntados. Bloquea:
-/// en un hilo.
+/// Runs the function with the input text and the answers. It blocks: on a
+/// thread.
 pub fn run(ready: &Ready, input: String, asked: Vec<(String, String)>) -> Outcome {
     let f = &ready.function;
     let values = Values { original: input.clone(), text: input, date: crate::platform::local_date(), time: crate::platform::local_time(), asked };
@@ -234,7 +234,7 @@ pub fn run(ready: &Ready, input: String, asked: Vec<(String, String)>) -> Outcom
         Ok(result) => result,
         Err(err) => return Outcome::Failed(format!("{}: {err}", f.name)),
     };
-    // Abrir algo ya se ve: no hay resultado que contar.
+    // Opening something is already visible: there is no result to report.
     if f.output == Output::None || f.steps.len() == 1 && matches!(f.steps[0], Step::Open(_)) {
         return Outcome::Quiet;
     }
@@ -258,8 +258,8 @@ pub fn run(ready: &Ready, input: String, asked: Vec<(String, String)>) -> Outcom
     }
 }
 
-/// Los pasos, uno detrás de otro: lo que sale de cada uno entra en el siguiente.
-/// (`Library::prepare` ya comprobó que ninguna función acaba en sí misma.)
+/// The steps, one after another: what comes out of each one goes into the next.
+/// (`Library::prepare` already checked that no function ends up in itself.)
 fn run_steps(f: &Function, mut values: Values, parts: &HashMap<String, Function>) -> Result<String, String> {
     for step in &f.steps {
         match step {
@@ -281,7 +281,7 @@ fn run_steps(f: &Function, mut values: Values, parts: &HashMap<String, Function>
     Ok(values.text)
 }
 
-/// La entrada, cuando se puede saber sin preguntar. Bloquea: en un hilo.
+/// The input, when it can be known without asking. It blocks: on a thread.
 pub fn gather(input: Input) -> Result<String, &'static str> {
     match input {
         Input::None | Input::Ask => Ok(String::new()),
@@ -301,7 +301,7 @@ pub fn gather(input: Input) -> Result<String, &'static str> {
     }
 }
 
-/// Archivos de un guion en marcha, que se borran al acabar.
+/// Files of a running script, deleted when it ends.
 struct Temp(PathBuf);
 
 impl Drop for Temp {
@@ -310,15 +310,15 @@ impl Drop for Temp {
     }
 }
 
-/// Ejecuta el guion sin ventana y devuelve lo que escribe. El texto de
-/// entrada y los datos van cada uno en un archivo, nunca dentro del código ni
-/// en la línea de órdenes: contengan lo que contengan, son solo texto.
+/// Runs the script without a window and returns what it writes. The input text
+/// and the answers each go in a file, never inside the code or on the command
+/// line: whatever they contain, they are only text.
 fn run_script(language: Language, code: &str, values: &Values, timeout: Duration) -> Result<String, String> {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let temp = Temp(paths::data_dir().join("guiones").join(format!("{}-{n}", std::process::id())));
-    // Variable y contenido. Los nombres de los datos ya están comprobados.
+    // Variable and content. The names of the answers are already checked.
     let mut vars: Vec<(&str, &str)> = vec![("text", &values.text), ("texto", &values.text), ("original", &values.original)];
     vars.extend(values.asked.iter().map(|(name, value)| (name.as_str(), value.as_str())));
     let (program, args, extension, setup): (&str, &[&str], &str, &str) = match language {
@@ -331,13 +331,13 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
         Language::Python => ("python.exe", &[], "py", "import os, sys; sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8'); "),
         Language::Node => ("node.exe", &[], "js", ""),
     };
-    // Todo en una línea: los números de línea de los errores solo bailan en uno.
+    // All on one line: the line numbers of errors are only off by one.
     let mut prelude = setup.to_string();
     for (i, (name, _)) in vars.iter().enumerate() {
         prelude.push_str(&match language {
             Language::Powershell => format!("${name} = [IO.File]::ReadAllText(\"$env:KYSE_DATA\\{i}.txt\"); "),
             Language::Python => format!("{name} = open(os.environ['KYSE_DATA'] + '/{i}.txt', encoding='utf-8', newline='').read(); "),
-            // En el global: el guion puede declarar los suyos con el mismo nombre.
+            // In the global scope: the script can declare its own with the same name.
             Language::Node => format!("globalThis.{name} = require('fs').readFileSync(process.env.KYSE_DATA + '/{i}.txt', 'utf8'); "),
         });
     }
@@ -350,7 +350,7 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
         let script = temp.0.join(format!("guion.{extension}"));
         let mut file = std::fs::File::create(&script)?;
         if language == Language::Powershell {
-            file.write_all(&[0xEF, 0xBB, 0xBF])?; // sin la marca, PowerShell 5 lo lee en ANSI
+            file.write_all(&[0xEF, 0xBB, 0xBF])?; // without the mark, PowerShell 5 reads it as ANSI
         }
         file.write_all(prelude.as_bytes())?;
         file.write_all(code.as_bytes())?;
@@ -378,12 +378,13 @@ fn run_script(language: Language, code: &str, values: &Values, timeout: Duration
             }
         }
     };
-    // Un programa que el guion deja abierto puede retener la salida: no se le espera.
+    // A program the script leaves open can hold on to the output: it isn't waited
+    // for.
     let read = |rx: mpsc::Receiver<String>| rx.recv_timeout(Duration::from_secs(2)).unwrap_or_default();
     let (out, err) = (read(out), read(err));
     if !status.success() {
         tracing::warn!("guion de {}: {status}\n{err}", language.label());
-        // Python acaba con el error; PowerShell empieza por él.
+        // Python ends with the error; PowerShell starts with it.
         let mut lines = err.lines().map(str::trim).filter(|l| !l.is_empty());
         let line = if language == Language::Python { lines.next_back() } else { lines.next() };
         return Err(line.map_or_else(|| t!("el guion falló").into(), |l| l.chars().take(120).collect()));
@@ -399,7 +400,7 @@ fn drain(pipe: Option<impl Read + Send + 'static>) -> mpsc::Receiver<String> {
         if let Some(mut pipe) = pipe {
             let _ = pipe.by_ref().take(MAX_OUTPUT).read_to_end(&mut bytes);
             let _ = tx.send(String::from_utf8_lossy(&bytes).into_owned());
-            // El resto se lee y se tira: si no, el guion se quedaría esperando.
+            // The rest is read and thrown away: otherwise the script would be left waiting.
             let _ = std::io::copy(&mut pipe, &mut std::io::sink());
         }
     });
@@ -421,7 +422,7 @@ mod tests {
 
     #[test]
     fn scripts_get_the_text_as_text() {
-        // Comillas, dólares y tildes: nada de eso puede ejecutarse ni perderse.
+        // Quotes, dollars and accents: none of that may be executed or lost.
         let input = "ñandú \"; Write-Output $(1+1) '`\nlínea 2";
         let mut values = text(input);
         values.asked = vec![("cliente".into(), "$(1+1) \"Ñu\"".into())];
@@ -468,7 +469,7 @@ mod tests {
         assert!(!question(&Function::parse(examples()[0].1).unwrap()).contains("te fías"));
         let long = Function::parse(&format!("nombre='x'\nguion='''{}'''", "a\n".repeat(60))).unwrap();
         assert!(question(&long).contains("No cabe entero"));
-        // El código de todos los pasos, no solo el del primero.
+        // The code of every step, not only the first one's.
         let two = Function::parse("name='x'\n[[steps]]\nscript='uno'\n[[steps]]\nscript='dos'\n[[steps]]\nfunction='otra'").unwrap();
         let text = question(&two);
         assert!(text.contains("uno") && text.contains("dos") && text.contains("«otra»"));

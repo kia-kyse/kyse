@@ -1,18 +1,18 @@
-//! Los recursos de los programas de Kyse: el icono y los datos que enseñan el
-//! Administrador de tareas y las Propiedades. Lo usan los `build.rs` de la app y
-//! del instalador.
+//! The resources of the Kyse programs: the icon and the details shown by Task
+//! Manager and Properties. Used by the `build.rs` of the app and of the
+//! installer.
 
 use kyse_core::icon::Logo;
 
-/// Un archivo .res: el icono en varios tamaños, la información de versión y, si
-/// lo lleva, el manifiesto.
+/// A .res file: the icon in several sizes, the version information and, if
+/// there is one, the manifest.
 pub fn resources(description: &str, file: &str, manifest: Option<&str>) -> Vec<u8> {
     const RT_ICON: u16 = 3;
     const RT_GROUP_ICON: u16 = 14;
     const RT_VERSION: u16 = 16;
     const RT_MANIFEST: u16 = 24;
     let mut res = Vec::new();
-    entry(&mut res, 0, 0, &[]); // marca de archivo de 32 bits
+    entry(&mut res, 0, 0, &[]); // 32-bit file marker
     let sizes = [16u32, 20, 24, 32, 40, 48, 64, 128, 256];
     let mut group: Vec<u8> = Vec::new();
     push16(&mut group, &[0, 1, sizes.len() as u16]);
@@ -48,15 +48,15 @@ fn entry(res: &mut Vec<u8>, kind: u16, id: u16, data: &[u8]) {
     res.extend((data.len() as u32).to_le_bytes());
     res.extend(32u32.to_le_bytes());
     push16(res, &[0xFFFF, kind, 0xFFFF, id]);
-    res.extend(0u32.to_le_bytes()); // versión de los datos
-    // Marcas (movible, compartido) e idioma: español.
+    res.extend(0u32.to_le_bytes()); // version of the data
+    // Flags (movable, shared) and language: Spanish.
     push16(res, if kind == 0 { &[0, 0] } else { &[0x1030, 0x0C0A] });
     res.extend([0u8; 8]);
     res.extend(data);
     align4(res);
 }
 
-/// La imagen como la guarda un icono: BGRA de abajo arriba y máscara vacía.
+/// The image the way an icon stores it: bottom-up BGRA and an empty mask.
 fn dib(n: u32) -> Vec<u8> {
     let rgba = Logo::Main.rgba(n, None);
     let mask_row = n.div_ceil(32) * 4;
@@ -75,7 +75,7 @@ fn dib(n: u32) -> Vec<u8> {
     out
 }
 
-/// VS_VERSIONINFO: nombre, descripción y versión.
+/// VS_VERSIONINFO: name, description and version.
 fn version(description: &str, file: &str) -> Vec<u8> {
     let text = env!("CARGO_PKG_VERSION");
     let mut n = text.split('.').map(|v| v.parse::<u32>().unwrap_or(0));

@@ -1,15 +1,15 @@
-//! Qué se puede hacer con un texto seleccionado: lo que es (enlace, ruta,
-//! correo, cuenta) decide las primeras acciones; después van las de siempre.
-//! Todo puro, sin Win32.
+//! What can be done with a selected text: what it is (link, path, email, sum)
+//! decides the first actions; then come the usual ones. All pure, without
+//! Win32.
 
-/// Una acción para el texto seleccionado.
+/// An action for the selected text.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TextAction {
     OpenUrl(String),
-    /// Una carpeta o un archivo (la app comprueba que existe).
+    /// A folder or a file (the app checks that it exists).
     OpenPath(String),
     Email(String),
-    /// El resultado de la cuenta, ya escrito.
+    /// The result of the sum, already written out.
     Calc(String),
     Search,
     Translate,
@@ -19,12 +19,12 @@ pub enum TextAction {
     Title,
     SingleLine,
     CopyPlain,
-    /// Palabras y caracteres (solo informa).
+    /// Words and characters (information only).
     Count { words: usize, chars: usize },
 }
 
-/// Las acciones para `text`, las más útiles primero. `path_exists` dice si
-/// una ruta existe en este PC.
+/// The actions for `text`, most useful first. `path_exists` says whether a path
+/// exists on this PC.
 pub fn actions(text: &str, path_exists: impl Fn(&str) -> bool) -> Vec<TextAction> {
     let t = text.trim();
     let mut out = Vec::new();
@@ -64,7 +64,7 @@ pub fn actions(text: &str, path_exists: impl Fn(&str) -> bool) -> Vec<TextAction
     out
 }
 
-/// Un enlace: con esquema o que empieza por `www.`.
+/// A link: with a scheme or starting with `www.`.
 pub fn as_url(t: &str) -> Option<String> {
     if t.contains(char::is_whitespace) || t.len() > 2048 {
         return None;
@@ -91,8 +91,8 @@ pub fn as_email(t: &str) -> Option<String> {
     ok.then(|| t.to_string())
 }
 
-/// Algo que parece una ruta de Windows (`C:\…`, `\\servidor\…`, `%VAR%\…`),
-/// sin comillas alrededor.
+/// Something that looks like a Windows path (`C:\…`, `\\server\…`, `%VAR%\…`),
+/// without quotes around it.
 pub fn as_path(t: &str) -> Option<String> {
     let t = t.trim_matches('"');
     if t.contains('\n') || t.len() > 400 {
@@ -125,7 +125,7 @@ pub fn title_case(t: &str) -> String {
     out
 }
 
-/// Codifica para ir en una dirección web (`?q=…`).
+/// Encodes to go in a web address (`?q=…`).
 pub fn percent_encode(t: &str) -> String {
     let mut out = String::new();
     for b in t.bytes() {
@@ -138,8 +138,8 @@ pub fn percent_encode(t: &str) -> String {
     out
 }
 
-/// Si `t` es una cuenta (`12*3+4`, `(1,5 + 2) / 3`, `2^10`, `15 %`), su
-/// resultado escrito como lo escribiría la persona (coma si usó coma).
+/// If `t` is a sum (`12*3+4`, `(1,5 + 2) / 3`, `2^10`, `15 %`), its result
+/// written the way the person would (a comma if they used a comma).
 pub fn calc(t: &str) -> Option<String> {
     if t.len() > 200 {
         return None;
@@ -151,7 +151,7 @@ pub fn calc(t: &str) -> Option<String> {
     if !ok_chars || !has_op || !has_digit {
         return None;
     }
-    // Fechas y teléfonos (20/12/2026, 600-123-456) no son cuentas.
+    // Dates and phone numbers (20/12/2026, 600-123-456) aren't sums.
     let ops: Vec<char> = src.chars().filter(|c| "+-*/^x×÷·%".contains(*c)).collect();
     if !src.contains(' ') && ops.len() >= 2 && ops.iter().all(|c| *c == ops[0]) && (ops[0] == '-' || ops[0] == '/') {
         return None;
@@ -234,7 +234,7 @@ impl Parser {
         let base = self.unary()?;
         if self.peek() == Some('^') {
             self.i += 1;
-            let exp = self.power()?; // a la derecha: 2^3^2 = 2^9
+            let exp = self.power()?; // to the right: 2^3^2 = 2^9
             return Some(base.powf(exp));
         }
         Some(base)
@@ -276,7 +276,8 @@ impl Parser {
         let start = self.i;
         let decimal = if self.comma { ',' } else { '.' };
         while let Some(c) = self.peek() {
-            // Con punto decimal, la coma separa miles (1,234.5); con coma, el punto.
+            // With a decimal point, the comma separates thousands (1,234.5); with a comma,
+            // the point does.
             if c.is_ascii_digit() || c == decimal || (c == '.' && self.comma) || (c == ',' && !self.comma) {
                 self.i += 1;
             } else {
@@ -311,7 +312,7 @@ mod tests {
         assert_eq!(calc("1,234.5 + 1").as_deref(), Some("1235.5"));
         assert_eq!(calc("-3 x 4").as_deref(), Some("-12"));
         assert_eq!(calc("1/3").as_deref(), Some("0.3333333333"));
-        // No son cuentas.
+        // They aren't sums.
         assert_eq!(calc("2026"), None);
         assert_eq!(calc("1/0"), None);
         assert_eq!(calc("hola + 1"), None);
@@ -331,7 +332,7 @@ mod tests {
         assert_eq!(actions("C:\\NoExiste", never)[0], TextAction::Search, "una ruta que no existe no se ofrece");
         assert_eq!(actions("3+4", never)[0], TextAction::Calc("7".into()));
         assert!(actions("   ", never).is_empty());
-        // Sin letras no hay mayúsculas; en una línea no hay "una sola línea".
+        // Without letters there are no capitals; on one line there is no "single line".
         let a = actions("hola mundo", never);
         assert!(a.contains(&TextAction::Upper) && a.contains(&TextAction::Title) && !a.contains(&TextAction::Lower));
         assert!(!a.contains(&TextAction::SingleLine));

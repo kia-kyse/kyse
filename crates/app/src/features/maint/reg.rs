@@ -1,4 +1,4 @@
-//! Leer y escribir el registro sin rodeos (valores sueltos y listas).
+//! Read and write the registry without fuss (single values and lists).
 
 use windows::core::HSTRING;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_MORE_DATA, ERROR_NO_MORE_ITEMS};
@@ -37,7 +37,7 @@ impl Root {
     }
 }
 
-/// Un valor del registro.
+/// A registry value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Value {
     Dword(u32),
@@ -47,7 +47,7 @@ pub enum Value {
 }
 
 impl Value {
-    /// "dword:1", "sz:texto", "expand:texto", "bin:0a0b".
+    /// "dword:1", "sz:text", "expand:text", "bin:0a0b".
     pub fn encode(&self) -> String {
         match self {
             Value::Dword(v) => format!("dword:{v}"),
@@ -137,7 +137,7 @@ pub fn get_dword(root: Root, key: &str, name: &str) -> Option<u32> {
     }
 }
 
-/// Escribe un valor (crea la clave si hace falta).
+/// Writes a value (creates the key if needed).
 pub fn set(root: Root, key: &str, name: &str, value: &Value) -> bool {
     let (k, n) = (HSTRING::from(key), HSTRING::from(name));
     let (kind, bytes): (REG_VALUE_TYPE, Vec<u8>) = match value {
@@ -155,19 +155,19 @@ pub fn set(root: Root, key: &str, name: &str, value: &Value) -> bool {
     result.is_ok()
 }
 
-/// Borra un valor; que no exista cuenta como hecho.
+/// Deletes a value; if it doesn't exist, that counts as done.
 pub fn delete(root: Root, key: &str, name: &str) -> bool {
     let result = unsafe { RegDeleteKeyValueW(root.hkey(), &HSTRING::from(key), &HSTRING::from(name)) };
     result.is_ok() || result == ERROR_FILE_NOT_FOUND
 }
 
-/// Borra una clave entera, con lo que tenga dentro.
+/// Deletes a whole key, with whatever is inside.
 pub fn delete_key(root: Root, key: &str) -> bool {
     let result = unsafe { windows::Win32::System::Registry::RegDeleteTreeW(root.hkey(), &HSTRING::from(key)) };
     result.is_ok() || result == ERROR_FILE_NOT_FOUND
 }
 
-/// Deja un valor como estaba: `None` es que no existía.
+/// Leaves a value as it was: `None` means it didn't exist.
 pub fn restore(root: Root, key: &str, name: &str, value: Option<&Value>) -> bool {
     match value {
         Some(v) => set(root, key, name, v),
@@ -175,7 +175,7 @@ pub fn restore(root: Root, key: &str, name: &str, value: Option<&Value>) -> bool
     }
 }
 
-/// Los valores de una clave: (nombre, valor).
+/// The values of a key: (name, value).
 pub fn values(root: Root, key: &str) -> Vec<(String, Value)> {
     let mut out = Vec::new();
     let mut hkey = HKEY::default();
@@ -217,7 +217,7 @@ pub fn values(root: Root, key: &str) -> Vec<(String, Value)> {
     out
 }
 
-/// Los nombres de las subclaves de una clave.
+/// The names of a key's subkeys.
 pub fn subkeys(root: Root, key: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut hkey = HKEY::default();
@@ -243,7 +243,7 @@ pub fn subkeys(root: Root, key: &str) -> Vec<String> {
     out
 }
 
-/// ¿Existe la clave?
+/// Does the key exist?
 pub fn key_exists(root: Root, key: &str) -> bool {
     let mut hkey = HKEY::default();
     unsafe {

@@ -1,5 +1,5 @@
-//! Captura rápida: la zona elegida se guarda como PNG en Imágenes › Capturas
-//! de Kyse (y la app la deja en el estante de la isla para arrastrarla).
+//! Quick capture: the chosen area is saved as a PNG in Pictures › Kyse Captures
+//! (and the app leaves it on the island's shelf so it can be dragged).
 
 use std::path::PathBuf;
 
@@ -26,7 +26,7 @@ fn folder() -> Result<PathBuf> {
     Ok(dir)
 }
 
-/// Guarda los píxeles (BGRA, de arriba abajo) y devuelve la ruta del PNG.
+/// Saves the pixels (BGRA, top-down) and returns the path of the PNG.
 pub fn save(pixels: &[u8], width: u32, height: u32) -> Result<PathBuf> {
     if width == 0 || height == 0 || pixels.len() < (width * height * 4) as usize {
         return Err(anyhow!(t!("captura vacía")));

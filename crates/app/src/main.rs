@@ -1,4 +1,4 @@
-// Sin consola en release; en debug la mantenemos para ver los logs.
+// No console in release; in debug we keep it to see the logs.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 #[macro_use]
@@ -53,39 +53,40 @@ use features::bluetooth_audio::{self, Headset};
 use features::notes::Notes;
 
 fn main() -> Result<()> {
-    // La copia con permiso de administrador hace sus tareas y se va.
+    // The copy with administrator permission does its tasks and leaves.
     if let Some(code) = features::maint::admin::from_args() {
         std::process::exit(code);
     }
-    // El ayudante que carga la DLL de la barra de tareas, igual.
+    // The helper that loads the taskbar DLL, the same.
     if let Some(code) = features::taskbar_look::from_args() {
         std::process::exit(code);
     }
-    // Claude Code pide su línea de estado.
+    // Claude Code asks for its status line.
     if let Some(code) = features::claude_limits::from_args() {
         std::process::exit(code);
     }
-    // Instalar o quitar Kyse: su propia ventana, y nada más.
+    // Install or remove Kyse: its own window, and nothing else.
     if let Some(code) = setup::from_args() {
         std::process::exit(code);
     }
-    // Recién actualizada: la versión vieja aún se está cerrando.
+    // Just updated: the old version is still closing.
     let updated = features::self_update::wait_for_old();
     platform::enable_dpi_awareness();
     kyse_core::modules::set_windows_10(platform::build().is_some_and(|b| b < 22000));
     let Some(_instance) = platform::SingleInstance::acquire() else {
-        return Ok(()); // ya hay una instancia en ejecución
+        return Ok(()); // there already is an instance running
     };
-    // Antes se llamaba Boris: sus carpetas pasan a ser las de Kyse.
+    // It used to be called Boris: its folders become Kyse's.
     paths::migrate_legacy();
     init_logging();
     tracing::info!("{APP_NAME} {APP_VERSION} iniciando");
-    // COM para el audio (micrófono, salidas) en este hilo.
+    // COM for audio (microphone, outputs) on this thread.
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
 
-    // Si la otra vez no dio tiempo a deshacer lo de una regla o un perfil.
+    // In case last time there was no chance to undo a rule's or a profile's
+    // changes.
     features::automations::undo_leftovers();
     kyse_ui::on_session_end(features::automations::undo_leftovers);
 
@@ -111,7 +112,8 @@ fn init_logging() {
     let path = paths::log_file();
     let _ = fs::create_dir_all(paths::data_dir());
     let level = if cfg!(debug_assertions) { tracing::Level::DEBUG } else { tracing::Level::INFO };
-    // El de la vez anterior se conserva: si Kyse se cerró por un fallo, ahí está el motivo.
+    // The previous one is kept: if Kyse closed because of a failure, the reason is
+    // there.
     let _ = fs::rename(&path, path.with_extension("old.log"));
     match File::create(&path) {
         Ok(file) => tracing_subscriber::fmt().with_max_level(level).with_writer(Mutex::new(file)).init(),
@@ -120,11 +122,11 @@ fn init_logging() {
     std::panic::set_hook(Box::new(|info| tracing::error!("pánico: {info}")));
 }
 
-/// Una función propia a medio preguntar.
+/// A custom function halfway through its questions.
 struct FunctionAsk {
     ready: features::functions::Ready,
     input: Option<String>,
-    /// El texto de entrada también se pregunta.
+    /// The input text is asked for too.
     ask_text: bool,
     asked: Vec<(String, String)>,
 }
@@ -139,22 +141,22 @@ impl FunctionAsk {
     }
 }
 
-/// A dónde va la acción que se elige al crear una regla.
+/// Where the action chosen when creating a rule goes.
 enum RuleTarget {
-    /// Regla nueva con este «cuándo».
+    /// A new rule with this "when".
     New(String),
-    /// La número tal, si su «cuándo» sigue siendo este.
+    /// The rule with that number, if its "when" is still this one.
     Existing(usize, String),
-    /// Un perfil, por su puesto.
+    /// A profile, by its position.
     Profile(usize),
 }
 
-/// Casilla del menú de la bandeja ligada a un campo booleano de la config.
+/// Tray menu checkbox tied to a boolean field of the configuration.
 struct Check {
     item: CheckMenuItem,
     get: fn(&Config) -> bool,
     set: fn(&mut Config, bool),
-    /// Texto que depende de la config (p. ej. el atajo).
+    /// Text that depends on the configuration (e.g. the shortcut).
     label: Option<fn(&Config) -> String>,
 }
 
@@ -169,12 +171,12 @@ macro_rules! check {
     };
 }
 
-/// Menú del icono de la bandeja (alternativa al panel de la barra de tareas).
+/// Menu of the tray icon (an alternative to the taskbar panel).
 struct Items {
     checks: Vec<Check>,
     durations: Vec<(u32, CheckMenuItem)>,
     island_positions: Vec<(IslandPosition, CheckMenuItem)>,
-    /// Ninguno y cada perfil.
+    /// None and each profile.
     profiles: Vec<(Option<usize>, CheckMenuItem)>,
     settings: MenuItem,
     pause: MenuItem,
@@ -189,7 +191,7 @@ struct Items {
     quit: MenuItem,
 }
 
-/// El menú de la bandeja, con solo las funciones instaladas.
+/// The tray menu, with only the installed features.
 fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
     let mut checks = vec![
         check!(cfg, t!("Mantener despierto"), keep_awake.enabled),
@@ -257,7 +259,7 @@ fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
     for (_, item) in &items.profiles {
         profile_menu.append(item)?;
     }
-    // Solo lo instalado (Ajustes › Funciones).
+    // Only what is installed (Settings › Features).
     let has = |m: Module| cfg.installed(m);
     fn pick(list: Vec<(bool, &dyn IsMenuItem)>) -> Vec<&dyn IsMenuItem> {
         list.into_iter().filter(|(on, _)| *on).map(|(_, i)| i).collect()
@@ -323,7 +325,7 @@ fn build_menu(cfg: &Config) -> Result<(Menu, Items)> {
     Ok((menu, items))
 }
 
-/// Qué hace cada atajo global registrado.
+/// What each registered global shortcut does.
 #[derive(Clone, Copy)]
 enum Binding {
     Paste(Transform),
@@ -351,20 +353,20 @@ enum Binding {
     TidyDownloads,
     EjectUsb,
     AppTime,
-    /// Brillo de todos los monitores, en puntos.
+    /// Brightness of all the monitors, in points.
     Brightness(i32),
     Monitors,
     PinCapture,
     ReceiveFromPhone,
     Bluetooth,
     GoToDesktop(DesktopTarget),
-    /// Lleva la ventana de delante (y va con ella).
+    /// Takes the window in front (and goes with it).
     MoveToDesktop(DesktopTarget),
-    /// Una función propia, por su puesto en la lista.
+    /// A custom function, by its position in the list.
     Function(usize),
 }
 
-/// Deja un resultado en la cola del hilo principal y lo despierta.
+/// Leaves a result in the main thread's queue and wakes it.
 fn poster(tx: &mpsc::Sender<Job>, main_thread: u32) -> impl Fn(Job) -> bool + Clone + Send + 'static {
     let tx = tx.clone();
     move |job| {
@@ -422,11 +424,11 @@ fn binding_for(shortcut: Shortcut) -> Binding {
     }
 }
 
-/// Fase del temporizador en marcha.
+/// Current phase of the timer.
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
     Countdown,
-    /// Pomodoro: trabajo o descanso de la vuelta `n`.
+    /// Pomodoro: work or break of round `n`.
     Work(u32),
     Break(u32),
 }
@@ -436,39 +438,39 @@ struct RunningTimer {
     phase: Phase,
 }
 
-/// Umbral del aviso de batería de accesorios, y cuándo se rearma.
+/// Threshold of the accessory battery alert, and when it is rearmed.
 const BATTERY_REARM: u8 = 25;
 
-/// Lo que sube o baja el brillo cada pulsación, en puntos.
+/// How much each press raises or lowers the brightness, in points.
 const BRIGHTNESS_STEP: i32 = 10;
 
-/// Lo que un hilo termina y el principal enseña.
+/// What a thread finishes and the main one shows.
 enum Job {
     Found(features::search::Found),
     Monitors(Vec<kyse_ui::MonitorInfo>, Vec<String>),
-    /// Un archivo que envió el móvil.
+    /// A file the phone sent.
     Received(std::path::PathBuf),
-    /// Los auriculares que hay, y si se pidió la lista.
+    /// The headphones there are, and whether the list was asked for.
     Headsets(Vec<Headset>),
     Toast(features::notifications::Event),
-    /// Las apps que puede abrir la tecla Copilot.
+    /// The apps the Copilot key can open.
     CopilotApps(Vec<kyse_ui::StartApp>),
-    /// Algo salió mal (o hay algo que decir).
+    /// Something went wrong (or there is something to say).
     Notice(char, String),
     Ejected(String, features::eject::Outcome),
-    /// Un recordatorio que se quiere otra vez en un rato.
+    /// A reminder wanted again in a while.
     Snooze(String),
-    /// Lo que contestó GitHub, y si se preguntó a mano.
+    /// What GitHub answered, and whether it was asked by hand.
     Update(anyhow::Result<Option<String>>, bool),
-    /// Se instaló esa versión (o no).
+    /// That version was installed (or not).
     Updated(String, anyhow::Result<()>),
 }
 
-/// Mensaje de hilo con el que el hilo de ganchos despierta el bucle principal.
+/// Thread message with which the hooks thread wakes the main loop.
 const WM_APP_WAKE: u32 = WM_APP + 50;
-/// Desde aquí, los puestos de las funciones propias en las acciones con texto.
+/// From here on, the positions of custom functions in the text actions.
 const FUNCTION_IDS: usize = 1000;
-/// Filas del editor de perfiles que no son acciones.
+/// Rows of the profile editor that aren't actions.
 const EDIT_NAME: &str = "\u{1}name";
 const EDIT_ICON: &str = "\u{1}icon";
 
@@ -476,13 +478,13 @@ struct App {
     cfg: Config,
     items: Items,
     tray: TrayIcon,
-    /// Barra clara y en pausa: lo que enseña ahora el icono de la bandeja.
+    /// Light taskbar and paused: what the tray icon shows now.
     tray_look: (bool, bool),
     hotkeys: GlobalHotKeyManager,
     bindings: Vec<(HotKey, Binding)>,
-    /// Ajustes está esperando un atajo nuevo: los nuestros, sueltos.
+    /// Settings is waiting for a new shortcut: ours are released.
     hotkeys_paused: bool,
-    /// Atajos que otra app ya tenía la última vez que se registraron.
+    /// Shortcuts another app already had the last time they were registered.
     hotkey_conflicts: Vec<Shortcut>,
     ui: Option<Ui>,
     pins: Pins,
@@ -490,114 +492,115 @@ struct App {
     hook_events: Receiver<HookEvent>,
     auto_theme: AutoTheme,
     bar_look: features::taskbar_look::TaskbarLook,
-    /// Cuántas pantallas y de qué tamaño había la última vez.
+    /// How many displays, and of what size, there were last time.
     screens_seen: (i32, i32, i32),
-    /// Fin del "mantener despierto" con duración.
+    /// End of the "keep awake" with a duration.
     awake_until: Option<Instant>,
-    /// Programa de `while_running` que lo mantiene despierto ahora.
+    /// Program from `while_running` that keeps it awake now.
     awake_app: Option<String>,
     ticks: u32,
     main_thread: u32,
     mouse: Mouse,
     clipboard: Option<ClipboardWatch>,
     sysmon: SysMon,
-    /// Lo que se ofrece al crear una regla y a cuál va.
+    /// What is offered when creating a rule, and which one it goes to.
     rule_choices: Vec<features::automations::RuleChoice>,
     rule_target: Option<RuleTarget>,
     timer: Option<RunningTimer>,
-    /// Temporizador de Win32 mientras se mantiene el atajo de cerrar la app.
+    /// Win32 timer while the shortcut for closing the app is held.
     quit_hold: Option<usize>,
-    /// La ventana que había delante al empezar a mantenerlo.
+    /// The window that was in front when the hold began.
     quit_target: isize,
     cleaning: Option<Cleaning>,
     pick_tx: Sender<Picked>,
     pick_rx: Receiver<Picked>,
-    /// Texto seleccionado que copia un hilo (acciones con el texto).
+    /// Selected text copied by a thread (text actions).
     job_tx: mpsc::Sender<Job>,
     job_rx: Receiver<Job>,
-    /// Lo que busca el buscador rápido y lo que hace cada resultado.
+    /// What the launcher searches and what each result does.
     search_tx: mpsc::Sender<features::search::Query>,
     search_hits: Vec<features::search::Hit>,
-    /// Los monitores de la última vez, y lo que cambia cada fila de su lista.
+    /// The monitors from last time, and what each row of their list changes.
     monitors: (Vec<kyse_ui::MonitorInfo>, Vec<String>),
     monitor_changes: Vec<features::monitors::Change>,
-    /// Las apps de la lista de la tecla Copilot.
+    /// The apps in the Copilot key's list.
     copilot_apps: Vec<kyse_ui::StartApp>,
-    /// Cómo va la versión nueva de Kyse, y si se instala porque se pidió.
+    /// How the new version of Kyse is going, and whether it installs because it was
+    /// asked for.
     update: kyse_ui::UpdateState,
     update_by_hand: bool,
-    /// Los auriculares de la lista abierta.
+    /// The headphones in the open list.
     headsets: Vec<Headset>,
     desktop_keys_warned: bool,
     text_tx: mpsc::Sender<Option<String>>,
     text_rx: Receiver<Option<String>>,
-    /// El texto y sus acciones mientras el buscador las enseña.
+    /// The text and its actions while the launcher shows them.
     text_pending: Option<(String, Vec<kyse_core::text_actions::TextAction>)>,
-    /// Funciones propias: la carpeta, sus avisos al acabar, la que espera un
-    /// texto escrito y las que tienen el atajo ocupado.
+    /// Custom functions: the folder, their alerts when done, the one waiting for
+    /// typed text and the ones whose shortcut is taken.
     functions: features::functions::Library,
     function_tx: mpsc::Sender<features::functions::Outcome>,
     function_rx: Receiver<features::functions::Outcome>,
     function_ask: Option<FunctionAsk>,
     function_conflicts: Vec<String>,
-    /// Atajos ocupados que ya están en el registro.
+    /// Taken shortcuts that are already in the log.
     hotkey_failures: std::cell::RefCell<std::collections::HashSet<String>>,
     layouts: features::window_layout::Layouts,
-    /// Distribuciones de ventanas con nombre ("Trabajo", "Casa").
+    /// Named window layouts ("Work", "Home").
     named_layouts: Vec<features::window_layout::Named>,
     app_switch: features::app_switch::AppSwitch,
-    /// Archivos a los que se cambia el nombre mientras el buscador está abierto.
+    /// Files being renamed while the launcher is open.
     rename: Option<features::bulk_rename::Pending>,
     reminders: features::reminders::Reminders,
-    /// Las imágenes para convertir, lo que se ordenaría y los discos de la lista.
+    /// The images to convert, what would be tidied and the disks in the list.
     pictures: Vec<std::path::PathBuf>,
     tidy: Option<features::tidy::Plan>,
     drives: Vec<features::eject::Drive>,
     app_time: features::app_time::AppTime,
-    /// Lo que se está pasando al móvil (el servidor vive mientras exista).
+    /// What is being sent to the phone (the server lives as long as this does).
     share: Option<features::share_phone::Share>,
     automations: features::automations::Automations,
-    /// Una automatización pide el modo concentración.
+    /// An automation asks for focus mode.
     wants: features::automations::Wants,
-    /// Perfil al que se le está cambiando el nombre (`None`: uno nuevo).
+    /// Profile whose name is being changed (`None`: a new one).
     profile_edit: Option<usize>,
-    /// Resaltar clics encendido con su atajo (no se guarda).
+    /// Highlight clicks turned on with its shortcut (not saved).
     highlighting: bool,
     battery_rx: Receiver<Vec<(String, u8)>>,
     battery_on: Arc<AtomicBool>,
     toasts_on: Arc<AtomicBool>,
-    /// Límites de IA ya avisados: cuándo se renuevan y hasta qué porcentaje.
+    /// AI limits already announced: when they reset and up to what percentage.
     limits_warned: std::collections::HashMap<String, (i64, u32)>,
-    /// Accesorios ya avisados (hasta que se recarguen).
+    /// Accessories already announced (until they recharge).
     battery_warned: HashSet<String>,
-    /// Nota rápida; se crea la primera vez que se abre.
+    /// Quick note; created the first time it is opened.
     notes: Option<Notes>,
     downloads_rx: Receiver<String>,
     maint: features::maint::Maint,
     downloads_on: Arc<AtomicBool>,
     outputs: OutputWatch,
-    /// Nombre de cada proceso de la última lista (para el aviso al cerrarlo).
+    /// Name of each process in the last list (for the alert when closing it).
     process_names: Vec<(u32, String)>,
     battery: laptop_battery::Watch,
     calendar: calendar::Calendar,
     watch: Option<features::watch::Watch>,
     agents: features::agents::Agents,
-    /// Lo último enviado a la isla abierta (portapapeles).
+    /// The last thing sent to the open island (clipboard).
     island_clips: Vec<kyse_ui::Clip>,
-    /// Lo último que se mandó a la isla de la próxima reunión.
+    /// The last thing sent to the island about the next meeting.
     event_text: Option<String>,
     event_badge: Option<String>,
     event_list: Vec<kyse_ui::EventView>,
-    /// Kyse en pausa: todo apagado sin tocar la configuración guardada.
+    /// Kyse paused: everything off without touching the saved configuration.
     paused: bool,
-    /// La última vez no se pudo guardar la configuración.
+    /// Last time the configuration couldn't be saved.
     save_failed: bool,
 }
 
 impl App {
     fn new(mut cfg: Config) -> Result<Self> {
         cfg.enforce_removed();
-        // Un "durante 1 h" no sobrevive a reiniciar la app.
+        // A "for 1 h" doesn't survive restarting the app.
         if cfg.keep_awake.enabled && cfg.keep_awake.duration_minutes > 0 {
             cfg.keep_awake.enabled = false;
         }
@@ -730,7 +733,7 @@ impl App {
         app.apply_hotkeys();
         app.apply_hooks();
         if app.cfg.start_with_windows {
-            // Reescribe la ruta por si el ejecutable se movió.
+            // Rewrites the path in case the executable moved.
             if let Err(err) = autostart::apply(true) {
                 tracing::warn!("autoarranque: {err:#}");
             }
@@ -743,8 +746,8 @@ impl App {
         Ok(app)
     }
 
-    /// Bucle de mensajes de Win32. La bandeja, los atajos y la UI crean
-    /// ventanas en este hilo, así que sus eventos llegan por aquí.
+    /// Win32 message loop. The tray, the shortcuts and the UI create windows on
+    /// this thread, so their events arrive here.
     fn run(&mut self) {
         let mut msg = MSG::default();
         unsafe {
@@ -770,7 +773,7 @@ impl App {
         self.app_time.stop();
         self.pins.release_all();
         focus::apply(None);
-        // Deja el ratón como estaba (aceleración, foco).
+        // Leaves the mouse as it was (acceleration, focus).
         self.mouse.apply(false, false, 0);
     }
 
@@ -781,7 +784,7 @@ impl App {
         while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
             let binding = self.bindings.iter().find(|(h, _)| h.id() == event.id).map(|(_, b)| *b);
             if event.state == HotKeyState::Released {
-                // Soltar el atajo de cerrar antes de tiempo: no se cierra nada.
+                // Letting go of the close shortcut early: nothing is closed.
                 if matches!(binding, Some(Binding::Quit)) {
                     self.cancel_quit_hold();
                 }
@@ -824,13 +827,13 @@ impl App {
             self.on_hook(event);
         }
         while let Ok(event) = TrayIconEvent::receiver().try_recv() {
-            // Doble clic en el icono de la bandeja: Ajustes.
+            // Double click on the tray icon: Settings.
             if matches!(event, TrayIconEvent::DoubleClick { .. }) {
                 if let Some(ui) = &self.ui {
                     ui.open_settings();
                 }
             }
-            // Sin botón en la barra, un clic en el icono abre el panel rápido.
+            // Without the taskbar button, a click on the icon opens the quick panel.
             let left_up = matches!(
                 event,
                 TrayIconEvent::Click { button: tray_icon::MouseButton::Left, button_state: tray_icon::MouseButtonState::Up, .. }
@@ -877,7 +880,7 @@ impl App {
                 },
                 UiEvent::ResetConfig => {
                     if features::config_io::confirm_reset() {
-                        // Como una instalación nueva: solo la lista «Esenciales».
+                        // Like a new installation: only the "Essentials" preset.
                         let mut cfg = Config { language: self.cfg.language, welcomed: true, ..Config::default() };
                         cfg.use_preset(kyse_core::modules::Preset::Essentials);
                         self.update_config(cfg);
@@ -958,7 +961,7 @@ impl App {
                 UiEvent::PickerCreated(PickerKind::Layouts, name) => self.save_layout(&name),
                 UiEvent::PickerCreated(PickerKind::CopilotApp, text) => {
                     let text = text.trim().to_string();
-                    // «claude.ai» también es un enlace.
+                    // "claude.ai" is a link too.
                     let bare = !text.contains([':', '\\', '/', '%', ' ']) && text.contains('.') && !text.ends_with(".exe");
                     self.set_copilot_app(if bare { format!("https://{text}") } else { text.clone() }, text);
                 }
@@ -1003,7 +1006,7 @@ impl App {
         }
     }
 
-    /// Lo que hace un botón lateral del ratón.
+    /// What a mouse side button does.
     fn side_button(&mut self, action: kyse_core::ButtonAction) {
         use kyse_core::ButtonAction as A;
         use windows::Win32::UI::Input::KeyboardAndMouse as vk;
@@ -1027,7 +1030,7 @@ impl App {
         paste_plain::press(keys);
     }
 
-    /// Lo que hace la tecla Copilot.
+    /// What the Copilot key does.
     fn set_update(&mut self, state: kyse_ui::UpdateState) {
         self.update = state.clone();
         if let Some(ui) = &self.ui {
@@ -1035,8 +1038,8 @@ impl App {
         }
     }
 
-    /// Cada minuto: preguntar una vez al día y, si se instala sola, volver a
-    /// abrirse cuando no hay nadie delante ni nada a medias.
+    /// Every minute: check once a day and, if it installs itself, open again when
+    /// nobody is there and nothing is half done.
     fn update_tick(&mut self) {
         use kyse_core::SelfUpdate;
         use kyse_ui::UpdateState as S;
@@ -1057,7 +1060,7 @@ impl App {
     }
 
     fn look_for_update(&mut self, by_hand: bool) {
-        // Lo de cada día no se nota mientras no haya nada que decir.
+        // The daily check goes unnoticed as long as there is nothing to say.
         if by_hand {
             self.set_update(kyse_ui::UpdateState::Checking);
         }
@@ -1075,7 +1078,7 @@ impl App {
                     self.install_update(version, false);
                     return;
                 }
-                // Con Ajustes delante ya se ve: avisar es para lo de cada día.
+                // With Settings in front it is already visible: alerts are for the daily check.
                 if !by_hand {
                     self.notify(glyph::DOWNLOAD, tf!("Hay una versión nueva de Kyse, la {version}: está en Ajustes › Acerca de"));
                 }
@@ -1092,7 +1095,7 @@ impl App {
         }
     }
 
-    /// El botón de Acerca de hace lo que toque en cada momento.
+    /// The About button does whatever is due at each moment.
     fn update_button(&mut self) {
         use kyse_ui::UpdateState as S;
         match self.update.clone() {
@@ -1144,7 +1147,7 @@ impl App {
     fn copilot_key(&mut self, action: kyse_core::CopilotKey) {
         use kyse_core::{ButtonAction, CopilotKey as K};
         match action {
-            // Estas las hace el gancho.
+            // The hook does these.
             K::Normal | K::Nothing | K::RightCtrl | K::ContextMenu => {}
             K::Open if self.cfg.input.copilot_open.is_empty() => self.pick_copilot_app(),
             K::Open => {
@@ -1167,7 +1170,7 @@ impl App {
         }
     }
 
-    /// La lista de apps para la tecla Copilot (leerla tarda un momento).
+    /// The list of apps for the Copilot key (reading it takes a moment).
     fn pick_copilot_app(&self) {
         self.in_background(|post| {
             let mut apps = kyse_ui::start_apps();
@@ -1230,9 +1233,8 @@ impl App {
         }
     }
 
-    /// Cada segundo: fin del temporizador, programas que mantienen despierto
-    /// y el tema automático.
-    /// Manda a Ajustes lo que enseñan las páginas de mantenimiento.
+    /// Every second: end of the timer, programs that keep the PC awake and the
+    /// automatic theme. Sends Settings what the maintenance pages show.
     fn push_maint(&self) {
         if let Some(ui) = &self.ui {
             ui.set_maint(self.maint.view());
@@ -1309,11 +1311,11 @@ impl App {
                 self.apply_keep_awake();
             }
         }
-        // Ventanas fijadas que se cerraron o perdieron el "siempre encima".
+        // Pinned windows that were closed or lost their "always on top".
         if self.ticks.is_multiple_of(2) && self.pins.prune() {
             self.publish_pins();
         }
-        // Auriculares o altavoces recién conectados: el sonido pasa a ellos.
+        // Headphones or speakers just connected: the sound moves to them.
         if self.cfg.audio.follow_new_output && !self.paused && self.ticks.is_multiple_of(2) {
             if let Some((id, name)) = self.outputs.poll() {
                 match audio_devices::set_default_output(&id) {
@@ -1332,7 +1334,7 @@ impl App {
         let island_needs = self.cfg.island.enabled
             && (self.cfg.island.rest.stats() || self.ui.as_ref().is_some_and(|ui| ui.island_wants_stats()));
         if tools.monitor_in_panel || island_needs {
-            // La gráfica cuesta algo más: solo si se está viendo.
+            // The graphics card costs a bit more: only if it is being shown.
             let gpu = island_needs && (self.cfg.island.rest.gpu || self.ui.as_ref().is_some_and(|ui| ui.island_showing(kyse_core::IslandPage::System)));
             let stats = self.sysmon.sample(gpu);
             if let Some(ui) = &self.ui {
@@ -1347,7 +1349,8 @@ impl App {
         }
     }
 
-    /// Lo que piden ahora las reglas y el perfil, sin tocar la configuración.
+    /// What the rules and the profile ask for now, without touching the
+    /// configuration.
     fn apply_wants(&mut self, wants: &features::automations::Wants) {
         let old = std::mem::replace(
             &mut self.wants,
@@ -1363,7 +1366,7 @@ impl App {
             self.tick_bar_look();
         }
         if wants.theme.is_none() && old.theme.is_some() {
-            // El modo automático vuelve a mandar.
+            // The automatic mode is in charge again.
             self.auto_theme = AutoTheme::default();
         }
         if let Some(ui) = &self.ui {
@@ -1384,7 +1387,7 @@ impl App {
         }
     }
 
-    /// Pone el perfil elegido a mano (o quita el que haya).
+    /// Applies the profile chosen by hand (or removes the current one).
     fn set_profile(&mut self, index: Option<usize>) {
         let mut cfg = self.cfg.clone();
         cfg.profiles.active = index.and_then(|i| cfg.profiles.list.get(i)).map(|p| p.name.clone()).unwrap_or_default();
@@ -1414,7 +1417,7 @@ impl App {
                 }
             }
             for id in wants.functions {
-                // Nadie la pidió ahora mismo: no se toca lo que haya seleccionado.
+                // Nobody asked for it right now: whatever is selected isn't touched.
                 self.run_function(&id, Some(String::new()), false);
             }
             for name in wants.windows {
@@ -1426,7 +1429,7 @@ impl App {
         }
     }
 
-    /// Botones de Ajustes › Perfiles.
+    /// Buttons in Settings › Profiles.
     fn on_profile(&mut self, action: kyse_ui::ProfileAction) {
         use kyse_ui::ProfileAction as A;
         match action {
@@ -1453,7 +1456,7 @@ impl App {
         }
     }
 
-    /// Pregunta el nombre de un perfil nuevo o de uno que ya está.
+    /// Asks for the name of a new profile or of an existing one.
     fn ask_profile_name(&mut self, index: Option<usize>) {
         self.profile_edit = index;
         let title = if index.is_some() { t!("Cambiar el nombre a") } else { t!("Crear el perfil") };
@@ -1474,7 +1477,7 @@ impl App {
                 if old == name {
                     return self.edit_profile(i);
                 }
-                // Solo cambian las mayúsculas: no choca consigo mismo.
+                // Only the capitals change: it doesn't clash with itself.
                 let new = if old.eq_ignore_ascii_case(name) { name.to_string() } else { cfg.profiles.free_name(name) };
                 cfg.rename_profile(i, &new);
                 i
@@ -1489,7 +1492,7 @@ impl App {
         self.edit_profile(index);
     }
 
-    /// Lo que hace un perfil: se elige en el buscador, que sigue abierto.
+    /// What a profile does: chosen in the launcher, which stays open.
     fn edit_profile(&mut self, index: usize) {
         use features::automations::RuleChoice;
         let Some(profile) = self.cfg.profiles.list.get(index).cloned() else { return };
@@ -1502,7 +1505,8 @@ impl App {
         self.show_rule_choices(PickerKind::Profile);
     }
 
-    /// Una acción elegida para el perfil: se añade, o se quita si ya estaba.
+    /// An action chosen for the profile: it is added, or removed if it was already
+    /// there.
     fn profile_part(&mut self, index: usize, text: String) {
         if text == EDIT_NAME {
             return self.ask_profile_name(Some(index));
@@ -1520,7 +1524,7 @@ impl App {
         self.edit_profile(index);
     }
 
-    /// Las acciones que ya hay, para quitarlas.
+    /// The actions already there, to remove them.
     fn current_actions(&self, actions: &[String]) -> Vec<features::automations::RuleChoice> {
         use kyse_core::automations::Do;
         let name = |a: &String| Do::parse(a).map_or_else(|| a.clone(), |d| d.describe());
@@ -1530,12 +1534,12 @@ impl App {
             .collect()
     }
 
-    /// Deja solo las funciones de una lista preparada, si se confirma.
+    /// Leaves only the features of a preset, if confirmed.
     fn use_preset(&mut self, preset: kyse_core::modules::Preset) {
         if self.cfg.preset() == Some(preset) {
             return;
         }
-        // En la bienvenida aún no hay nada a lo que renunciar.
+        // In the welcome there is nothing to give up yet.
         if !self.cfg.welcomed {
             let mut cfg = self.cfg.clone();
             cfg.use_preset(preset);
@@ -1558,7 +1562,7 @@ impl App {
         self.notify(glyph::APPS, tf!("Lista «{}» en uso", preset.label()));
     }
 
-    /// Coloca las ventanas como en una distribución guardada.
+    /// Places the windows as in a saved layout.
     fn apply_layout(&self, index: usize) {
         let Some(layout) = self.named_layouts.get(index) else { return };
         let (moved, missing) = layout.apply();
@@ -1648,8 +1652,8 @@ impl App {
         self.update_config(cfg);
     }
 
-    /// Único punto de entrada para cambiar la configuración (bandeja, panel
-    /// o recarga): aplica solo lo que cambió, guarda y sincroniza la UI.
+    /// Single entry point for changing the configuration (tray, panel or reload):
+    /// applies only what changed, saves it and syncs the UI.
     fn update_config(&mut self, mut new: Config) {
         new.enforce_removed();
         if new.start_with_windows != self.cfg.start_with_windows {
@@ -1734,12 +1738,12 @@ impl App {
 
         let names = |c: &Config| c.profiles.list.iter().map(|p| p.name.clone()).collect::<Vec<_>>();
         if old.removed != self.cfg.removed || old.language != self.cfg.language || names(&old) != names(&self.cfg) {
-            // Lo quitado sale de la bandeja: se rehace el menú.
+            // What was removed leaves the tray: the menu is rebuilt.
             match build_menu(&self.cfg) {
                 Ok((menu, items)) => {
                     self.tray.set_menu(Some(Box::new(menu)));
                     self.items = items;
-                    // Lo que el menú nuevo no sabe: la pausa y las ventanas fijadas.
+                    // What the new menu doesn't know: the pause and the pinned windows.
                     if self.paused {
                         self.items.pause.set_text(tf!("Reanudar {APP_NAME}"));
                     }
@@ -1757,7 +1761,7 @@ impl App {
             Ok(()) => self.save_failed = false,
             Err(err) => {
                 tracing::warn!("no pude guardar la configuración: {err:#}");
-                // Una vez: si no, saldría con cada cambio.
+                // Once: otherwise it would come up with every change.
                 if !std::mem::replace(&mut self.save_failed, true) {
                     self.notify(glyph::WARNING, t!("No pude guardar los ajustes: se perderán al cerrar Kyse"));
                 }
@@ -1817,7 +1821,7 @@ impl App {
         self.publish_pins();
     }
 
-    /// Suelta una ventana fijada (o todas) desde Ajustes o la bandeja.
+    /// Releases a pinned window (or all of them) from Settings or the tray.
     fn unpin(&mut self, id: Option<isize>) {
         match id {
             Some(id) => {
@@ -1837,7 +1841,7 @@ impl App {
         self.publish_pins();
     }
 
-    /// Cuenta a la isla, a Ajustes y a la bandeja qué ventanas siguen fijadas.
+    /// Tells the island, Settings and the tray which windows are still pinned.
     fn publish_pins(&mut self) {
         let list = self.pins.list();
         let n = list.len();
@@ -1848,7 +1852,7 @@ impl App {
         }
     }
 
-    /// Vuelve a registrar los atajos globales según la configuración.
+    /// Registers the global shortcuts again according to the configuration.
     fn apply_hotkeys(&mut self) {
         for (old, _) in self.bindings.drain(..) {
             let _ = self.hotkeys.unregister(old);
@@ -1897,7 +1901,8 @@ impl App {
                 }
             }
         }
-        // Aviso solo de los que no fallaban ya (si no, cada cambio repetiría el mismo).
+        // Alert only about the ones that weren't failing already (otherwise every
+        // change would repeat the same one).
         let new: Vec<Shortcut> = conflicts.iter().copied().filter(|s| !self.hotkey_conflicts.contains(s)).collect();
         match new.as_slice() {
             [] => {}
@@ -1913,7 +1918,8 @@ impl App {
         self.hotkey_conflicts = conflicts;
     }
 
-    /// Registra un atajo; `None` si no es válido o si otra app ya lo tiene.
+    /// Registers a shortcut; `None` if it isn't valid or another app already has
+    /// it.
     fn register_hotkey(&self, text: &str) -> Option<HotKey> {
         let hotkey: HotKey = match text.parse() {
             Ok(h) => h,
@@ -1928,7 +1934,7 @@ impl App {
                 Some(hotkey)
             }
             Err(err) => {
-                // Se reintenta cada vez que cambia algo: se apunta una sola vez.
+                // It is retried every time something changes: it is logged only once.
                 if self.hotkey_failures.borrow_mut().insert(text.to_string()) {
                     tracing::warn!("no pude registrar {text:?}: {err}");
                 }
@@ -1937,7 +1943,7 @@ impl App {
         }
     }
 
-    /// Refleja `self.cfg` en las casillas del menú de la bandeja.
+    /// Reflects `self.cfg` in the tray menu's checkboxes.
     fn sync_menu(&self) {
         let (i, c) = (&self.items, &self.cfg);
         for check in &i.checks {
@@ -1958,7 +1964,7 @@ impl App {
         }
     }
 
-    /// Ajustes que viven fuera de los ganchos: ratón, portapapeles y batería.
+    /// Settings that live outside the hooks: mouse, clipboard and battery.
     fn apply_system(&mut self) {
         let input = &self.cfg.input;
         self.mouse.apply(input.no_acceleration, input.focus_follows_mouse, input.focus_delay_ms);
@@ -1984,7 +1990,7 @@ impl App {
         }
     }
 
-    /// Dice a Ajustes qué pantallas hay, cuando cambian.
+    /// Tells Settings which displays there are, when they change.
     fn tick_screens(&mut self) {
         use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CMONITORS, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN};
         let now = unsafe { (GetSystemMetrics(SM_CMONITORS), GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN)) };
@@ -2003,7 +2009,7 @@ impl App {
         }
     }
 
-    /// El icono de la bandeja sigue el tema de la barra y la pausa.
+    /// The tray icon follows the taskbar's theme and the pause.
     fn refresh_tray_icon(&mut self) {
         let look = (kyse_ui::light_taskbar(), self.paused);
         if look != self.tray_look {
@@ -2012,7 +2018,8 @@ impl App {
         }
     }
 
-    /// Pausar todo Kyse o reanudarlo, sin cerrar la app ni cambiar la configuración.
+    /// Pause all of Kyse or resume it, without closing the app or changing the
+    /// configuration.
     fn toggle_pause(&mut self) {
         self.paused = !self.paused;
         tracing::info!("{}", if self.paused { "en pausa" } else { "reanudado" });
@@ -2045,8 +2052,8 @@ impl App {
         }
     }
 
-    /// Aplica lo que queda encendido en pausa: nada. La configuración guardada
-    /// no cambia; solo se aplica una copia con todas las funciones apagadas.
+    /// Applies what stays on while paused: nothing. The saved configuration doesn't
+    /// change; only a copy with every feature off is applied.
     fn apply_live(&mut self) {
         let real = self.cfg.clone();
         let mut live = real.clone();
@@ -2062,11 +2069,11 @@ impl App {
         self.cfg = real;
     }
 
-    /// Lo que hace un atajo (o el mismo comando desde el buscador).
+    /// What a shortcut does (or the same command from the launcher).
     fn run_binding(&mut self, binding: Binding, from_hotkey: bool) {
         match binding {
             Binding::Paste(transform) => paste_plain::trigger(transform),
-            // Desde el buscador no hay tecla que mantener.
+            // From the launcher there is no key to hold.
             Binding::Quit if self.cfg.quit_app.hold && from_hotkey => self.begin_quit_hold(),
             Binding::Quit => self.quit_foreground(),
             Binding::Pin => self.toggle_pin(),
@@ -2132,7 +2139,7 @@ impl App {
         }
     }
 
-    /// Lo escrito en el buscador rápido: apps, archivos y cuentas.
+    /// What was typed in the launcher: apps, files and sums.
     fn search(&mut self, text: String) {
         let c = &self.cfg.tools;
         let query = features::search::Query { text, apps: c.search_apps, files: c.search_files, math: c.search_math, money: c.search_money, remind: c.reminders && self.cfg.installed(Module::Reminders) };
@@ -2142,7 +2149,7 @@ impl App {
     fn on_job(&mut self, job: Job) {
         match job {
             Job::Found(found) => {
-                // Si ya se eligió algo, `search_hits` es lo que se veía.
+                // If something was already chosen, `search_hits` is what was being shown.
                 if self.ui.as_ref().is_some_and(|ui| ui.set_found(found.items)) {
                     self.search_hits = found.hits;
                 }
@@ -2178,7 +2185,7 @@ impl App {
         }
     }
 
-    /// Hace algo en un hilo con COM: puede tardar.
+    /// Does something on a thread with COM: it can be slow.
     fn in_background(&self, work: impl FnOnce(&dyn Fn(Job) -> bool) + Send + 'static) {
         let post = poster(&self.job_tx, self.main_thread);
         std::thread::spawn(move || {
@@ -2207,7 +2214,8 @@ impl App {
         });
     }
 
-    /// Con unos solos, se conectan o se sueltan; con varios, se elige.
+    /// With only one pair, it is connected or disconnected; with several, you
+    /// choose.
     fn on_headsets(&mut self, list: Vec<Headset>) {
         match list.as_slice() {
             [] => self.notify(glyph::HEADPHONES, t!("No hay auriculares emparejados con este PC")),
@@ -2248,8 +2256,8 @@ impl App {
         items
     }
 
-    /// La lista de lo que se le puede cambiar a cada monitor. Preguntarles
-    /// tarda: mientras, lo de la última vez.
+    /// The list of what can be changed on each monitor. Asking them is slow:
+    /// meanwhile, what they said last time.
     fn show_monitors(&mut self) {
         let items = self.monitor_items();
         if let Some(ui) = &self.ui {
@@ -2308,8 +2316,8 @@ impl App {
         }
     }
 
-    /// Calendario: lo lee si toca, avisa antes de cada reunión y pone la
-    /// próxima en la isla.
+    /// Calendar: reads it if due, alerts before each meeting and puts the next one
+    /// on the island.
     fn tick_calendar(&mut self) {
         let on = self.cfg.calendar.enabled && self.cfg.island.enabled && !self.paused;
         self.calendar.poll(if on { self.cfg.calendar.ics_url.trim() } else { "" });
@@ -2330,7 +2338,7 @@ impl App {
                 ui.set_event(text);
             }
         }
-        // En la isla cerrada: la hora antes de la reunión, o lo que le queda.
+        // On the closed island: the time before the meeting, or how much is left of it.
         let cal = &self.cfg.calendar;
         let badge = if on { self.calendar.upcoming(now) } else { None }.and_then(|next| match next {
             calendar::Upcoming::Soon { title, minutes, .. } if cal.countdown && minutes <= 60 => {
@@ -2341,7 +2349,7 @@ impl App {
             }
             _ => None,
         });
-        // Las próximas reuniones, para la pestaña Calendario de la isla.
+        // The next meetings, for the island's Calendar tab.
         let events: Vec<kyse_ui::EventView> = if on {
             self.calendar
                 .list(now, 6)
@@ -2365,8 +2373,8 @@ impl App {
         }
     }
 
-    /// Datos de las pestañas de la isla abierta: la zona vigilada, los
-    /// agentes de IA y el portapapeles (estos dos, solo si están a la vista).
+    /// Data for the tabs of the open island: the watched area, the AI agents and
+    /// the clipboard (these two, only if they are visible).
     fn tick_island_pages(&mut self) {
         if self.ui.is_none() || !self.cfg.island.enabled || self.paused {
             return;
@@ -2384,8 +2392,8 @@ impl App {
             }
         }
         let Some(ui) = &self.ui else { return };
-        // Agentes: a menudo si se ve la pestaña; si no, de vez en cuando para
-        // que no arranque vacía.
+        // Agents: often if the tab is visible; if not, now and then so it doesn't start
+        // empty.
         let every = if ui.island_showing(kyse_core::IslandPage::Agents) { 15 } else if self.cfg.island.rest.ai() { 30 } else { 60 };
         let agents = self.cfg.island.rest.ai() || self.cfg.island.pages.contains(&kyse_core::IslandPage::Agents) || self.cfg.island.agent_alerts;
         if agents && self.ticks % every == 1 {
@@ -2418,7 +2426,7 @@ impl App {
         }
     }
 
-    /// Guarda como calendario el enlace iCal copiado.
+    /// Saves the copied iCal link as the calendar.
     fn paste_calendar(&mut self) {
         let text = arboard::Clipboard::new().and_then(|mut c| c.get_text()).unwrap_or_default();
         let text = text.trim();
@@ -2437,7 +2445,7 @@ impl App {
         self.notify(glyph::CALENDAR, t!("Calendario conectado"));
     }
 
-    /// Copia lo seleccionado en otro hilo; llega a `show_text_actions`.
+    /// Copies the selection on another thread; it arrives at `show_text_actions`.
     fn grab_text(&mut self) {
         let (tx, thread) = (self.text_tx.clone(), self.main_thread);
         std::thread::spawn(move || {
@@ -2481,7 +2489,7 @@ impl App {
         }
     }
 
-    /// Recordatorios pendientes; lo escrito es uno nuevo.
+    /// Pending reminders; what is typed is a new one.
     fn show_reminders(&mut self) {
         let items = self.reminders.rows(calendar::now_utc());
         if let Some(ui) = &self.ui {
@@ -2496,14 +2504,14 @@ impl App {
         self.notify(glyph::BELL, tf!("Te aviso: {}", calendar::day_clock(due, now)));
     }
 
-    /// Los que ya tocan: a la isla o, si los avisos están apagados, en una
-    /// ventana, para que no se pierdan.
+    /// The ones due now: to the island or, if alerts are off, in a window, so they
+    /// aren't missed.
     fn tick_reminders(&mut self) {
         if self.paused || !self.cfg.tools.reminders || !self.cfg.installed(Module::Reminders) {
             return;
         }
         let due = self.reminders.take_due(calendar::now_utc());
-        // Con la lista abierta, las filas que quedan cambian de puesto.
+        // With the list open, the remaining rows change position.
         if let (false, Some(ui)) = (due.is_empty(), &self.ui) {
             ui.update_picker(PickerKind::Reminders, self.reminders.rows(calendar::now_utc()));
         }
@@ -2526,7 +2534,7 @@ impl App {
         self.add_reminder(kyse_core::reminders::When::In(features::reminders::SNOOZE), text);
     }
 
-    /// A qué convertir las imágenes seleccionadas.
+    /// What to convert the selected images to.
     fn show_images(&mut self) {
         self.pictures = features::images::pictures(explorer::selection());
         if self.pictures.is_empty() {
@@ -2598,7 +2606,7 @@ impl App {
         });
     }
 
-    /// Con un solo disco USB, lo expulsa; con varios, se elige.
+    /// With a single USB disk, it ejects it; with several, you choose.
     fn show_eject(&mut self) {
         self.drives = features::eject::list();
         match self.drives.len() {
@@ -2645,7 +2653,7 @@ impl App {
         }
     }
 
-    /// Qué programas usan lo seleccionado en el Explorador.
+    /// Which programs are using what is selected in File Explorer.
     fn show_file_locks(&mut self) {
         let paths = explorer::selection();
         let Some(first) = paths.first() else {
@@ -2695,7 +2703,7 @@ impl App {
             PickerKind::Processes | PickerKind::Locks => {
                 let pid = id as u32;
                 let name = self.process_names.iter().find(|(p, _)| *p == pid).map(|(_, n)| n.clone()).unwrap_or_else(|| format!("PID {pid}"));
-                // En «Quién usa este archivo» el nombre no es el del ejecutable.
+                // In "Who's using this file" the name isn't the executable's.
                 match processes::kill(pid, (kind == PickerKind::Processes).then_some(name.as_str()).filter(|n| !n.starts_with("PID "))) {
                     Ok(()) => self.notify(glyph::CLOSE, tf!("{name} cerrado")),
                     Err(err) => {
@@ -2770,8 +2778,8 @@ impl App {
         }
     }
 
-    /// Lee la carpeta de funciones propias y, si cambió, pone al día los
-    /// atajos, Ajustes y el buscador.
+    /// Reads the folder of custom functions and, if it changed, updates the
+    /// shortcuts, Settings and the launcher.
     fn refresh_functions(&mut self) {
         if self.cfg.installed(Module::Functions) && self.functions.refresh() {
             if !self.paused {
@@ -2801,10 +2809,10 @@ impl App {
         ui.set_functions(self.functions.list.iter().map(row).collect());
     }
 
-    /// Ejecuta una función propia. Con `input`, ese es su texto; sin él, se
-    /// busca donde ella diga (selección, portapapeles, archivos o preguntando).
-    /// En una prueba (`trial`) el texto siempre se pregunta y el resultado solo
-    /// se enseña; vale también con la función apagada.
+    /// Runs a custom function. With `input`, that is its text; without it, the text
+    /// is taken from where the function says (selection, clipboard, files or
+    /// asking). In a trial (`trial`) the text is always asked for and the result is
+    /// only shown; it also works with the function turned off.
     fn run_function(&mut self, id: &str, input: Option<String>, trial: bool) {
         use kyse_core::functions::{Input, Output};
         if !trial && (self.paused || !self.cfg.functions.enabled || !self.cfg.functions.is_on(id)) {
@@ -2826,7 +2834,8 @@ impl App {
         self.next_function_step();
     }
 
-    /// Pregunta lo siguiente que le falta a la función o, si ya está todo, la hace.
+    /// Asks for the next thing the function is missing or, if everything is there,
+    /// runs it.
     fn next_function_step(&mut self) {
         use features::functions::{gather, run, Outcome};
         let Some(ask) = &self.function_ask else { return };
@@ -2848,7 +2857,7 @@ impl App {
         let Some(FunctionAsk { ready, input, asked, .. }) = self.function_ask.take() else { return };
         let (tx, thread) = (self.function_tx.clone(), self.main_thread);
         std::thread::spawn(move || {
-            // El Explorador se consulta por COM.
+            // File Explorer is queried over COM.
             unsafe {
                 let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             }
@@ -2868,7 +2877,7 @@ impl App {
         });
     }
 
-    /// Botones de Ajustes › Funciones propias (y elegir una en el buscador).
+    /// Buttons in Settings › Custom functions (and choosing one in the launcher).
     fn on_function(&mut self, action: kyse_ui::FunctionAction) {
         use features::functions as own;
         use kyse_ui::FunctionAction as A;
@@ -2947,7 +2956,7 @@ impl App {
         }
     }
 
-    /// Enciende o apaga una función propia y vuelve a leer la carpeta.
+    /// Turns a custom function on or off and reads the folder again.
     fn switch_function(&mut self, id: &str, on: bool) {
         self.functions.refresh();
         let mut cfg = self.cfg.clone();
@@ -2959,7 +2968,7 @@ impl App {
         self.push_functions();
     }
 
-    /// La configuración en el Bloc de notas (si no existe, se crea).
+    /// The configuration in Notepad (created if it doesn't exist).
     fn open_config_file(&self) {
         let path = paths::config_file();
         if !path.is_file() {
@@ -2972,14 +2981,14 @@ impl App {
         }
     }
 
-    /// Regla nueva: primero cuándo, luego qué hacer.
+    /// New rule: first when, then what to do.
     fn new_rule(&mut self) {
         self.rule_choices = features::automations::when_choices();
         self.rule_target = None;
         self.show_rule_choices(PickerKind::RuleWhen);
     }
 
-    /// Cambiar lo que hace una regla que ya existe.
+    /// Change what an existing rule does.
     fn add_rule_action(&mut self, index: usize) {
         let Some(rule) = self.cfg.automations.rules.get(index).cloned() else { return };
         self.rule_choices = self.current_actions(&rule.actions);
@@ -2988,8 +2997,8 @@ impl App {
         self.show_rule_choices(PickerKind::RuleDo);
     }
 
-    /// Lo que puede hacer una regla o un perfil además de lo que ya hace
-    /// (`skip`), con los perfiles, las distribuciones y las funciones propias.
+    /// What a rule or a profile can do besides what it already does (`skip`), with
+    /// the profiles, the layouts and the custom functions.
     fn rule_do_choices(&self, once: bool, skip: &[String]) -> Vec<features::automations::RuleChoice> {
         use features::automations::{do_choices, RuleChoice};
         use kyse_core::automations::Do;
@@ -3032,7 +3041,7 @@ impl App {
         }
     }
 
-    /// Se eligió (o escribió) una parte de la regla o del perfil.
+    /// A part of the rule or profile was chosen (or typed).
     fn rule_part(&mut self, kind: PickerKind, text: String) {
         if kind == PickerKind::RuleWhen {
             self.rule_choices = self.rule_do_choices(is_instant(&text), &[]);
@@ -3046,7 +3055,7 @@ impl App {
             Some(RuleTarget::Existing(i, when)) => match cfg.automations.rules.get_mut(i).filter(|r| r.when == when) {
                 Some(rule) => {
                     toggle_action(&mut rule.actions, text);
-                    // Sin nada que hacer no es una regla.
+                    // With nothing to do it isn't a rule.
                     if rule.actions.is_empty() {
                         cfg.automations.rules.remove(i);
                         self.update_config(cfg);
@@ -3084,7 +3093,7 @@ impl App {
         self.notify(glyph::SAVE, text);
     }
 
-    /// Cambiar el nombre a lo seleccionado en el Explorador.
+    /// Rename what is selected in File Explorer.
     fn start_rename(&mut self) {
         let Some(pending) = features::bulk_rename::Pending::new(explorer::selection()) else {
             self.notify(glyph::INFO, t!("Selecciona archivos en el Explorador"));
@@ -3104,7 +3113,7 @@ impl App {
             Ok(n) => self.notify(glyph::RENAME, tf!("{n} nombres cambiados")),
             Err(text) => {
                 self.notify(glyph::WARNING, text);
-                // Se vuelve a abrir para corregir el patrón.
+                // It opens again to fix the pattern.
                 let rows = pending.rows(pattern);
                 self.rename = Some(pending);
                 if let Some(ui) = &self.ui {
@@ -3114,7 +3123,7 @@ impl App {
         }
     }
 
-    /// Pasar archivos al móvil con un QR.
+    /// Send files to the phone with a QR code.
     fn share_files(&mut self, paths: Vec<std::path::PathBuf>) {
         if !self.cfg.tools.share_phone || !self.cfg.installed(Module::ShareToPhone) {
             self.notify(glyph::INFO, t!("Activa «Pasar al móvil» en Ajustes"));
@@ -3124,7 +3133,7 @@ impl App {
         self.show_share(features::share_phone::Share::start(&paths));
     }
 
-    /// Un QR para que el móvil envíe archivos al PC.
+    /// A QR code so the phone can send files to the PC.
     fn receive_files(&mut self) {
         self.share = None;
         let post = Mutex::new(poster(&self.job_tx, self.main_thread));
@@ -3177,7 +3186,7 @@ impl App {
         }
     }
 
-    // --- Temporizador ------------------------------------------------------
+    // --- Timer -------------------------------------------------------------
 
     fn start_timer(&mut self) {
         let t = &self.cfg.timer;
@@ -3226,14 +3235,14 @@ impl App {
     }
 
     fn publish_timer(&self) {
-        // Modo concentración: No molestar mientras dura el rato de trabajo.
+        // Focus mode: Do not disturb during the work phase.
         let focus_for = match &self.timer {
             Some(t) if self.cfg.timer.focus_dnd && !self.paused && matches!(t.phase, Phase::Work(_)) => {
                 Some(t.ends.saturating_duration_since(Instant::now()))
             }
             _ => None,
         };
-        // Una automatización también puede pedirlo (hasta que deje de cumplirse).
+        // An automation can ask for it too (until it stops holding).
         let focus_for = focus_for.or((self.wants.focus && !self.paused).then(|| Duration::from_secs(4 * 3600)));
         focus::apply(focus_for);
         let view = self.timer.as_ref().map(|t| TimerView {
@@ -3249,7 +3258,7 @@ impl App {
         }
     }
 
-    // --- Cerrar la app manteniendo el atajo --------------------------------
+    // --- Closing the app by holding the shortcut ---------------------------
 
     fn begin_quit_hold(&mut self) {
         if self.quit_hold.is_some() {
@@ -3273,21 +3282,22 @@ impl App {
         }
     }
 
-    /// Se mantuvo el atajo el tiempo suficiente.
+    /// The shortcut was held long enough.
     fn on_quit_held(&mut self) {
-        // "Soltado" llega por un canal sin despertar el bucle: leerlo antes de decidir.
+        // "Released" arrives through a channel without waking the loop: read it before
+        // deciding.
         self.drain_events();
         if self.quit_hold.is_none() {
             return;
         }
         self.cancel_quit_hold();
-        // Si mientras tanto salió otra ventana, esa no se cierra.
+        // If another window came up meanwhile, that one isn't closed.
         if unsafe { GetForegroundWindow() }.0 as isize == self.quit_target {
             self.quit_foreground();
         }
     }
 
-    // --- Sonido --------------------------------------------------------------
+    // --- Sound ---------------------------------------------------------------
 
     fn toggle_mic(&self) {
         match audio_devices::toggle_mic_mute() {
@@ -3311,7 +3321,7 @@ impl App {
         }
     }
 
-    // --- Herramientas ----------------------------------------------------------
+    // --- Tools -----------------------------------------------------------------
 
     fn quick(&mut self, action: QuickAction) {
         match action {
@@ -3331,7 +3341,7 @@ impl App {
         }
     }
 
-    /// Congela la pantalla para elegir texto, un color, una medida o una zona.
+    /// Freezes the screen to choose text, a color, a measurement or an area.
     fn pick(&self, mode: Mode) {
         screen_pick::start(mode, self.pick_tx.clone(), self.main_thread, WM_APP_WAKE);
     }
@@ -3354,7 +3364,7 @@ impl App {
         self.apply_hooks();
     }
 
-    /// Copia `text` y lo cuenta en la isla.
+    /// Copies `text` and says so on the island.
     fn copy(&self, icon: char, text: String, done: String) {
         match arboard::Clipboard::new().and_then(|mut c| c.set_text(text)) {
             Ok(()) => self.notify(icon, done),
@@ -3442,7 +3452,7 @@ impl App {
         }
     }
 
-    /// Una notificación de Windows, contada en la isla.
+    /// A Windows notification, told on the island.
     fn on_toast(&mut self, event: features::notifications::Event) {
         use features::notifications::Event;
         if self.paused || !(self.cfg.island.notices_on() && self.cfg.island.notifications) {
@@ -3469,7 +3479,7 @@ impl App {
         }
     }
 
-    /// Conecta los límites de Claude Code, o los suelta.
+    /// Connects the Claude Code limits, or disconnects them.
     fn toggle_claude_limits(&mut self) {
         use features::claude_limits as limits;
         let on = !limits::connected();
@@ -3505,7 +3515,7 @@ impl App {
         }
     }
 
-    /// Un aviso que habla de una app: con su icono, si se encuentra.
+    /// An alert about an app: with its icon, if it can be found.
     fn notify_app(&self, app: impl Into<AppIcon>, icon: char, text: impl Into<String>) {
         if let Some(ui) = &self.ui {
             ui.notify_app(app.into(), icon, text);
@@ -3513,15 +3523,15 @@ impl App {
     }
 }
 
-/// El icono de la app que está delante. Su programa, por si la ventana se
-/// cierra antes de sacarlo.
+/// The icon of the app in front. Its program, in case the window closes before
+/// the icon is taken.
 fn foreground_icon() -> Vec<IconSource> {
     let window = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
     let program = quit_app::program_of(window).map(IconSource::Program);
     std::iter::once(IconSource::Window(window.0 as isize)).chain(program).collect()
 }
 
-/// Una línea para reconocer lo copiado.
+/// One line to recognize what was copied.
 fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     match &entry.image {
         Some(image) => tf!("Imagen de {} × {}", image.width, image.height),
@@ -3529,7 +3539,8 @@ fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     }
 }
 
-/// Añade la acción o, si ya está (aunque esté escrita de otra forma), la quita.
+/// Adds the action or, if it is already there (even written another way),
+/// removes it.
 fn toggle_action(actions: &mut Vec<String>, text: String) {
     use kyse_core::automations::Do;
     let wanted = Do::parse(&text);
@@ -3541,7 +3552,7 @@ fn toggle_action(actions: &mut Vec<String>, text: String) {
     }
 }
 
-/// La condición pasa en un momento: no hay "mientras dure".
+/// The condition happens in a moment: there is no "while it lasts".
 fn is_instant(when: &str) -> bool {
     kyse_core::automations::When::parse(when).is_some_and(|w| w.instant())
 }
@@ -3550,7 +3561,7 @@ fn hotkey_label(text: &str, hotkey: &str) -> String {
     format!("{text}\t{}", pretty_hotkey(hotkey))
 }
 
-/// Título corto para la isla cerrada: como mucho 18 letras.
+/// Short title for the closed island: at most 18 letters.
 fn short_title(title: &str) -> String {
     let mut out: String = title.chars().take(18).collect();
     if title.chars().count() > 18 {

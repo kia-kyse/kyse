@@ -1,9 +1,9 @@
-//! Mantenimiento en Ajustes: limpieza, espacio en disco, rendimiento,
-//! actualizaciones, duplicados, salud del PC y desinstalar.
+//! Maintenance in Settings: cleanup, disk space, performance, updates,
+//! duplicates, PC health and uninstall.
 //!
-//! La app mide, borra y aplica en sus hilos y manda aquí un [`MaintView`]
-//! con lo que hay que enseñar. Esta parte solo dibuja las filas y dice qué
-//! se pulsó ([`MaintAction`]).
+//! The app measures, deletes and applies on its threads and sends a
+//! [`MaintView`] here with what has to be shown. This part only draws the rows
+//! and says what was pressed ([`MaintAction`]).
 
 use crate::app_icons::{self, AppIcon};
 use crate::gfx::{inflate, rect, Align, Font, Painter, Rect};
@@ -11,7 +11,7 @@ use crate::glyph;
 use crate::theme::{size, Palette};
 use crate::widgets;
 
-/// Las páginas de mantenimiento de Ajustes.
+/// The maintenance pages in Settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MaintPage {
     Clean,
@@ -23,11 +23,11 @@ pub enum MaintPage {
     Uninstall,
 }
 
-/// Lo que se pulsó en una página de mantenimiento. Los índices son los de
-/// las listas del último [`MaintView`].
+/// What was pressed on a maintenance page. The indices are those of the lists
+/// in the last [`MaintView`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MaintAction {
-    /// Se abrió una página: la app mide lo que haga falta.
+    /// A page was opened: the app measures whatever is needed.
     Opened(MaintPage),
     ScanClean,
     ToggleClean(u16),
@@ -45,19 +45,19 @@ pub enum MaintAction {
     CheckUpdates,
     Update(u16),
     UpdateAll,
-    /// Duplicados: buscar en las carpetas del usuario, en otra o parar.
+    /// Duplicates: search the user's folders, another one, or stop.
     DupHome,
     DupPick,
     DupStop,
-    /// Grupo y archivo.
+    /// Group and file.
     DupRecycle(u16, u16),
     DupReveal(u16, u16),
     HealthRefresh,
-    /// Temperaturas y desgaste de los discos (pide permiso).
+    /// Temperatures and wear of the drives (asks for permission).
     HealthDetails,
     AppsRefresh,
     Uninstall(u16),
-    /// Restos tras desinstalar: a la Papelera o dejarlos.
+    /// Leftovers after uninstalling: to the Recycle Bin, or leave them.
     LeftoversClean,
     LeftoversKeep,
 }
@@ -65,9 +65,9 @@ pub enum MaintAction {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MaintView {
     pub clean: Vec<CleanRow>,
-    /// Qué se está haciendo ("Limpiando…"); mientras, no se puede pulsar.
+    /// What is being done ("Cleaning…"); meanwhile, nothing can be pressed.
     pub clean_busy: Option<String>,
-    /// Resultado de lo último ("Liberados 3,2 GB").
+    /// Result of the last thing ("3.2 GB freed").
     pub clean_status: Option<String>,
     pub drives: Vec<DriveRow>,
     pub disk: Option<DiskView>,
@@ -76,13 +76,13 @@ pub struct MaintView {
     pub perf_busy: Option<String>,
     pub perf_status: Option<String>,
     pub updates: Vec<UpdateRow>,
-    /// Ya se buscó (si no, la lista vacía es "buscando…").
+    /// It was already searched (if not, an empty list means "searching…").
     pub updates_checked: bool,
     pub updates_busy: Option<String>,
     pub updates_status: Option<String>,
-    /// Grupos de archivos iguales, de los que más sobra a los que menos.
+    /// Groups of identical files, from most to least waste.
     pub dups: Vec<DupGroup>,
-    /// Dónde se buscó ("Tus carpetas", "D:\Fotos").
+    /// Where it searched ("Your folders", "D:\Photos").
     pub dup_scope: Option<String>,
     pub dup_busy: Option<String>,
     pub dup_status: Option<String>,
@@ -92,13 +92,13 @@ pub struct MaintView {
     pub apps: Vec<AppRow>,
     pub apps_busy: Option<String>,
     pub apps_status: Option<String>,
-    /// Lo que dejó la última app desinstalada.
+    /// What the last uninstalled app left behind.
     pub leftovers: Option<Leftovers>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DupGroup {
-    /// Lo que ocupa cada copia.
+    /// What each copy takes up.
     pub size: u64,
     pub files: Vec<DupFile>,
 }
@@ -106,7 +106,7 @@ pub struct DupGroup {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DupFile {
     pub name: String,
-    /// Carpeta y fecha.
+    /// Folder and date.
     pub sub: String,
 }
 
@@ -116,7 +116,7 @@ pub struct HealthRow {
     pub label: String,
     pub value: String,
     pub sub: String,
-    /// Algo va mal (se pinta en rojo).
+    /// Something is wrong (painted in red).
     pub warn: bool,
 }
 
@@ -124,19 +124,19 @@ pub struct HealthRow {
 pub struct AppRow {
     pub name: String,
     pub icon: AppIcon,
-    /// Editor y versión.
+    /// Publisher and version.
     pub sub: String,
     pub size: u64,
-    /// "Desinstalando…", "Desinstalada".
+    /// "Uninstalling…", "Uninstalled".
     pub status: Option<String>,
-    /// Ya no está en el disco: solo queda su entrada en la lista.
+    /// It is no longer on the disk: only its entry in the list is left.
     pub lost: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Leftovers {
     pub app: String,
-    /// Ruta (o clave del registro) y lo que ocupa.
+    /// Path (or registry key) and what it takes up.
     pub items: Vec<(String, u64)>,
 }
 
@@ -146,7 +146,7 @@ pub struct UpdateRow {
     pub icon: AppIcon,
     pub version: String,
     pub available: String,
-    /// "Actualizando…", "Actualizada", "No se pudo".
+    /// "Updating…", "Updated", "Couldn't update".
     pub status: Option<String>,
 }
 
@@ -154,10 +154,10 @@ pub struct UpdateRow {
 pub struct CleanRow {
     pub label: String,
     pub sub: String,
-    /// Lo que ocupa; `None` si no se puede saber antes de limpiar.
+    /// What it takes up; `None` if it can't be known before cleaning.
     pub size: Option<u64>,
     pub measuring: bool,
-    /// Hay partes que no se pudieron leer (sin permiso): es "al menos".
+    /// There are parts that couldn't be read (no permission): it is "at least".
     pub partial: bool,
     pub admin: bool,
     pub selected: bool,
@@ -174,9 +174,9 @@ pub struct DriveRow {
 pub struct DiskView {
     pub path: String,
     pub total: u64,
-    /// De mayor a menor.
+    /// Largest first.
     pub entries: Vec<DiskEntry>,
-    /// Analizando: archivos y bytes vistos hasta ahora.
+    /// Scanning: files and bytes seen so far.
     pub scanning: Option<(u64, u64)>,
     pub can_up: bool,
     pub note: Option<String>,
@@ -187,7 +187,7 @@ pub struct DiskEntry {
     pub name: String,
     pub size: u64,
     pub is_dir: bool,
-    /// Archivos que contiene (carpetas) o 0.
+    /// Files it contains (folders) or 0.
     pub items: u64,
 }
 
@@ -208,7 +208,7 @@ pub struct TweakRow {
     pub admin: bool,
 }
 
-/// Una fila de mantenimiento dentro de una tarjeta de Ajustes.
+/// A maintenance row inside a Settings card.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum MaintRow {
     Clean { index: u16, row: CleanRow, busy: bool },
@@ -232,20 +232,20 @@ pub(crate) enum MaintRow {
     Leftover { path: String, size: u64 },
 }
 
-/// Un botón dentro de una fila.
+/// A button inside a row.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum ButtonKind {
-    /// Botón con icono y texto.
+    /// Button with icon and text.
     Text { icon: char, label: &'static str, primary: bool },
-    /// Solo icono (con su nombre para lectores de pantalla).
+    /// Icon only (with its name for screen readers).
     Icon { icon: char, name: &'static str },
-    /// Un bloque del mapa del disco (no se dibuja: lo pinta el mapa).
+    /// A block of the disk map (it isn't drawn: the map paints it).
     Tile { name: String },
 }
 
-/// Alto del mapa del disco.
+/// Height of the disk map.
 const MAP_H: f32 = 320.0;
-/// Bloques como mucho en el mapa (el resto, juntos).
+/// Blocks in the map at most (the rest, together).
 const MAP_TILES: usize = 60;
 
 impl MaintRow {
@@ -258,7 +258,7 @@ impl MaintRow {
         }
     }
 
-    /// Lo que hace un clic en la fila entera (si hace algo).
+    /// What a click on the whole row does (if it does anything).
     pub(crate) fn action(&self) -> Option<MaintAction> {
         match self {
             MaintRow::Clean { index, busy: false, .. } => Some(MaintAction::ToggleClean(*index)),
@@ -272,11 +272,11 @@ impl MaintRow {
         }
     }
 
-    /// Los botones de la fila, con su sitio.
+    /// The row's buttons, with their place.
     pub(crate) fn buttons(&self, r: Rect) -> Vec<(Rect, MaintAction, ButtonKind)> {
         let cy = (r.top + r.bottom) / 2.0;
         let mut out = Vec::new();
-        // De derecha a izquierda.
+        // From right to left.
         let mut right = r.right - 16.0;
         let text = |out: &mut Vec<_>, right: &mut f32, w: f32, action, icon, label: &'static str, primary| {
             let w = widgets::button_width(label, w);
@@ -370,7 +370,7 @@ impl MaintRow {
         out
     }
 
-    /// Nombre y ayuda para lectores de pantalla.
+    /// Name and help for screen readers.
     pub(crate) fn access(&self) -> (String, String) {
         match self {
             MaintRow::Clean { row, .. } => {
@@ -412,7 +412,7 @@ impl MaintRow {
         }
     }
 
-    /// Texto por el que se encuentra en el buscador de Ajustes.
+    /// Text it is found by in the Settings search.
     pub(crate) fn search_text(&self) -> Option<(String, String)> {
         match self {
             MaintRow::Tweak { row, .. } => Some((row.label.clone(), tf!("{} rendimiento optimizar", row.sub))),
@@ -428,7 +428,7 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
     let cy = (r.top + r.bottom) / 2.0;
     let text_l = r.left + 52.0;
     let icon_r = rect(r.left + 16.0, cy - 10.0, r.left + 36.0, cy + 10.0);
-    // El texto acaba donde empiece el primer botón, mida lo que mida.
+    // The text ends where the first button starts, whatever its size.
     let buttons_l = match row {
         MaintRow::DiskMap { .. } => r.right,
         _ => row.buttons(r).iter().map(|(b, ..)| b.left - 12.0).fold(r.right, f32::min),
@@ -438,14 +438,14 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
         let fg = if enabled { pal.text } else { pal.text_disabled };
         widgets::row_text(p, label, sub, (text_l, right), cy, fg, pal.text_tertiary);
     };
-    // El icono de verdad de la app; mientras no se encuentre, uno genérico.
+    // The app's real icon; while it isn't found, a generic one.
     let app_icon = |icon: &AppIcon| {
         if !app_icons::draw(p, icon, rect(r.left + 14.0, cy - 12.0, r.left + 38.0, cy + 12.0), 1.0) {
             p.text(&glyph::APP.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
         }
     };
     let shield = |right: f32| {
-        // Necesita administrador: Windows pedirá permiso.
+        // Needs administrator: Windows will ask for permission.
         p.text(&glyph::SHIELD.to_string(), Font::IconSmall, rect(right - 18.0, cy - 9.0, right, cy + 9.0), Align::Center, pal.text_secondary, 1.0);
     };
     match row {
@@ -476,7 +476,7 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.text(&glyph::DRIVE.to_string(), Font::Icon, icon_r, Align::Center, pal.text_secondary, 1.0);
             let right = r.right - 56.0;
             two_lines(&d.label, &drive_sub(d), right - 140.0, true);
-            // Barra de lo usado.
+            // Bar of what is used.
             let bar = rect(right - 120.0, cy - 3.0, right, cy + 3.0);
             p.fill_round_rect(bar, 3.0, pal.control_strong, 1.0);
             let used = if d.total > 0 { 1.0 - d.free as f32 / d.total as f32 } else { 0.0 };
@@ -494,8 +494,7 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
             p.fill_round_rect(area, size::RADIUS_CONTROL, pal.control, 1.0);
             for (i, tile) in treemap(area, entries, *total).into_iter().enumerate() {
                 let e = &entries[i];
-                // Carpetas en el color de énfasis, más claras cuanto más abajo;
-                // los archivos, neutros.
+                // Folders in the accent color, lighter further down; files, neutral.
                 let inner = inflate(tile, -1.0);
                 if e.is_dir {
                     let alpha = (0.85 - i as f32 * 0.035).max(0.3);
@@ -639,7 +638,7 @@ pub(crate) fn draw_row(p: &Painter, pal: &Palette, r: Rect, row: &MaintRow) {
     }
 }
 
-/// Dibuja un botón de fila.
+/// Draws a row button.
 pub(crate) fn draw_button(p: &Painter, pal: &Palette, r: Rect, kind: &ButtonKind, hovered: bool) {
     match kind {
         ButtonKind::Text { icon, label, primary: true } => {
@@ -683,7 +682,7 @@ fn size_text(c: &CleanRow) -> String {
     match (c.measuring, c.size) {
         (true, _) => t!("Midiendo…").into(),
         (false, None) => t!("Por saber").into(),
-        // Sin permiso para mirar dentro, cero no es un dato.
+        // Without permission to look inside, zero isn't a fact.
         (false, Some(0)) if c.partial => t!("Por saber").into(),
         (false, Some(0)) if !c.partial => t!("Vacío").into(),
         (false, Some(b)) if c.partial => format!("≥ {}", fmt_bytes(b)),
@@ -695,7 +694,7 @@ fn drive_sub(d: &DriveRow) -> String {
     tf!("{} libres de {}", fmt_bytes(d.free), fmt_bytes(d.total))
 }
 
-/// "1,4 GB", "820 MB", "12 KB".
+/// "1.4 GB", "820 MB", "12 KB".
 pub fn fmt_bytes(b: u64) -> String {
     const UNITS: [&str; 5] = ["bytes", "KB", "MB", "GB", "TB"];
     if b < 1024 {
@@ -712,9 +711,9 @@ pub fn fmt_bytes(b: u64) -> String {
 
 pub use kyse_core::i18n::thousands as fmt_count;
 
-/// Mapa de bloques "squarified" (Bruls, Huizing y van Wijk): cada entrada un
-/// rectángulo con área proporcional a su tamaño, lo más cuadrados posible.
-/// Las entradas vienen de mayor a menor; se devuelven en el mismo orden.
+/// "Squarified" treemap (Bruls, Huizing and van Wijk): each entry is a
+/// rectangle with an area proportional to its size, as square as possible.
+/// Entries come largest first; they are returned in the same order.
 pub(crate) fn treemap(area: Rect, entries: &[DiskEntry], total: u64) -> Vec<Rect> {
     let n = entries.len().min(MAP_TILES);
     let sum: u64 = entries[..n].iter().map(|e| e.size).sum();
@@ -723,8 +722,8 @@ pub(crate) fn treemap(area: Rect, entries: &[DiskEntry], total: u64) -> Vec<Rect
     if n == 0 || w <= 0.0 || h <= 0.0 {
         return Vec::new();
     }
-    // Áreas en píxeles. Lo que no entra en el mapa (otras entradas) queda
-    // como hueco al final, para que los bloques sigan siendo proporcionales.
+    // Areas in pixels. What doesn't go in the map (other entries) is left as a gap
+    // at the end, so the blocks stay proportional.
     let scale = w * h / total;
     let areas: Vec<f64> = entries[..n].iter().map(|e| (e.size as f64 * scale).max(0.0)).collect();
     let mut out = vec![rect(0.0, 0.0, 0.0, 0.0); n];
@@ -735,7 +734,7 @@ pub(crate) fn treemap(area: Rect, entries: &[DiskEntry], total: u64) -> Vec<Rect
         if side <= 0.5 {
             break;
         }
-        // Se van añadiendo a la fila mientras el peor aspecto mejore.
+        // They are added to the row while the worst aspect ratio improves.
         let mut j = i + 1;
         let mut row_sum = areas[i];
         let mut best = worst(&areas[i..j], row_sum, side);
@@ -749,7 +748,7 @@ pub(crate) fn treemap(area: Rect, entries: &[DiskEntry], total: u64) -> Vec<Rect
             row_sum = next_sum;
             j += 1;
         }
-        // Se coloca la fila a lo largo del lado corto.
+        // The row is placed along the short side.
         let thick = if side > 0.0 { row_sum / side } else { 0.0 };
         let mut offset = 0.0;
         for k in i..j {
@@ -773,7 +772,7 @@ pub(crate) fn treemap(area: Rect, entries: &[DiskEntry], total: u64) -> Vec<Rect
     out
 }
 
-/// El peor aspecto (lado largo / corto) de una fila de bloques.
+/// The worst aspect ratio (long / short side) of a row of blocks.
 fn worst(row: &[f64], sum: f64, side: f64) -> f64 {
     if sum <= 0.0 {
         return f64::MAX;
@@ -806,7 +805,7 @@ mod tests {
             assert!((a - want).abs() < want * 0.02 + 1.0, "{a} vs {want}");
             assert!(t.left >= -0.01 && t.top >= -0.01 && t.right <= 600.01 && t.bottom <= 400.01);
         }
-        // El mayor no es una tira: aspecto razonable.
+        // The largest isn't a strip: a reasonable aspect ratio.
         let big = tiles[0];
         let (w, h) = (big.right - big.left, big.bottom - big.top);
         assert!(w.max(h) / w.min(h) < 3.0);

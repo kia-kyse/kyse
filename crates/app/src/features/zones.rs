@@ -1,6 +1,6 @@
-//! Zonas para ventanas (como FancyZones): al arrastrar una ventana con Mayús
-//! pulsada, la pantalla muestra sus zonas; al soltarla sobre una, la ventana
-//! ocupa esa zona. Sin Mayús, Windows arrastra como siempre.
+//! Window zones (like FancyZones): when dragging a window with Shift pressed,
+//! the screen shows its zones; dropped on one, the window fills that zone.
+//! Without Shift, Windows drags as usual.
 
 use std::cell::RefCell;
 
@@ -25,31 +25,31 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::overlay;
 
-/// Lo que se pinta en este color es transparente.
+/// Whatever is painted in this color is transparent.
 const KEY: COLORREF = COLORREF(0x00FF_00FF);
 const ALPHA: u8 = 215;
 const ZONE: COLORREF = COLORREF(0x0026_2626);
 const ZONE_BORDER: COLORREF = COLORREF(0x0050_5050);
-/// Azul de Windows (BGR).
+/// Windows blue (BGR).
 const ACTIVE: COLORREF = COLORREF(0x00D4_7800);
 const ACTIVE_BORDER: COLORREF = COLORREF(0x00FF_B060);
 const TEXT: COLORREF = COLORREF(0x00F0_F0F0);
-/// La ventana se coloca un momento después de soltarla, cuando Windows ya
-/// terminó de moverla.
+/// The window is placed a moment after it is dropped, once Windows has finished
+/// moving it.
 const SNAP_DELAY_MS: u32 = 40;
 const SNAP_TIMER: usize = 1;
 
 #[derive(Default)]
 struct State {
     hwnd: Option<HWND>,
-    /// La ventana que se está arrastrando.
+    /// The window being dragged.
     window: Option<HWND>,
-    /// Zona de trabajo del monitor que se ve y sus zonas (píxeles de pantalla).
+    /// Work area of the monitor being shown and its zones (screen pixels).
     area: RECT,
     zones: Vec<RECT>,
     hovered: Option<usize>,
     visible: bool,
-    /// Ventana y zona a la que va al terminar el arrastre.
+    /// Window, and the zone it goes to when the drag ends.
     pending: Option<(HWND, RECT)>,
 }
 
@@ -61,7 +61,7 @@ fn scale() -> f32 {
     unsafe { GetDpiForSystem() as f32 / 96.0 }
 }
 
-/// Las zonas del monitor en el que está `pt`, con la separación pedida.
+/// The zones of the monitor `pt` is on, with the requested spacing.
 fn zones_at(pt: POINT, cfg: &ZonesConfig) -> (RECT, Vec<RECT>) {
     let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
     unsafe {
@@ -72,7 +72,7 @@ fn zones_at(pt: POINT, cfg: &ZonesConfig) -> (RECT, Vec<RECT>) {
     (work, layout(work, cfg, scale()))
 }
 
-/// Reparte `work` en zonas: `gap` entre ellas y con los bordes.
+/// Splits `work` into zones: `gap` between them and with the edges.
 pub fn layout(work: RECT, cfg: &ZonesConfig, scale: f32) -> Vec<RECT> {
     let gap = cfg.gap.min(64) as f32 * scale;
     let half = gap / 2.0;
@@ -94,7 +94,7 @@ fn contains(r: &RECT, pt: POINT) -> bool {
     pt.x >= r.left && pt.x < r.right && pt.y >= r.top && pt.y < r.bottom
 }
 
-/// El ratón se mueve arrastrando una ventana.
+/// The mouse moves dragging a window.
 pub fn drag(pt: POINT, shift: bool, cfg: &ZonesConfig) {
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
@@ -135,7 +135,8 @@ pub fn drag(pt: POINT, shift: bool, cfg: &ZonesConfig) {
     });
 }
 
-/// Se soltó la ventana: si fue sobre una zona con Mayús, va a esa zona.
+/// The window was dropped: if it was on a zone with Shift, it goes to that
+/// zone.
 pub fn drop(pt: POINT, shift: bool, cfg: &ZonesConfig) {
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
@@ -168,7 +169,7 @@ fn hide_overlay(s: &mut State) {
     }
 }
 
-/// Coloca la ventana en la zona, contando el borde invisible de Windows 11.
+/// Places the window in the zone, counting the invisible border of Windows 11.
 fn snap(window: HWND, zone: RECT) {
     unsafe {
         if IsZoomed(window).as_bool() {

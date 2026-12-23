@@ -1,5 +1,5 @@
-//! Tarjeta flotante que no roba el foco: el QR para pasar archivos al móvil
-//! y la chuleta de atajos (sale mientras se mantiene Ctrl).
+//! Floating card that doesn't steal the focus: the QR code to send files to the
+//! phone and the shortcut cheat sheet (shown while Ctrl is held).
 
 use anyhow::Result;
 use windows::Win32::Foundation::{HWND, POINT};
@@ -10,18 +10,18 @@ use crate::gfx::{contains, rect, rgba, Align, Font, Gfx, Painter, Rect, Surface}
 use crate::theme::{size, Palette};
 use crate::widgets;
 
-/// Un QR con lo que comparte.
+/// A QR code with what it shares.
 #[derive(Debug, Clone, PartialEq)]
 pub struct QrView {
     pub title: String,
     pub sub: String,
     pub url: String,
-    /// Lado en módulos y módulos oscuros, fila a fila.
+    /// Side in modules, and dark modules, row by row.
     pub size: usize,
     pub modules: Vec<bool>,
 }
 
-/// Atajos de la app de delante, por grupos.
+/// Shortcuts of the app in front, in groups.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SheetView {
     pub app: String,
@@ -31,7 +31,7 @@ pub struct SheetView {
 #[derive(Debug, Clone, PartialEq)]
 pub struct SheetGroup {
     pub title: String,
-    /// Teclas ("Ctrl+T") y qué hacen.
+    /// Keys ("Ctrl+T") and what they do.
     pub keys: Vec<(String, String)>,
 }
 
@@ -67,7 +67,7 @@ pub(crate) struct Card {
     pos: POINT,
     scale: f32,
     zoom: f32,
-    /// Tamaño de la tarjeta en DIPs (sin sombra).
+    /// Size of the card in DIPs (without the shadow).
     w: f32,
     h: f32,
     hover_button: bool,
@@ -247,18 +247,18 @@ impl Card {
             y += 22.0;
         }
         y += 16.0;
-        // Fondo blanco siempre (los lectores esperan módulos oscuros sobre claro).
+        // Always a white background (readers expect dark modules on light).
         let mid = (c.left + c.right) / 2.0;
         let box_r = rect(mid - QR_SIDE / 2.0, y, mid + QR_SIDE / 2.0, y + QR_SIDE);
         p.fill_round_rect(box_r, size::RADIUS_CONTROL, rgba(1.0, 1.0, 1.0, 1.0), 1.0);
         if view.size > 0 {
-            // Cuatro módulos de margen alrededor, como pide la norma.
+            // Four modules of margin around it, as the standard requires.
             let cell = QR_SIDE / (view.size + 8) as f32;
             let left = box_r.left + 4.0 * cell;
             let top = box_r.top + 4.0 * cell;
             let ink = rgba(0.0, 0.0, 0.0, 1.0);
             for row in 0..view.size {
-                // Tramos seguidos de la fila en un solo rectángulo.
+                // Consecutive runs of the row in a single rectangle.
                 let mut col = 0;
                 while col < view.size {
                     if !view.modules[row * view.size + col] {
@@ -314,7 +314,7 @@ impl Card {
     }
 }
 
-/// Reparte los grupos en una, dos o tres columnas de altura parecida.
+/// Splits the groups into one, two or three columns of similar height.
 fn sheet_columns(groups: &[SheetGroup]) -> Vec<Vec<usize>> {
     let total: usize = groups.iter().map(|g| g.keys.len() + 1).sum();
     let count = match total {

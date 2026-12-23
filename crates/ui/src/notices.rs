@@ -1,5 +1,6 @@
-//! Avisos que llegan de hilos vigilantes (micrófono/cámara, Bluetooth) a la
-//! isla. Cada hilo deja el suyo en la cola y despierta a la UI con un mensaje.
+//! Alerts that reach the island from watcher threads (microphone/camera,
+//! Bluetooth). Each thread leaves its own in the queue and wakes the UI with a
+//! message.
 
 use std::sync::{Arc, Mutex};
 
@@ -12,7 +13,7 @@ pub enum Sensor {
     Camera,
 }
 
-/// Una app usando el micrófono o la cámara.
+/// An app using the microphone or the camera.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Usage {
     pub sensor: Sensor,
@@ -21,7 +22,7 @@ pub struct Usage {
 
 #[derive(Debug, Clone)]
 pub enum Notice {
-    /// Lista completa de usos activos (sustituye a la anterior).
+    /// Full list of active uses (replaces the previous one).
     Privacy(Vec<Usage>),
     Device { name: String, connected: bool, battery: Option<u8> },
 }

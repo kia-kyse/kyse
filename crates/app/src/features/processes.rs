@@ -1,4 +1,4 @@
-//! Procesos en marcha, para buscarlos y cerrarlos desde el buscador.
+//! Running processes, to find and close them from the launcher.
 
 use anyhow::{Context, Result};
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
@@ -10,16 +10,17 @@ use windows::Win32::System::Threading::{
     GetCurrentProcessId, OpenProcess, TerminateProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
 };
 
-/// Un programa en marcha.
+/// A running program.
 #[derive(Debug, Clone)]
 pub struct Process {
     pub pid: u32,
     pub exe: String,
-    /// Memoria en uso (conjunto de trabajo), en bytes; 0 si Windows no la da.
+    /// Memory in use (working set), in bytes; 0 if Windows doesn't give it.
     pub memory: u64,
 }
 
-/// Procesos de Windows que no conviene cerrar: el sistema se cae o se cierra la sesión.
+/// Windows processes that shouldn't be closed: the system crashes or the
+/// session ends.
 const PROTECTED: &[&str] = &[
     "system", "registry", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe",
     "lsaiso.exe", "svchost.exe", "dwm.exe", "fontdrvhost.exe", "memory compression", "secure system", "sihost.exe",
@@ -31,7 +32,7 @@ pub fn protected(exe: &str) -> bool {
     PROTECTED.contains(&exe.as_str())
 }
 
-/// Los procesos que se pueden cerrar, de más a menos memoria.
+/// The processes that can be closed, from most to least memory.
 pub fn list() -> Result<Vec<Process>> {
     let me = unsafe { GetCurrentProcessId() };
     let mut out = Vec::new();
@@ -68,15 +69,15 @@ fn memory_of(pid: u32) -> u64 {
     }
 }
 
-/// El ejecutable de un proceso (`"vlc.exe"`).
+/// The executable of a process (`"vlc.exe"`).
 pub fn exe_name(pid: u32) -> Option<String> {
     let path = super::window_layout::exe_path(pid)?;
     Some(std::path::Path::new(&path).file_name()?.to_string_lossy().into_owned())
 }
 
-/// Cierra el proceso a la fuerza (lo que no se guardó se pierde). Con `exe`,
-/// solo si sigue siendo ese programa: Windows reutiliza los números, y la
-/// lista puede llevar un rato abierta.
+/// Force-closes the process (unsaved work is lost). With `exe`, only if it is
+/// still that program: Windows reuses the numbers, and the list may have been
+/// open for a while.
 pub fn kill(pid: u32, exe: Option<&str>) -> Result<()> {
     if let Some(now) = &exe_name(pid) {
         if protected(now) || exe.is_some_and(|e| !e.eq_ignore_ascii_case(now)) {
@@ -91,7 +92,7 @@ pub fn kill(pid: u32, exe: Option<&str>) -> Result<()> {
     }
 }
 
-/// "350 MB", "1,2 GB".
+/// "350 MB", "1.2 GB".
 pub fn pretty_memory(bytes: u64) -> String {
     let mb = bytes as f64 / (1024.0 * 1024.0);
     if mb >= 1024.0 {

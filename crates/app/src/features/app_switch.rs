@@ -1,5 +1,6 @@
-//! Alt + º: pasar a otra ventana de la misma app. Una pulsación vuelve a la
-//! última que se usó; seguir pulsando (con Alt abajo) recorre las demás.
+//! Alt + ` (the key below Esc): go to another window of the same app. One press
+//! goes back to the last one used; pressing again (with Alt down) goes through
+//! the rest.
 
 use std::time::{Duration, Instant};
 
@@ -12,17 +13,17 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::window_layout::{app_windows, exe_path};
 
-/// Pulsaciones más seguidas que esto siguen la misma vuelta.
+/// Presses closer together than this belong to the same round.
 const SAME_ROUND: Duration = Duration::from_millis(1500);
 
 #[derive(Default)]
 pub struct AppSwitch {
-    /// Ventanas de la app al empezar la vuelta, la que se activó y cuándo.
+    /// The app's windows when the round began, the one activated and when.
     round: Option<(Vec<isize>, usize, Instant)>,
 }
 
 impl AppSwitch {
-    /// `false` si la app de delante solo tiene una ventana.
+    /// `false` if the app in front only has one window.
     pub fn next(&mut self, back: bool) -> bool {
         let fg = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOT) };
         if fg.is_invalid() {
@@ -39,7 +40,7 @@ impl AppSwitch {
         }
         let Some((list, index, at)) = &mut self.round else { return false };
         let n = list.len();
-        // Las ventanas cerradas por el camino se saltan.
+        // Windows closed along the way are skipped.
         for _ in 0..n {
             *index = if back { (*index + n - 1) % n } else { (*index + 1) % n };
             let hwnd = HWND(list[*index] as *mut _);
@@ -53,8 +54,7 @@ impl AppSwitch {
     }
 }
 
-/// Ventanas del mismo programa que `fg`, de la de delante a la de atrás
-/// (la primera es `fg`).
+/// Windows of the same program as `fg`, front to back (the first one is `fg`).
 fn same_app(fg: HWND) -> Vec<isize> {
     let mut pid = 0;
     unsafe { GetWindowThreadProcessId(fg, Some(&mut pid)) };
@@ -72,8 +72,8 @@ fn same_app(fg: HWND) -> Vec<isize> {
     list
 }
 
-/// Trae la ventana al frente. Windows solo deja hacerlo a quien recibió la
-/// última tecla (la app de delante), así que se toma su turno un momento.
+/// Brings the window to the front. Windows only allows it to whoever got the
+/// last key (the app in front), so it borrows its turn for a moment.
 fn bring(hwnd: HWND) {
     unsafe {
         if IsIconic(hwnd).as_bool() {

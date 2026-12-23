@@ -1,9 +1,9 @@
-//! Lo que el buscador rápido encuentra además de las funciones de Kyse: las
-//! apps del menú Inicio, archivos y el resultado de una cuenta.
+//! What the launcher finds besides Kyse's features: the Start menu apps, files
+//! and the result of a sum.
 //!
-//! Los archivos los busca Everything si está abierto (por su IPC de
-//! `WM_COPYDATA`) y, si no, el índice de Windows. Todo en un hilo: con cada
-//! tecla llega una búsqueda nueva y solo cuenta la última.
+//! Files are found by Everything if it is open (through its `WM_COPYDATA` IPC)
+//! and, if not, by the Windows index. All on one thread: a new search arrives
+//! with each key and only the last one counts.
 
 use std::collections::HashMap;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
@@ -28,49 +28,50 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::rates::Rates;
 use super::{calendar, world_clock};
 
-/// Cuántas apps y archivos se enseñan.
+/// How many apps and files are shown.
 const MAX_APPS: usize = 6;
 const MAX_FILES: usize = 8;
-/// Los archivos esperan a que se deje de escribir un momento.
+/// Files wait for typing to stop for a moment.
 const PAUSE: Duration = Duration::from_millis(110);
-/// La lista de apps se vuelve a leer pasado este tiempo.
+/// The list of apps is read again after this time.
 const APPS_FRESH: Duration = Duration::from_secs(120);
-/// Si el índice de Windows no contesta, se vuelve a probar pasado este tiempo.
+/// If the Windows index doesn't answer, it is tried again after this time.
 const INDEX_RETRY: Duration = Duration::from_secs(60);
-/// Lado de los iconos, en píxeles.
+/// Side of the icons, in pixels.
 const ICON: u32 = 48;
 
-/// Qué se busca.
+/// What is searched.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Query {
     pub text: String,
     pub apps: bool,
     pub files: bool,
     pub math: bool,
-    /// Convertir monedas (usa internet).
+    /// Convert currencies (uses the internet).
     pub money: bool,
-    /// Ofrecer un recordatorio con lo escrito.
+    /// Offer a reminder with what was typed.
     pub remind: bool,
 }
 
-/// Qué pasa al elegir un resultado.
+/// What happens when a result is chosen.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Hit {
-    /// Una app o un archivo: se abre.
+    /// An app or a file: it is opened.
     Open(String),
-    /// Una cuenta: se copia.
+    /// A sum: it is copied.
     Copy(String),
-    /// Guardar un recordatorio.
+    /// Save a reminder.
     Remind(When, String),
 }
 
 pub struct Found {
     pub items: Vec<PickerItem>,
-    /// Por el `id` de cada fila.
+    /// By the `id` of each row.
     pub hits: Vec<Hit>,
 }
 
-/// `send` entrega lo encontrado; `false` si ya no hay quien lo reciba.
+/// `send` hands over what was found; `false` if there is no one left to receive
+/// it.
 pub fn spawn(rx: Receiver<Query>, send: impl Fn(Found) -> bool + Send + 'static) {
     let _ = std::thread::Builder::new().name("search".into()).spawn(move || {
         unsafe {
@@ -123,7 +124,7 @@ pub fn spawn(rx: Receiver<Query>, send: impl Fn(Found) -> bool + Send + 'static)
     });
 }
 
-/// Un resultado antes de ponerle icono.
+/// A result before it gets an icon.
 struct Candidate {
     icon: char,
     title: String,
@@ -135,34 +136,34 @@ struct Candidate {
 
 #[derive(Default)]
 struct Finder {
-    /// La moneda de aquí, según Windows (`"ARS"`).
+    /// The local currency, according to Windows (`"ARS"`).
     home: String,
     rates: Rates,
     apps: Vec<StartApp>,
     apps_read: Option<Instant>,
     icons: HashMap<String, Option<Thumb>>,
     index: Option<IDispatch>,
-    /// Cuándo falló el índice: al encender el PC tarda en arrancar.
+    /// When the index failed: it is slow to start after the PC is turned on.
     index_failed: Option<Instant>,
 }
 
-/// Una respuesta: Intro la copia.
+/// An answer: Enter copies it.
 fn answer(icon: char, title: String, sub: String) -> Candidate {
     Candidate { icon, hit: Hit::Copy(title.clone()), title, sub, rank: -3, loose: true }
 }
 
-/// «15 km en millas»: lo que se copia es el resultado.
+/// "15 km in miles": what is copied is the result.
 fn conversion(text: &str) -> Option<Candidate> {
     let (asked, result) = convert::units(text)?;
     Some(answer(glyph::RULER, result, tf!("{asked}. Intro lo copia")))
 }
 
-/// La hora de otro sitio («hora en Tokio») o la de aquí cuando allí es otra
-/// («15 h en Madrid»).
+/// The time somewhere else ("time in Tokyo") or the time here when it is
+/// another there ("15 h in Madrid").
 fn time_in(asked: &convert::Clock, now: i64) -> Option<Candidate> {
     let place = kyse_core::i18n::tr(asked.place);
     let show = |local: i64| format!("{:02}:{:02}", local.rem_euclid(86_400) / 3600, local.rem_euclid(3600) / 60);
-    // El día puede ser otro: se dice.
+    // The day may be another: it says so.
     let day = |there: i64, here: i64| match there.div_euclid(86_400) - here.div_euclid(86_400) {
         d if d > 0 => t!(", mañana"),
         d if d < 0 => t!(", ayer"),
@@ -182,7 +183,7 @@ fn time_in(asked: &convert::Clock, now: i64) -> Option<Candidate> {
     })
 }
 
-/// La moneda del país que hay en Windows.
+/// The currency of the country set in Windows.
 fn home_currency() -> String {
     use windows::Win32::Globalization::{GetLocaleInfoEx, LOCALE_SINTLSYMBOL};
     let mut buf = [0u16; 16];
@@ -192,7 +193,7 @@ fn home_currency() -> String {
 }
 
 impl Finder {
-    /// Lo inmediato: cuentas, conversiones, recordatorios y apps.
+    /// What is immediate: sums, conversions, reminders and apps.
     fn quick(&mut self, query: &Query) -> Vec<Candidate> {
         let mut list = Vec::new();
         if query.math {
@@ -286,7 +287,7 @@ impl Finder {
         Found { items, hits: list.iter().map(|c| c.hit.clone()).collect() }
     }
 
-    /// El índice de Windows, por ADO (`Search.CollatorDSO`).
+    /// The Windows index, over ADO (`Search.CollatorDSO`).
     fn windows_index(&mut self, text: &str) -> Vec<String> {
         let Some(sql) = index_query(text) else { return Vec::new() };
         if self.index.is_none() && self.index_failed.is_none_or(|at| at.elapsed() > INDEX_RETRY) {
@@ -303,7 +304,7 @@ impl Finder {
             Ok(paths) => paths,
             Err(err) => {
                 tracing::debug!("índice de Windows: {err}");
-                // La próxima vez, con una conexión nueva.
+                // Next time, with a new connection.
                 self.index = None;
                 Vec::new()
             }
@@ -311,8 +312,8 @@ impl Finder {
     }
 }
 
-/// Con céntimos; si no llega a uno entero («1 ars en usd»), con lo que haga falta
-/// para que no salga cero.
+/// With cents; if it doesn't reach a whole one ("1 ars in usd"), with as many
+/// decimals as needed so it doesn't come out as zero.
 fn cents(v: f64) -> f64 {
     if v.abs() < 1.0 { v } else { (v * 100.0).round() / 100.0 }
 }
@@ -321,8 +322,8 @@ fn words(text: &str) -> Vec<String> {
     kyse_ui::fold(text).split_whitespace().map(str::to_string).collect()
 }
 
-/// Cuánto se parece un nombre a lo escrito: 0 empieza igual, 1 empieza así
-/// alguna palabra, 2 lo contiene.
+/// How much a name looks like what was typed: 0 starts the same, 1 some word
+/// starts that way, 2 contains it.
 fn closeness(key: &str, words: &[String]) -> Option<u8> {
     let first = words.first()?;
     if !words.iter().all(|w| key.contains(w.as_str())) {
@@ -338,11 +339,11 @@ fn closeness(key: &str, words: &[String]) -> Option<u8> {
 }
 
 // ---------------------------------------------------------------------------
-// Índice de Windows
+// Windows index
 
-/// La consulta para lo escrito. Solo letras y números: ni comillas ni
-/// símbolos que cambien lo que pregunta. Se pide `ItemUrl`: la ruta «para
-/// enseñar» lleva los nombres traducidos («C:\\Usuarios») y sin `.lnk`, y no se abre.
+/// The query for what was typed. Only letters and numbers: no quotes or symbols
+/// that change what it asks. It asks for `ItemUrl`: the "display" path has
+/// translated names ("C:\\Usuarios") and no `.lnk`, and can't be opened.
 fn index_query(text: &str) -> Option<String> {
     let clean: String = text.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect();
     let words: Vec<String> = clean.split_whitespace().map(|w| format!("CONTAINS(System.FileName, '\"{w}*\"')")).collect();
@@ -354,7 +355,7 @@ fn index_query(text: &str) -> Option<String> {
     })
 }
 
-/// `file:C:/Users/ana/a b.txt` → `C:\\Users\\ana\\a b.txt` (no va codificada).
+/// `file:C:/Users/ana/a b.txt` → `C:\\Users\\ana\\a b.txt` (it isn't encoded).
 fn path_of_url(url: &str) -> Option<String> {
     let path = url.strip_prefix("file:")?;
     let path = path.strip_prefix("///").unwrap_or(path);
@@ -367,7 +368,7 @@ fn open_index() -> windows::core::Result<IDispatch> {
         let connection: IDispatch = CoCreateInstance(&class, None, CLSCTX_ALL)?;
         let source = "Provider=Search.CollatorDSO;Extended Properties='Application=Windows';";
         call(&connection, "Open", DISPATCH_METHOD, &mut [VARIANT::from(source)])?;
-        // Que un índice atascado no deje el hilo esperando.
+        // Don't let a stuck index keep the thread waiting.
         let _ = call(&connection, "CommandTimeout", DISPATCH_PROPERTYPUT, &mut [VARIANT::from(3i32)]);
         Ok(connection)
     }
@@ -380,19 +381,19 @@ fn run_index(connection: &IDispatch, sql: &str) -> windows::core::Result<Vec<Str
         if bool::try_from(&call(&records, "EOF", DISPATCH_PROPERTYGET, &mut [])?)? {
             return Ok(Vec::new());
         }
-        // Los argumentos van al revés: adClipString, filas y separadores.
+        // The arguments go backwards: adClipString, rows and separators.
         let mut args = [VARIANT::from("\n"), VARIANT::from("\t"), VARIANT::from(MAX_FILES as i32), VARIANT::from(2i32)];
         let text = BSTR::try_from(&call(&records, "GetString", DISPATCH_METHOD, &mut args)?)?.to_string();
         Ok(text.lines().filter_map(path_of_url).collect())
     }
 }
 
-/// Llama a un método o propiedad por su nombre (los argumentos, al revés).
+/// Calls a method or property by name (the arguments, backwards).
 unsafe fn call(object: &IDispatch, name: &str, kind: DISPATCH_FLAGS, args: &mut [VARIANT]) -> windows::core::Result<VARIANT> {
     let name = HSTRING::from(name);
     let mut id = 0;
     object.GetIDsOfNames(&GUID::zeroed(), &PCWSTR(name.as_ptr()), 1, 0, &mut id)?;
-    // DISPID_PROPERTYPUT: poner una propiedad necesita nombrar su argumento.
+    // DISPID_PROPERTYPUT: setting a property requires naming its argument.
     let mut put = -3;
     let params = DISPPARAMS {
         rgvarg: args.as_mut_ptr(),
@@ -408,16 +409,16 @@ unsafe fn call(object: &IDispatch, name: &str, kind: DISPATCH_FLAGS, args: &mut 
 // ---------------------------------------------------------------------------
 // Everything
 
-/// Pide a Everything una lista (versión Unicode de su IPC).
+/// Asks Everything for a list (Unicode version of its IPC).
 const EVERYTHING_QUERY_W: usize = 2;
-/// Número con el que contesta (cualquiera).
+/// Number it answers with (any).
 const REPLY: u32 = 0x4B59;
 
 thread_local! {
     static ANSWER: std::cell::RefCell<Option<Vec<String>>> = const { std::cell::RefCell::new(None) };
 }
 
-/// `None` si Everything no está abierto o no contesta.
+/// `None` if Everything isn't open or doesn't answer.
 fn everything(text: &str) -> Option<Vec<String>> {
     unsafe {
         let target = FindWindowW(w!("EVERYTHING_TASKBAR_NOTIFICATION"), None).ok()?;
@@ -448,16 +449,16 @@ fn everything(text: &str) -> Option<Vec<String>> {
     }
 }
 
-/// `EVERYTHING_IPC_QUERYW`: a quién contestar, con qué número, opciones,
-/// desde cuál, cuántos y el texto.
+/// `EVERYTHING_IPC_QUERYW`: who to answer, with which number, options, from
+/// which one, how many, and the text.
 fn everything_query(reply_to: u32, text: &str) -> Vec<u8> {
     let mut out: Vec<u8> = [reply_to, REPLY, 0, 0, MAX_FILES as u32].iter().flat_map(|n| n.to_le_bytes()).collect();
     out.extend(text.trim().encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_le_bytes));
     out
 }
 
-/// `EVERYTHING_IPC_LISTW`: siete números (el sexto, cuántos vienen) y por
-/// cada uno sus marcas y dónde empiezan su nombre y su carpeta.
+/// `EVERYTHING_IPC_LISTW`: seven numbers (the sixth, how many there are) and
+/// for each one its flags and where its name and folder start.
 fn everything_list(data: &[u8]) -> Vec<String> {
     let number = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
     let text = |at: usize| -> Option<String> {
@@ -537,15 +538,15 @@ mod tests {
         assert_eq!(everything_query(7, " hola ").len(), 20 + 10);
     }
 
-    /// Con las apps y el índice de este PC.
+    /// With the apps and the index on this PC.
     #[test]
     fn finds_what_is_on_this_pc() {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
         assert!(kyse_ui::start_apps().len() > 5);
-        // Puede no haber índice, o estar apagado, y entonces falla hasta lo más
-        // simple. Si responde, la consulta tiene que ser válida.
+        // There may be no index, or it may be off, and then even the simplest thing
+        // fails. If it answers, the query has to be valid.
         if let Ok(connection) = open_index() {
             if run_index(&connection, "SELECT TOP 1 System.ItemUrl FROM SystemIndex").is_ok() {
                 run_index(&connection, &index_query("a").unwrap()).unwrap();

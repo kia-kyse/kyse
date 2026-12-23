@@ -1,9 +1,10 @@
-//! Escritorios virtuales: ir al número que se pida y llevarse la ventana.
+//! Virtual desktops: go to the requested number and take the window along.
 //!
-//! Windows no ofrece esto a otros programas: lo hace el Explorador por COM,
-//! con interfaces sin documentar que cambian de identificador cuando cambian
-//! por dentro. Si no reconoce las de aquí, solo queda ir de uno en uno con
-//! las teclas de Windows, y mover ventanas se dice que no se puede.
+//! Windows doesn't offer this to other programs: Explorer does it over COM,
+//! with undocumented interfaces that change their identifier when they change
+//! inside. If it doesn't recognize the ones here, all that is left is going one
+//! by one with the Windows keys, and moving windows is reported as not
+//! possible.
 
 use anyhow::{bail, Context, Result};
 use windows::core::{IUnknown, IUnknown_Vtbl, Interface, GUID, HRESULT};
@@ -17,7 +18,7 @@ use windows::Win32::UI::WindowsAndMessaging::{GetAncestor, GetForegroundWindow, 
 pub enum Target {
     Left,
     Right,
-    /// El primero es el 0.
+    /// The first one is 0.
     Number(usize),
 }
 
@@ -57,7 +58,7 @@ struct Shell {
 }
 
 impl Shell {
-    /// Hace falta COM iniciado en este hilo.
+    /// COM has to be initialized on this thread.
     unsafe fn open() -> Result<Self> {
         let shell: IServiceProvider = CoCreateInstance(&IMMERSIVE_SHELL, None, CLSCTX_LOCAL_SERVER)?;
         let manager: IManager = shell.QueryService(&MANAGER)?;
@@ -105,7 +106,7 @@ unsafe fn guid(desktop: &IDesktop) -> GUID {
     id
 }
 
-/// A qué puesto se va, o qué decir si no existe.
+/// Which position to go to, or what to say if it doesn't exist.
 fn resolve(target: Target, current: usize, count: usize) -> Result<usize> {
     match target {
         Target::Left if current > 0 => Ok(current - 1),
@@ -118,7 +119,7 @@ fn resolve(target: Target, current: usize, count: usize) -> Result<usize> {
     }
 }
 
-/// Va a un escritorio. El error es para enseñarlo.
+/// Goes to a desktop. The error is meant to be shown.
 pub fn go(target: Target) -> Result<()> {
     unsafe {
         match Shell::open() {
@@ -138,7 +139,7 @@ pub fn go(target: Target) -> Result<()> {
     Ok(())
 }
 
-/// Lleva la ventana de delante a otro escritorio y va con ella.
+/// Takes the window in front to another desktop and goes with it.
 pub fn carry(target: Target) -> Result<()> {
     unsafe {
         let window = GetAncestor(GetForegroundWindow(), GA_ROOTOWNER);
@@ -159,7 +160,7 @@ pub fn carry(target: Target) -> Result<()> {
     Ok(())
 }
 
-/// De uno en uno, con Win+Ctrl+flecha.
+/// One by one, with Win+Ctrl+arrow.
 fn walk(from: usize, to: usize) {
     super::paste_plain::wait_for_modifiers_released(std::time::Duration::from_millis(800));
     let arrow = if to > from { VK_RIGHT } else { VK_LEFT };
@@ -169,7 +170,7 @@ fn walk(from: usize, to: usize) {
     }
 }
 
-/// Dónde estamos y cuántos hay, según el registro.
+/// Where we are and how many there are, according to the registry.
 fn from_registry() -> Option<(usize, usize)> {
     use windows::core::w;
     use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_BINARY};
@@ -200,7 +201,7 @@ mod tests {
         }
     }
 
-    /// Solo pregunta: no cambia de escritorio ni mueve nada.
+    /// It only asks: it doesn't change desktop or move anything.
     #[test]
     #[ignore]
     fn asks_this_windows() {
@@ -212,11 +213,12 @@ mod tests {
             shell.manager.count(&mut count).ok().unwrap();
             println!("COM: actual {} de {} ({count})", shell.current, shell.desktops.len());
             assert_eq!(count as usize, shell.desktops.len());
-            // Con un solo escritorio de siempre, Windows no lo apunta en el registro.
+            // With a single desktop since always, Windows doesn't write it in the registry.
             if let Some(noted) = from_registry() {
                 assert_eq!(noted, (shell.current, shell.desktops.len()));
             }
-            // El vecino está justo antes que `switch` en la tabla: si acierta, el orden es el nuestro.
+            // The neighbor is right before `switch` in the table: if it is right, the order
+            // is ours.
             for (i, desktop) in shell.desktops.iter().enumerate() {
                 let mut raw = std::ptr::null_mut();
                 let ok = shell.manager.adjacent(desktop.as_raw(), 4, &mut raw).is_ok() && !raw.is_null();

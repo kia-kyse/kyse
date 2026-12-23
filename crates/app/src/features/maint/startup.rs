@@ -1,6 +1,6 @@
-//! Apps que se abren al iniciar sesión, como en la pestaña Inicio del
-//! Administrador de tareas: se apagan con la misma marca que usa él
-//! (`StartupApproved`), así que no se borra nada y se ven igual allí.
+//! Apps that open when you sign in, as in Task Manager's Startup tab: they are
+//! turned off with the same mark it uses (`StartupApproved`), so nothing is
+//! deleted and they look the same there.
 
 use std::path::PathBuf;
 
@@ -13,20 +13,20 @@ pub struct Item {
     pub name: String,
     pub command: String,
     pub enabled: bool,
-    /// Dónde va la marca de encendida/apagada.
+    /// Where the on/off mark goes.
     pub root: Root,
     pub approved: String,
     pub value: String,
 }
 
 impl Item {
-    /// Dónde está su icono: el programa que abre, o la app que se llama así.
+    /// Where its icon is: the program it opens, or the app with that name.
     pub fn icon(&self) -> kyse_ui::AppIcon {
         use kyse_ui::IconSource;
         let command = crate::features::text_actions::expand_env(self.command.trim());
         let (file, rest) = if std::path::Path::new(&command).is_file() { (command, String::new()) } else { super::uninstall::split_command(&command) };
         let mut sources = Vec::new();
-        // Discord, Slack y otras las abre su actualizador: el icono es el de la app.
+        // Discord, Slack and others are opened by their updater: the icon is the app's.
         if let Some((_, app)) = rest.split_once("--processStart") {
             let app = app.split_whitespace().next().unwrap_or("").trim_matches('"').trim_end_matches(".exe").to_string();
             if let Some(folder) = std::path::Path::new(&file).parent() {
@@ -41,7 +41,7 @@ impl Item {
         sources.into()
     }
 
-    /// Las de todos los usuarios piden administrador.
+    /// The ones for all users need administrator.
     pub fn admin(&self) -> bool {
         self.root == Root::Machine
     }
@@ -96,8 +96,8 @@ fn is_kyse(name: &str) -> bool {
     name.eq_ignore_ascii_case(kyse_core::APP_NAME) || name.eq_ignore_ascii_case(kyse_core::paths::LEGACY_NAME)
 }
 
-/// "GoogleChromeAutoLaunch_25E33C63BD062C6C" → "GoogleChromeAutoLaunch": el
-/// identificador del final no le dice nada a nadie.
+/// "GoogleChromeAutoLaunch_25E33C63BD062C6C" → "GoogleChromeAutoLaunch": the
+/// identifier at the end means nothing to anyone.
 fn tidy(name: &str) -> &str {
     match name.rsplit_once('_') {
         Some((clean, id)) if !clean.is_empty() && id.len() >= 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) => clean,
@@ -105,7 +105,7 @@ fn tidy(name: &str) -> &str {
     }
 }
 
-/// Sin marca, encendida. Con marca, el primer byte par es encendida.
+/// Without a mark, on. With a mark, an even first byte is on.
 fn enabled(root: Root, approved: &str, value: &str) -> bool {
     match reg::get(root, approved, value) {
         Some(Value::Binary(b)) => b.first().is_none_or(|x| x % 2 == 0),
@@ -113,8 +113,7 @@ fn enabled(root: Root, approved: &str, value: &str) -> bool {
     }
 }
 
-/// La marca que deja el Administrador de tareas: 02 encendida; 03 y la
-/// hora, apagada.
+/// The mark Task Manager leaves: 02 on; 03 and the time, off.
 pub fn approved_bytes(enable: bool) -> Vec<u8> {
     let mut bytes = vec![0u8; 12];
     if enable {

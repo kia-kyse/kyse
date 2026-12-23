@@ -1,10 +1,10 @@
-//! Volumen del sistema: escucha los cambios del dispositivo de salida
-//! predeterminado con Core Audio (`IAudioEndpointVolumeCallback`), sin
-//! sondear. Si cambia el dispositivo predeterminado (p. ej. al conectar unos
-//! auriculares), se vuelve a enganchar al nuevo.
+//! System volume: listens to changes of the default output device with Core
+//! Audio (`IAudioEndpointVolumeCallback`), without polling. If the default
+//! device changes (e.g. when headphones are connected), it attaches to the new
+//! one.
 //!
-//! Los callbacks de COM llegan en hilos del sistema: solo guardan el dato y
-//! avisan a la ventana de la isla con `PostMessage`.
+//! COM callbacks arrive on system threads: they only store the value and tell
+//! the island's window with `PostMessage`.
 
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
@@ -23,7 +23,7 @@ use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoTaskMemFre
 use windows::Win32::UI::Shell::PropertiesSystem::PROPERTYKEY;
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
-/// Volumen maestro (0–1) y silencio del dispositivo de salida.
+/// Master volume (0–1) and mute of the output device.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Level {
     pub volume: f32,
@@ -32,7 +32,7 @@ pub struct Level {
 
 pub type SharedLevel = Arc<Mutex<Option<Level>>>;
 
-/// El volumen de ahora y el nombre de la salida (para la isla abierta).
+/// The current volume and the name of the output (for the open island).
 pub static CURRENT: Mutex<Option<(Level, String)>> = Mutex::new(None);
 
 /// `PKEY_Device_FriendlyName`.
@@ -40,17 +40,17 @@ const FRIENDLY_NAME: PROPERTYKEY =
     PROPERTYKEY { fmtid: windows::core::GUID::from_u128(0xa45c254e_df1c_4efd_8020_67d146a850e0), pid: 14 };
 
 enum Cmd {
-    /// Cambió el dispositivo predeterminado: engancharse al nuevo.
+    /// The default device changed: attach to the new one.
     Reattach,
-    /// Sumar al volumen (−1…1). Subir quita el silencio, como las teclas.
+    /// Add to the volume (−1…1). Raising it unmutes, like the keys.
     Step(f32),
-    /// Poner el volumen en un valor (0–1).
+    /// Set the volume to a value (0–1).
     Set(f32),
     ToggleMute,
     Quit,
 }
 
-/// Mientras exista, el hilo de audio escucha. Al soltarlo, se detiene.
+/// While it exists, the audio thread listens. When dropped, it stops.
 pub struct AudioWatcher {
     tx: Sender<Cmd>,
 }
@@ -102,8 +102,8 @@ fn run(
 
         let mut endpoint = attach(&enumerator, &callback);
         'listen: while let Ok(first) = rx.recv() {
-            // Con la rueda o al arrastrar llegan muchos juntos: los pasos se
-            // suman y, de los valores puestos, vale el último.
+            // With the wheel or when dragging, many arrive together: the steps are added up
+            // and, of the values set, the last one counts.
             let (mut delta, mut value) = (0.0, None);
             for cmd in std::iter::once(first).chain(rx.try_iter()) {
                 match cmd {
@@ -154,7 +154,7 @@ unsafe fn attach(enumerator: &IMMDeviceEnumerator, callback: &IAudioEndpointVolu
     match result {
         Ok(volume) => Some(volume),
         Err(err) => {
-            // Sin dispositivo de salida (p. ej. ninguno conectado): esperar al siguiente.
+            // No output device (e.g. none connected): wait for the next one.
             tracing::debug!("sin dispositivo de salida de audio: {err}");
             *CURRENT.lock().unwrap() = None;
             None
@@ -162,11 +162,11 @@ unsafe fn attach(enumerator: &IMMDeviceEnumerator, callback: &IAudioEndpointVolu
     }
 }
 
-/// El callback de cambio de volumen se encarga de mostrar el nivel nuevo.
+/// The volume change callback takes care of showing the new level.
 unsafe fn step(endpoint: Option<&IAudioEndpointVolume>, delta: f32) {
     let Some(endpoint) = endpoint else { return };
     let Ok(current) = endpoint.GetMasterVolumeLevelScalar() else { return };
-    // Redondear a pasos de 1 % para no acumular decimales.
+    // Round to steps of 1 % so decimals don't build up.
     let next = ((current + delta) * 100.0).round().clamp(0.0, 100.0) / 100.0;
     let _ = endpoint.SetMasterVolumeLevelScalar(next, std::ptr::null());
     if delta > 0.0 && endpoint.GetMute().is_ok_and(|m| m.as_bool()) {
@@ -253,7 +253,7 @@ impl IMMNotificationClient_Impl for DeviceClient_Impl {
     }
 }
 
-/// Icono de Segoe Fluent para un nivel de volumen.
+/// Segoe Fluent icon for a volume level.
 pub fn glyph(level: Level) -> char {
     match level.volume {
         _ if level.muted => '\u{E74F}',

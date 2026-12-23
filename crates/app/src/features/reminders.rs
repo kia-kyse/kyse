@@ -1,6 +1,6 @@
-//! Recordatorios que se escriben en el buscador («en 20 min sacar la pizza»).
-//! Se guardan en un archivo, así que sobreviven a cerrar Kyse: los que
-//! vencieron mientras tanto avisan al volver.
+//! Reminders typed in the launcher ("in 20 min take the pizza out"). They are
+//! kept in a file, so they survive closing Kyse: the ones that came due
+//! meanwhile alert when it is back.
 
 use std::path::PathBuf;
 
@@ -9,13 +9,13 @@ use kyse_ui::{glyph, PickerItem};
 
 use super::calendar;
 
-/// Lo que añade «10 min más».
+/// What "10 more min" adds.
 pub const SNOOZE: i64 = 10 * 60;
 const DAY: i64 = 86_400;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Reminder {
-    /// Cuándo, en segundos UTC.
+    /// When, in UTC seconds.
     pub due: i64,
     pub text: String,
 }
@@ -29,7 +29,7 @@ fn file() -> PathBuf {
     kyse_core::paths::config_dir().join("recordatorios.txt")
 }
 
-/// El momento exacto, contando desde `now` (UTC).
+/// The exact moment, counting from `now` (UTC).
 pub fn due(when: When, now: i64) -> i64 {
     match when {
         When::In(seconds) => now + seconds,
@@ -71,7 +71,7 @@ impl Reminders {
         gone
     }
 
-    /// Los que ya tocan, que dejan de estar en la lista.
+    /// The ones due now, which leave the list.
     pub fn take_due(&mut self, now: i64) -> Vec<Reminder> {
         let n = self.list.iter().take_while(|r| r.due <= now).count();
         if n == 0 {
@@ -113,7 +113,7 @@ mod tests {
         let now = calendar::local_to_utc(20_000 * DAY + 12 * 3600);
         let at = |h: u32, tomorrow| due(When::At { minutes: h * 60, tomorrow }, now) - now;
         assert_eq!(due(When::In(90), now), now + 90);
-        // Un cambio de hora puede mover una, no un día.
+        // A clock change can move an hour, not a day.
         assert!((at(18, false) - 6 * 3600).abs() <= 3600);
         assert!((at(9, false) - 21 * 3600).abs() <= 3600);
         assert!((at(18, true) - 30 * 3600).abs() <= 3600);

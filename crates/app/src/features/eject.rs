@@ -1,5 +1,5 @@
-//! Expulsar un disco o una memoria USB y, si Windows no deja, decir qué
-//! programa lo tiene ocupado: Windows lo apunta en su registro de eventos.
+//! Eject a USB disk or drive and, if Windows won't allow it, say which program
+//! keeps it busy: Windows writes it in its event log.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -20,7 +20,7 @@ use windows::Win32::System::IO::DeviceIoControl;
 
 use super::file_locks::{self, Locker};
 
-/// Un disco USB, con todas sus letras.
+/// A USB disk, with all its letters.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Drive {
     number: u32,
@@ -30,13 +30,13 @@ pub struct Drive {
 }
 
 pub enum Outcome {
-    /// Ya se puede desenchufar.
+    /// It can be unplugged now.
     Done,
-    /// Lo usan estos programas.
+    /// These programs are using it.
     Busy(Vec<Locker>),
-    /// Hay una ventana del Explorador abierta en él.
+    /// There is a File Explorer window open on it.
     Explorer,
-    /// Windows no deja y no dice quién.
+    /// Windows won't allow it and doesn't say who.
     Refused,
 }
 
@@ -68,7 +68,7 @@ fn label(letter: char) -> String {
     String::from_utf16_lossy(&name[..len])
 }
 
-/// Los discos USB que hay ahora.
+/// The USB disks there are now.
 pub fn list() -> Vec<Drive> {
     let mut drives: Vec<Drive> = Vec::new();
     for letter in super::usb::disk_letters() {
@@ -88,7 +88,7 @@ pub fn list() -> Vec<Drive> {
     drives
 }
 
-/// El aparato USB del que cuelga ese disco.
+/// The USB device that disk hangs from.
 fn device(number: u32) -> Option<u32> {
     unsafe {
         let set = SetupDiGetClassDevsW(Some(&GUID_DEVINTERFACE_DISK), None, None, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE).ok()?;
@@ -98,7 +98,7 @@ fn device(number: u32) -> Option<u32> {
             if SetupDiEnumDeviceInterfaces(set, None, &GUID_DEVINTERFACE_DISK, index, &mut interface).is_err() {
                 break;
             }
-            // La ruta va detrás de la cabecera, en el mismo bloque (alineado a 8).
+            // The path comes after the header, in the same block (aligned to 8).
             let mut block = [0u64; 256];
             let detail = block.as_mut_ptr().cast::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>();
             (*detail).cbSize = std::mem::size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() as u32;
@@ -118,9 +118,9 @@ fn device(number: u32) -> Option<u32> {
     }
 }
 
-/// Lo expulsa. Puede tardar unos segundos: mejor en otro hilo.
+/// Ejects it. It can take a few seconds: better on another thread.
 pub fn eject(drive: &Drive) -> Outcome {
-    // Pudo cambiar desde que se enseñó la lista: que siga siendo un USB.
+    // It may have changed since the list was shown: it has to still be a USB one.
     if !list().contains(drive) {
         return Outcome::Refused;
     }
@@ -133,7 +133,7 @@ pub fn eject(drive: &Drive) -> Outcome {
             return Outcome::Done;
         }
         tracing::info!("expulsar {}: intento {attempt}, {result:?}, veto {veto:?}", drive.name);
-        // Un antivirus o el índice suelen soltarlo enseguida.
+        // An antivirus or the index usually lets go of it right away.
         std::thread::sleep(Duration::from_millis(600));
     }
     let mut busy = blamed();
@@ -153,13 +153,13 @@ pub fn eject(drive: &Drive) -> Outcome {
     }
 }
 
-/// Cerrarlo a la fuerza se lleva la barra de tareas: nunca se ofrece. Por su
-/// archivo, que el nombre que enseña cambia con el idioma de Windows.
+/// Force-closing it takes the taskbar away: it is never offered. By its file,
+/// since the name it shows changes with the Windows language.
 fn is_explorer(exe: &str) -> bool {
     exe.eq_ignore_ascii_case("explorer.exe")
 }
 
-/// A quién culpa Windows en el último momento (suceso 225 de Kernel-PnP).
+/// Who Windows blames at the last moment (Kernel-PnP event 225).
 fn blamed() -> Vec<Locker> {
     let query = w!("*[System[Provider[@Name='Microsoft-Windows-Kernel-PnP'] and EventID=225 and TimeCreated[timediff(@SystemTime) <= 15000]]]");
     let mut out: Vec<Locker> = Vec::new();
@@ -216,7 +216,8 @@ mod tests {
         assert!(is_explorer("Explorer.EXE"));
     }
 
-    /// Solo mira: encontrar el disco del sistema prueba el camino sin expulsar nada.
+    /// It only looks: finding the system disk tests the path without ejecting
+    /// anything.
     #[test]
     fn finds_the_device_behind_a_letter() {
         let number = number_of(&HSTRING::from(r"\\.\C:")).unwrap();

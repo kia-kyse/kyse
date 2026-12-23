@@ -1,6 +1,6 @@
-//! Chuleta de atajos: los más útiles de las apps más comunes, por grupos.
-//! Para el resto, Kyse lee los del menú de la ventana (si tiene) y añade los
-//! de Windows.
+//! Shortcut cheat sheet: the most useful ones of the most common apps, in
+//! groups. For the rest, Kyse reads the ones in the window's menu (if it has
+//! one) and adds the Windows ones.
 
 pub type Group = (&'static str, &'static [(&'static str, &'static str)]);
 
@@ -126,7 +126,7 @@ const OFFICE: &[Group] = &[
     ),
 ];
 
-/// En inglés (y en los idiomas que usan sus atajos).
+/// In English (and in the languages that use its shortcuts).
 const OFFICE_EN: &[Group] = &[
     (
         n!("Texto"),
@@ -151,8 +151,8 @@ const OFFICE_EN: &[Group] = &[
     ),
 ];
 
-/// Office cambia sus atajos con el idioma: donde no se conocen, solo los que
-/// son iguales en todos.
+/// Office changes its shortcuts with the language: where they aren't known,
+/// only the ones that are the same in all.
 const OFFICE_ANY: &[Group] = &[(
     n!("Documento"),
     &[
@@ -253,7 +253,7 @@ const SPOTIFY: &[Group] = &[
     ),
 ];
 
-/// Los de Windows, que sirven en cualquier app.
+/// The Windows ones, which work in any app.
 pub const WINDOWS: &[Group] = &[
     (
         "Windows",
@@ -271,7 +271,7 @@ pub const WINDOWS: &[Group] = &[
     ),
 ];
 
-/// Nombre bonito y atajos de una app, por el nombre de su ejecutable.
+/// Nice name and shortcuts of an app, by the name of its executable.
 pub fn for_app(exe_stem: &str) -> Option<(&'static str, &'static [Group])> {
     let found = match exe_stem.to_ascii_lowercase().as_str() {
         "chrome" => ("Chrome", BROWSER),
@@ -297,7 +297,7 @@ pub fn for_app(exe_stem: &str) -> Option<(&'static str, &'static [Group])> {
     Some(found)
 }
 
-/// Los de Office, que dependen de su idioma: se supone el de Kyse.
+/// The Office ones, which depend on its language: Kyse's is assumed.
 fn office() -> &'static [Group] {
     use crate::Language::*;
     match crate::i18n::language() {
@@ -307,7 +307,8 @@ fn office() -> &'static [Group] {
     }
 }
 
-/// Las teclas de un atajo de las tablas, con los nombres del idioma elegido.
+/// The keys of a shortcut in the tables, with their names in the chosen
+/// language.
 pub fn keys(text: &str) -> String {
     let mut out = text.to_string();
     if crate::i18n::language() != crate::Language::Spanish {
@@ -318,8 +319,8 @@ pub fn keys(text: &str) -> String {
     out.replace("Espacio", t!("Espacio")).replace("flechas", t!("flechas")).replace("rueda", t!("rueda"))
 }
 
-/// El atajo de una línea de menú Win32 ("&Guardar\tCtrl+G" → "Ctrl+G") y su
-/// texto sin el `&`.
+/// The shortcut in a Win32 menu line ("&Save\tCtrl+S" → "Ctrl+S") and its text
+/// without the `&`.
 pub fn from_menu_item(text: &str) -> Option<(String, String)> {
     let (label, keys) = text.split_once('\t')?;
     let keys = keys.trim();

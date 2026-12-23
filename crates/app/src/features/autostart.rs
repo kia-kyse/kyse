@@ -1,5 +1,5 @@
-//! Iniciar con Windows mediante `HKCU\...\CurrentVersion\Run` (no requiere
-//! permisos de administrador).
+//! Start with Windows through `HKCU\...\CurrentVersion\Run` (it needs no
+//! administrator permission).
 
 use anyhow::{Context, Result};
 use kyse_core::APP_NAME;
@@ -12,12 +12,12 @@ const RUN_KEY: windows::core::PCWSTR = w!("Software\\Microsoft\\Windows\\Current
 pub fn apply(enabled: bool) -> Result<()> {
     let name = HSTRING::from(APP_NAME);
     unsafe {
-        // La entrada del nombre anterior abriría el ejecutable viejo.
+        // The entry with the old name would open the old executable.
         let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, &HSTRING::from(kyse_core::paths::LEGACY_NAME));
         if enabled {
             let exe = std::env::current_exe().context("ruta del ejecutable")?;
             let value = HSTRING::from(format!("\"{}\"", exe.display()));
-            let bytes = ((value.len() + 1) * 2) as u32; // UTF-16 con NUL final
+            let bytes = ((value.len() + 1) * 2) as u32; // UTF-16 with a final NUL
             RegSetKeyValueW(
                 HKEY_CURRENT_USER,
                 RUN_KEY,

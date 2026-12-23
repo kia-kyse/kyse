@@ -1,10 +1,10 @@
-//! Tokens de diseño. Todos los colores, radios, tiempos y medidas que se
-//! repiten en la UI salen de aquí; los módulos de dibujo no declaran colores.
+//! Design tokens. All the colors, radii, times and measurements that repeat in
+//! the UI come from here; the drawing modules don't declare colors.
 //!
-//! - El panel sigue el modo claro/oscuro de Windows (el de la barra de
-//!   tareas, como los menús flotantes del sistema) y usa el color de énfasis
-//!   del usuario como único acento: estados activos y selección, nada más.
-//! - La isla y el botón de ajustes son siempre negros: es su identidad.
+//! - The panel follows Windows' light/dark mode (the taskbar's one, like the
+//!   system's flyouts) and uses the user's accent color as its only accent:
+//!   active states and selection, nothing else.
+//! - The island and the settings button are always black: it is their identity.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -23,10 +23,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use crate::gfx::{color, rgba, Color};
 
 // ---------------------------------------------------------------------------
-// Medidas (DIPs). Ritmo de 4 px.
+// Measurements (DIPs). 4 px rhythm.
 
 pub mod size {
-    /// Radio del panel. Los controles de dentro usan `RADIUS_CONTROL`.
+    /// Radius of the panel. The controls inside use `RADIUS_CONTROL`.
     pub const RADIUS_PANEL: f32 = 12.0;
     pub const RADIUS_CONTROL: f32 = 6.0;
     pub const ROW: f32 = 48.0;
@@ -34,24 +34,23 @@ pub mod size {
 }
 
 // ---------------------------------------------------------------------------
-// Movimiento: "Efectos de animación" de Windows (Accesibilidad → Efectos visuales).
+// Motion: Windows' "Animation effects" (Accessibility → Visual effects).
 
 static REDUCED_MOTION: AtomicBool = AtomicBool::new(false);
 static NO_ANIMATIONS: AtomicBool = AtomicBool::new(false);
 
-/// `true` si el usuario desactivó las animaciones de Windows (o las de Kyse,
-/// en Ajustes): los resortes y fundidos llegan a su destino en el acto y nada
-/// se mueve en bucle.
+/// `true` if the user turned off Windows animations (or Kyse's, in Settings):
+/// springs and fades reach their target at once and nothing moves in a loop.
 pub fn reduced_motion() -> bool {
     REDUCED_MOTION.load(Ordering::Relaxed) || NO_ANIMATIONS.load(Ordering::Relaxed)
 }
 
-/// Animaciones de Kyse (Ajustes › Apariencia).
+/// Kyse's animations (Settings › Appearance).
 pub fn set_animations(on: bool) {
     NO_ANIMATIONS.store(!on, Ordering::Relaxed);
 }
 
-/// Vuelve a leer la preferencia. Devuelve `true` si cambió.
+/// Reads the preference again. Returns `true` if it changed.
 pub fn refresh_motion() -> bool {
     let mut enabled = windows::Win32::Foundation::BOOL(1);
     let read = unsafe {
@@ -67,7 +66,7 @@ pub fn refresh_motion() -> bool {
 }
 
 // ---------------------------------------------------------------------------
-// Isla y botón de ajustes (siempre oscuros)
+// Island and settings button (always dark)
 
 pub mod island {
     use super::*;
@@ -77,19 +76,19 @@ pub mod island {
     pub const BORDER: Color = rgba_const(1.0, 1.0, 1.0, 0.08);
     pub const BORDER_HOVER: Color = rgba_const(1.0, 1.0, 1.0, 0.22);
     pub const TEXT: Color = color(1.0, 1.0, 1.0);
-    /// Artista, fecha, nombre de la app: ≥ 7:1 sobre `FILL`.
+    /// Artist, date, app name: ≥ 7:1 on `FILL`.
     pub const TEXT_SECONDARY: Color = rgba_const(1.0, 1.0, 1.0, 0.66);
     pub const ON_LIGHT: Color = color(0.0, 0.0, 0.0);
     pub const CONTROL: Color = rgba_const(1.0, 1.0, 1.0, 0.10);
-    /// Ecualizador mientras suena algo.
+    /// Equalizer while something is playing.
     pub const PLAYING: Color = color(0.36, 0.87, 0.52);
-    /// Estado "mantener despierto" en el botón de ajustes.
+    /// "Keep awake" state on the settings button.
     pub const AWAKE: Color = color(1.0, 0.74, 0.25);
-    /// Indicadores de privacidad, como en iOS: micrófono naranja, cámara verde.
+    /// Privacy indicators, as on iOS: orange microphone, green camera.
     pub const MICROPHONE: Color = color(1.0, 0.62, 0.04);
     pub const CAMERA: Color = color(0.19, 0.82, 0.35);
 
-    /// Tinte del icono de un aviso según lo que comunica.
+    /// Tint of an alert's icon according to what it says.
     pub fn toast_tint(icon: char) -> Color {
         match icon {
             crate::glyph::WARNING => color(1.0, 0.74, 0.25),
@@ -108,13 +107,13 @@ const fn rgba_const(r: f32, g: f32, b: f32, a: f32) -> Color {
 }
 
 // ---------------------------------------------------------------------------
-// Panel (sigue el tema del sistema)
+// Panel (follows the system theme)
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     pub dark: bool,
     pub surface: Color,
-    /// Segundo neutro: pie del panel.
+    /// Second neutral: the panel's footer.
     pub layer: Color,
     pub stroke: Color,
     pub shadow: Color,
@@ -125,10 +124,10 @@ pub struct Palette {
     pub text_disabled: Color,
     pub hover: Color,
     pub pressed: Color,
-    /// Fondo de controles (miniaturas de pantalla).
+    /// Background of controls (screen thumbnails).
     pub control: Color,
     pub control_strong: Color,
-    /// Interruptor apagado: contorno y bolita.
+    /// Switch that is off: outline and knob.
     pub toggle_off: Color,
     pub accent: Color,
     pub on_accent: Color,
@@ -137,7 +136,7 @@ pub struct Palette {
 }
 
 impl Palette {
-    /// Valores de Fluent (Windows 11) para cada modo.
+    /// Fluent values (Windows 11) for each mode.
     pub(crate) fn new(dark: bool, accent: Color) -> Self {
         if dark {
             Self {
@@ -186,8 +185,8 @@ impl Palette {
         }
     }
 
-    /// Un tema de colores: los neutros salen de su texto, y lo que no se
-    /// leería bien sobre su fondo se acerca a él.
+    /// A color theme: the neutrals come from its text, and what couldn't be read
+    /// well on its background is brought closer to it.
     fn themed(c: &kyse_core::ThemeColors, accent: Option<Color>) -> Self {
         let (surface, layer, text) = (hex(c.surface), hex(c.layer), hex(c.text));
         let soft = |a: f32| Color { a, ..text };
@@ -215,19 +214,20 @@ impl Palette {
         }
     }
 
-    /// Negro de verdad, para pantallas OLED.
+    /// Real black, for OLED screens.
     fn black(accent: Color) -> Self {
         Self { layer: color(0.0, 0.0, 0.0), surface: color(0.066, 0.066, 0.066), ..Self::new(true, accent) }
     }
 
-    /// Lo que se enseña junto a cada tema o color en su lista: el fondo y el color.
+    /// What is shown next to each theme or color in its list: the background and
+    /// the color.
     pub(crate) fn preview(theme: kyse_core::UiTheme, accent: kyse_core::AccentColor) -> (Color, Color) {
         let p = Self::with(&kyse_core::AppearanceConfig { theme, accent, ..Default::default() });
         (p.layer, p.accent)
     }
 
-    /// Modo y color de énfasis de Windows, o lo elegido en Ajustes › Apariencia
-    /// (los colores de contraste alto, si hay un tema así activo).
+    /// Windows' mode and accent color, or what was chosen in Settings › Appearance
+    /// (the high contrast colors, if there is a theme like that active).
     pub fn with(appearance: &kyse_core::AppearanceConfig) -> Self {
         use kyse_core::UiTheme;
         if high_contrast() {
@@ -249,13 +249,13 @@ impl Palette {
     }
 }
 
-/// De 0xRRGGBB.
+/// From 0xRRGGBB.
 fn hex(rgb: u32) -> Color {
     let ch = |shift: u32| ((rgb >> shift) & 0xFF) as f32 / 255.0;
     color(ch(16), ch(8), ch(0))
 }
 
-/// Contraste WCAG de un color (con alfa) sobre un fondo opaco.
+/// WCAG contrast of a color (with alpha) on an opaque background.
 fn contrast(fg: Color, bg: Color) -> f32 {
     let blend = |f: f32, b: f32| f * fg.a + b * (1.0 - fg.a);
     let lin = |c: f32| if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) };
@@ -265,15 +265,15 @@ fn contrast(fg: Color, bg: Color) -> f32 {
     (l1.max(l2) + 0.05) / (l1.min(l2) + 0.05)
 }
 
-/// `fg`, acercado al color del texto lo justo para leerse sobre `bg`.
+/// `fg`, brought closer to the text color just enough to be readable on `bg`.
 fn legible(fg: Color, bg: Color, text: Color, wanted: f32) -> Color {
     (0..=20).map(|i| crate::gfx::mix(fg, text, i as f32 / 20.0)).find(|c| contrast(*c, bg) >= wanted).unwrap_or(text)
 }
 
-/// El color de énfasis de Windows, en la variante que contrasta con el modo.
+/// The Windows accent color, in the variant that contrasts with the mode.
 fn windows_accent(dark: bool) -> Color {
     {
-        // Como los controles de Windows: énfasis claro sobre oscuro, oscuro sobre claro.
+        // Like Windows controls: light accent on dark, dark on light.
         let (kind, fallback) = if dark {
             (UIColorType::AccentLight2, color(0.376, 0.804, 1.0))
         } else {
@@ -286,7 +286,7 @@ fn windows_accent(dark: bool) -> Color {
     }
 }
 
-/// Color de énfasis de Windows en su variante clara (para fondos oscuros).
+/// Windows accent color in its light variant (for dark backgrounds).
 pub fn accent_on_dark() -> Color {
     UISettings::new()
         .and_then(|s| s.GetColorValue(UIColorType::AccentLight2))
@@ -295,8 +295,8 @@ pub fn accent_on_dark() -> Color {
 }
 
 impl Palette {
-    /// Contraste alto: solo los colores del tema del sistema, opacos, para que
-    /// el usuario vea exactamente los que eligió.
+    /// High contrast: only the colors of the system theme, opaque, so the user sees
+    /// exactly the ones they chose.
     fn high_contrast() -> Self {
         let sys = |index: SYS_COLOR_INDEX| {
             let c = unsafe { GetSysColor(index) };
@@ -329,7 +329,7 @@ impl Palette {
     }
 }
 
-/// ¿Hay un tema de contraste alto activo?
+/// Is there a high contrast theme active?
 pub fn high_contrast() -> bool {
     let mut hc = HIGHCONTRASTW { cbSize: std::mem::size_of::<HIGHCONTRASTW>() as u32, ..Default::default() };
     let ok = unsafe {
@@ -343,9 +343,9 @@ pub fn high_contrast() -> bool {
     ok.is_ok() && hc.dwFlags.contains(HCF_HIGHCONTRASTON)
 }
 
-/// Tamaño del texto de Windows (Accesibilidad › Tamaño del texto), de 1 a 2,25.
-/// El panel y la ventana de Ajustes lo aplican como zoom: crece todo a la vez
-/// y nada se corta.
+/// Windows text size (Accessibility › Text size), from 1 to 2.25. The panel and
+/// the Settings window apply it as zoom: everything grows at once and nothing
+/// is cut.
 pub fn text_scale() -> f32 {
     UISettings::new()
         .and_then(|s| s.TextScaleFactor())
@@ -354,7 +354,7 @@ pub fn text_scale() -> f32 {
         .clamp(1.0, 2.25)
 }
 
-/// El idioma de Windows, si Kyse lo habla.
+/// The Windows language, if Kyse speaks it.
 pub fn system_language() -> Option<kyse_core::Language> {
     use windows::Win32::Globalization::GetUserDefaultLocaleName;
     static FOUND: std::sync::OnceLock<Option<kyse_core::Language>> = std::sync::OnceLock::new();
@@ -365,7 +365,7 @@ pub fn system_language() -> Option<kyse_core::Language> {
     })
 }
 
-/// `SystemUsesLightTheme`: el tema de la barra de tareas y sus menús.
+/// `SystemUsesLightTheme`: the theme of the taskbar and its menus.
 pub fn system_uses_light_theme() -> bool {
     let mut value = 0u32;
     let mut size = std::mem::size_of::<u32>() as u32;
@@ -399,7 +399,7 @@ mod tests {
                     assert!(c >= 4.5, "{name} {dark}: {c:.2}");
                 }
             }
-            // Contorno del interruptor apagado: contraste no textual ≥ 3:1.
+            // Outline of a switch that is off: non-text contrast ≥ 3:1.
             assert!(contrast(p.toggle_off, p.surface) >= 3.0, "toggle_off {dark}");
         }
     }
@@ -416,7 +416,7 @@ mod tests {
                     assert!(found >= 4.5, "{theme:?} {accent:?}: {name} {found:.2}");
                 }
             }
-            // Un tema claro es claro.
+            // A light theme is light.
             assert_eq!(contrast(color(1.0, 1.0, 1.0), hex(c.surface)) > contrast(color(0.0, 0.0, 0.0), hex(c.surface)), c.dark, "{theme:?}");
         }
     }
