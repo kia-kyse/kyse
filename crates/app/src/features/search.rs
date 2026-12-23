@@ -544,9 +544,12 @@ mod tests {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
         assert!(kyse_ui::start_apps().len() > 5);
-        // Puede no haber índice, pero la consulta tiene que ser válida.
+        // Puede no haber índice, o estar apagado, y entonces falla hasta lo más
+        // simple. Si responde, la consulta tiene que ser válida.
         if let Ok(connection) = open_index() {
-            run_index(&connection, &index_query("a").unwrap()).unwrap();
+            if run_index(&connection, "SELECT TOP 1 System.ItemUrl FROM SystemIndex").is_ok() {
+                run_index(&connection, &index_query("a").unwrap()).unwrap();
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ use kyse_core::{paths, Config, APP_NAME, APP_VERSION};
 use kyse_ui::setup::{self, Choices, Jobs, Kind, Plan};
 use windows::core::{w, Interface, GUID, HSTRING};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
+use windows::Win32::Storage::FileSystem::GetLongPathNameW;
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, STGM_READ,
 };
@@ -309,7 +310,24 @@ fn own_subfolder(chosen: &Path) -> PathBuf {
 }
 
 fn same_path(a: &str, b: &Path) -> bool {
-    a.to_lowercase() == b.display().to_string().to_lowercase()
+    let plain = |p: &Path| long_path(p).display().to_string().to_lowercase();
+    plain(Path::new(a)) == plain(b)
+}
+
+/// Sin nombres cortos (`RUNNER~1`). Lo que ya no existe se queda como está.
+fn long_path(path: &Path) -> PathBuf {
+    for known in path.ancestors() {
+        let mut buf = [0u16; 1024];
+        let n = unsafe { GetLongPathNameW(&HSTRING::from(known.as_os_str()), Some(&mut buf)) } as usize;
+        if n > 0 && n < buf.len() {
+            let long = PathBuf::from(String::from_utf16_lossy(&buf[..n]));
+            return match path.strip_prefix(known) {
+                Ok(rest) if !rest.as_os_str().is_empty() => long.join(rest),
+                _ => long,
+            };
+        }
+    }
+    path.to_path_buf()
 }
 
 fn known(id: &GUID) -> Option<PathBuf> {
@@ -374,6 +392,11 @@ mod tests {
         std::fs::write(&exe, "x").unwrap();
         let file = root.join("Kyse.lnk");
         link(&file, &exe).unwrap();
+        // El acceso guarda la ruta larga aunque se le dé la corta (RUNNER~1).
+        assert!(same_path(&target(&file).unwrap(), &exe));
+        assert!(!same_path(&target(&file).unwrap(), &root.join(EXE)));
+        // Al quitar Kyse, el programa ya no está cuando se comparan.
+        std::fs::remove_file(&exe).unwrap();
         assert!(same_path(&target(&file).unwrap(), &exe));
         assert_eq!(target(&root.join("no-está.lnk")), None);
         std::fs::remove_dir_all(root).unwrap();
