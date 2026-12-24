@@ -1918,12 +1918,7 @@ I couldn't start sharing	Не удалось начать передачу
 Empty this folder	Очистить эту папку
 Empty this folder?	Очистить эту папку?
 Empty folder	Очистить папку
-Empty folders	Очистка папок
-Empty folders with a right click	Очистка папок правой кнопкой
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Правый щелчок по папке: содержимое уходит в корзину, папка остаётся
 clear delete contents inside right click context menu explorer recycle bin	удалить содержимое правая кнопка контекстное меню проводник корзина
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	Содержимое уходит в корзину, папка остаётся. Kyse всегда спрашивает
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	Содержимое уходит в корзину, папка остаётся. В Windows 11 — в «Показать дополнительные параметры»
 Windows doesn't let Kyse see what is in this folder.	Windows не даёт Kyse посмотреть содержимое этой папки.
 This folder is already empty.	Эта папка уже пуста.
 Files: {}{more} · Folders: {}{more} · {size}{more}	Файлы: {}{more} · Папки: {}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	Этой папки больше нет.
 This is a link to another folder. Open it and empty the original one.	Это ссылка на другую папку. Откройте её и очистите исходную.
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse не очищает эту папку: её содержимое нужно Windows, вашим приложениям или учётной записи.
 Couldn't change the File Explorer menu	Не удалось изменить меню Проводника
+Empty folder contents	Очистка содержимого папок
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	Добавляет пункт в меню правой кнопки для папок. Сначала спрашивает и сохраняет папку
+Add “Empty this folder” to the right-click menu	Добавить «Очистить эту папку» в меню правой кнопки
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	При выборе Kyse сначала спросит. Содержимое уйдёт в корзину, папка останется
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	В «Показать дополнительные параметры». При выборе Kyse сначала спросит. Содержимое уйдёт в корзину, папка останется

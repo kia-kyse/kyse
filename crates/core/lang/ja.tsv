@@ -1918,12 +1918,7 @@ I couldn't start sharing	共有を開始できませんでした
 Empty this folder	このフォルダーを空にする
 Empty this folder?	このフォルダーを空にしますか？
 Empty folder	フォルダーを空にする
-Empty folders	フォルダーを空にする
-Empty folders with a right click	右クリックでフォルダーを空にする
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	フォルダーを右クリックすると、中身をごみ箱へ移し、フォルダーは残します
 clear delete contents inside right click context menu explorer recycle bin	削除 中身 右クリック コンテキストメニュー エクスプローラー ごみ箱
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	中身はごみ箱へ移り、フォルダーは残ります。必ず先に確認します
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	中身はごみ箱へ移り、フォルダーは残ります。Windows 11 では「その他のオプションを確認」の中
 Windows doesn't let Kyse see what is in this folder.	Windows の制限により、Kyse はこのフォルダーの中身を確認できません。
 This folder is already empty.	このフォルダーはすでに空です。
 Files: {}{more} · Folders: {}{more} · {size}{more}	ファイル：{}{more} · フォルダー：{}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	そのフォルダーはもうありません。
 This is a link to another folder. Open it and empty the original one.	これは別のフォルダーへのリンクです。開いて、元のフォルダーを空にしてください。
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse はこのフォルダーを空にしません。Windows、アプリ、またはアカウントが中身を必要としています。
 Couldn't change the File Explorer menu	エクスプローラーのメニューを変更できませんでした
+Empty folder contents	フォルダーの中身を空にする
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	フォルダーの右クリックメニューに項目を追加します。先に確認し、フォルダーは残します
+Add “Empty this folder” to the right-click menu	右クリックメニューに「このフォルダーを空にする」を追加
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	選ぶと、まず確認します。中身はごみ箱へ移り、フォルダーは残ります
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	「その他のオプションを確認」の中。選ぶと、まず確認します。中身はごみ箱へ移り、フォルダーは残ります

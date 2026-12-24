@@ -1918,12 +1918,7 @@ I couldn't start sharing	No pude abrir el servidor
 Empty this folder	Vaciar esta carpeta
 Empty this folder?	¿Vaciar esta carpeta?
 Empty folder	Vaciar carpeta
-Empty folders	Vaciar carpetas
-Empty folders with a right click	Vaciar carpetas con clic derecho
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Clic derecho en una carpeta: lo de dentro va a la Papelera y la carpeta se queda
 clear delete contents inside right click context menu explorer recycle bin	borrar eliminar contenido dentro clic derecho menú contextual explorador papelera
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	Lo de dentro va a la Papelera y la carpeta se queda. Siempre pregunta antes
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	Lo de dentro va a la Papelera y la carpeta se queda. En Windows 11, en «Mostrar más opciones»
 Windows doesn't let Kyse see what is in this folder.	Windows no deja que Kyse vea lo que hay en esta carpeta.
 This folder is already empty.	Esta carpeta ya está vacía.
 Files: {}{more} · Folders: {}{more} · {size}{more}	Archivos: {}{more} · Carpetas: {}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	Esa carpeta ya no existe.
 This is a link to another folder. Open it and empty the original one.	Es un enlace a otra carpeta. Ábrelo y vacía la original.
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse no vacía esta carpeta: Windows, tus apps o tu cuenta necesitan lo que hay dentro.
 Couldn't change the File Explorer menu	No se pudo cambiar el menú del Explorador
+Empty folder contents	Vaciar el contenido de carpetas
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	Añade una opción al menú de clic derecho de las carpetas. Pregunta antes y conserva la carpeta
+Add “Empty this folder” to the right-click menu	Añadir «Vaciar esta carpeta» al menú de clic derecho
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Al elegirla, Kyse pregunta antes. El contenido va a la Papelera y la carpeta se queda
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	En «Mostrar más opciones». Al elegirla, Kyse pregunta antes. El contenido va a la Papelera y la carpeta se queda

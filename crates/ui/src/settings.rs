@@ -508,7 +508,7 @@ impl Page {
                         t(Field::FileLocks, glyph::FILE_LOCK, t!("Who's using this file"), &tf!("{}with a file selected in File Explorer, which program won't let you delete or move it", hk(Shortcut::FileLocks))),
                         t(Field::ConvertImages, glyph::PICTURE, t!("Convert images"), &tf!("{}with images selected in File Explorer: to JPG, PNG or smaller, originals untouched", hk(Shortcut::ConvertImages))),
                         t(Field::TidyDownloads, glyph::MOVE_TO_FOLDER, t!("Tidy Downloads"), &tf!("{}each loose file goes to the folder for its type; you see it first and can undo it", hk(Shortcut::TidyDownloads))),
-                        t(Field::EmptyFolder, glyph::FOLDER_OPEN, t!("Empty folders with a right click"), if kyse_core::modules::windows_10() { t!("What is inside goes to the Recycle Bin and the folder stays. It always asks first") } else { t!("What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”") }),
+                        t(Field::EmptyFolder, glyph::FOLDER_OPEN, t!("Add “Empty this folder” to the right-click menu"), if kyse_core::modules::windows_10() { t!("When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays") } else { t!("Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays") }),
                         t(Field::EjectUsb, glyph::USB, t!("Eject USB"), &tf!("{}ejects the drive and, if it won’t go, says which program is using it", hk(Shortcut::EjectUsb))),
                     ],
                 ),

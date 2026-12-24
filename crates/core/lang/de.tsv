@@ -1918,12 +1918,7 @@ I couldn't start sharing	Die Freigabe konnte nicht gestartet werden
 Empty this folder	Diesen Ordner leeren
 Empty this folder?	Diesen Ordner leeren?
 Empty folder	Ordner leeren
-Empty folders	Ordner leeren
-Empty folders with a right click	Ordner per Rechtsklick leeren
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Rechtsklick auf einen Ordner: Der Inhalt kommt in den Papierkorb, der Ordner bleibt
 clear delete contents inside right click context menu explorer recycle bin	löschen inhalt leeren rechtsklick kontextmenü explorer papierkorb
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	Der Inhalt kommt in den Papierkorb, der Ordner bleibt. Es wird immer erst gefragt
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	Der Inhalt kommt in den Papierkorb, der Ordner bleibt. In Windows 11 unter „Weitere Optionen anzeigen“
 Windows doesn't let Kyse see what is in this folder.	Windows lässt Kyse den Inhalt dieses Ordners nicht sehen.
 This folder is already empty.	Dieser Ordner ist schon leer.
 Files: {}{more} · Folders: {}{more} · {size}{more}	Dateien: {}{more} · Ordner: {}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	Diesen Ordner gibt es nicht mehr.
 This is a link to another folder. Open it and empty the original one.	Das ist eine Verknüpfung mit einem anderen Ordner. Öffne sie und leere das Original.
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse leert diesen Ordner nicht: Windows, deine Apps oder dein Konto brauchen den Inhalt.
 Couldn't change the File Explorer menu	Das Explorer-Menü konnte nicht geändert werden
+Empty folder contents	Ordnerinhalt leeren
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	Fügt dem Rechtsklickmenü von Ordnern eine Option hinzu. Fragt vorher und behält den Ordner
+Add “Empty this folder” to the right-click menu	„Diesen Ordner leeren“ ins Rechtsklickmenü aufnehmen
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Bei Auswahl fragt Kyse zuerst. Der Inhalt kommt in den Papierkorb, der Ordner bleibt
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Unter „Weitere Optionen anzeigen“. Bei Auswahl fragt Kyse zuerst. Der Inhalt kommt in den Papierkorb, der Ordner bleibt

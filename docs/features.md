@@ -269,7 +269,7 @@ Select images in File Explorer and press `Win+Alt+Shift+I`: to JPG, to PNG or re
 
 `Win+Alt+Shift+D` shows what would be moved: each loose file to the folder for its type (Pictures, Documents, Videos, Music, Compressed, Installers), everything or just one type. Files from the last hour, unfinished downloads and anything it doesn't recognize stay where they are. It doesn't delete or overwrite anything, and the last time can be undone, even on another day.
 
-### Empty folders
+### Empty folder contents
 
 Off by default: Settings › Clipboard and files. It adds *Empty this folder* to the right-click menu of folders. What is inside goes to the Recycle Bin and the folder stays, with its icon. It always asks first, showing the folder, how many files it has and how much they take up. In Windows 11 the entry is under *Show more options*: only signed packages can add entries to the first menu. If you don't see *Show more options*, turn it on in the Windows settings for the context menu.
 

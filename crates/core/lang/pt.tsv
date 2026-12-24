@@ -1918,12 +1918,7 @@ I couldn't start sharing	Não foi possível iniciar o compartilhamento
 Empty this folder	Esvaziar esta pasta
 Empty this folder?	Esvaziar esta pasta?
 Empty folder	Esvaziar pasta
-Empty folders	Esvaziar pastas
-Empty folders with a right click	Esvaziar pastas com o botão direito
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Botão direito numa pasta: o conteúdo vai para a Lixeira e a pasta fica
 clear delete contents inside right click context menu explorer recycle bin	apagar excluir conteúdo botão direito menu de contexto explorador lixeira
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	O conteúdo vai para a Lixeira e a pasta fica. Sempre pergunta antes
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	O conteúdo vai para a Lixeira e a pasta fica. No Windows 11, em “Mostrar mais opções”
 Windows doesn't let Kyse see what is in this folder.	O Windows não deixa o Kyse ver o que há nesta pasta.
 This folder is already empty.	Esta pasta já está vazia.
 Files: {}{more} · Folders: {}{more} · {size}{more}	Arquivos: {}{more} · Pastas: {}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	Essa pasta não existe mais.
 This is a link to another folder. Open it and empty the original one.	É um link para outra pasta. Abra-o e esvazie a original.
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	O Kyse não esvazia esta pasta: o Windows, seus apps ou sua conta precisam do que há dentro.
 Couldn't change the File Explorer menu	Não foi possível alterar o menu do Explorador
+Empty folder contents	Esvaziar o conteúdo de pastas
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	Adiciona uma opção ao menu do botão direito das pastas. Pergunta antes e mantém a pasta
+Add “Empty this folder” to the right-click menu	Adicionar “Esvaziar esta pasta” ao menu do botão direito
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Ao escolhê-la, o Kyse pergunta antes. O conteúdo vai para a Lixeira e a pasta fica
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Em “Mostrar mais opções”. Ao escolhê-la, o Kyse pergunta antes. O conteúdo vai para a Lixeira e a pasta fica

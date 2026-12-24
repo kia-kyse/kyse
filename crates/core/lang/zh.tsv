@@ -1918,12 +1918,7 @@ I couldn't start sharing	无法开始共享
 Empty this folder	清空此文件夹
 Empty this folder?	要清空此文件夹吗？
 Empty folder	清空文件夹
-Empty folders	清空文件夹
-Empty folders with a right click	右键清空文件夹
-Right-click a folder to send what is inside to the Recycle Bin and keep the folder	右键单击文件夹，将其中的内容移到回收站，保留文件夹
 clear delete contents inside right click context menu explorer recycle bin	删除 内容 右键 上下文菜单 资源管理器 回收站
-What is inside goes to the Recycle Bin and the folder stays. It always asks first	内容移到回收站，文件夹保留。总会先询问
-What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	内容移到回收站，文件夹保留。Windows 11 中位于“显示更多选项”
 Windows doesn't let Kyse see what is in this folder.	Windows 不允许 Kyse 查看此文件夹的内容。
 This folder is already empty.	此文件夹已经是空的。
 Files: {}{more} · Folders: {}{more} · {size}{more}	文件：{}{more} · 文件夹：{}{more} · {size}{more}
@@ -1934,3 +1929,8 @@ That folder no longer exists.	该文件夹已不存在。
 This is a link to another folder. Open it and empty the original one.	这是指向另一个文件夹的链接。请清空原始文件夹。
 Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse 不会清空此文件夹：Windows、你的应用或账户需要其中的内容。
 Couldn't change the File Explorer menu	无法更改文件资源管理器菜单
+Empty folder contents	清空文件夹内容
+Adds an option to the right-click menu of folders. It asks first and keeps the folder	在文件夹的右键菜单中添加一个选项。会先询问，并保留文件夹
+Add “Empty this folder” to the right-click menu	在右键菜单中添加“清空此文件夹”
+When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	选择后，Kyse 会先询问。内容移到回收站，文件夹保留
+Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	位于“显示更多选项”中。选择后，Kyse 会先询问。内容移到回收站，文件夹保留
