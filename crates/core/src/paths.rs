@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 use crate::APP_NAME;
 
@@ -49,14 +50,29 @@ pub fn real(path: PathBuf) -> PathBuf {
     }
 }
 
+/// [`real`], asking the disk only once for each folder that exists: the data
+/// folders are needed every couple of seconds.
+fn known(path: PathBuf) -> PathBuf {
+    static KNOWN: Mutex<Vec<(PathBuf, PathBuf)>> = Mutex::new(Vec::new());
+    let mut known = KNOWN.lock().unwrap();
+    if let Some((_, found)) = known.iter().find(|(p, _)| *p == path) {
+        return found.clone();
+    }
+    let found = real(path.clone());
+    if found.exists() {
+        known.push((path, found.clone()));
+    }
+    found
+}
+
 /// `%APPDATA%\Kyse`: configuration (synced with the roaming profile).
 pub fn config_dir() -> PathBuf {
-    real(env_dir("APPDATA"))
+    known(env_dir("APPDATA"))
 }
 
 /// `%LOCALAPPDATA%\Kyse`: logs and data local to the machine.
 pub fn data_dir() -> PathBuf {
-    real(env_dir("LOCALAPPDATA"))
+    known(env_dir("LOCALAPPDATA"))
 }
 
 /// Writes through a temporary file: an interruption halfway leaves the previous

@@ -833,10 +833,12 @@ impl Dock {
         if self.active {
             self.receive(gfx);
         }
-        if interval.is_some() || self.was_animating || self.dirty {
+        // Waiting (the edge, the next look at the windows) doesn't change anything.
+        let moving = interval.is_some_and(|ms| ms <= 16);
+        if moving || self.was_animating || self.dirty {
             self.render(gfx);
         }
-        self.was_animating = interval.is_some();
+        self.was_animating = moving;
         self.dirty = false;
     }
 

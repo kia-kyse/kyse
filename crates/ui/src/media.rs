@@ -7,10 +7,12 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use windows::core::RuntimeType;
+use windows::Foundation::{EventRegistrationToken, TypedEventHandler};
 use windows::Graphics::Imaging::{
     BitmapAlphaMode, BitmapDecoder, BitmapInterpolationMode, BitmapPixelFormat, BitmapTransform,
     ColorManagementMode, ExifOrientationMode,
@@ -103,6 +105,10 @@ pub enum MediaCmd {
     Previous,
     /// Go to this point of the track (milliseconds).
     Seek(u64),
+    /// Something changed: look again.
+    Look,
+    /// The island closed.
+    Quit,
 }
 
 pub type SharedMedia = Arc<Mutex<Option<MediaInfo>>>;
@@ -172,19 +178,23 @@ pub fn classify(aumid: &str, album: &str, art_aspect: Option<f32>) -> Source {
     }
 }
 
-const POLL: Duration = Duration::from_millis(700);
+/// Windows says when something changes ([`Listening`]); this is in case it stops
+/// saying it, which happens after hours or when an app restarts.
+const POLL: Duration = Duration::from_secs(4);
+/// While the cover art hasn't arrived.
+const POLL_ART: Duration = Duration::from_millis(700);
 const ART_SIZE: f32 = 128.0;
 /// Some apps publish the cover art a little after the title.
 const ART_RETRIES: u32 = 4;
 
 /// Loop of the media thread. Tells the window `hwnd` with `notify_msg` every
 /// time the information changes.
-pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notify_msg: u32, filter: SourceFilter) {
+pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<MediaCmd>, hwnd: isize, notify_msg: u32, filter: SourceFilter) {
     unsafe {
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
     }
 
-    let mut manager: Option<Manager> = None;
+    let mut listening: Option<Listening> = None;
     let mut last_attempt = Instant::now() - Duration::from_secs(60);
     let mut last: Option<MediaInfo> = None;
     let mut track = TrackArt::default();
@@ -193,27 +203,42 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
     let mut sources: HashMap<(String, String), Source> = HashMap::new();
 
     loop {
-        let cmd = match commands.recv_timeout(POLL) {
+        let mut cmd = match commands.recv_timeout(if track.missing() || listening.is_none() { POLL_ART } else { POLL }) {
+            Ok(MediaCmd::Quit) | Err(RecvTimeoutError::Disconnected) => break, // the UI closed
             Ok(cmd) => Some(cmd),
             Err(RecvTimeoutError::Timeout) => None,
-            Err(RecvTimeoutError::Disconnected) => break, // the UI closed
         };
+        // A new track sends several notices together: one look is enough.
+        for _ in 0..10 {
+            if cmd != Some(MediaCmd::Look) {
+                break;
+            }
+            match commands.recv_timeout(Duration::from_millis(40)) {
+                Ok(next) => cmd = Some(next),
+                Err(_) => break,
+            }
+        }
+        if cmd == Some(MediaCmd::Quit) {
+            break;
+        }
 
-        if manager.is_none() && last_attempt.elapsed() > Duration::from_secs(5) {
+        if listening.is_none() && last_attempt.elapsed() > Duration::from_secs(5) {
             last_attempt = Instant::now();
-            manager = Manager::RequestAsync().and_then(|op| op.get()).ok();
-            if manager.is_none() {
+            listening = Manager::RequestAsync().and_then(|op| op.get()).ok().map(|m| Listening::new(m, changes.clone()));
+            if listening.is_none() {
                 tracing::warn!("couldn't get the media session manager");
             }
         }
-        let Some(mgr) = &manager else { continue };
+        let Some(listening) = &mut listening else { continue };
+        listening.follow();
+        let mgr = &listening.manager;
 
         let allowed = filter.load(Ordering::Relaxed);
         let chosen = choose(mgr, allowed, &mut sources);
         if sources.len() > 200 {
             sources.clear();
         }
-        if let (Some(cmd), Some((session, _))) = (cmd, &chosen) {
+        if let (Some(cmd), Some((session, _))) = (cmd.filter(|c| *c != MediaCmd::Look), &chosen) {
             if let Err(err) = execute(session, cmd) {
                 tracing::debug!("media command {cmd:?} failed: {err}");
             }
@@ -229,6 +254,7 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
             info
         });
         if info.is_none() {
+            track = TrackArt::default();
             *TIMELINE.lock().unwrap() = None;
         }
         if info != last {
@@ -241,24 +267,99 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, hwnd: isize, notif
     }
 }
 
+/// The sessions there are, telling the thread when something changes.
+struct Listening {
+    manager: Manager,
+    changes: Sender<MediaCmd>,
+    sessions: Vec<(Session, [Option<EventRegistrationToken>; 3])>,
+}
+
+impl Listening {
+    fn new(manager: Manager, changes: Sender<MediaCmd>) -> Self {
+        let _ = manager.SessionsChanged(&notifier(&changes));
+        let _ = manager.CurrentSessionChanged(&notifier(&changes));
+        Self { manager, changes, sessions: Vec::new() }
+    }
+
+    /// Listens to the sessions that opened and lets go of the ones that closed.
+    fn follow(&mut self) {
+        let Ok(now) = self.manager.GetSessions() else { return };
+        let now: Vec<Session> = now.into_iter().collect();
+        self.sessions.retain(|(session, tokens)| {
+            let open = now.contains(session);
+            if !open {
+                let_go(session, tokens);
+            }
+            open
+        });
+        for session in now {
+            if self.sessions.iter().any(|(s, _)| *s == session) {
+                continue;
+            }
+            let tokens = [
+                session.MediaPropertiesChanged(&notifier(&self.changes)).ok(),
+                session.PlaybackInfoChanged(&notifier(&self.changes)).ok(),
+                session.TimelinePropertiesChanged(&notifier(&self.changes)).ok(),
+            ];
+            self.sessions.push((session, tokens));
+        }
+    }
+}
+
+impl Drop for Listening {
+    fn drop(&mut self) {
+        for (session, tokens) in &self.sessions {
+            let_go(session, tokens);
+        }
+    }
+}
+
+fn let_go(session: &Session, [media, playback, timeline]: &[Option<EventRegistrationToken>; 3]) {
+    if let Some(t) = media {
+        let _ = session.RemoveMediaPropertiesChanged(*t);
+    }
+    if let Some(t) = playback {
+        let _ = session.RemovePlaybackInfoChanged(*t);
+    }
+    if let Some(t) = timeline {
+        let _ = session.RemoveTimelinePropertiesChanged(*t);
+    }
+}
+
+fn notifier<S: RuntimeType, A: RuntimeType>(changes: &Sender<MediaCmd>) -> TypedEventHandler<S, A> {
+    let changes = changes.clone();
+    TypedEventHandler::new(move |_, _| {
+        let _ = changes.send(MediaCmd::Look);
+        Ok(())
+    })
+}
+
 /// Remembers the current track's cover art so it isn't decoded at each poll.
 #[derive(Default)]
 struct TrackArt {
     key: (String, String, String),
     art: Option<Arc<Art>>,
     attempts: u32,
+    tried: Option<Instant>,
 }
 
 impl TrackArt {
+    fn missing(&self) -> bool {
+        !self.key.0.is_empty() && self.art.is_none() && self.attempts < ART_RETRIES
+    }
+
     fn art_for(&mut self, info: &MediaInfo, thumbnail: Option<&IRandomAccessStreamReference>) -> Option<Arc<Art>> {
         let key = (info.title.clone(), info.artist.clone(), info.app.clone());
         if key != self.key {
             self.key = key;
             self.art = None;
             self.attempts = 0;
+            self.tried = None;
         }
-        if self.art.is_none() && self.attempts < ART_RETRIES {
+        // Several notices together don't use up the attempts.
+        if self.missing() && self.tried.is_none_or(|t| t.elapsed() >= POLL_ART / 2) {
             self.attempts += 1;
+            self.tried = Some(Instant::now());
             self.art = thumbnail.and_then(decode_art).map(Arc::new);
         }
         self.art.clone()
@@ -271,6 +372,7 @@ fn execute(session: &Session, cmd: MediaCmd) -> windows::core::Result<()> {
         MediaCmd::Next => session.TrySkipNextAsync()?,
         MediaCmd::Previous => session.TrySkipPreviousAsync()?,
         MediaCmd::Seek(ms) => session.TryChangePlaybackPositionAsync(ms as i64 * 10_000)?,
+        MediaCmd::Look | MediaCmd::Quit => return Ok(()),
     };
     op.get()?;
     Ok(())

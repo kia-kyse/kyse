@@ -255,7 +255,7 @@ pub struct Island {
     paused: bool,
     hidden: bool,
     /// Opened with a click, and on which tab.
-    open: bool,
+    pub open: bool,
     page: kyse_core::IslandPage,
     pages: Vec<kyse_core::IslandPage>,
     /// What is shown inside each tab, and in what order.
@@ -295,10 +295,12 @@ pub struct Island {
     started: Instant,
 
     window_visible: bool,
-    was_animating: bool,
     dirty: bool,
-    /// In this frame only the music bars move.
-    bars_only: bool,
+    /// What the last frame looked like: while it doesn't change there is nothing to
+    /// draw again.
+    looks: [i32; 6],
+    /// The only thing that changed is the music bars.
+    only_bars: bool,
     /// Height of the bars already drawn (in half pixels).
     last_bars: [i16; 3],
     /// What the last thing shown takes up in the window, and at what opacity.
@@ -325,6 +327,12 @@ fn fit_open(room: f32) -> (f32, f32) {
     (room - moved, moved)
 }
 
+impl Drop for Island {
+    fn drop(&mut self) {
+        let _ = self.media_tx.send(MediaCmd::Quit);
+    }
+}
+
 impl Island {
     pub fn new(hwnd: HWND, geo: &Geometry, cfg: &Config, notify_msg: u32, level_msg: u32, notice_msg: u32) -> Result<Self> {
         let shared: SharedMedia = Arc::new(Mutex::new(None));
@@ -334,9 +342,10 @@ impl Island {
             let shared = shared.clone();
             let raw = hwnd.0 as isize;
             let filter = media_filter.clone();
+            let changes = tx.clone();
             std::thread::Builder::new()
                 .name("island-media".into())
-                .spawn(move || media::run(shared, rx, raw, notify_msg, filter))
+                .spawn(move || media::run(shared, rx, changes, raw, notify_msg, filter))
                 .context("start the media thread")?;
         }
         let shared_level: SharedLevel = Arc::new(Mutex::new(None));
@@ -439,9 +448,9 @@ impl Island {
             started: Instant::now(),
             window_visible: false,
             painted: None,
-            was_animating: false,
             dirty: true,
-            bars_only: false,
+            looks: [0; 6],
+            only_bars: false,
             last_bars: [0; 3],
         };
         island.relayout(geo, cfg)?;
@@ -451,7 +460,10 @@ impl Island {
     /// Works out the window's position again according to the configuration and the
     /// screen.
     pub fn relayout(&mut self, geo: &Geometry, cfg: &Config) -> Result<()> {
-        self.media_filter.store(media::filter_bits(&cfg.island.media_sources), std::sync::atomic::Ordering::Relaxed);
+        let sources = media::filter_bits(&cfg.island.media_sources);
+        if self.media_filter.swap(sources, std::sync::atomic::Ordering::Relaxed) != sources {
+            let _ = self.media_tx.send(MediaCmd::Look);
+        }
         self.lyrics_on = cfg.island.enabled && cfg.island.show_media && cfg.island.lyrics;
         self.lyrics_online = cfg.island.lyrics_online;
         self.show_media = cfg.island.show_media;
@@ -1074,6 +1086,7 @@ impl Island {
     pub fn remove_files(&mut self, paths: &[PathBuf]) {
         self.shelf.retain(|p| !paths.contains(p));
         self.dirty = true;
+        self.dirty = true;
     }
 
     fn shelf_layout(&self) -> Option<(Rect, Mode)> {
@@ -1342,14 +1355,22 @@ impl Island {
             || self.level.is_some()
             || (self.dragging && cfg.shelf);
 
-        self.bars_only = !moving && !waiting && live;
-        if self.bars_only {
-            // Only the bars move: it is redrawn if they change by at least half a pixel.
+        // An alert on screen, or the last steps of an animation, look the same frame
+        // after frame.
+        let looks = self.looks_now();
+        if looks != self.looks {
+            self.looks = looks;
+            self.dirty = true;
+        }
+        self.only_bars = false;
+        if live {
+            // It is redrawn if the bars change by at least half a pixel.
             let t = self.started.elapsed().as_secs_f32();
             let level = cfg.music_bars.then_some(self.bar_level);
             let key = bar_heights(true, t, level).map(|h| (h * self.scale * 2.0).round() as i16);
             if key != self.last_bars {
                 self.last_bars = key;
+                self.only_bars = !self.dirty;
                 self.dirty = true;
             }
         }
@@ -1422,13 +1443,26 @@ impl Island {
         }
     }
 
-    /// Draws if needed (animating, just stopped or marked as dirty).
-    pub fn render_if_needed(&mut self, gfx: &mut Gfx, interval: Option<u32>, cfg: &IslandConfig) {
-        let animating = interval.is_some() && !self.bars_only;
-        if animating || self.was_animating || self.dirty {
+    /// Everything that moves, rounded to what can be seen: a quarter of a pixel and
+    /// one level of opacity.
+    fn looks_now(&self) -> [i32; 6] {
+        let px = |dips: f32| (dips * self.scale * 4.0).round() as i32;
+        let level = |a: f32| (a * 255.0).round() as i32;
+        [
+            self.mode as i32,
+            px(self.width.value),
+            px(self.height.value),
+            level(self.alpha),
+            level(self.content),
+            self.level.as_ref().map_or(-1, |l| px(l.shown * LEVEL_TRACK)),
+        ]
+    }
+
+    /// Draws if something changed.
+    pub fn render_if_needed(&mut self, gfx: &mut Gfx, cfg: &IslandConfig) {
+        if self.dirty {
             self.render(gfx, cfg);
         }
-        self.was_animating = animating;
         self.dirty = false;
     }
 
@@ -1443,6 +1477,9 @@ impl Island {
             return;
         }
         let (pill, radius) = self.pill();
+        if self.only_bars && self.render_bars(gfx, pill, cfg) {
+            return;
+        }
         gfx.set_art(self.visible_media(cfg).and_then(|m| m.art.as_deref()));
         let scene = Scene {
             pill,
@@ -1465,7 +1502,7 @@ impl Island {
             lyric: self.lyric_line.clone(),
         };
         // The pill is a small part of the window: only what it takes up and what it
-        // took up before is drawn and handed over (with music, 20 times per second).
+        // took up before is drawn and handed over.
         let area = pixels(pill, self.scale, self.surface.width, self.surface.height);
         let shown = match self.painted.take() {
             Some((before, alpha)) if alpha == self.alpha && self.window_visible => {
@@ -1485,6 +1522,32 @@ impl Island {
                 let _ = ShowWindow(self.hwnd, SW_SHOWNOACTIVATE);
             }
             self.window_visible = true;
+        }
+    }
+
+    /// With music only the bars change, 20 times per second: nothing else is drawn or
+    /// handed over. `false` if the whole pill has to be drawn.
+    fn render_bars(&mut self, gfx: &Gfx, pill: Rect, cfg: &IslandConfig) -> bool {
+        let area = pixels(pill, self.scale, self.surface.width, self.surface.height);
+        if !self.window_visible || self.content < 1.0 || self.painted != Some((area, self.alpha)) {
+            return false;
+        }
+        let Some(art) = self.visible_media(cfg).map(|m| m.art.is_some()) else { return false };
+        if art != gfx.has_art() {
+            return false;
+        }
+        let Some((x, cy)) = bars_spot(&pill, self.mode, art) else { return false };
+        let level = cfg.music_bars.then_some(self.bar_level);
+        let k = self.scale;
+        let bars = bar_rects(x, cy, true, self.started.elapsed().as_secs_f32(), level).map(|r| [r.left * k, r.top * k, r.right * k, r.bottom * k]);
+        let spot = pixels(rect(x, cy - 7.0, x + 13.0, cy + 7.0), k, self.surface.width, self.surface.height);
+        self.surface.paint_bars(spot, FILL, &bars, PLAYING);
+        match self.surface.present_dirty(self.hwnd, self.pos, self.alpha, spot) {
+            Ok(()) => true,
+            Err(err) => {
+                tracing::debug!("couldn't update the bars: {err:#}");
+                false
+            }
         }
     }
 
@@ -2053,11 +2116,27 @@ fn bar_heights(playing: bool, t: f32, level: Option<f32>) -> [f32; 3] {
     })
 }
 
-fn eq_bars(p: &Painter, x: f32, cy: f32, playing: bool, t: f32, opacity: f32, level: Option<f32>) {
-    for (i, h) in bar_heights(playing, t, level).into_iter().enumerate() {
-        let bx = x + i as f32 * 5.0;
-        p.fill_round_rect(rect(bx, cy - h / 2.0, bx + 3.0, cy + h / 2.0), 1.5, PLAYING, opacity);
+/// Where the bars go: their left edge and their middle.
+fn bars_spot(r: &Rect, mode: Mode, art: bool) -> Option<(f32, f32)> {
+    match mode {
+        Mode::Compact => Some((if art { r.right - 28.0 } else { r.left + 16.0 }, (r.top + r.bottom) / 2.0)),
+        Mode::Expanded => Some((r.left + if art { 90.0 } else { 22.0 }, r.top + 22.0)),
+        _ => None,
     }
+}
+
+fn eq_bars(p: &Painter, x: f32, cy: f32, playing: bool, t: f32, opacity: f32, level: Option<f32>) {
+    for bar in bar_rects(x, cy, playing, t, level) {
+        p.fill_round_rect(bar, 1.5, PLAYING, opacity);
+    }
+}
+
+fn bar_rects(x: f32, cy: f32, playing: bool, t: f32, level: Option<f32>) -> [Rect; 3] {
+    let heights = bar_heights(playing, t, level);
+    std::array::from_fn(|i| {
+        let (left, h) = (x + i as f32 * 5.0, heights[i]);
+        rect(left, cy - h / 2.0, left + 3.0, cy + h / 2.0)
+    })
 }
 
 /// Time and date in the user's regional format.
@@ -2156,6 +2235,41 @@ mod tests {
             let (whole, parts) = (whole.pixels(), parts.pixels());
             let worst = whole.iter().zip(&parts).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
             assert!(worst <= 2, "{dpi} dpi: {worst}");
+        }
+    }
+
+    /// The bars painted by hand look like the ones Direct2D draws, and nothing
+    /// else changes.
+    #[test]
+    fn the_bars_alone_leave_the_same_picture() {
+        for dpi in [96.0, 120.0, 144.0, 192.0] {
+            let k = dpi / 96.0;
+            let mut gfx = Gfx::new(dpi).unwrap();
+            let (w, h) = ((WIN_W * k) as i32, (120.0 * k) as i32);
+            for (mode, height, art) in [(Mode::Compact, 34.0, true), (Mode::Compact, 34.0, false), (Mode::Expanded, EXPANDED.1, true)] {
+                let pill = rect(60.3, TOP, 420.3, TOP + height);
+                let (x, cy) = bars_spot(&pill, mode, art).unwrap();
+                let picture = |gfx: &mut Gfx, t: f32| {
+                    let s = Surface::new(w, h).unwrap();
+                    gfx.frame(&s, |p| {
+                        pill_background(p, pill, 14.0, FILL, BORDER);
+                        eq_bars(p, x, cy, true, t, 1.0, Some(0.8));
+                    })
+                    .unwrap();
+                    s
+                };
+                let mut by_hand = picture(&mut gfx, 1.0);
+                let bars = bar_rects(x, cy, true, 2.3, Some(0.8)).map(|r| [r.left * k, r.top * k, r.right * k, r.bottom * k]);
+                let spot = pixels(rect(x, cy - 7.0, x + 13.0, cy + 7.0), k, w, h);
+                by_hand.paint_bars(spot, FILL, &bars, PLAYING);
+                let direct2d = picture(&mut gfx, 2.3);
+                let (a, b) = (by_hand.pixels(), direct2d.pixels());
+                let worst = a.iter().zip(&b).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+                // Only the round ends can differ, in how much of a pixel they cover.
+                assert!(worst <= 70, "{dpi} dpi: {worst}");
+                let sum = |v: &[u8]| v.iter().map(|v| *v as i64).sum::<i64>();
+                assert!((sum(&a) - sum(&b)).abs() < 5000, "{dpi} dpi: {}", sum(&a) - sum(&b));
+            }
         }
     }
 

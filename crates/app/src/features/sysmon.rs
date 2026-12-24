@@ -1,8 +1,10 @@
 //! System monitor: CPU, memory, network and battery, measured every second with
-//! the same sources as Task Manager.
+//! the same sources as Task Manager, only while someone is looking at them. It
+//! has its own thread: opening the counters takes a third of a second.
 
 use std::collections::HashMap;
-use std::time::Instant;
+use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::time::{Duration, Instant};
 
 use kyse_ui::SystemStats;
 use windows::core::{w, PCWSTR};
@@ -12,8 +14,67 @@ use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::System::Threading::GetSystemTimes;
 
+const EVERY: Duration = Duration::from_secs(1);
+/// The first figure compares two measurements: this far apart.
+const FIRST: Duration = Duration::from_millis(300);
+
+/// What has to be measured: nothing or, with `Some`, whether the graphics card
+/// too.
+type Wanted = Option<bool>;
+
+/// The thread that measures. It starts the first time it is needed.
 #[derive(Default)]
-pub struct SysMon {
+pub struct Monitor {
+    wanted: Wanted,
+    thread: Option<Sender<Wanted>>,
+}
+
+impl Monitor {
+    pub fn want<F: Fn(SystemStats) -> bool + Send + 'static>(&mut self, wanted: Wanted, send: impl FnOnce() -> F) {
+        if wanted == self.wanted {
+            return;
+        }
+        self.wanted = wanted;
+        let thread = self.thread.get_or_insert_with(|| {
+            let (tx, rx) = mpsc::channel();
+            let send = send();
+            let spawned = std::thread::Builder::new().name("sysmon".into()).spawn(move || measure(&rx, send));
+            if let Err(err) = spawned {
+                tracing::warn!("couldn't start the system monitor: {err}");
+            }
+            tx
+        });
+        let _ = thread.send(wanted);
+    }
+}
+
+fn measure(wanted: &mpsc::Receiver<Wanted>, send: impl Fn(SystemStats) -> bool) {
+    let mut mon = SysMon::default();
+    let mut now: Wanted = None;
+    loop {
+        let Some(gpu) = now else {
+            // Nobody is looking: it sleeps.
+            let Ok(next) = wanted.recv() else { return };
+            now = next;
+            if let Some(gpu) = now {
+                mon.sample(gpu);
+                std::thread::sleep(FIRST);
+            }
+            continue;
+        };
+        if !send(mon.sample(gpu)) {
+            return;
+        }
+        match wanted.recv_timeout(EVERY) {
+            Ok(next) => now = next,
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => return,
+        }
+    }
+}
+
+#[derive(Default)]
+struct SysMon {
     /// Task Manager's counter. `Some(None)`: it couldn't be opened.
     utility: Option<Option<CpuUtility>>,
     /// (idle, total) of the CPU at the previous measurement.
@@ -24,7 +85,7 @@ pub struct SysMon {
 }
 
 impl SysMon {
-    pub fn sample(&mut self, gpu: bool) -> SystemStats {
+    fn sample(&mut self, gpu: bool) -> SystemStats {
         let (down, up) = self.network();
         let gpu = if gpu {
             self.gpu.get_or_insert_with(GpuLoad::open).as_ref().and_then(GpuLoad::sample)
@@ -215,6 +276,26 @@ fn battery() -> Option<(u8, bool)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn it_only_measures_while_it_is_wanted() {
+        let (tx, rx) = mpsc::channel();
+        let mut monitor = Monitor::default();
+        let mut want = |wanted| {
+            let tx = tx.clone();
+            monitor.want(wanted, move || move |stats| tx.send(stats).is_ok());
+        };
+        want(None);
+        assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
+        want(Some(false));
+        let first = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+        assert!(first.memory > 1.0 && first.gpu.is_none());
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        want(None);
+        std::thread::sleep(Duration::from_millis(300));
+        while rx.try_recv().is_ok() {}
+        assert!(rx.recv_timeout(Duration::from_millis(1500)).is_err());
+    }
 
     #[test]
     fn cpu_utility_counter_opens_and_reads() {

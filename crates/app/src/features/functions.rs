@@ -12,6 +12,8 @@ use anyhow::{bail, Context, Result};
 use kyse_core::functions::{examples, file_stem, template, Function, Input, Language, Output, Step, Values, EXTENSION, MAX_FILE};
 use kyse_core::paths;
 
+use super::folder_watch::FolderWatch;
+
 /// A script that takes longer is stopped.
 const TIMEOUT: Duration = Duration::from_secs(60);
 /// How much a script can write.
@@ -31,6 +33,10 @@ pub struct Library {
     pub list: Vec<Loaded>,
     /// Files and dates `list` was read with.
     seen: Option<Vec<(PathBuf, Option<SystemTime>, u64)>>,
+    watch: Option<FolderWatch>,
+    /// Something changed last time: a second look, in case it was still being
+    /// written.
+    again: bool,
 }
 
 pub fn dir() -> PathBuf {
@@ -42,6 +48,28 @@ fn path_of(id: &str) -> PathBuf {
 }
 
 impl Library {
+    /// Like [`Library::refresh`], but it only reads if Windows says something
+    /// changed.
+    pub fn refresh_if_changed(&mut self) -> bool {
+        let changed = match &self.watch {
+            Some(watch) => {
+                let changed = watch.changed(Duration::ZERO);
+                if changed.is_none() {
+                    self.watch = None;
+                }
+                changed != Some(false)
+            }
+            // Without the folder there is nothing to read either.
+            None => {
+                self.watch = FolderWatch::new(&dir());
+                self.watch.is_some() || self.seen.as_ref().is_none_or(|s| !s.is_empty())
+            }
+        };
+        let look = changed || self.again;
+        self.again = changed;
+        look && self.refresh()
+    }
+
     /// Reads the folder again if something changed. `true` if there is news.
     pub fn refresh(&mut self) -> bool {
         let mut files: Vec<_> = std::fs::read_dir(dir())

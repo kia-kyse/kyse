@@ -110,6 +110,16 @@ pub(crate) fn arrived() {
     });
 }
 
+/// Nothing that shows icons is open: they are asked for again when needed.
+pub(crate) fn forget() {
+    STORE.with_borrow_mut(|store| {
+        if let Some(store) = store {
+            store.slots.retain(|_, slot| matches!(slot, Slot::Waiting));
+            store.slots.shrink_to_fit();
+        }
+    });
+}
+
 /// Draws the icon in `r`. `false`: there isn't one, and something else has to
 /// be drawn. If it hasn't arrived yet, the gap is left empty.
 pub(crate) fn draw(p: &Painter, icon: &AppIcon, r: Rect, opacity: f32) -> bool {

@@ -41,7 +41,7 @@ use features::cleaning::Cleaning;
 use features::clipboard_watch::ClipboardWatch;
 use features::hooks::{HookConfig, HookEvent, Hooks};
 use features::mouse::Mouse;
-use features::sysmon::SysMon;
+use features::sysmon::Monitor;
 use features::screen_pick::{self, Mode, Picked};
 use features::{accent_bar, accessory_battery, audio_devices, crop_lock, mouse_fx, quick_actions};
 use features::pin_window::{self, Pins};
@@ -451,6 +451,7 @@ const BRIGHTNESS_STEP: i32 = 10;
 /// What a thread finishes and the main one shows.
 enum Job {
     Found(features::search::Found),
+    Stats(kyse_ui::SystemStats),
     Monitors(Vec<kyse_ui::MonitorInfo>, Vec<String>),
     /// A file the phone sent.
     Received(std::path::PathBuf),
@@ -508,7 +509,7 @@ struct App {
     main_thread: u32,
     mouse: Mouse,
     clipboard: Option<ClipboardWatch>,
-    sysmon: SysMon,
+    sysmon: Monitor,
     /// What is offered when creating a rule, and which one it goes to.
     rule_choices: Vec<features::automations::RuleChoice>,
     rule_target: Option<RuleTarget>,
@@ -669,7 +670,7 @@ impl App {
             main_thread,
             mouse: Mouse::default(),
             clipboard: ClipboardWatch::new(),
-            sysmon: SysMon::default(),
+            sysmon: Monitor::default(),
             rule_choices: Vec::new(),
             rule_target: None,
             timer: None,
@@ -779,6 +780,7 @@ impl App {
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
                 self.drain_events();
+                self.want_stats();
             }
             let _ = KillTimer(None, timer);
         }
@@ -1385,23 +1387,28 @@ impl App {
         if self.cleaning.as_ref().is_some_and(Cleaning::finished) {
             self.stop_cleaning();
         }
-        let tools = &self.cfg.tools;
-        let island_needs = self.cfg.island.enabled
-            && (self.cfg.island.rest.stats() || self.ui.as_ref().is_some_and(|ui| ui.island_wants_stats()));
-        if tools.monitor_in_panel || island_needs {
-            // The graphics card costs a bit more: only if it is being shown.
-            let gpu = island_needs && (self.cfg.island.rest.gpu || self.ui.as_ref().is_some_and(|ui| ui.island_showing(kyse_core::IslandPage::System)));
-            let stats = self.sysmon.sample(gpu);
-            if let Some(ui) = &self.ui {
-                ui.set_stats(stats);
-            }
-        }
+        self.want_stats();
         if self.ticks % 30 == 1 && !self.paused && self.wants.theme.is_none() {
             if let Some(light) = self.auto_theme.tick(&self.cfg.auto_theme) {
                 let (icon, text) = if light { (glyph::SUN, t!("Light mode")) } else { (glyph::MOON, t!("Dark mode")) };
                 self.notify(icon, text);
             }
         }
+    }
+
+    /// Measures the system while it is in view: in the panel or on the island.
+    fn want_stats(&mut self) {
+        let Some(ui) = &self.ui else { return };
+        let rest = &self.cfg.island.rest;
+        let island = self.cfg.island.enabled && (rest.stats() || ui.island_wants_stats());
+        let panel = self.cfg.tools.monitor_in_panel && ui.panel_open();
+        // The graphics card costs a bit more: only if it is being shown.
+        let gpu = island && (rest.gpu || ui.island_showing(kyse_core::IslandPage::System));
+        let post = || {
+            let post = poster(&self.job_tx, self.main_thread);
+            move |stats| post(Job::Stats(stats))
+        };
+        self.sysmon.want((island || panel).then_some(gpu), post);
     }
 
     /// What the rules and the profile ask for now, without touching the
@@ -2232,6 +2239,11 @@ impl App {
             Job::Headsets(list) => self.on_headsets(list),
             Job::Toast(event) => self.on_toast(event),
             Job::Received(path) => self.on_received(path),
+            Job::Stats(stats) => {
+                if let Some(ui) = &self.ui {
+                    ui.set_stats(stats);
+                }
+            }
             Job::Monitors(list, names) => {
                 self.monitors = (list, names);
                 let items = self.monitor_items();
@@ -2849,7 +2861,7 @@ impl App {
     /// Reads the folder of custom functions and, if it changed, updates the
     /// shortcuts, Settings and the launcher.
     fn refresh_functions(&mut self) {
-        if self.cfg.installed(Module::Functions) && self.functions.refresh() {
+        if self.cfg.installed(Module::Functions) && self.functions.refresh_if_changed() {
             if !self.paused {
                 self.apply_hotkeys();
             }

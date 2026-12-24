@@ -30,6 +30,7 @@ pub mod window_layout;
 pub mod maint;
 pub mod focus;
 pub mod functions;
+pub mod folder_watch;
 pub mod capture;
 pub mod calendar;
 pub mod explorer;

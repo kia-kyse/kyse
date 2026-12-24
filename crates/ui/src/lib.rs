@@ -504,6 +504,8 @@ const MK_LBUTTON: usize = 0x0001;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const VK_ESCAPE: usize = 0x1B;
 const WM_PICKER_CHAR: u32 = 0x0102; // WM_CHAR
+/// How long after closing everything the memory is given back, in half seconds.
+const TRIM_AFTER: u32 = 30;
 /// After closing the panel with a click outside, ignore an immediate click on
 /// the button.
 const REOPEN_GUARD: Duration = Duration::from_millis(250);
@@ -565,6 +567,8 @@ impl Ui {
             frame_interval: None,
             last_frame: Instant::now(),
             slow_ticks: 0,
+            trim_in: TRIM_AFTER,
+            above: Default::default(),
         };
         STATE.with(|cell| *cell.borrow_mut() = Some(state));
         with_state(|s| {
@@ -749,6 +753,10 @@ impl Ui {
             s.island.set_watch(watch);
             s.kick();
         });
+    }
+
+    pub fn panel_open(&self) -> bool {
+        with_state(|s| s.panel.open).unwrap_or(false)
     }
 
     /// Is the open island showing the system? (Then it has to be measured.)
@@ -1127,6 +1135,23 @@ struct State {
     frame_interval: Option<u32>,
     last_frame: Instant,
     slow_ticks: u32,
+    /// Half seconds until the memory of what was open is given back.
+    trim_in: u32,
+    /// What stayed on top of the Dock, the button and the island in spite of
+    /// raising them.
+    above: [Vec<isize>; 3],
+}
+
+/// What was freed goes back to Windows instead of being kept for later.
+fn give_back_memory() {
+    use windows::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
+    // HEAP_OPTIMIZE_RESOURCES_INFORMATION: version 1, no flags.
+    let what = [1u32, 0];
+    // Without a heap, all of them.
+    let done = unsafe { HeapSetInformation(None, HeapOptimizeResources, Some((&raw const what).cast()), std::mem::size_of_val(&what)) };
+    if let Err(err) = done {
+        tracing::debug!("couldn't give memory back: {err}");
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1178,7 +1203,7 @@ impl State {
         let c = self.card.tick(dt);
         let d = self.dock.tick(dt, self.fullscreen);
 
-        self.island.render_if_needed(&mut self.gfx, i, &self.cfg.island);
+        self.island.render_if_needed(&mut self.gfx, &self.cfg.island);
         self.launcher.render_if_needed(&mut self.gfx, l);
         self.panel.render_if_needed(&mut self.gfx, p, &self.cfg, &self.palette);
         if let Some(settings) = &mut self.settings {
@@ -1238,6 +1263,7 @@ impl State {
 
     fn slow_tick(&mut self) {
         self.slow_ticks = self.slow_ticks.wrapping_add(1);
+        self.trim_when_closed();
         let mut changed = self.dock.slow_tick(self.slow_ticks);
 
         let fullscreen = screen::fullscreen_active();
@@ -1252,14 +1278,17 @@ impl State {
             self.island.mark_dirty();
             changed = true;
         }
-        // Resolution, scale, or taskbar moved/resized.
-        if self.slow_ticks.is_multiple_of(4) {
+        // Resolution, scale, or taskbar moved/resized. Windows says so when it happens
+        // (WM_SETTINGCHANGE); this is in case it doesn't.
+        if self.slow_ticks.is_multiple_of(12) {
             let geo = Geometry::current();
             if geo != self.geo {
                 self.geo = geo;
                 self.relayout();
                 changed = true;
             }
+        }
+        if self.slow_ticks.is_multiple_of(4) {
             changed |= self.launcher.follow_tray();
             changed |= self.island.follow_tray(&self.geo);
         }
@@ -1271,6 +1300,22 @@ impl State {
         changed |= self.island.mode_outdated(&self.cfg.island, self.fullscreen, &self.gfx);
         if changed {
             self.kick();
+        }
+    }
+
+    /// A while after closing Settings, the panel, the launcher or the island, gives
+    /// back the memory they needed.
+    fn trim_when_closed(&mut self) {
+        let open = self.panel.open || self.picker.open || self.island.open || self.settings.as_ref().is_some_and(|s| s.visible);
+        if open {
+            self.trim_in = TRIM_AFTER;
+        } else if self.trim_in > 0 {
+            self.trim_in -= 1;
+            if self.trim_in == 0 {
+                self.gfx.forget_texts();
+                app_icons::forget();
+                give_back_memory();
+            }
         }
     }
 
@@ -1460,15 +1505,16 @@ impl State {
         }
     }
 
-    fn raise_bar_windows(&self) {
-        if self.dock.is_visible() {
-            screen::raise(self.dock.hwnd);
-        }
-        if self.launcher.is_visible() {
-            screen::raise(self.launcher.hwnd);
-        }
-        if self.island.in_bar() && self.island.is_visible() {
-            screen::raise(self.island.hwnd);
+    fn raise_bar_windows(&mut self) {
+        let windows = [
+            (self.dock.hwnd, self.dock.is_visible()),
+            (self.launcher.hwnd, self.launcher.is_visible()),
+            (self.island.hwnd, self.island.in_bar() && self.island.is_visible()),
+        ];
+        for ((hwnd, wanted), above) in windows.into_iter().zip(&mut self.above) {
+            if wanted {
+                screen::keep_on_top(hwnd, above);
+            }
         }
     }
 
@@ -2281,6 +2327,7 @@ unsafe extern "system" fn on_foreground_changed(
     _time: u32,
 ) {
     with_state(|s| {
+        s.above = Default::default();
         s.raise_bar_windows();
         if s.dock.check_overlap() {
             s.kick();

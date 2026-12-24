@@ -9,7 +9,8 @@ use windows::Win32::UI::Shell::{
     QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    GetClassNameW, GetWindow, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, SetWindowPos, GW_HWNDPREV, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOSIZE,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,7 +93,7 @@ impl Geometry {
 /// Where the clock area starts along the taskbar (screen px).
 pub fn tray_start(vertical: bool) -> Option<i32> {
     use windows::core::w;
-    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW, GetWindowRect};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW};
     unsafe {
         let bar = FindWindowW(w!("Shell_TrayWnd"), None).ok()?;
         let tray = FindWindowExW(bar, None, w!("TrayNotifyWnd"), None).ok()?;
@@ -125,11 +126,55 @@ pub fn fullscreen_active() -> bool {
 }
 
 /// Puts the window back above the other "always on top" ones (the taskbar goes
-/// on top when it is clicked).
-pub fn raise(hwnd: HWND) {
+/// on top when it is clicked), only if one of them is covering it: moving it
+/// costs far more than looking. `stuck` remembers the ones that can't be
+/// passed (Windows keeps some always higher).
+pub fn keep_on_top(hwnd: HWND, stuck: &mut Vec<isize>) {
+    // The taskbar always counts: with Start open it can't be passed, but later it can.
+    if covering(hwnd).iter().all(|w| stuck.contains(w) && !is_taskbar(*w)) {
+        return;
+    }
     unsafe {
         let _ = SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
+    *stuck = covering(hwnd);
+}
+
+fn is_taskbar(hwnd: isize) -> bool {
+    let mut class = [0u16; 32];
+    let len = unsafe { GetClassNameW(HWND(hwnd as _), &mut class) };
+    matches!(String::from_utf16_lossy(&class[..len.max(0) as usize]).as_str(), "Shell_TrayWnd" | "Shell_SecondaryTrayWnd")
+}
+
+/// The visible windows of other programs on top of this one.
+fn covering(hwnd: HWND) -> Vec<isize> {
+    let mut found = Vec::new();
+    let mut own = RECT::default();
+    unsafe {
+        if GetWindowRect(hwnd, &mut own).is_err() {
+            return found;
+        }
+        let mut next = GetWindow(hwnd, GW_HWNDPREV);
+        // The order can change while it is being read: it never goes round forever.
+        for _ in 0..500 {
+            let Ok(w) = next else { break };
+            let (mut r, mut pid) = (RECT::default(), 0);
+            if IsWindowVisible(w).as_bool()
+                && GetWindowRect(w, &mut r).is_ok()
+                && r.left < own.right
+                && r.right > own.left
+                && r.top < own.bottom
+                && r.bottom > own.top
+            {
+                GetWindowThreadProcessId(w, Some(&mut pid));
+                if pid != std::process::id() {
+                    found.push(w.0 as isize);
+                }
+            }
+            next = GetWindow(w, GW_HWNDPREV);
+        }
+    }
+    found
 }
 
 #[cfg(test)]

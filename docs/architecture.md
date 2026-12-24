@@ -92,7 +92,8 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
   when everything is still.
 - The windows inside the taskbar are put back on top of it every time the active window
   changes (`SetWinEventHook`) and every 500 ms, because the taskbar moves itself
-  on top when you click it.
+  on top when you click it. First it looks whether something is covering them:
+  moving a window costs far more than looking.
 - If the panel doesn't fit between the taskbar and the edge of the screen (scales of 125 % or more), its
   sections fold like an accordion: opening one closes the other.
 - The panel does take the focus: it closes when you click outside, with Alt+Tab or with Escape.
@@ -102,8 +103,16 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
   The island and the settings button are always black.
 - If you turn off "Animation effects" in Windows, nothing slides or moves in a loop.
 - No drawing module declares colors: they all come from `theme.rs`.
-- Media information is read on a separate thread every 700 ms and the window is told with
-  `PostMessage`.
+- Media information is read on a separate thread when Windows says it changed (and every 4 s,
+  in case a notice was missed); the window is told with `PostMessage`.
+- Nothing is drawn again if it looks the same. With music, the three bars are painted straight
+  into the bitmap, without Direct2D: starting and finishing a frame costs ten times more
+  than painting them.
+- The Downloads and functions folders are only read when Windows says they changed
+  (`folder_watch.rs`), and the system is only measured while its figures are in view
+  (`sysmon.rs`, on its own thread).
+- Fifteen seconds after closing Settings, the panel, the launcher and the island, the texts and icons
+  they had ready are let go and the memory goes back to Windows.
 - While something is animating, frames follow the monitor: a thread waits for each refresh
   of the compositor (`DwmFlush`) and tells the window (`vsync.rs`). Slow things (bars, clocks)
   stay on `SetTimer`, which uses less.

@@ -1,5 +1,5 @@
-//! Download alerts: looks at the Downloads folder every two seconds and tells
-//! when a new file has finished arriving (the browser's temporary ones, such as
+//! Download alerts: looks at the Downloads folder when Windows says it changed
+//! and tells when a new file has finished arriving (the browser's temporary ones, such as
 //! `.crdownload`, are ignored until they change name).
 
 use std::collections::{HashMap, HashSet};
@@ -14,6 +14,10 @@ use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{FOLDERID_Downloads, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
 use windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW;
 
+use super::folder_watch::FolderWatch;
+
+/// How often it looks while something is arriving.
+const LOOK: Duration = Duration::from_secs(2);
 const TEMPORARY: &[&str] = &["crdownload", "part", "partial", "tmp", "download", "opdownload", "!ut", "aria2"];
 
 pub(super) fn downloads_dir() -> Option<PathBuf> {
@@ -56,54 +60,108 @@ pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<Atomi
             tracing::warn!("couldn't find the Downloads folder");
             return;
         };
-        let mut known: HashSet<String> = HashSet::new();
-        let mut pending: HashMap<String, u64> = HashMap::new();
-        let mut watching = false;
-        loop {
-            std::thread::sleep(Duration::from_secs(2));
-            if !enabled.load(Ordering::Relaxed) {
-                watching = false;
-                continue;
+        follow(&dir, &enabled, |name| {
+            let sent = tx.send(name).is_ok();
+            unsafe {
+                let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
             }
-            let Some(now) = snapshot(&dir) else { continue };
-            if !watching {
-                // When turned on: what was already there isn't new.
-                known = now.keys().cloned().collect();
-                pending.clear();
-                watching = true;
-                continue;
-            }
-            known.retain(|name| now.contains_key(name));
-            for (name, size) in &now {
-                if known.contains(name) {
-                    continue;
-                }
-                // New: it is announced when its size stops changing.
-                match pending.insert(name.clone(), *size) {
-                    Some(before) if before == *size && *size > 0 => {
-                        pending.remove(name);
-                        known.insert(name.clone());
-                        if tx.send(name.clone()).is_err() {
-                            return;
-                        }
-                        unsafe {
-                            let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            pending.retain(|name, _| now.contains_key(name));
-        }
+            sent
+        });
     });
     if let Err(err) = spawned {
         tracing::warn!("no download alerts: {err}");
     }
 }
 
+/// Until `send` says there is nobody left to tell.
+fn follow(dir: &Path, enabled: &AtomicBool, mut send: impl FnMut(String) -> bool) {
+    let mut known: HashSet<String> = HashSet::new();
+    let mut pending: HashMap<String, u64> = HashMap::new();
+    let mut watching = false;
+    let mut watch: Option<FolderWatch> = None;
+    let mut quiet = 0;
+    loop {
+        if !enabled.load(Ordering::Relaxed) {
+            watching = false;
+            watch = None;
+            std::thread::sleep(LOOK);
+            continue;
+        }
+        if watch.is_none() {
+            watch = FolderWatch::new(dir);
+        }
+        match &watch {
+            // Everything announced: nothing to do until it changes. Once a minute it
+            // looks anyway, in case a notice was missed.
+            Some(w) if watching && pending.is_empty() => match w.changed(LOOK) {
+                Some(false) if quiet < 30 => {
+                    quiet += 1;
+                    continue;
+                }
+                // A download changes the folder all the time: not after each piece.
+                Some(_) => std::thread::sleep(LOOK / 2),
+                None => watch = None,
+            },
+            _ => std::thread::sleep(LOOK),
+        }
+        quiet = 0;
+        // What has changed up to now is seen in this look.
+        if let Some(w) = &watch {
+            (0..50).find(|_| w.changed(Duration::ZERO) != Some(true));
+        }
+        let Some(now) = snapshot(dir) else { continue };
+        if !watching {
+            // When turned on: what was already there isn't new.
+            known = now.keys().cloned().collect();
+            pending.clear();
+            watching = true;
+            continue;
+        }
+        known.retain(|name| now.contains_key(name));
+        for (name, size) in &now {
+            if known.contains(name) {
+                continue;
+            }
+            // New: it is announced when its size stops changing.
+            match pending.insert(name.clone(), *size) {
+                Some(before) if before == *size && *size > 0 => {
+                    pending.remove(name);
+                    known.insert(name.clone());
+                    if !send(name.clone()) {
+                        return;
+                    }
+                }
+                _ => {}
+            }
+        }
+        pending.retain(|name, _| now.contains_key(name));
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::ignored;
+    use super::*;
+
+    #[test]
+    fn only_finished_downloads_are_announced() {
+        let dir = std::env::temp_dir().join(format!("Kyse-downloads-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("old.txt"), "old").unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let folder = dir.clone();
+        let thread = std::thread::spawn(move || follow(&folder, &AtomicBool::new(true), |name| tx.send(name).is_ok()));
+        // The first look is what was already there.
+        assert!(rx.recv_timeout(LOOK * 2).is_err());
+        std::fs::write(dir.join("film.mp4.crdownload"), "half").unwrap();
+        assert!(rx.recv_timeout(LOOK * 3).is_err());
+        std::fs::rename(dir.join("film.mp4.crdownload"), dir.join("film.mp4")).unwrap();
+        assert_eq!(rx.recv_timeout(LOOK * 4).unwrap(), "film.mp4");
+        assert!(rx.recv_timeout(LOOK).is_err());
+        drop(rx);
+        std::fs::write(dir.join("last.txt"), "last").unwrap();
+        thread.join().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn half_downloaded_files_are_ignored() {

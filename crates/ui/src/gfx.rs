@@ -34,7 +34,7 @@ use windows::Win32::Graphics::DirectWrite::{
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Gdi::{
-    BitBlt, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC, SelectObject,
+    BitBlt, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GdiFlush, GetDC, ReleaseDC, SelectObject,
     AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION,
     DIB_RGB_COLORS, HBITMAP, HDC, HGDIOBJ, SRCCOPY,
 };
@@ -44,6 +44,8 @@ use windows::Win32::UI::WindowsAndMessaging::{UpdateLayeredWindow, UpdateLayered
 pub struct Surface {
     dc: HDC,
     bitmap: HBITMAP,
+    /// The pixels of `bitmap`.
+    bits: *mut u32,
     previous: HGDIOBJ,
     pub width: i32,
     pub height: i32,
@@ -77,7 +79,7 @@ impl Surface {
                 }
             };
             let previous = SelectObject(dc, bitmap);
-            Ok(Self { dc, bitmap, previous, width, height })
+            Ok(Self { dc, bitmap, bits: bits.cast(), previous, width, height })
         }
     }
 
@@ -106,6 +108,35 @@ impl Surface {
             prcDirty: &dirty,
         };
         unsafe { UpdateLayeredWindowIndirect(hwnd, &info).ok().map_err(Into::into) }
+    }
+
+    /// Paints `area` (px) with opaque `back` and, on it, upright bars with round ends
+    /// (left, top, right, bottom, in px). Direct2D takes ten times longer just to
+    /// start and finish a frame.
+    pub fn paint_bars(&mut self, area: RECT, back: Color, bars: &[[f32; 4]], color: Color) {
+        // Samples per side in each pixel.
+        const SIDE: i32 = 4;
+        let area = RECT { left: area.left.max(0), top: area.top.max(0), right: area.right.min(self.width), bottom: area.bottom.min(self.height) };
+        let inside = |x: f32, y: f32| {
+            bars.iter().any(|&[left, top, right, bottom]| {
+                // Lower than wide, the ends are flattened, like in Direct2D.
+                let (rx, ry) = ((right - left) / 2.0, ((right - left).min(bottom - top) / 2.0).max(0.01));
+                let (dx, dy) = ((x - (left + rx)) / rx, (y - y.clamp(top + ry, (bottom - ry).max(top + ry))) / ry);
+                dx * dx + dy * dy <= 1.0
+            })
+        };
+        // What GDI had left to do with the bitmap goes first.
+        let _ = unsafe { GdiFlush() };
+        for y in area.top..area.bottom {
+            for x in area.left..area.right {
+                let at = |i: i32| (i as f32 + 0.5) / SIDE as f32;
+                let hits = (0..SIDE * SIDE).filter(|i| inside(x as f32 + at(i % SIDE), y as f32 + at(i / SIDE))).count();
+                let c = mix(back, color, hits as f32 / (SIDE * SIDE) as f32);
+                let [r, g, b] = [c.r, c.g, c.b].map(|v| (v * 255.0).round() as u32);
+                // Inside the bitmap: `area` was cut to its size.
+                unsafe { *self.bits.add((y * self.width + x) as usize) = 0xff00_0000 | r << 16 | g << 8 | b };
+            }
+        }
     }
 
     /// Copies the bitmap to the window at `pos` (screen coordinates).
@@ -483,6 +514,14 @@ impl Gfx {
         SIZES.with_borrow_mut(|c| c.clear());
     }
 
+    /// Lets go of the texts already laid out: they are laid out again when needed.
+    pub fn forget_texts(&mut self) {
+        self.layouts.take();
+        self.measure_cache.take();
+        TEXT.set(None);
+        SIZES.with_borrow_mut(|c| *c = Default::default());
+    }
+
     /// Uploads a square premultiplied BGRA image (Dock icons).
     pub fn create_bitmap(&self, pixels: &[u8], side: u32) -> Option<ID2D1Bitmap> {
         let props = D2D1_BITMAP_PROPERTIES {
@@ -491,6 +530,11 @@ impl Gfx {
             dpiY: 96.0,
         };
         unsafe { self.target.CreateBitmap(D2D_SIZE_U { width: side, height: side }, Some(pixels.as_ptr().cast()), side * 4, &props).ok() }
+    }
+
+    /// There is cover art ready to draw.
+    pub fn has_art(&self) -> bool {
+        self.art.is_some()
     }
 
     /// Uploads the cover art to Direct2D if it changed (identified by `id`).
