@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	La pillola con ciò che
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Con l'isola spenta, gli avvisi attivi escono in una piccola pillola e spariscono da soli.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Le tue app in una barra che si ingrandisce sotto il mouse, come su Mac. Consuma solo mentre si muove.
 Rest the mouse in a corner of the screen to do something.	Lascia il mouse in un angolo dello schermo per fare qualcosa.
-The background of the Windows taskbar: clear, a color or glass.	Lo sfondo della barra di Windows: trasparente, colorato o di vetro.
 Kyse's files and the backup of your settings.	I file di Kyse e il backup delle impostazioni.
 Which version of Kyse you have.	Quale versione di Kyse hai.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Temporanei, cache e cestino. Prima si misura; non si elimina nulla finché non premi Pulisci.
@@ -300,9 +299,6 @@ See the welcome again	Rivedi il benvenuto
 Choose the language, features and look again	Scegli di nuovo lingua, funzioni e aspetto
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Nessun calendario. In Google Calendar: Impostazioni › il tuo calendario › Indirizzo segreto in formato iCal. In Outlook: Calendario › Calendari condivisi › Pubblica un calendario (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Collegato a {host}. Si legge ogni 15 minuti da questo PC; per toglierlo, spegni il calendario.
-No abbreviations yet	Ancora nessuna abbreviazione
- and {more} more	 e altre {more}
-. Edit them in the configuration (Advanced).	. Si modificano nella configurazione (Avanzate).
 What to delete	Cosa eliminare
 Measuring what can be deleted…	Misuro ciò che si può eliminare…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Lo scudo indica che Windows chiederà i permessi di amministratore. Le cache si ricreano da sole; il cestino non si può recuperare dopo.
@@ -1982,3 +1978,58 @@ There are no loose files to sort	Non ci sono file da ordinare
 There may be more: this folder is very big.	Potrebbero essercene altre: questa cartella è molto grande.
 This folder is too big to go through whole. Try with one inside it.	Questa cartella è troppo grande per esaminarla tutta. Prova con una al suo interno.
 This is a link to another folder. Open it and use the original one.	È un collegamento a un'altra cartella. Aprilo e usa quella originale.
+Cancel	Annulla
+Couldn't open the abbreviation	Non riesco ad aprire l'abbreviazione
+Edit the abbreviation	Modifica l'abbreviazione
+It clashes with {clash}: one is inside the other	È in conflitto con {clash}: una è dentro l'altra
+New abbreviation	Nuova abbreviazione
+Remove the abbreviation	Rimuovi l'abbreviazione
+The abbreviation can't start or end with a space	L'abbreviazione non può iniziare o finire con uno spazio
+The abbreviation is too long: up to {} characters	L'abbreviazione è troppo lunga: massimo {} caratteri
+The text that replaces it	Il testo che la sostituisce
+Type the abbreviation	Scrivi l'abbreviazione
+Type the text that replaces it	Scrivi il testo che la sostituisce
+What you type	Quello che scrivi
+What you type and the text that replaces it	Quello che scrivi e il testo che lo sostituisce
+You already have {}	Hai già {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} e {time} diventano la data di oggi e l'ora. Il testo può avere più righe.
+Connect that screen to draw its zones	Collega quello schermo per disegnarne le zone
+Couldn't open the zones	Non riesco ad aprire le zone
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Trascina una finestra tenendo Maiusc e rilasciala in una zona, oppure premi {} e un numero
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	Trascina in uno spazio vuoto per disegnare una zona, o trascina i bordi. Il doppio clic divide una zona in due (con Maiusc, nell'altro senso) e il clic destro la elimina.
+Draw my zones	Disegna le mie zone
+First activate the window you want to move	Attiva prima la finestra che vuoi spostare
+Over the screen itself, with the mouse	Direttamente sullo schermo, con il mouse
+Send the window to a zone	Invia la finestra in una zona
+Start over	Ricomincia
+The ones you drew	Quelle disegnate da te
+There is one zone for each number key, from 1 to 9. Delete one to add another.	C'è una zona per ogni tasto numerico, da 1 a 9. Eliminane una per aggiungerne un'altra.
+This screen no longer has its own zones	Questo schermo non ha più zone proprie
+Arrow	Freccia
+Capture copied	Cattura copiata
+Copy and close	Copia e chiudi
+Couldn't copy the capture	Non riesco a copiare la cattura
+Cover something private	Copri qualcosa di privato
+Crop it, add arrows or text and cover what's private. Enter saves it	Ritagliala, aggiungi frecce o testo e copri ciò che è privato. Invio la salva
+Crop|verb	Ritaglia
+Edit before saving	Modifica prima di salvare
+Edit the capture	Modifica la cattura
+Frame	Riquadro
+Redo	Ripeti
+The app in use, the icons and the clock at the top	L’app in uso, le icone e l’orologio, in alto
+Mac-style menu bar	Barra dei menu in stile Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra in alto menu icone stato nascondere barra applicazioni seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra in stile Mac in alto, e lo sfondo della barra delle applicazioni: trasparente, colorato o di vetro.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	In alto: l’app in uso, le icone di sistema e l’orologio. Attiva anche il Dock
+Hide the Windows taskbar	Nascondi la barra di Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con il Dock attivo. La freccia nella barra dei menu la mostra per un momento, e chiudendo Kyse ritorna
+Window title	Titolo della finestra
+Next to the name of the app	Accanto al nome dell’app
+Show the Windows taskbar	Mostra la barra di Windows
+Not connected	Non connesso
+No internet	Niente internet
+Menu bar settings…	Impostazioni della barra dei menu…
+About this PC	Informazioni su questo PC
+Task Manager	Gestione attività
+Sleep	Sospendi
+Restart or shut down…	Riavvia o spegni…

@@ -1,15 +1,18 @@
 //! Geometry of the main monitor and the taskbar, plus helpers for windows that
 //! live on top of the taskbar.
 
-use windows::Win32::Foundation::{HWND, POINT, RECT};
-use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTOPRIMARY};
+use windows::Win32::Foundation::{BOOL, HWND, LPARAM, POINT, RECT, TRUE};
+use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+use windows::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY,
+};
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::Shell::{
     SHAppBarMessage, SHQueryUserNotificationState, ABM_GETTASKBARPOS, APPBARDATA,
     QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetClassNameW, GetWindow, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, SetWindowPos, GW_HWNDPREV, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
+    EnumWindows, GetClassNameW, GetWindow, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, SetWindowPos, GW_HWNDPREV, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE,
     SWP_NOSIZE,
 };
 
@@ -128,16 +131,69 @@ pub fn fullscreen_active() -> bool {
 /// Puts the window back above the other "always on top" ones (the taskbar goes
 /// on top when it is clicked), only if one of them is covering it: moving it
 /// costs far more than looking. `stuck` remembers the ones that can't be
-/// passed (Windows keeps some always higher).
-pub fn keep_on_top(hwnd: HWND, stuck: &mut Vec<isize>) {
+/// passed (Windows keeps some always higher). Says whether it moved.
+pub fn keep_on_top(hwnd: HWND, stuck: &mut Vec<isize>) -> bool {
     // The taskbar always counts: with Start open it can't be passed, but later it can.
     if covering(hwnd).iter().all(|w| stuck.contains(w) && !is_taskbar(*w)) {
-        return;
+        return false;
     }
+    raise(hwnd);
+    *stuck = covering(hwnd);
+    true
+}
+
+/// Above the other "always on top" ones.
+pub fn raise(hwnd: HWND) {
     unsafe {
         let _ = SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
-    *stuck = covering(hwnd);
+}
+
+/// Whether `other` is somewhere above this one.
+pub fn is_below(hwnd: HWND, other: HWND) -> bool {
+    let mut next = unsafe { GetWindow(hwnd, GW_HWNDPREV) };
+    // As in `covering`: it never goes round forever.
+    for _ in 0..500 {
+        match next {
+            Ok(w) if w == other => return true,
+            Ok(w) => next = unsafe { GetWindow(w, GW_HWNDPREV) },
+            Err(_) => break,
+        }
+    }
+    false
+}
+
+/// The monitors with some maximized window in view (on this desktop).
+pub fn maximized_monitors() -> Vec<isize> {
+    unsafe extern "system" fn each(hwnd: HWND, found: LPARAM) -> BOOL {
+        if IsZoomed(hwnd).as_bool() && IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() && !cloaked(hwnd) {
+            let mut class = [0u16; 32];
+            let n = GetClassNameW(hwnd, &mut class) as usize;
+            // The desktop also says it is maximized.
+            if !matches!(String::from_utf16_lossy(&class[..n]).as_str(), "Progman" | "WorkerW") {
+                (*(found.0 as *mut Vec<isize>)).push(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST).0 as isize);
+            }
+        }
+        TRUE
+    }
+    let mut found: Vec<isize> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(each), LPARAM(&mut found as *mut _ as isize));
+    }
+    found
+}
+
+/// Is there one on the main display?
+pub fn maximized_on_main() -> bool {
+    let main = unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY) }.0 as isize;
+    maximized_monitors().contains(&main)
+}
+
+/// On another virtual desktop, or suspended: it is there but can't be seen.
+fn cloaked(hwnd: HWND) -> bool {
+    let mut cloaked = 0u32;
+    let read = unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut cloaked).cast(), std::mem::size_of::<u32>() as u32) };
+    read.is_ok() && cloaked != 0
 }
 
 fn is_taskbar(hwnd: isize) -> bool {

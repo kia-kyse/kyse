@@ -29,6 +29,7 @@ pub enum Shortcut {
     PinCapture,
     TextActions,
     Layouts,
+    SendToZone,
     DesktopLeft,
     DesktopRight,
     ShareToPhone,
@@ -45,7 +46,7 @@ pub enum Shortcut {
 }
 
 impl Shortcut {
-    pub const ALL: [Shortcut; 36] = [
+    pub const ALL: [Shortcut; 37] = [
         Shortcut::PastePlain,
         Shortcut::PasteUpper,
         Shortcut::PasteLower,
@@ -69,6 +70,7 @@ impl Shortcut {
         Shortcut::PinCapture,
         Shortcut::TextActions,
         Shortcut::Layouts,
+        Shortcut::SendToZone,
         Shortcut::DesktopLeft,
         Shortcut::DesktopRight,
         Shortcut::ShareToPhone,
@@ -110,6 +112,7 @@ impl Shortcut {
             Shortcut::PinCapture => t!("Pin a capture"),
             Shortcut::TextActions => t!("Text actions"),
             Shortcut::Layouts => t!("Window layouts"),
+            Shortcut::SendToZone => t!("Send the window to a zone"),
             Shortcut::DesktopLeft => t!("Move the window to the previous desktop"),
             Shortcut::DesktopRight => t!("Move the window to the next desktop"),
             Shortcut::ShareToPhone => t!("Send to phone"),
@@ -152,6 +155,7 @@ impl Shortcut {
             Shortcut::PinCapture => &c.tools.pin_capture_hotkey,
             Shortcut::TextActions => &c.tools.text_actions_hotkey,
             Shortcut::Layouts => &c.zones.layouts_hotkey,
+            Shortcut::SendToZone => &c.zones.send_hotkey,
             Shortcut::DesktopLeft => &c.desktops.move_left_hotkey,
             Shortcut::DesktopRight => &c.desktops.move_right_hotkey,
             Shortcut::ShareToPhone => &c.tools.share_phone_hotkey,
@@ -193,6 +197,7 @@ impl Shortcut {
             Shortcut::PinCapture => &mut c.tools.pin_capture_hotkey,
             Shortcut::TextActions => &mut c.tools.text_actions_hotkey,
             Shortcut::Layouts => &mut c.zones.layouts_hotkey,
+            Shortcut::SendToZone => &mut c.zones.send_hotkey,
             Shortcut::DesktopLeft => &mut c.desktops.move_left_hotkey,
             Shortcut::DesktopRight => &mut c.desktops.move_right_hotkey,
             Shortcut::ShareToPhone => &mut c.tools.share_phone_hotkey,
@@ -239,6 +244,7 @@ impl Shortcut {
             Shortcut::PinCapture => c.tools.pin_capture,
             Shortcut::TextActions => c.tools.text_actions,
             Shortcut::Layouts => true,
+            Shortcut::SendToZone => c.zones.enabled,
             Shortcut::DesktopLeft => c.desktops.enabled,
             Shortcut::DesktopRight => c.desktops.enabled,
             Shortcut::ShareToPhone => c.tools.share_phone,
@@ -280,6 +286,7 @@ impl Shortcut {
             Shortcut::PinCapture => Module::PinCapture,
             Shortcut::TextActions => Module::TextActions,
             Shortcut::Layouts => Module::RestoreWindows,
+            Shortcut::SendToZone => Module::Zones,
             Shortcut::DesktopLeft => Module::VirtualDesktops,
             Shortcut::DesktopRight => Module::VirtualDesktops,
             Shortcut::ShareToPhone => Module::ShareToPhone,

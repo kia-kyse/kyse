@@ -14,7 +14,8 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-use std::io::{Read, Seek, SeekFrom};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io::{BufRead, BufReader, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -25,6 +26,10 @@ use kyse_ui::{AgentLimit, AgentSession, AgentsView};
 
 use super::calendar;
 
+/// The date in the list of a folder can lag behind while a program keeps the
+/// file open: only the ones older than this are left out without opening them.
+const LIST_LAG: Duration = Duration::from_secs(2 * 86_400);
+
 /// What was read from a file up to `offset`.
 #[derive(Default, Clone)]
 struct FileState {
@@ -33,8 +38,9 @@ struct FileState {
     project: String,
     tokens: u64,
     cost: f64,
-    /// Messages already counted (Claude Code repeats lines of the same message).
-    seen: HashSet<String>,
+    /// Messages already counted (Claude Code repeats lines of the same message), by
+    /// the hash of their id: in a long day there are thousands.
+    seen: HashSet<u64>,
     modified: Option<SystemTime>,
     /// The last limits Codex wrote down: minutes of the window, percentage and when
     /// it resets.
@@ -99,7 +105,8 @@ fn scan(files: &mut HashMap<PathBuf, FileState>, now: i64) -> AgentsView {
     let Some(home) = home() else { return AgentsView::default() };
     let mut found = Vec::new();
     if let Some(dir) = super::claude_limits::claude_dir() {
-        walk(&dir.join("projects"), 3, &mut found);
+        // Every session there ever was is in here.
+        walk(&dir.join("projects"), 3, Some(since_time - LIST_LAG), &mut found);
     }
     for path in found {
         read_new(files, &path, "Claude Code", since_time, |st, line| claude_line(st, line, &since));
@@ -108,7 +115,7 @@ fn scan(files: &mut HashMap<PathBuf, FileState>, now: i64) -> AgentsView {
     let (y, m, d) = calendar::civil_from_days(local);
     let day_dir = home.join(".codex").join("sessions").join(format!("{y:04}")).join(format!("{m:02}")).join(format!("{d:02}"));
     let mut found = Vec::new();
-    walk(&day_dir, 0, &mut found);
+    walk(&day_dir, 0, None, &mut found);
     for path in found {
         read_new(files, &path, "Codex", since_time, codex_line);
     }
@@ -160,21 +167,23 @@ pub fn crossed<'a>(limits: &'a [AgentLimit], warned: &mut HashMap<String, (i64, 
         .collect()
 }
 
-/// `.jsonl` files under `dir`, up to `depth` folders further down.
-fn walk(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
+/// `.jsonl` files under `dir`, up to `depth` folders further down. With `since`,
+/// only the ones touched after it: the list of the folder already says so, and
+/// nothing has to be opened to find out.
+fn walk(dir: &Path, depth: u32, since: Option<SystemTime>, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {
-        let path = entry.path();
+        let old = || since.is_some_and(|since| entry.metadata().and_then(|m| m.modified()).is_ok_and(|m| m < since));
         match entry.file_type() {
-            Ok(t) if t.is_dir() && depth > 0 => walk(&path, depth - 1, out),
-            Ok(t) if t.is_file() && path.extension().is_some_and(|e| e == "jsonl") => out.push(path),
+            Ok(t) if t.is_dir() && depth > 0 => walk(&entry.path(), depth - 1, since, out),
+            Ok(t) if t.is_file() && Path::new(&entry.file_name()).extension().is_some_and(|e| e == "jsonl") && !old() => out.push(entry.path()),
             _ => {}
         }
     }
 }
 
 /// Reads what was added to `path` since last time (only if it was touched
-/// today).
+/// today), a line at a time: a long session can be hundreds of megabytes.
 fn read_new(
     files: &mut HashMap<PathBuf, FileState>,
     path: &Path,
@@ -196,15 +205,16 @@ fn read_new(
     if file.seek(SeekFrom::Start(st.offset)).is_err() {
         return;
     }
-    let mut bytes = Vec::new();
-    if file.take(64 << 20).read_to_end(&mut bytes).is_err() {
-        return;
-    }
-    // Only whole lines: the last one may still be being written.
-    let Some(end) = bytes.iter().rposition(|b| *b == b'\n') else { return };
-    st.offset += end as u64 + 1;
-    for line in String::from_utf8_lossy(&bytes[..end]).lines() {
-        line_fn(st, line);
+    let mut reader = BufReader::with_capacity(64 << 10, file);
+    let mut line = Vec::new();
+    while let Ok(n) = reader.read_until(b'\n', &mut line) {
+        // Only whole lines: the last one may still be being written.
+        if line.pop() != Some(b'\n') {
+            return;
+        }
+        st.offset += n as u64;
+        line_fn(st, &String::from_utf8_lossy(&line));
+        line.clear();
     }
 }
 
@@ -221,7 +231,9 @@ fn claude_line(st: &mut FileState, line: &str, since: &str) {
         return;
     }
     if let Some(id) = string_after(line, "\"id\":\"msg_") {
-        if !st.seen.insert(id) {
+        let mut hasher = DefaultHasher::new();
+        id.hash(&mut hasher);
+        if !st.seen.insert(hasher.finish()) {
             return;
         }
     }
@@ -333,6 +345,37 @@ mod tests {
         let mut st = FileState::default();
         claude_line(&mut st, &line.replace("msg_1", "msg_2"), "2026-12-21T03:00:00");
         assert_eq!(st.tokens, 0);
+    }
+
+    #[test]
+    fn only_whole_new_lines_are_read() {
+        let dir = std::env::temp_dir().join(format!("Kyse-agents-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        let path = dir.join("project").join("a.jsonl");
+        std::fs::write(&path, "one\ntwo\nthr").unwrap();
+        std::fs::write(dir.join("project").join("notes.txt"), "no\n").unwrap();
+        let now = SystemTime::now();
+        let day = Duration::from_secs(86_400);
+        let list = |since| {
+            let mut found = Vec::new();
+            walk(&dir, 1, since, &mut found);
+            found
+        };
+        assert_eq!([list(Some(now - day)), list(None)], [[path.clone()], [path.clone()]]);
+        assert!(list(Some(now + day)).is_empty(), "too old");
+
+        let mut files = HashMap::new();
+        let mut read = |since| {
+            let mut lines = Vec::new();
+            read_new(&mut files, &path, "Codex", since, |_, line| lines.push(line.to_string()));
+            lines
+        };
+        assert!(read(now + day).is_empty(), "not from today");
+        assert_eq!(read(now - day), ["one", "two"]);
+        assert!(read(now - day).is_empty(), "nothing new");
+        std::fs::write(&path, "one\ntwo\nthree\nfour\n").unwrap();
+        assert_eq!(read(now - day), ["three", "four"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

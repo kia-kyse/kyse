@@ -4,9 +4,7 @@
 //! (`wireless_battery`). The app alerts once when one drops below the
 //! threshold, and the island shows them on its System page.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::Arc;
 use std::time::Duration;
 
 use windows::core::GUID;
@@ -17,6 +15,8 @@ use windows::Win32::Devices::DeviceAndDriverInstallation::{
 use windows::Win32::Devices::Properties::{DEVPROPKEY, DEVPROPTYPE, DEVPROP_TYPE_BYTE, DEVPROP_TYPE_STRING};
 use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW;
+
+use super::switch::Switch;
 
 const BATTERY: DEVPROPKEY =
     DEVPROPKEY { fmtid: GUID::from_u128(0x104ea319_6ee2_4701_bd47_8ddbf425bbe5), pid: 2 };
@@ -29,25 +29,24 @@ const EVERY: Duration = Duration::from_secs(120);
 const SUFFIXES: [&str; 5] = [" Hands-Free AG", " Hands-Free", " Avrcp Transport", " Stereo", " A2DP SNK"];
 
 /// Watcher thread. `enabled` can be switched off and on while it runs.
-pub fn spawn(tx: Sender<Vec<(String, u8)>>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
+pub fn spawn(tx: Sender<Vec<(String, u8)>>, main_thread: u32, wake: u32, enabled: Switch) {
     let spawned = std::thread::Builder::new().name("battery".into()).spawn(move || {
         // A little after startup, so as not to compete with it.
         std::thread::sleep(Duration::from_secs(20));
         let mut wireless = super::wireless_battery::Reader::default();
         loop {
-            if enabled.load(Ordering::Relaxed) {
-                let mut found = levels();
-                for (name, level) in wireless.read() {
-                    if !found.iter().any(|(n, _)| *n == name) {
-                        found.push((name, level));
-                    }
+            enabled.wait_until(true);
+            let mut found = levels();
+            for (name, level) in wireless.read() {
+                if !found.iter().any(|(n, _)| *n == name) {
+                    found.push((name, level));
                 }
-                if tx.send(found).is_err() {
-                    return;
-                }
-                unsafe {
-                    let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
-                }
+            }
+            if tx.send(found).is_err() {
+                return;
+            }
+            unsafe {
+                let _ = PostThreadMessageW(main_thread, wake, WPARAM(0), LPARAM(0));
             }
             std::thread::sleep(EVERY);
         }

@@ -18,7 +18,11 @@ const COUNTING: Duration = Duration::from_secs(3);
 
 pub fn ask_and_empty(asked: &Path) -> i32 {
     let folder = match check(asked) {
-        Ok(folder) => folder,
+        Ok(folder) if !super::folders::holds_account_folder(&folder) => folder,
+        Ok(_) => {
+            say(t!("Kyse leaves this folder alone: Windows, your apps or your account need what is inside."), MB_OK | MB_ICONINFORMATION);
+            return 1;
+        }
         Err(why) => {
             say(why, MB_OK | MB_ICONINFORMATION);
             return 1;

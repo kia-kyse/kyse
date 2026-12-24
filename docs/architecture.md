@@ -4,7 +4,8 @@
 crates/
 ├─ core/     # configuration, order and hidden items (arrange.rs), paths, texts, shortcuts (shortcuts.rs),
 │            # installable features (modules.rs), the custom function format
-│            # (functions.rs), logos (icon.rs) and sun times (no Win32)
+│            # (functions.rs), the look of the menu bar (menu_bar.rs), logos (icon.rs)
+│            # and sun times (no Win32)
 ├─ taskbar/  # kyse_taskbar.dll: gets into Explorer through XAML diagnostics
 │            # and changes the taskbar background (xaml.rs); message in look.rs
 ├─ setup/    # Kyse-Setup.exe: carries the compressed app, leaves it in Temp and opens it
@@ -21,6 +22,11 @@ crates/
 │  ├─ dock/        Dock: mod.rs (window, animation, mouse, menu), layout.rs
 │  │               (magnification and bounces, no Win32), apps.rs (open windows,
 │  │               AUMID, open and activate), icons.rs (icons on another thread)
+│  ├─ menubar.rs   Mac-style menu bar: layout, drawing and its menus
+│  ├─ bar_watch.rs network and wallpaper for the menu bar, on their own thread
+│  ├─ appbar.rs    reserves the space of the menu bar at the top (SHAppBarMessage)
+│  ├─ glass.rs     window with blur behind the menu bar
+│  ├─ taskbar.rs   hides the Windows taskbar and always gives it back (`--guard`)
 │  ├─ widgets.rs   controls shared by the panel and Settings
 │  ├─ screen.rs    monitor, taskbar (SHAppBarMessage), full screen
 │  ├─ theme.rs     design tokens: colors, sizes, light/dark theme, motion
@@ -94,6 +100,9 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
   changes (`SetWinEventHook`) and every 500 ms, because the taskbar moves itself
   on top when you click it. First it looks whether something is covering them:
   moving a window costs far more than looking.
+- While the menu bar hides the taskbar, what it was like is saved in `taskbar-before.txt` and a second
+  `kyse.exe --guard <process>` does nothing but wait for Kyse to end. If the file is still there by
+  then, it gives the taskbar back. Kyse looks for the file when it opens too.
 - If the panel doesn't fit between the taskbar and the edge of the screen (scales of 125 % or more), its
   sections fold like an accordion: opening one closes the other.
 - The panel does take the focus: it closes when you click outside, with Alt+Tab or with Escape.
@@ -104,7 +113,8 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
 - If you turn off "Animation effects" in Windows, nothing slides or moves in a loop.
 - No drawing module declares colors: they all come from `theme.rs`.
 - Media information is read on a separate thread when Windows says it changed (and every 4 s,
-  in case a notice was missed); the window is told with `PostMessage`.
+  in case a notice was missed); the window is told with `PostMessage`. With the island or its media
+  off, it isn't read at all.
 - Nothing is drawn again if it looks the same. With music, the three bars are painted straight
   into the bitmap, without Direct2D: starting and finishing a frame costs ten times more
   than painting them.
@@ -112,7 +122,10 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
   (`folder_watch.rs`), and the system is only measured while its figures are in view
   (`sysmon.rs`, on its own thread).
 - Fifteen seconds after closing Settings, the panel, the launcher and the island, the texts and icons
-  they had ready are let go and the memory goes back to Windows.
+  they had ready are let go and the memory goes back to Windows. The same happens every ten
+  minutes with everything closed, because the island also leaves texts behind.
+- The watcher threads of something that is off sleep until it is turned on (`switch.rs`): none of
+  them wakes up just to look whether it has work.
 - While something is animating, frames follow the monitor: a thread waits for each refresh
   of the compositor (`DwmFlush`) and tells the window (`vsync.rs`). Slow things (bars, clocks)
   stay on `SetTimer`, which uses less.

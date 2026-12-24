@@ -183,7 +183,7 @@ fn read_aumid(store: &IPropertyStore) -> Option<String> {
     }
 }
 
-fn process_path(hwnd: HWND) -> Option<String> {
+pub(crate) fn process_path(hwnd: HWND) -> Option<String> {
     let mut pid = 0;
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
     program_path(pid)

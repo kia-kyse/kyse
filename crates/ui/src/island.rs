@@ -158,6 +158,8 @@ struct LevelState {
 enum Anchor {
     TopLeft,
     TopCenter,
+    /// In the middle of the menu bar: at rest it fits inside.
+    MenuBar,
     TopRight,
     /// Alert pill at the bottom: it grows upward from above the taskbar.
     BottomCenter,
@@ -337,7 +339,7 @@ impl Island {
     pub fn new(hwnd: HWND, geo: &Geometry, cfg: &Config, notify_msg: u32, level_msg: u32, notice_msg: u32) -> Result<Self> {
         let shared: SharedMedia = Arc::new(Mutex::new(None));
         let (tx, rx) = mpsc::channel();
-        let media_filter: media::SourceFilter = Arc::new(std::sync::atomic::AtomicU8::new(media::filter_bits(&cfg.island.media_sources)));
+        let media_filter: media::SourceFilter = Arc::new(std::sync::atomic::AtomicU8::new(media::filter_bits(&cfg.island)));
         {
             let shared = shared.clone();
             let raw = hwnd.0 as isize;
@@ -460,7 +462,7 @@ impl Island {
     /// Works out the window's position again according to the configuration and the
     /// screen.
     pub fn relayout(&mut self, geo: &Geometry, cfg: &Config) -> Result<()> {
-        let sources = media::filter_bits(&cfg.island.media_sources);
+        let sources = media::filter_bits(&cfg.island);
         if self.media_filter.swap(sources, std::sync::atomic::Ordering::Relaxed) != sources {
             let _ = self.media_tx.send(MediaCmd::Look);
         }
@@ -526,7 +528,12 @@ impl Island {
         let (pos, anchor) = match position {
             IslandPosition::TopLeft => (POINT { x: left, y: m.top }, Anchor::TopLeft),
             IslandPosition::TopCenter => {
-                (POINT { x: m.left + ((m.right - m.left) - w_px) / 2, y: m.top }, Anchor::TopCenter)
+                let x = m.left + ((m.right - m.left) - w_px) / 2;
+                if on_main && cfg.menu_bar.enabled {
+                    (POINT { x, y: geo.bar.top }, Anchor::MenuBar)
+                } else {
+                    (POINT { x, y: m.top }, Anchor::TopCenter)
+                }
             }
             IslandPosition::TopRight => (POINT { x: right - w_px, y: m.top }, Anchor::TopRight),
             IslandPosition::TaskbarLeft => {
@@ -675,6 +682,13 @@ impl Island {
                 control.step(brightness::Which::One(monitor.0 as isize), (notches * WHEEL_BRIGHTNESS as f32).round() as i32);
             }
         } else if let Some(audio) = &self.audio {
+            audio.step(notches * cfg.volume_step.clamp(1, 20) as f32 / 100.0);
+        }
+    }
+
+    /// The wheel over the menu bar's volume icon.
+    pub fn step_volume(&self, notches: f32, cfg: &IslandConfig) {
+        if let Some(audio) = &self.audio {
             audio.step(notches * cfg.volume_step.clamp(1, 20) as f32 / 100.0);
         }
     }
@@ -1414,6 +1428,8 @@ impl Island {
         let (left, top) = match self.anchor {
             Anchor::TopLeft => (SIDE, TOP),
             Anchor::TopCenter => ((WIN_W - w) / 2.0, TOP),
+            // As it grows it comes away from the edge of the screen a little.
+            Anchor::MenuBar => ((WIN_W - w) / 2.0, ((crate::menubar::HEIGHT - h) / 2.0).max(((h - crate::menubar::HEIGHT) / 6.0).min(TOP / 2.0))),
             Anchor::TopRight => (self.surface.width as f32 / self.scale - SIDE - w, TOP),
             Anchor::BottomCenter => ((WIN_W - w) / 2.0, self.surface.height as f32 / self.scale - TOP - h),
             Anchor::Bar { left, far, row_center, grow_up } => {

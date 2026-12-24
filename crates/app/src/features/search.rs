@@ -37,6 +37,8 @@ const PAUSE: Duration = Duration::from_millis(110);
 const APPS_FRESH: Duration = Duration::from_secs(120);
 /// If the Windows index doesn't answer, it is tried again after this time.
 const INDEX_RETRY: Duration = Duration::from_secs(60);
+/// With nobody typing for this long, the icons and the apps are let go.
+const KEEP: Duration = Duration::from_secs(60);
 /// Side of the icons, in pixels.
 const ICON: u32 = 48;
 
@@ -119,7 +121,13 @@ pub fn spawn(rx: Receiver<Query>, send: impl Fn(Found) -> bool + Send + 'static)
                     return;
                 }
             }
-            next = rx.recv().ok();
+            next = match rx.recv_timeout(KEEP) {
+                Err(RecvTimeoutError::Timeout) => {
+                    finder.rest();
+                    rx.recv().ok()
+                }
+                newer => newer.ok(),
+            };
         }
     });
 }
@@ -193,6 +201,14 @@ fn home_currency() -> String {
 }
 
 impl Finder {
+    /// The launcher closed a while ago: hundreds of icons don't stay for the next
+    /// time.
+    fn rest(&mut self) {
+        self.icons = HashMap::new();
+        self.apps = Vec::new();
+        self.apps_read = None;
+    }
+
     /// What is immediate: sums, conversions, reminders and apps.
     fn quick(&mut self, query: &Query) -> Vec<Candidate> {
         let mut list = Vec::new();

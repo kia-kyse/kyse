@@ -12,13 +12,17 @@ extern crate kyse_macros;
 
 mod anim;
 mod app_icons;
+mod appbar;
 mod audio;
+mod bar_watch;
 mod bluetooth;
 mod brightness;
 mod gfx;
+mod glass;
 mod island;
 mod launcher;
 mod media;
+mod menubar;
 mod notices;
 mod meter;
 mod panel;
@@ -28,6 +32,7 @@ mod privacy;
 mod screen;
 mod settings;
 pub mod setup;
+pub mod taskbar;
 mod tooltip;
 mod typed;
 mod uia;
@@ -46,12 +51,13 @@ mod window;
 
 use std::cell::RefCell;
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use kyse_core::text::pretty_hotkey;
 use kyse_core::Config;
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, VK_DOWN, VK_END, VK_HOME, VK_LEFT, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_TAB, VK_UP,
@@ -60,19 +66,21 @@ use windows::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, DestroyWindow, KillTimer, LoadCursorW, SetCursor, SetTimer, SetWindowTextW, EVENT_SYSTEM_FOREGROUND, HTCLIENT,
     IDC_HAND, MA_NOACTIVATE, WA_INACTIVE, WINEVENT_OUTOFCONTEXT, WM_ACTIVATE, WM_APP, WM_DISPLAYCHANGE,
     WM_DPICHANGED, WM_ENDSESSION, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP, WM_RBUTTONUP, WM_MOUSEWHEEL, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_SETCURSOR, WM_SETTINGCHANGE,
-    WM_TIMER,
+    PostMessageW, RegisterWindowMessageW, WM_POWERBROADCAST, WM_TIMER,
 };
 
-use gfx::Gfx;
+use gfx::{Color, Gfx};
 use island::Island;
 use launcher::Launcher;
+use menubar::MenuBar;
 use panel::{Action, Key as PanelKey, Panel};
 pub use settings::fold;
+pub use tooltip::Tooltips;
 pub use panel::{rate_label, QuickAction, SystemStats};
 use settings::{Key as SettingsKey, Settings};
 use theme::Palette;
 use screen::Geometry;
-pub use screen::fullscreen_active;
+pub use screen::{fullscreen_active, maximized_monitors};
 
 /// How having the latest version of Kyse is going.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -145,6 +153,9 @@ pub mod glyph {
     pub const APP: char = '\u{ECAA}';
     pub const USB: char = '\u{E88E}';
     pub const WIFI: char = '\u{E701}';
+    pub const SIGNAL: char = '\u{E870}';
+    pub const CABLE: char = '\u{E839}';
+    pub const NO_NETWORK: char = '\u{F384}';
     pub const PROFILE: char = '\u{E748}';
     pub const WORK: char = '\u{E821}';
     pub const GAME: char = '\u{E7FC}';
@@ -307,6 +318,7 @@ pub mod glyph {
     pub const COFFEE: char = '\u{EC32}';
     pub const DIMMER: char = '\u{EC8A}';
     pub const PANEL_LEFT: char = '\u{E8A0}';
+    pub const PANEL_TOP: char = '\u{E90D}';
     pub const PANEL_RIGHT: char = '\u{E89F}';
     pub const KEY_COMBO: char = '\u{EDA7}';
     pub const CARD: char = '\u{E8C7}';
@@ -377,6 +389,11 @@ pub enum UiEvent {
     OpenDataFolder,
     NewRule,
     AddRuleAction(usize),
+    /// Write an abbreviation (`None`) or change the one in that place.
+    EditSnippet(Option<usize>),
+    /// Draw the zones of a display (identifier and name), or the ones they all
+    /// share.
+    DrawZones(Option<(String, String)>),
     /// Custom functions (Settings or the launcher).
     Function(FunctionAction),
     /// Apply the profile in that position, or remove the current one.
@@ -429,6 +446,9 @@ pub enum UiEvent {
     ShareFiles(Vec<std::path::PathBuf>),
     /// Pin or delete a clipboard entry.
     PickerSecondary(PickerKind, u64, Secondary),
+    /// Every ten minutes with everything closed: time to let go of what is no longer
+    /// needed.
+    Idle,
     Quit,
 }
 
@@ -506,6 +526,9 @@ const VK_ESCAPE: usize = 0x1B;
 const WM_PICKER_CHAR: u32 = 0x0102; // WM_CHAR
 /// How long after closing everything the memory is given back, in half seconds.
 const TRIM_AFTER: u32 = 30;
+/// And then every so often: with everything closed, the clock, the music and the
+/// alerts on the island also leave texts and icons behind.
+const TRIM_AGAIN: u32 = 1200;
 /// After closing the panel with a click outside, ignore an immediate click on
 /// the button.
 const REOPEN_GUARD: Duration = Duration::from_millis(250);
@@ -515,7 +538,7 @@ const REOPEN_GUARD: Duration = Duration::from_millis(250);
 
 /// Handle to the interface. Create it and use it on the message loop's thread.
 pub struct Ui {
-    windows: [HWND; 7],
+    windows: [HWND; 8],
     hook: HWINEVENTHOOK,
     events: Receiver<UiEvent>,
 }
@@ -531,6 +554,7 @@ impl Ui {
         let dock_hwnd = window::create_layered("Dock", false, Some(wndproc))?;
         let dock_trigger_hwnd = window::create_layered("Dock edge", false, Some(wndproc))?;
         let card_hwnd = window::create_layered("Card", false, Some(wndproc))?;
+        let menubar_hwnd = window::create_layered("Menu bar", false, Some(wndproc))?;
 
         let island = Island::new(island_hwnd, &geo, cfg, WM_APP_MEDIA, WM_APP_LEVEL, WM_APP_NOTICE)?;
         let launcher = Launcher::new(launcher_hwnd, &geo, cfg)?;
@@ -538,6 +562,7 @@ impl Ui {
         let picker = Picker::new(picker_hwnd)?;
         let card = card::Card::new(card_hwnd)?;
         let dock = dock::Dock::new(dock_hwnd, dock_trigger_hwnd)?;
+        let menubar = MenuBar::new(menubar_hwnd)?;
         app_icons::start(island_hwnd);
         let (tx, rx) = mpsc::channel();
         theme::refresh_motion();
@@ -559,6 +584,10 @@ impl Ui {
             functions: Vec::new(),
             update: UpdateState::default(),
             dock,
+            menubar,
+            main_screen: None,
+            plain_bar: false,
+            maximized: false,
             settings: None,
             pinned: Vec::new(),
             hotkey_conflicts: Vec::new(),
@@ -567,12 +596,13 @@ impl Ui {
             frame_interval: None,
             last_frame: Instant::now(),
             slow_ticks: 0,
-            trim_in: TRIM_AFTER,
+            closed_for: 0,
             above: Default::default(),
         };
         STATE.with(|cell| *cell.borrow_mut() = Some(state));
         with_state(|s| {
             s.relayout_dock();
+            s.check_menu_bar();
             s.kick();
         });
         // Shelf: the island accepts files dropped on it.
@@ -615,7 +645,7 @@ impl Ui {
             s.name_windows();
             s.kick()
         });
-        Ok(Self { windows: [island_hwnd, launcher_hwnd, panel_hwnd, picker_hwnd, dock_hwnd, dock_trigger_hwnd, card_hwnd], hook, events: rx })
+        Ok(Self { windows: [island_hwnd, launcher_hwnd, panel_hwnd, picker_hwnd, dock_hwnd, dock_trigger_hwnd, card_hwnd, menubar_hwnd], hook, events: rx })
     }
 
     /// Reflects a new configuration (changed from the tray or reloaded).
@@ -679,6 +709,7 @@ impl Ui {
         with_state(|s| {
             s.island.set_awake_until(until);
             s.launcher.set_awake_left(s.island.awake_text());
+            s.menubar.set_awake_left(s.island.awake_text());
             s.kick();
         });
     }
@@ -841,6 +872,7 @@ impl Ui {
             s.island.set_paused(paused);
             s.launcher.set_paused(paused);
             s.dock.set_paused(paused);
+            s.check_menu_bar();
             s.panel.mark_dirty();
             let dark = s.palette.dark;
             if let Some(settings) = &mut s.settings {
@@ -961,14 +993,28 @@ impl Ui {
         });
     }
 
-    /// The connected displays (identifier and name), for Settings.
-    pub fn set_screens(&self, screens: Vec<(String, String)>) {
+    /// The connected displays (identifier and name), for Settings, and which one is
+    /// the main one, where the menu bar goes.
+    pub fn set_screens(&self, screens: Vec<(String, String)>, main: Option<String>) {
         panel::set_screens(screens);
         with_state(|s| {
+            s.main_screen = main;
+            s.refresh_bar_style();
             if let Some(settings) = &mut s.settings {
                 settings.mark_dirty();
             }
             s.kick();
+        });
+    }
+
+    /// A rule asks for the usual taskbar: the menu bar follows it.
+    pub fn set_plain_bar(&self, plain: bool) {
+        with_state(|s| {
+            if s.plain_bar != plain {
+                s.plain_bar = plain;
+                s.refresh_bar_style();
+                s.kick();
+            }
         });
     }
 
@@ -1033,6 +1079,9 @@ impl Drop for Ui {
         unsafe {
             let _ = UnhookWinEvent(self.hook);
         }
+        // Windows gets its taskbar and its strip of the screen back.
+        taskbar::restore();
+        appbar::release(self.windows[7]);
         shelf::unregister(self.windows[0]);
         shelf::unregister(self.windows[4]);
         // Dropping the state closes the channel and ends the media thread.
@@ -1135,11 +1184,18 @@ struct State {
     frame_interval: Option<u32>,
     last_frame: Instant,
     slow_ticks: u32,
-    /// Half seconds until the memory of what was open is given back.
-    trim_in: u32,
-    /// What stayed on top of the Dock, the button and the island in spite of
-    /// raising them.
-    above: [Vec<isize>; 3],
+    /// Half seconds with Settings, the panel, the launcher and the island closed.
+    closed_for: u32,
+    /// What stayed on top of the menu bar, the Dock, the button and the island in
+    /// spite of raising them.
+    above: [Vec<isize>; 4],
+    menubar: MenuBar,
+    /// The identifier of the main display, for the look the taskbar has there.
+    main_screen: Option<String>,
+    /// A rule asks for the usual taskbar.
+    plain_bar: bool,
+    /// There is a maximized window on the main display (only if it matters).
+    maximized: bool,
 }
 
 /// What was freed goes back to Windows instead of being kept for later.
@@ -1163,6 +1219,7 @@ enum Target {
     Card,
     Dock,
     DockTrigger,
+    MenuBar,
 }
 
 impl State {
@@ -1181,6 +1238,8 @@ impl State {
             Some(Target::Dock)
         } else if hwnd == self.dock.trigger_hwnd {
             Some(Target::DockTrigger)
+        } else if hwnd == self.menubar.hwnd {
+            Some(Target::MenuBar)
         } else {
             None
         }
@@ -1198,10 +1257,13 @@ impl State {
         let p = self.panel.tick(dt, &self.cfg);
         // The countdown in the button's tooltip follows the island's.
         self.launcher.set_awake_left(self.island.awake_text());
+        self.menubar.set_awake_left(self.island.awake_text());
+        let m = self.menubar.tick(dt, self.fullscreen);
         let w = self.settings.as_mut().and_then(|w| w.tick(dt, &self.cfg));
         let k = self.picker.tick(dt);
         let c = self.card.tick(dt);
-        let d = self.dock.tick(dt, self.fullscreen);
+        // With the Windows taskbar in view for a while, it makes room for it.
+        let d = self.dock.tick(dt, self.fullscreen || taskbar::peeking());
 
         self.island.render_if_needed(&mut self.gfx, &self.cfg.island);
         self.launcher.render_if_needed(&mut self.gfx, l);
@@ -1215,8 +1277,12 @@ impl State {
         self.picker.render_if_needed(&mut self.gfx, k, &self.palette);
         self.card.render_if_needed(&mut self.gfx, c, &self.palette);
         self.dock.render_if_needed(&mut self.gfx, d);
+        self.menubar.render_if_needed(&mut self.gfx, m);
+        if self.menubar.take_shown() {
+            screen::raise(self.island.hwnd);
+        }
 
-        let next = [i, l, p, w, k, c, d].into_iter().flatten().min();
+        let next = [i, l, p, w, k, c, d, m].into_iter().flatten().min();
         self.set_frame_timer(next);
     }
 
@@ -1265,14 +1331,13 @@ impl State {
         self.slow_ticks = self.slow_ticks.wrapping_add(1);
         self.trim_when_closed();
         let mut changed = self.dock.slow_tick(self.slow_ticks);
-
-        let fullscreen = screen::fullscreen_active();
-        if fullscreen != self.fullscreen {
-            self.fullscreen = fullscreen;
-            if fullscreen {
-                self.close_panel();
-            }
-            changed = true;
+        changed |= self.check_fullscreen();
+        changed |= self.menubar.look(self.slow_ticks.is_multiple_of(20));
+        if self.slow_ticks.is_multiple_of(2) {
+            changed |= self.check_maximized();
+        }
+        if self.slow_ticks.is_multiple_of(4) {
+            self.check_menu_bar();
         }
         if self.island.update_clock() || self.island.counting_down() {
             self.island.mark_dirty();
@@ -1281,7 +1346,7 @@ impl State {
         // Resolution, scale, or taskbar moved/resized. Windows says so when it happens
         // (WM_SETTINGCHANGE); this is in case it doesn't.
         if self.slow_ticks.is_multiple_of(12) {
-            let geo = Geometry::current();
+            let geo = self.geometry();
             if geo != self.geo {
                 self.geo = geo;
                 self.relayout();
@@ -1303,19 +1368,148 @@ impl State {
         }
     }
 
+    /// Is there something in full screen now? Says whether it changed.
+    fn check_fullscreen(&mut self) -> bool {
+        let fullscreen = screen::fullscreen_active();
+        if fullscreen == self.fullscreen {
+            return false;
+        }
+        self.fullscreen = fullscreen;
+        if fullscreen {
+            self.close_panel();
+        }
+        true
+    }
+
+    // -----------------------------------------------------------------------
+    // Menu bar
+
+    /// Whether there has to be a menu bar: on, and with Kyse not paused.
+    fn wants_menu_bar(&self) -> bool {
+        let installed = self.cfg.installed(kyse_core::modules::Module::MenuBar);
+        self.cfg.menu_bar.enabled && installed && !panel::paused() && !SESSION_ENDING.load(Ordering::Relaxed)
+    }
+
+    /// If the menu bar or the Windows taskbar aren't as they should, asks for it to
+    /// be sorted out in a moment, without the state borrowed.
+    fn check_menu_bar(&mut self) {
+        let wanted = self.wants_menu_bar();
+        let right = wanted == self.menubar.bar().is_some()
+            && (!wanted || (appbar::claimed() && self.menubar.fits(self.geo.monitor, self.geo.scale())))
+            && (wanted && self.cfg.hides_taskbar()) == taskbar::hidden();
+        if !right {
+            unsafe {
+                let _ = PostMessageW(self.menubar.hwnd, menubar::WM_SYNC, WPARAM(0), LPARAM(0));
+            }
+        }
+    }
+
+    /// Explorer answered: the bar goes there (or is gone), and the rest is placed
+    /// around it.
+    fn menu_bar_placed(&mut self, bar: Option<RECT>, monitor: RECT, scale: f32) {
+        let changed = self.menubar.set_place(bar, monitor, scale).unwrap_or_else(|err| {
+            tracing::warn!("menu bar: {err:#}");
+            false
+        });
+        self.menubar.mark_dirty();
+        self.maximized = false;
+        self.check_maximized();
+        self.refresh_bar_style();
+        let geo = self.geometry();
+        if changed || geo != self.geo {
+            self.geo = geo;
+            self.relayout();
+        }
+        self.kick();
+    }
+
+    /// The displays and the taskbar. With the menu bar on, that is the bar for
+    /// everything that is placed next to it.
+    fn geometry(&self) -> Geometry {
+        let geo = Geometry::current();
+        match self.menubar.bar() {
+            Some(bar) => Geometry { bar, edge: screen::BarEdge::Top, ..geo },
+            None => geo,
+        }
+    }
+
+    /// The configuration as it is laid out: with the menu bar, the island goes in the
+    /// middle of it and the taskbar button isn't needed.
+    fn laid_out(&self) -> std::borrow::Cow<'_, Config> {
+        use std::borrow::Cow;
+        let on = self.menubar.bar().is_some();
+        if !on && !self.cfg.menu_bar.enabled {
+            return Cow::Borrowed(&self.cfg);
+        }
+        let mut cfg = self.cfg.clone();
+        cfg.menu_bar.enabled = on;
+        if on {
+            cfg.island.position = kyse_core::IslandPosition::TopCenter;
+            cfg.taskbar.launcher = false;
+        }
+        Cow::Owned(cfg)
+    }
+
+    /// Says whether the look has to change because of a maximized window.
+    fn check_maximized(&mut self) -> bool {
+        let matters = self.menubar.bar().is_some() && self.cfg.bar.enabled && self.cfg.bar.normal_when_maximized;
+        let maximized = matters && screen::maximized_on_main();
+        if maximized == self.maximized {
+            return false;
+        }
+        self.maximized = maximized;
+        self.refresh_bar_style();
+        true
+    }
+
+    /// The look of the menu bar, and of the Dock with it.
+    fn refresh_bar_style(&mut self) {
+        use kyse_core::menu_bar::{follows_taskbar, paint, Around, Paint};
+        if self.menubar.bar().is_none() {
+            self.dock.set_look(None);
+            return;
+        }
+        let around = Around {
+            dark: !theme::system_uses_light_theme(),
+            accent: accent_rgb(&self.cfg),
+            wallpaper: self.menubar.wallpaper(),
+            maximized: self.maximized,
+            plain: self.plain_bar,
+        };
+        let mut look = paint(&self.cfg, self.cfg.bar.face(self.main_screen.as_deref()), &around);
+        let contrast = theme::high_contrast();
+        if contrast {
+            // Only the colors of the theme, and opaque.
+            let Color { r, g, b, .. } = self.palette.surface;
+            let color = [r, g, b].iter().fold(0, |v, c| v << 8 | (c * 255.0).round() as u32);
+            look = Paint { color, opacity: 1.0, blur: false, light_text: self.palette.dark, line: true };
+        }
+        self.dock.set_look((!contrast && follows_taskbar(&self.cfg, &around)).then(|| menubar::dock_look(&look)));
+        self.menubar.set_style(menubar::Style {
+            paint: look,
+            title: self.cfg.menu_bar.title,
+            island: self.cfg.island.enabled,
+            awake: self.cfg.keep_awake.enabled,
+        });
+    }
+
     /// A while after closing Settings, the panel, the launcher or the island, gives
-    /// back the memory they needed.
+    /// back the memory they needed; and again every so often.
     fn trim_when_closed(&mut self) {
         let open = self.panel.open || self.picker.open || self.island.open || self.settings.as_ref().is_some_and(|s| s.visible);
         if open {
-            self.trim_in = TRIM_AFTER;
-        } else if self.trim_in > 0 {
-            self.trim_in -= 1;
-            if self.trim_in == 0 {
-                self.gfx.forget_texts();
-                app_icons::forget();
-                give_back_memory();
-            }
+            self.closed_for = 0;
+            return;
+        }
+        self.closed_for = self.closed_for.wrapping_add(1);
+        let again = self.closed_for.is_multiple_of(TRIM_AGAIN);
+        if self.closed_for == TRIM_AFTER || again {
+            self.gfx.forget_texts();
+            app_icons::forget();
+            give_back_memory();
+        }
+        if again {
+            let _ = self.events.send(UiEvent::Idle);
         }
     }
 
@@ -1326,14 +1520,21 @@ impl State {
             }
             self.gfx_dpi = self.geo.dpi;
         }
-        if let Err(err) = self.island.relayout(&self.geo, &self.cfg) {
+        self.relayout_bar_windows();
+        self.check_menu_bar();
+        self.close_panel();
+    }
+
+    /// The island, the button and the Dock, in their place.
+    fn relayout_bar_windows(&mut self) {
+        let cfg = self.laid_out().into_owned();
+        if let Err(err) = self.island.relayout(&self.geo, &cfg) {
             tracing::warn!("island relayout: {err:#}");
         }
-        if let Err(err) = self.launcher.relayout(&self.geo, &self.cfg) {
+        if let Err(err) = self.launcher.relayout(&self.geo, &cfg) {
             tracing::warn!("button relayout: {err:#}");
         }
         self.relayout_dock();
-        self.close_panel();
     }
 
     /// Works out the colors again (Windows or Settings › Appearance); says whether
@@ -1379,13 +1580,11 @@ impl State {
         self.name_windows();
         theme::set_animations(self.cfg.appearance.animations);
         self.refresh_palette();
-        if let Err(err) = self.island.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("island relayout: {err:#}");
-        }
-        if let Err(err) = self.launcher.relayout(&self.geo, &self.cfg) {
-            tracing::warn!("button relayout: {err:#}");
-        }
-        self.relayout_dock();
+        self.relayout_bar_windows();
+        self.check_maximized();
+        self.refresh_bar_style();
+        self.check_menu_bar();
+        self.menubar.mark_dirty();
         self.island.mark_dirty();
         self.panel.mark_dirty();
         if let Some(settings) = &mut self.settings {
@@ -1506,20 +1705,33 @@ impl State {
     }
 
     fn raise_bar_windows(&mut self) {
+        let bar = self.menubar.is_visible();
         let windows = [
-            (self.dock.hwnd, self.dock.is_visible()),
+            (self.menubar.hwnd, bar),
+            // While the Windows taskbar is in view, nothing covers it.
+            (self.dock.hwnd, self.dock.is_visible() && !taskbar::peeking()),
             (self.launcher.hwnd, self.launcher.is_visible()),
-            (self.island.hwnd, self.island.in_bar() && self.island.is_visible()),
+            (self.island.hwnd, (self.island.in_bar() || bar) && self.island.is_visible()),
         ];
-        for ((hwnd, wanted), above) in windows.into_iter().zip(&mut self.above) {
+        let mut bar_moved = false;
+        for (i, ((hwnd, wanted), above)) in windows.into_iter().zip(&mut self.above).enumerate() {
             if wanted {
-                screen::keep_on_top(hwnd, above);
+                bar_moved |= screen::keep_on_top(hwnd, above) && i == 0;
             }
+        }
+        if bar_moved {
+            // Its glass goes right below.
+            self.menubar.raised();
+        }
+        // The island goes in the bar: always above it.
+        if bar && self.island.is_visible() && screen::is_below(self.island.hwnd, self.menubar.hwnd) {
+            screen::raise(self.island.hwnd);
         }
     }
 
     fn close_panel(&mut self) {
         self.panel.close();
+        self.menubar.set_open(None);
         self.launcher.open = false;
         self.launcher.mark_dirty();
     }
@@ -1534,7 +1746,9 @@ impl State {
         }
         // Without the taskbar button, the panel appears next to the pointer (the tray
         // icon).
-        let anchor = if self.cfg.taskbar.launcher {
+        let anchor = if let Some(at) = self.menubar.below(menubar::Item::Panel) {
+            at.x
+        } else if self.cfg.taskbar.launcher {
             self.launcher.start_px()
         } else {
             let mut p = windows::Win32::Foundation::POINT::default();
@@ -1546,6 +1760,7 @@ impl State {
         };
         match self.panel.show(anchor, &self.geo, &self.cfg) {
             Ok(()) => {
+                self.menubar.set_open(Some(menubar::Item::Panel));
                 self.launcher.open = true;
                 self.launcher.mark_dirty();
             }
@@ -1608,9 +1823,16 @@ impl State {
                     self.emit_config(cfg);
                 }
             }
+            Action::ZonesSame => {
+                if let Some((id, _)) = panel::zone_screen(&self.cfg) {
+                    let mut cfg = self.cfg.clone();
+                    cfg.zones.screens.retain(|s| !s.screen.eq_ignore_ascii_case(&id));
+                    self.emit_config(cfg);
+                }
+            }
             // Only what is being adjusted changes.
-            Action::Choose(panel::Choice::BarScreen, i) => {
-                panel::pick_bar_screen(&self.cfg, i);
+            Action::Choose(choice @ (panel::Choice::BarScreen | panel::Choice::ZoneScreen), i) => {
+                choice.choose(&mut self.cfg.clone(), i);
                 if let Some(settings) = &mut self.settings {
                     settings.mark_dirty();
                 }
@@ -1731,6 +1953,19 @@ impl State {
             }
             Action::Function(action) => {
                 let _ = self.events.send(UiEvent::Function(action));
+            }
+            Action::DrawZones => {
+                let _ = self.events.send(UiEvent::DrawZones(panel::zone_screen(&self.cfg)));
+            }
+            Action::EditSnippet(index) => {
+                let _ = self.events.send(UiEvent::EditSnippet(index));
+            }
+            Action::DeleteSnippet(index) => {
+                let mut cfg = self.cfg.clone();
+                if index < cfg.input.snippets.len() {
+                    cfg.input.snippets.remove(index);
+                    self.emit_config(cfg);
+                }
             }
             Action::DeleteRule(index) => {
                 let mut cfg = self.cfg.clone();
@@ -1915,6 +2150,81 @@ fn mouse_pos(lparam: LPARAM) -> (f32, f32) {
 }
 
 static SESSION_END: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+static SESSION_ENDING: AtomicBool = AtomicBool::new(false);
+
+/// Explorer started (again): the taskbar is another one.
+fn taskbar_created() -> u32 {
+    static MSG: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(windows::core::w!("TaskbarCreated")) })
+}
+
+/// Puts the menu bar and the Windows taskbar as the configuration says. Explorer
+/// answers by sending messages to Kyse's windows: the state isn't borrowed
+/// meanwhile.
+fn sync_menu_bar(hwnd: HWND) {
+    let wanted = with_state(|s| {
+        let on = s.wants_menu_bar();
+        (on, on && s.cfg.hides_taskbar(), s.geo.monitor, s.geo.scale())
+    });
+    let Some((on, hide, monitor, scale)) = wanted else { return };
+    let bar = on.then(|| appbar::claim(hwnd, monitor, (menubar::HEIGHT * scale).round() as i32));
+    if !on {
+        appbar::release(hwnd);
+    }
+    if hide {
+        taskbar::hide();
+    } else {
+        taskbar::restore();
+    }
+    with_state(|s| s.menu_bar_placed(bar, monitor, scale));
+}
+
+/// A click on the menu bar. The menus have their own message loop: they open
+/// without the state borrowed, so everything keeps animating.
+fn menu_bar_click(hwnd: HWND, x: f32, y: f32) {
+    use menubar::{Item, System};
+    let clicked = with_state(|s| {
+        let item = s.menubar.item_at(x, y)?;
+        Some((item, s.menubar.below(item)?, s.menubar.front()))
+    });
+    let Some((item, at, front)) = clicked.flatten() else { return };
+    let set_open = |open: Option<Item>| {
+        with_state(|s| {
+            s.menubar.set_open(open);
+            s.kick();
+        });
+    };
+    match item {
+        Item::Panel => {
+            with_state(|s| {
+                s.toggle_panel();
+                s.kick();
+            });
+        }
+        Item::Menu => {
+            set_open(Some(item));
+            let chosen = menubar::system_menu(hwnd, at);
+            set_open(None);
+            match chosen {
+                Some(System::KyseSettings) => {
+                    with_state(|s| s.open_settings());
+                }
+                Some(other) => other.run(),
+                None => {}
+            }
+        }
+        Item::App => {
+            set_open(Some(item));
+            menubar::app_menu(hwnd, at, front);
+            set_open(None);
+        }
+        Item::Taskbar => {
+            taskbar::peek();
+            with_state(|s| s.kick());
+        }
+        Item::Network | Item::Volume | Item::Battery | Item::Clock => menubar::open_windows_panel(item),
+    }
+}
 
 /// What to do when Windows shuts down or the session ends: the process ends
 /// right there, without going through the usual exit.
@@ -1924,8 +2234,12 @@ pub fn on_session_end(f: fn()) {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if msg == WM_ENDSESSION {
-        if let Some(f) = SESSION_END.get().filter(|_| wparam.0 != 0) {
-            f();
+        if wparam.0 != 0 {
+            // From here on the taskbar doesn't hide again.
+            SESSION_ENDING.store(true, Ordering::Relaxed);
+            if let Some(f) = SESSION_END.get() {
+                f();
+            }
         }
         return LRESULT(0);
     }
@@ -1935,6 +2249,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         with_state(|s| {
             let _ = s.events.send(UiEvent::Quit);
         });
+        return LRESULT(0);
+    }
+    // Explorer restarted: what was reserved and hidden has to be done again.
+    if msg == taskbar_created() && msg != 0 {
+        if with_state(|s| s.target(hwnd) == Some(Target::MenuBar)).unwrap_or(false) {
+            appbar::forget();
+            sync_menu_bar(hwnd);
+        }
         return LRESULT(0);
     }
     // Windows that open, close or want attention (for the Dock).
@@ -1963,6 +2285,59 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 s.dock.mark_dirty();
                 s.kick();
             });
+            Some(LRESULT(0))
+        }
+        menubar::WM_SYNC => {
+            sync_menu_bar(hwnd);
+            Some(LRESULT(0))
+        }
+        appbar::WM_APPBAR => {
+            use windows::Win32::UI::Shell::{ABN_FULLSCREENAPP, ABN_POSCHANGED, ABN_STATECHANGE};
+            match wparam.0 as u32 {
+                ABN_FULLSCREENAPP => {
+                    with_state(|s| {
+                        if s.check_fullscreen() {
+                            s.kick();
+                        }
+                    });
+                }
+                // Another bar moved, or the taskbar changed: check, but not in the
+                // middle of whatever caused it.
+                ABN_POSCHANGED | ABN_STATECHANGE => {
+                    let _ = PostMessageW(hwnd, menubar::WM_SYNC, WPARAM(0), LPARAM(0));
+                }
+                _ => {}
+            }
+            Some(LRESULT(0))
+        }
+        bar_watch::WM_SEEN => {
+            with_state(|s| {
+                s.menubar.look(false);
+                s.refresh_bar_style();
+                s.kick();
+            });
+            Some(LRESULT(0))
+        }
+        WM_POWERBROADCAST => {
+            with_state(|s| {
+                if s.menubar.look(true) {
+                    s.kick();
+                }
+            });
+            None
+        }
+        WM_RBUTTONUP if with_state(|s| s.target(hwnd) == Some(Target::MenuBar)).unwrap_or(false) => {
+            let mut at = windows::Win32::Foundation::POINT::default();
+            let _ = windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut at);
+            if menubar::bar_menu(hwnd, at) {
+                with_state(|s| {
+                    s.open_settings();
+                    if let Some(settings) = &mut s.settings {
+                        settings.open_menu_bar_page();
+                    }
+                    s.kick();
+                });
+            }
             Some(LRESULT(0))
         }
         WM_RBUTTONUP => {
@@ -1994,7 +2369,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         WM_TIMER => {
             match wparam.0 {
                 TIMER_FRAME => with_state(|s| s.frame()),
-                TIMER_SLOW => with_state(|s| s.slow_tick()),
+                TIMER_SLOW => {
+                    taskbar::keep_hidden();
+                    with_state(|s| s.slow_tick())
+                }
                 _ => None,
             };
             Some(LRESULT(0))
@@ -2024,6 +2402,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     Some(Target::Picker) => s.picker.on_mouse_move(x, y),
                     Some(Target::Card) => s.card.on_mouse_move(x, y),
                     Some(Target::Dock) => s.dock.on_mouse_move(x, y),
+                    Some(Target::MenuBar) => s.menubar.on_mouse_move(x, y),
                     Some(Target::DockTrigger) => {
                         s.dock.on_trigger_move();
                         let mut tme = windows::Win32::UI::Input::KeyboardAndMouse::TRACKMOUSEEVENT {
@@ -2050,6 +2429,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     Some(Target::Card) => s.card.on_mouse_move(-1.0, -1.0),
                     Some(Target::Dock) => s.dock.on_mouse_leave(),
                     Some(Target::DockTrigger) => s.dock.on_trigger_leave(),
+                    Some(Target::MenuBar) => s.menubar.on_mouse_leave(),
                     None => return,
                 }
                 s.kick();
@@ -2069,6 +2449,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     _ => {}
                 }
             });
+            Some(LRESULT(0))
+        }
+        WM_LBUTTONUP if with_state(|s| s.target(hwnd) == Some(Target::MenuBar)).unwrap_or(false) => {
+            let (x, y) = mouse_pos(lparam);
+            menu_bar_click(hwnd, x, y);
             Some(LRESULT(0))
         }
         WM_LBUTTONUP => {
@@ -2095,7 +2480,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                             s.on_dock_action(action);
                         }
                     }
-                    Some(Target::DockTrigger) => {}
+                    Some(Target::DockTrigger | Target::MenuBar) => {}
                     Some(Target::Panel) => {
                         if let Some(action) = s.panel.on_click(x, y, &s.cfg) {
                             s.on_panel_action(action);
@@ -2123,6 +2508,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as u16 as i16;
                 s.picker.on_wheel(delta as f32 / 120.0);
                 s.kick();
+                return Some(LRESULT(0));
+            }
+            if s.target(hwnd) == Some(Target::MenuBar) {
+                if s.menubar.hovered() == Some(menubar::Item::Volume) {
+                    let delta = ((wparam.0 >> 16) & 0xFFFF) as u16 as i16;
+                    s.island.step_volume(delta as f32 / 120.0, &s.cfg.island);
+                }
                 return Some(LRESULT(0));
             }
             if s.target(hwnd) != Some(Target::Island) {
@@ -2272,6 +2664,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         WM_APP_LEVEL => {
             with_state(|s| {
                 s.island.on_level(&s.cfg.island);
+                s.menubar.look(false);
                 s.kick();
             });
             Some(LRESULT(0))
@@ -2297,7 +2690,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 if s.refresh_palette() || motion_changed {
                     s.kick();
                 }
-                let geo = Geometry::current();
+                if s.target(hwnd) == Some(Target::MenuBar) {
+                    s.menubar.look_again();
+                    s.refresh_bar_style();
+                }
+                let geo = s.geometry();
                 if geo != s.geo {
                     s.geo = geo;
                     s.relayout();
@@ -2326,10 +2723,15 @@ unsafe extern "system" fn on_foreground_changed(
     _thread: u32,
     _time: u32,
 ) {
+    let peeking = taskbar::peeking();
+    taskbar::keep_hidden();
     with_state(|s| {
         s.above = Default::default();
         s.raise_bar_windows();
-        if s.dock.check_overlap() {
+        let mut changed = s.dock.check_overlap() || peeking != taskbar::peeking();
+        changed |= s.menubar.look(false);
+        changed |= s.check_maximized();
+        if changed {
             s.kick();
         }
     });
@@ -2478,10 +2880,10 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
                 if let Some(settings) = &mut s.settings {
                     // The button was released outside, without the message arriving.
                     if wparam.0 & 1 == 0 {
-                        settings.cancel_drag();
+                        action = settings.lost_button(&s.cfg);
                     }
                     settings.on_mouse_move(x, y, &s.cfg);
-                    action = settings.on_drag(x, &s.cfg);
+                    action = action.or_else(|| settings.on_drag(x, &s.cfg));
                 }
                 if let Some(action) = action {
                     s.on_panel_action(action);

@@ -566,10 +566,13 @@ impl Picker {
                 }
                 self.window_visible = false;
             }
+            // Closed: out with its bitmap and its list (`show` brings new ones).
             if self.surface.width > 1 {
                 if let Ok(surface) = Surface::new(1, 1) {
                     self.surface = surface;
                 }
+                self.rows = Vec::new();
+                self.shown = Vec::new();
             }
             return;
         }

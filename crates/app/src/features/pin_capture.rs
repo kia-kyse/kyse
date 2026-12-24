@@ -3,7 +3,7 @@
 //! smaller (with Ctrl, more or less transparent), a double click or Esc close
 //! it and the right button opens its menu.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use anyhow::Result;
 use windows::core::{w, HSTRING};
@@ -21,6 +21,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_DESTROY, WM_ERASEBKGND, WM_KEYDOWN, WM_MOUSEWHEEL, WM_NCHITTEST, WM_NCLBUTTONDBLCLK, WM_NCRBUTTONUP, WM_PAINT, WNDCLASSW,
     WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
+
+use super::capture_editor::Done;
 
 /// How much each notch of the wheel grows or shrinks it.
 const STEP: f32 = 1.1;
@@ -44,6 +46,8 @@ struct PinnedShot {
 
 thread_local! {
     static SHOTS: RefCell<Vec<PinnedShot>> = const { RefCell::new(Vec::new()) };
+    /// Dark mode and accent color (0xRRGGBB) for the editor.
+    static LOOK: Cell<(bool, u32)> = const { Cell::new((true, 0)) };
 }
 
 fn with<R>(hwnd: HWND, f: impl FnOnce(&mut PinnedShot) -> R) -> Option<R> {
@@ -51,7 +55,8 @@ fn with<R>(hwnd: HWND, f: impl FnOnce(&mut PinnedShot) -> R) -> Option<R> {
 }
 
 /// Leaves the pixels floating at `at` (screen coordinates).
-pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, accent_rgb: u32) -> Result<()> {
+pub fn open(pixels: Vec<u8>, w: u32, h: u32, at: POINT, dark: bool, accent_rgb: u32) -> Result<()> {
+    LOOK.set((dark, accent_rgb));
     unsafe {
         let instance = GetModuleHandleW(None)?;
         let class = w!("Kyse.PinnedShot");
@@ -149,14 +154,41 @@ unsafe fn paint(hwnd: HWND) {
     let _ = EndPaint(hwnd, &ps);
 }
 
+/// Opens the editor; when it is saved, the pinned one changes.
+fn edit(hwnd: HWND) {
+    let Some((pixels, w, h)) = with(hwnd, |s| (s.pixels.clone(), s.w, s.h)) else { return };
+    let (dark, accent) = LOOK.get();
+    let done = move |done| match done {
+        Done::Save(pixels, w, h) => {
+            let there = with(hwnd, |s| (s.pixels, s.w, s.h) = (pixels, w, h)).is_some();
+            if there {
+                unsafe {
+                    let mut r = RECT::default();
+                    let _ = GetWindowRect(hwnd, &mut r);
+                    resize(hwnd, POINT { x: r.left, y: r.top }, |s| s.zoom);
+                }
+            }
+        }
+        Done::Copy(pixels, w, h) => {
+            if let Err(err) = super::clipboard_image::write_pixels(pixels, w, h) {
+                tracing::warn!("pinned capture: {err}");
+            }
+        }
+    };
+    if let Err(err) = super::capture_editor::open(pixels, w, h, dark, accent, Box::new(done)) {
+        tracing::warn!("edit the pinned capture: {err:#}");
+    }
+}
+
 const COPY: usize = 1;
 const SAVE: usize = 2;
 const ORIGINAL: usize = 3;
 const CLOSE: usize = 4;
+const EDIT: usize = 5;
 
 unsafe fn menu(hwnd: HWND, at: POINT) {
     let Ok(menu) = CreatePopupMenu() else { return };
-    for (id, label) in [(COPY, t!("Copy")), (SAVE, t!("Save to Kyse Captures")), (ORIGINAL, t!("Original size"))] {
+    for (id, label) in [(EDIT, t!("Edit")), (COPY, t!("Copy")), (SAVE, t!("Save to Kyse Captures")), (ORIGINAL, t!("Original size"))] {
         let _ = AppendMenuW(menu, MF_STRING, id, &HSTRING::from(label));
     }
     let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
@@ -168,6 +200,10 @@ unsafe fn menu(hwnd: HWND, at: POINT) {
     let result = match chosen.0 as usize {
         COPY => image().map(|(pixels, w, h)| super::clipboard_image::write_pixels(pixels, w, h).map_err(anyhow::Error::from)),
         SAVE => image().map(|(pixels, w, h)| super::capture::save(&pixels, w, h).map(|_| ())),
+        EDIT => {
+            edit(hwnd);
+            None
+        }
         ORIGINAL => {
             resize(hwnd, at, |_| 1.0);
             None
@@ -246,7 +282,7 @@ mod tests {
 
     #[test]
     fn opens_and_closes() {
-        open(vec![200; 40 * 30 * 4], 40, 30, POINT { x: -9000, y: -9000 }, 0x3366CC).unwrap();
+        open(vec![200; 40 * 30 * 4], 40, 30, POINT { x: -9000, y: -9000 }, true, 0x3366CC).unwrap();
         assert_eq!(SHOTS.with(|c| c.borrow().len()), 1);
         assert_eq!(SHOTS.with(|c| c.borrow()[0].accent), 0xCC6633);
         close_all();

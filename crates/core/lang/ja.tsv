@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	再生中の曲、通�
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	アイランドがオフのとき、有効な通知は小さなピルに表示され、自動で消えます。
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	マウスを重ねると拡大するアプリのバー。Mac のような動きで、動いている間だけ負荷がかかります。
 Rest the mouse in a corner of the screen to do something.	画面の隅にマウスを置くと操作を実行します。
-The background of the Windows taskbar: clear, a color or glass.	Windows タスクバーの背景：透明、単色、ガラス。
 Kyse's files and the backup of your settings.	Kyse のファイルと設定のバックアップ。
 Which version of Kyse you have.	お使いの Kyse のバージョン。
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	一時ファイル、キャッシュ、ごみ箱。まず測定し、「クリーンアップ」を押すまで何も削除しません。
@@ -300,9 +299,6 @@ See the welcome again	ようこそ画面をもう一度見る
 Choose the language, features and look again	言語、機能、見た目を選び直します
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	カレンダーがありません。Google カレンダー：設定 › カレンダー › iCal 形式の非公開 URL。Outlook：予定表 › 共有の予定表 › 予定表の公開 (ICS)。
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	{host} に接続中。この PC から 15 分ごとに読み込みます。解除するにはカレンダーをオフにします。
-No abbreviations yet	略語はまだありません
- and {more} more	、他 {more} 件
-. Edit them in the configuration (Advanced).	。構成で編集できます（詳細設定）。
 What to delete	削除するもの
 Measuring what can be deleted…	削除できるものを測定しています…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	盾は、Windows が管理者の許可を求めることを示します。キャッシュは自動で再作成されますが、ごみ箱の中身は後で復元できません。
@@ -1982,3 +1978,58 @@ There are no loose files to sort	整理するファイルはありません
 There may be more: this folder is very big.	ほかにもあるかもしれません。このフォルダーは非常に大きいです。
 This folder is too big to go through whole. Try with one inside it.	このフォルダーは大きすぎて全体を調べられません。中のフォルダーで試してください。
 This is a link to another folder. Open it and use the original one.	これは別のフォルダーへのリンクです。開いて元のフォルダーを使ってください。
+Cancel	キャンセル
+Couldn't open the abbreviation	略語を開けませんでした
+Edit the abbreviation	略語を編集
+It clashes with {clash}: one is inside the other	{clash} と重なっています：一方がもう一方に含まれます
+New abbreviation	新しい略語
+Remove the abbreviation	略語を削除
+The abbreviation can't start or end with a space	略語の先頭と末尾に空白は使えません
+The abbreviation is too long: up to {} characters	略語が長すぎます：{} 文字まで
+The text that replaces it	置き換える文章
+Type the abbreviation	略語を入力してください
+Type the text that replaces it	置き換える文章を入力してください
+What you type	入力する文字
+What you type and the text that replaces it	入力する文字と、置き換える文章
+You already have {}	{} はすでにあります
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} と {time} は今日の日付と時刻に置き換わります。複数行の文章も使えます。
+Connect that screen to draw its zones	ゾーンを描くにはその画面を接続してください
+Couldn't open the zones	ゾーンを開けませんでした
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Shift を押しながらウィンドウをドラッグしてゾーンに落とすか、{} と数字を押します
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	空いている場所をドラッグするとゾーンを描けます。境界もドラッグできます。ダブルクリックで二つに分割（Shift で向きを変更）、右クリックで削除します。
+Draw my zones	自分のゾーンを描く
+First activate the window you want to move	先に移動するウィンドウをアクティブにしてください
+Over the screen itself, with the mouse	画面の上に直接、マウスで
+Send the window to a zone	ウィンドウをゾーンへ送る
+Start over	最初から
+The ones you drew	自分で描いたもの
+There is one zone for each number key, from 1 to 9. Delete one to add another.	1 から 9 の数字キーごとに一つのゾーンです。追加するには一つ削除してください。
+This screen no longer has its own zones	この画面専用のゾーンをなくします
+Arrow	矢印
+Capture copied	キャプチャをコピーしました
+Copy and close	コピーして閉じる
+Couldn't copy the capture	キャプチャをコピーできませんでした
+Cover something private	見せたくない部分を隠す
+Crop it, add arrows or text and cover what's private. Enter saves it	切り抜き、矢印や文字の追加、見せたくない部分の目隠しができます。Enter で保存
+Crop|verb	切り抜き
+Edit before saving	保存する前に編集
+Edit the capture	キャプチャを編集
+Frame	枠
+Redo	やり直す
+The app in use, the icons and the clock at the top	使用中のアプリ、アイコン、時計を上に表示
+Mac-style menu bar	Mac 風メニューバー
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos アップル 上 メニューバー ステータス アイコン タスクバーを隠す seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	上に置く Mac 風のバーと、Windows のタスクバーの背景。透明、単色、ガラス。
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	上に、使用中のアプリ、システムのアイコン、時計を表示します。Dock もオンになります
+Hide the Windows taskbar	Windows のタスクバーを隠す
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Dock がオンの間だけ。メニューバーの矢印で少しの間表示でき、Kyse を閉じると元に戻ります
+Window title	ウィンドウのタイトル
+Next to the name of the app	アプリ名の横に表示
+Show the Windows taskbar	Windows のタスクバーを表示
+Not connected	未接続
+No internet	インターネットなし
+Menu bar settings…	メニューバーの設定…
+About this PC	この PC について
+Task Manager	タスク マネージャー
+Sleep	スリープ
+Restart or shut down…	再起動またはシャットダウン…

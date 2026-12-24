@@ -156,13 +156,36 @@ pub fn calc(t: &str) -> Option<String> {
     if !src.contains(' ') && ops.len() >= 2 && ops.iter().all(|c| *c == ops[0]) && (ops[0] == '-' || ops[0] == '/') {
         return None;
     }
-    let comma = src.contains(',') && !src.contains('.');
+    let comma = decimal_comma(src);
     let mut p = Parser { s: src.chars().filter(|c| !c.is_whitespace()).collect(), i: 0, comma };
     let v = p.expr()?;
     if p.i != p.s.len() || !v.is_finite() {
         return None;
     }
     Some(format_number(v, comma))
+}
+
+/// Is the comma the decimal mark of this sum? Whichever number makes it clear
+/// decides for all of them; "1,234" alone could be either, and then the language
+/// does.
+fn decimal_comma(src: &str) -> bool {
+    let mut unclear = false;
+    for number in src.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')) {
+        let Some(last) = number.rfind(['.', ',']) else { continue };
+        let comma = number[last..].starts_with(',');
+        if number.contains('.') && number.contains(',') {
+            return comma;
+        }
+        // Repeated, it separates thousands: the decimal mark is the other one.
+        if number.find(['.', ',']) != Some(last) {
+            return !comma;
+        }
+        if number.len() - last != 4 || last == 0 || last > 3 || number.starts_with('0') {
+            return comma;
+        }
+        unclear = true;
+    }
+    unclear && crate::i18n::language().decimal_comma()
 }
 
 fn format_number(v: f64, comma: bool) -> String {
@@ -274,11 +297,10 @@ impl Parser {
             return Some(v);
         }
         let start = self.i;
-        let decimal = if self.comma { ',' } else { '.' };
         while let Some(c) = self.peek() {
             // With a decimal point, the comma separates thousands (1,234.5); with a comma,
-            // the point does.
-            if c.is_ascii_digit() || c == decimal || (c == '.' && self.comma) || (c == ',' && !self.comma) {
+            // the point does (1.234,5).
+            if c.is_ascii_digit() || c == '.' || c == ',' {
                 self.i += 1;
             } else {
                 break;
@@ -310,6 +332,12 @@ mod tests {
         assert_eq!(calc("200 * 15%").as_deref(), Some("30"));
         assert_eq!(calc("10 / 4 =").as_deref(), Some("2.5"));
         assert_eq!(calc("1,234.5 + 1").as_deref(), Some("1235.5"));
+        assert_eq!(calc("1.234,5 + 1").as_deref(), Some("1235,5"));
+        assert_eq!(calc("1,234,567 + 1").as_deref(), Some("1234568"));
+        assert_eq!(calc("1.234.567 + 0,5").as_deref(), Some("1234567,5"));
+        assert_eq!(calc("1,234 * 2").as_deref(), Some("2468"));
+        assert_eq!(calc("0,125 * 2").as_deref(), Some("0,25"));
+        assert_eq!(calc("3.142 * 2").as_deref(), Some("6.284"));
         assert_eq!(calc("-3 x 4").as_deref(), Some("-12"));
         assert_eq!(calc("1/3").as_deref(), Some("0.3333333333"));
         // They aren't sums.

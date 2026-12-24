@@ -13,9 +13,8 @@ mod setup;
 
 use std::collections::HashSet;
 use std::fs::{self, File};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
@@ -46,8 +45,10 @@ use features::screen_pick::{self, Mode, Picked};
 use features::{accent_bar, accessory_battery, audio_devices, crop_lock, mouse_fx, quick_actions};
 use features::pin_window::{self, Pins};
 use features::quit_app::{self, Outcome};
-use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zones};
+use features::capture_editor::Done;
+use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zone_picker, zones};
 use features::audio_devices::OutputWatch;
+use features::switch::Switch;
 use features::desktops::{self, Target as DesktopTarget};
 use features::bluetooth_audio::{self, Headset};
 use features::notes::Notes;
@@ -55,6 +56,10 @@ use features::notes::Notes;
 fn main() -> Result<()> {
     // The copy with administrator permission does its tasks and leaves.
     if let Some(code) = features::maint::admin::from_args() {
+        std::process::exit(code);
+    }
+    // The one that gives the taskbar back if Kyse closes badly.
+    if let Some(code) = kyse_ui::taskbar::from_args() {
         std::process::exit(code);
     }
     // The helper that loads the taskbar DLL, the same.
@@ -90,9 +95,9 @@ fn main() -> Result<()> {
     }
 
     // In case last time there was no chance to undo a rule's or a profile's
-    // changes.
-    features::automations::undo_leftovers();
-    kyse_ui::on_session_end(features::automations::undo_leftovers);
+    // changes, or to give the taskbar back.
+    undo_leftovers();
+    kyse_ui::on_session_end(undo_leftovers);
 
     features::self_update::clean_up();
     setup::refresh_entry();
@@ -110,6 +115,12 @@ fn main() -> Result<()> {
     keep_awake::apply(false, false);
     tracing::info!("{APP_NAME} closed");
     Ok(())
+}
+
+/// Leaves Windows as it was before Kyse.
+fn undo_leftovers() {
+    features::automations::undo_leftovers();
+    kyse_ui::taskbar::undo_leftovers();
 }
 
 fn init_logging() {
@@ -350,6 +361,7 @@ enum Binding {
     Capture,
     TextActions,
     Layouts,
+    SendToZone,
     ShareToPhone,
     BulkRename,
     Reminders,
@@ -410,6 +422,7 @@ fn binding_for(shortcut: Shortcut) -> Binding {
         Shortcut::Capture => Binding::Capture,
         Shortcut::TextActions => Binding::TextActions,
         Shortcut::Layouts => Binding::Layouts,
+        Shortcut::SendToZone => Binding::SendToZone,
         Shortcut::ShareToPhone => Binding::ShareToPhone,
         Shortcut::BulkRename => Binding::BulkRename,
         Shortcut::Reminders => Binding::Reminders,
@@ -471,6 +484,12 @@ enum Job {
     Update(anyhow::Result<Option<String>>, bool),
     /// That version was installed (or not).
     Updated(String, anyhow::Result<()>),
+    /// An abbreviation was written: the one it replaces (if any) and the new one.
+    Snippet(Option<kyse_core::Snippet>, kyse_core::Snippet),
+    /// A capture came out of the editor.
+    Edited(Done),
+    /// The zones drawn for a display (identifier and name), or for all.
+    Zones(Option<(String, String)>, Vec<kyse_core::zones::Zone>),
 }
 
 /// Thread message with which the hooks thread wakes the main loop.
@@ -574,8 +593,8 @@ struct App {
     /// Highlight clicks turned on with its shortcut (not saved).
     highlighting: bool,
     battery_rx: Receiver<Vec<(String, u8)>>,
-    battery_on: Arc<AtomicBool>,
-    toasts_on: Arc<AtomicBool>,
+    battery_on: Switch,
+    toasts_on: Switch,
     /// AI limits already announced: when they reset and up to what percentage.
     limits_warned: std::collections::HashMap<String, (i64, u32)>,
     /// Accessories already announced (until they recharge).
@@ -584,7 +603,7 @@ struct App {
     notes: Option<Notes>,
     downloads_rx: Receiver<String>,
     maint: features::maint::Maint,
-    downloads_on: Arc<AtomicBool>,
+    downloads_on: Switch,
     outputs: OutputWatch,
     /// Name of each process in the last list (for the alert when closing it).
     process_names: Vec<(u32, String)>,
@@ -640,13 +659,13 @@ impl App {
         features::search::spawn(search_rx, move |found| post(Job::Found(found)));
         let (function_tx, function_rx) = mpsc::channel();
         let (battery_tx, battery_rx) = mpsc::channel();
-        let battery_on = Arc::new(AtomicBool::new(false));
+        let battery_on = Switch::default();
         accessory_battery::spawn(battery_tx, main_thread, WM_APP_WAKE, battery_on.clone());
-        let toasts_on = Arc::new(AtomicBool::new(false));
+        let toasts_on = Switch::default();
         let post = poster(&job_tx, main_thread);
         features::notifications::spawn(toasts_on.clone(), move |event| post(Job::Toast(event)));
         let (downloads_tx, downloads_rx) = mpsc::channel();
-        let downloads_on = Arc::new(AtomicBool::new(false));
+        let downloads_on = Switch::default();
         downloads::spawn(downloads_tx, main_thread, WM_APP_WAKE, downloads_on.clone());
         let mut app = Self {
             cfg,
@@ -775,6 +794,10 @@ impl App {
                     continue;
                 }
                 if self.notes.as_ref().is_some_and(|n| n.pre_translate(&msg)) {
+                    continue;
+                }
+                if features::snippet_editor::pre_translate(&msg) {
+                    self.drain_events();
                     continue;
                 }
                 let _ = TranslateMessage(&msg);
@@ -996,6 +1019,8 @@ impl App {
                 UiEvent::UsePreset(preset) => self.use_preset(preset),
                 UiEvent::NewRule => self.new_rule(),
                 UiEvent::AddRuleAction(i) => self.add_rule_action(i),
+                UiEvent::EditSnippet(index) => self.edit_snippet(index),
+                UiEvent::DrawZones(screen) => self.draw_zones(screen),
                 UiEvent::PickerCreated(..) => {}
                 UiEvent::PickerQuery(PickerKind::Rename, pattern) => {
                     if let (Some(ui), Some(pending)) = (&self.ui, &self.rename) {
@@ -1012,6 +1037,11 @@ impl App {
                     }
                 }
                 UiEvent::ShareFiles(paths) => self.share_files(paths),
+                UiEvent::Idle => {
+                    if self.maint.rest() {
+                        self.push_maint();
+                    }
+                }
                 UiEvent::Quit => unsafe { PostQuitMessage(0) },
             }
         }
@@ -1432,6 +1462,7 @@ impl App {
             self.auto_theme = AutoTheme::default();
         }
         if let Some(ui) = &self.ui {
+            ui.set_plain_bar(wants.normal_bar);
             ui.set_dock_hidden(wants.hide_dock);
             ui.set_island_hidden(wants.hide_island);
             ui.set_profile(wants.profile.clone());
@@ -1740,6 +1771,8 @@ impl App {
         let (was, now) = (&old.keep_awake, &self.cfg.keep_awake);
         if was != now {
             let restarted = now.enabled && (!was.enabled || was.duration_minutes != now.duration_minutes);
+            // When the time runs out, that has its own alert.
+            let time_up = self.awake_until.is_some_and(|t| Instant::now() >= t);
             if !now.enabled {
                 self.awake_until = None;
             } else if restarted {
@@ -1753,7 +1786,7 @@ impl App {
                     m => tf!("Awake for {}", awake_duration_label(m)),
                 };
                 self.notify(glyph::COFFEE, text);
-            } else if was.enabled && !now.enabled && self.awake_until.is_none() {
+            } else if was.enabled && !now.enabled && !time_up {
                 self.notify(glyph::MOON, t!("Keep awake: off"));
             }
         }
@@ -2041,8 +2074,8 @@ impl App {
         let island = &self.cfg.island;
         let shown = island.enabled && (island.rest.accessories || island.pages.contains(&kyse_core::IslandPage::System));
         let battery = !self.paused && (shown || (island.notices_on() && island.battery_alerts));
-        self.toasts_on.store(!self.paused && island.notices_on() && island.notifications, Ordering::Relaxed);
-        self.battery_on.store(battery, Ordering::Relaxed);
+        self.toasts_on.set(!self.paused && island.notices_on() && island.notifications);
+        self.battery_on.set(battery);
         if let Some(clipboard) = &self.clipboard {
             if self.paused {
                 clipboard.set_recording(false);
@@ -2051,7 +2084,7 @@ impl App {
             }
         }
         let downloads = self.cfg.island.notices_on() && self.cfg.island.downloads;
-        self.downloads_on.store(downloads, Ordering::Relaxed);
+        self.downloads_on.set(downloads);
         if !self.cfg.audio.follow_new_output {
             self.outputs.reset();
         }
@@ -2066,7 +2099,10 @@ impl App {
         }
         self.screens_seen = now;
         if let Some(ui) = &self.ui {
-            ui.set_screens(features::screens::list().into_iter().map(|s| (s.id, s.name)).collect());
+            let screens = features::screens::list();
+            let main = features::screens::main_device();
+            let main = screens.iter().find(|s| Some(&s.device) == main.as_ref()).map(|s| s.id.clone());
+            ui.set_screens(screens.into_iter().map(|s| (s.id, s.name)).collect(), main);
         }
     }
 
@@ -2178,6 +2214,15 @@ impl App {
                     ui.toggle_picker(PickerKind::Layouts, self.layout_items());
                 }
             }
+            Binding::SendToZone => {
+                // The same shortcut closes it.
+                if !zone_picker::close() {
+                    match crop_lock::target() {
+                        Some(window) => zone_picker::open(window, &self.cfg.zones),
+                        None => self.notify(glyph::GRID, t!("First activate the window you want to move")),
+                    }
+                }
+            }
             Binding::ShareToPhone => {
                 let paths = explorer::selection();
                 if paths.is_empty() {
@@ -2234,6 +2279,9 @@ impl App {
             }
             Job::Ejected(name, outcome) => self.on_ejected(name, outcome),
             Job::Snooze(text) => self.snooze(&text),
+            Job::Snippet(old, new) => self.save_snippet(old, new),
+            Job::Edited(done) => self.edited_capture(done),
+            Job::Zones(screen, zones) => self.save_zones(screen, zones),
             Job::Update(found, by_hand) => self.on_update_found(found, by_hand),
             Job::Updated(version, done) => self.on_updated(version, done),
             Job::Headsets(list) => self.on_headsets(list),
@@ -2346,24 +2394,20 @@ impl App {
 
     fn clipboard_items(&self) -> Vec<PickerItem> {
         let Some(clipboard) = &self.clipboard else { return Vec::new() };
-        clipboard
-            .entries()
-            .into_iter()
-            .map(|e| {
-                let title = clip_title(&e, 90);
-                let sub = match &e.image {
-                    Some(image) => {
-                        let size = features::peek::pretty_size(image.png.len() as u64);
-                        if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
-                    }
-                    None => {
-                        let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
-                        if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
-                    }
-                };
-                PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
-            })
-            .collect()
+        clipboard.list(usize::MAX, |e| {
+            let title = clip_title(e, 90);
+            let sub = match &e.image {
+                Some(image) => {
+                    let size = features::peek::pretty_size(image.png.len() as u64);
+                    if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
+                }
+                None => {
+                    let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
+                    if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
+                }
+            };
+            PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
+        })
     }
 
     fn show_processes(&mut self) {
@@ -2484,13 +2528,7 @@ impl App {
             let clips: Vec<kyse_ui::Clip> = self
                 .clipboard
                 .as_ref()
-                .map(|c| {
-                    c.entries()
-                        .into_iter()
-                        .take(5)
-                        .map(|e| kyse_ui::Clip { id: e.id, text: clip_title(&e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) })
-                        .collect()
-                })
+                .map(|c| c.list(5, |e| kyse_ui::Clip { id: e.id, text: clip_title(e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) }))
                 .unwrap_or_default();
             if clips != self.island_clips {
                 self.island_clips = clips.clone();
@@ -3266,6 +3304,69 @@ impl App {
         }
     }
 
+    /// Opens the window where an abbreviation is written.
+    fn edit_snippet(&self, index: Option<usize>) {
+        let list = &self.cfg.input.snippets;
+        let old = index.and_then(|i| list.get(i).cloned());
+        let others = list.iter().enumerate().filter(|(i, _)| Some(*i) != index).map(|(_, s)| s.clone()).collect();
+        let post = poster(&self.job_tx, self.main_thread);
+        let replaced = old.clone();
+        let save = move |new| {
+            post(Job::Snippet(replaced.clone(), new));
+        };
+        if let Err(err) = features::snippet_editor::open(old, others, kyse_ui::dark_mode(&self.cfg), Box::new(save)) {
+            tracing::warn!("abbreviation: {err:#}");
+            self.notify(glyph::WARNING, t!("Couldn't open the abbreviation"));
+        }
+    }
+
+    fn save_snippet(&mut self, old: Option<kyse_core::Snippet>, new: kyse_core::Snippet) {
+        let mut cfg = self.cfg.clone();
+        let list = &mut cfg.input.snippets;
+        // By what it said: the list may have changed while it was being written.
+        match old.and_then(|old| list.iter().position(|s| *s == old)) {
+            Some(i) => list[i] = new,
+            None => list.push(new),
+        }
+        self.update_config(cfg);
+    }
+
+    /// Draws the zones of one display (identifier and name), or the ones they all
+    /// share, over the one the mouse is on.
+    fn draw_zones(&self, screen: Option<(String, String)>) {
+        use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTOPRIMARY};
+        let monitor = match &screen {
+            Some((id, _)) => features::screens::monitor_of(id),
+            None => Some(unsafe {
+                let mut pt = Default::default();
+                let _ = windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut pt);
+                MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY)
+            }),
+        };
+        let Some(monitor) = monitor else {
+            self.notify(glyph::MONITOR, t!("Connect that screen to draw its zones"));
+            return;
+        };
+        let zones = self.cfg.zones.zones_of(screen.as_ref().map(|(id, _)| id.as_str()));
+        let post = poster(&self.job_tx, self.main_thread);
+        let save = move |zones| {
+            post(Job::Zones(screen.clone(), zones));
+        };
+        if let Err(err) = features::zone_editor::open(monitor, zones, &self.cfg.zones, Box::new(save)) {
+            tracing::warn!("zones: {err:#}");
+            self.notify(glyph::WARNING, t!("Couldn't open the zones"));
+        }
+    }
+
+    fn save_zones(&mut self, screen: Option<(String, String)>, zones: Vec<kyse_core::zones::Zone>) {
+        let mut cfg = self.cfg.clone();
+        let screen = screen.as_ref().map(|(id, name)| (id.as_str(), name.as_str()));
+        // With all of them deleted, the usual ones.
+        let layout = if zones.is_empty() { kyse_core::ZoneLayout::default() } else { kyse_core::ZoneLayout::Own };
+        cfg.zones.set_layout(screen, layout, Some(zones));
+        self.update_config(cfg);
+    }
+
     // --- Timer -------------------------------------------------------------
 
     fn start_timer(&mut self) {
@@ -3477,25 +3578,10 @@ impl App {
                     ui.set_watch(Some(w.view()));
                 }
             }
-            Picked::Capture(pixels, w, h) => match capture::save(&pixels, w, h) {
-                Ok(path) => {
-                    let island = &self.cfg.island;
-                    if island.enabled && island.shelf {
-                        if let Some(ui) = &self.ui {
-                            ui.add_to_shelf(vec![path]);
-                        }
-                        self.notify(glyph::CAMERA, t!("Capture on the shelf: drag it wherever you want"));
-                    } else {
-                        self.notify(glyph::CAMERA, t!("Capture saved in Pictures › Kyse Captures"));
-                    }
-                }
-                Err(err) => {
-                    tracing::warn!("capture: {err:#}");
-                    self.notify(glyph::WARNING, t!("Couldn't save the capture"));
-                }
-            },
+            Picked::Capture(pixels, w, h) if self.cfg.tools.edit_capture => self.edit_capture(pixels, w, h),
+            Picked::Capture(pixels, w, h) => self.save_capture(&pixels, w, h),
             Picked::Pin(pixels, w, h, at) => {
-                if let Err(err) = features::pin_capture::open(pixels, w, h, at, kyse_ui::accent_rgb(&self.cfg)) {
+                if let Err(err) = features::pin_capture::open(pixels, w, h, at, kyse_ui::dark_mode(&self.cfg), kyse_ui::accent_rgb(&self.cfg)) {
                     tracing::warn!("pin capture: {err:#}");
                     self.notify(glyph::WARNING, t!("I could not pin the capture"));
                 }
@@ -3511,6 +3597,52 @@ impl App {
                     self.notify(glyph::WARNING, err.to_string());
                 }
             },
+        }
+    }
+
+    fn edit_capture(&self, pixels: Vec<u8>, w: u32, h: u32) {
+        let post = poster(&self.job_tx, self.main_thread);
+        let done = move |done| {
+            post(Job::Edited(done));
+        };
+        let (dark, accent) = (kyse_ui::dark_mode(&self.cfg), kyse_ui::accent_rgb(&self.cfg));
+        // If the window can't be opened, at least the capture isn't lost.
+        if let Err(err) = features::capture_editor::open(pixels.clone(), w, h, dark, accent, Box::new(done)) {
+            tracing::warn!("edit the capture: {err:#}");
+            self.save_capture(&pixels, w, h);
+        }
+    }
+
+    fn edited_capture(&self, done: Done) {
+        match done {
+            Done::Save(pixels, w, h) => self.save_capture(&pixels, w, h),
+            Done::Copy(pixels, w, h) => match features::clipboard_image::write_pixels(pixels, w, h) {
+                Ok(()) => self.notify(glyph::COPY, t!("Capture copied")),
+                Err(err) => {
+                    tracing::warn!("copy the capture: {err}");
+                    self.notify(glyph::WARNING, t!("Couldn't copy the capture"));
+                }
+            },
+        }
+    }
+
+    fn save_capture(&self, pixels: &[u8], w: u32, h: u32) {
+        match capture::save(pixels, w, h) {
+            Ok(path) => {
+                let island = &self.cfg.island;
+                if island.enabled && island.shelf {
+                    if let Some(ui) = &self.ui {
+                        ui.add_to_shelf(vec![path]);
+                    }
+                    self.notify(glyph::CAMERA, t!("Capture on the shelf: drag it wherever you want"));
+                } else {
+                    self.notify(glyph::CAMERA, t!("Capture saved in Pictures › Kyse Captures"));
+                }
+            }
+            Err(err) => {
+                tracing::warn!("capture: {err:#}");
+                self.notify(glyph::WARNING, t!("Couldn't save the capture"));
+            }
         }
     }
 
@@ -3615,7 +3747,8 @@ fn foreground_icon() -> Vec<IconSource> {
 fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     match &entry.image {
         Some(image) => tf!("Image, {} × {}", image.width, image.height),
-        None => entry.text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect(),
+        // Each word takes up at least one character: no more than `max` are needed.
+        None => entry.text.split_whitespace().take(max).collect::<Vec<_>>().join(" ").chars().take(max).collect(),
     }
 }
 

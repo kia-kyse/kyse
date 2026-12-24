@@ -208,7 +208,7 @@ impl Page {
             Page::Dock => t!("Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves."),
             Page::Power => t!("Keep the PC awake, light mode by day and dark by night, and monitor brightness."),
             Page::Desktop => t!("Rest the mouse in a corner of the screen to do something."),
-            Page::Bar => t!("The background of the Windows taskbar: clear, a color or glass."),
+            Page::Bar => t!("A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass."),
             Page::Advanced => t!("Kyse's files and the backup of your settings."),
             Page::About => t!("Which version of Kyse you have."),
             Page::Clean => t!("Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean."),
@@ -394,7 +394,7 @@ impl Page {
                             k(Shortcut::PasteSingleLine),
                         ],
                     ),
-                    Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
+                    Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::SendToZone), k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
                     Card::new(Some(t!("Sound and mouse")), vec![k(Shortcut::MuteMic), k(Shortcut::SwitchOutput), k(Shortcut::Bluetooth), k(Shortcut::Highlighter)]),
                     Card::new(Some(t!("Monitor")), vec![k(Shortcut::Brighter), k(Shortcut::Darker), k(Shortcut::Monitors)]),
                 ]
@@ -413,8 +413,14 @@ impl Page {
                     n(Num::QuitHold, None),
                 ]),
                 Card::expander(vec![
-                    t(Field::Zones, glyph::GRID, t!("Window zones"), t!("Drag a window while holding Shift and drop it in a zone")),
+                    t(Field::Zones, glyph::GRID, t!("Window zones"), &match cfg.zones.send_hotkey.trim() {
+                        "" => t!("Drag a window while holding Shift and drop it in a zone").to_string(),
+                        keys => tf!("Drag a window while holding Shift and drop it in a zone, or press {} and a number", pretty_hotkey(keys)),
+                    }),
+                    Item::Choice { choice: Choice::ZoneScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
                     Item::Choice { choice: Choice::ZoneLayout, icon: None, sub: Some(t!("How each screen is divided")) },
+                    Item::Button { icon: glyph::EDIT, label: t!("Draw my zones"), sub: t!("Over the screen itself, with the mouse"), action: Action::DrawZones },
+                    Item::Button { icon: glyph::EQUALS, label: t!("Same as the others"), sub: t!("This screen no longer has its own zones"), action: Action::ZonesSame },
                     n(Num::ZoneGap, None),
                 ]),
                 Card::new(
@@ -444,10 +450,7 @@ impl Page {
                 Card::new(Some(t!("Pinned windows")), pinned_items(cfg, &live.pinned)),
             ],
             Page::Input => vec![
-                Card::expander(vec![
-                    t(Field::Snippets, glyph::CARET, t!("Text expansion"), t!("Type an abbreviation and it's replaced with the full text")),
-                    Item::Note(snippets_note(cfg)),
-                ]),
+                Card::expander(snippet_rows(cfg, t(Field::Snippets, glyph::CARET, t!("Text expansion"), t!("Type an abbreviation and it's replaced with the full text")))),
                 Card::new(
                     Some(t!("Mouse")),
                     vec![
@@ -559,12 +562,15 @@ impl Page {
                     t(Field::ColorPicker, glyph::EYEDROPPER, t!("Color picker"), &tf!("{}click anywhere and its color goes to the clipboard", hk(Shortcut::ColorPicker))),
                     Item::Choice { choice: Choice::ColorFormat, icon: None, sub: None },
                 ]),
+                Card::expander(vec![
+                    t(Field::Capture, glyph::PHOTO, t!("Quick capture"), &tf!("{}mark an area: it's saved in Pictures and stays on the island's shelf", hk(Shortcut::Capture))),
+                    t(Field::EditCapture, glyph::CROP, t!("Edit before saving"), t!("Crop it, add arrows or text and cover what's private. Enter saves it")),
+                ]),
                 Card::new(
                     Some(t!("Screen")),
                     vec![
                         t(Field::ScreenRuler, glyph::RULER, t!("Screen ruler"), &tf!("{}measures gaps and areas in pixels", hk(Shortcut::ScreenRuler))),
                         t(Field::CopyText, glyph::SCAN, t!("Copy text from the screen"), &tf!("{}mark an area and its text is copied", hk(Shortcut::CopyText))),
-                        t(Field::Capture, glyph::PHOTO, t!("Quick capture"), &tf!("{}mark an area: it's saved in Pictures and stays on the island's shelf", hk(Shortcut::Capture))),
                         t(Field::PinCapture, glyph::PUSHPIN, t!("Pin a capture"), &tf!("{}mark an area and it stays floating: the wheel enlarges it and a double click closes it", hk(Shortcut::PinCapture))),
                     ],
                 ),
@@ -764,6 +770,11 @@ impl Page {
             ],
             Page::Bar => vec![
                 Card::expander(vec![
+                    t(Field::MenuBar, glyph::PANEL_TOP, t!("Mac-style menu bar"), t!("At the top: the app in use, the system icons and the clock. It turns on the Dock too")),
+                    t(Field::MenuBarHideTaskbar, glyph::EYE_OFF, t!("Hide the Windows taskbar"), t!("While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back")),
+                    t(Field::MenuBarTitle, glyph::FONT, t!("Window title"), t!("Next to the name of the app")),
+                ]),
+                Card::expander(vec![
                     t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), t!("Turning it off or closing Kyse brings back the Windows one")),
                     Item::Choice { choice: Choice::BarScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
                     Item::Choice { choice: Choice::BarStyle, icon: None, sub: None },
@@ -957,6 +968,7 @@ pub(crate) fn module_icon(module: Module) -> char {
         Lyrics => glyph::PLAYLIST,
         HotCorners => glyph::CORNER,
         TaskbarLook => glyph::TASKBAR,
+        MenuBar => glyph::PANEL_TOP,
         Functions => glyph::PUZZLE,
         Dock => glyph::DOCK,
         CleanUp => glyph::BROOM,
@@ -997,6 +1009,7 @@ pub(crate) fn shortcut_glyph(shortcut: Shortcut) -> char {
         Shortcut::Monitors => glyph::MONITOR,
         Shortcut::TextActions => glyph::EFFECTS,
         Shortcut::Layouts => glyph::LAYOUT,
+        Shortcut::SendToZone => glyph::GRID,
         Shortcut::ShareToPhone => glyph::PHONE,
         Shortcut::BulkRename => glyph::RENAME,
         Shortcut::Reminders => glyph::BELL,
@@ -1044,15 +1057,16 @@ fn calendar_note(cfg: &Config) -> String {
     tf!("Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.")
 }
 
-fn snippets_note(cfg: &Config) -> String {
-    let list: Vec<String> = cfg.input.snippets.iter().take(3).map(|s| format!("{} \u{2192} {}", s.trigger, s.text)).collect();
-    let more = cfg.input.snippets.len().saturating_sub(3);
-    let mut text = if list.is_empty() { t!("No abbreviations yet").to_string() } else { list.join(", ") };
-    if more > 0 {
-        text.push_str(&tf!(" and {more} more"));
-    }
-    text.push_str(t!(". Edit them in the configuration (Advanced)."));
-    text
+/// Text expansion: its switch, one row for each abbreviation and the button for
+/// another one.
+fn snippet_rows(cfg: &Config, toggle: Item) -> Vec<Item> {
+    let mut rows = vec![toggle, Item::Button { icon: glyph::ADD, label: t!("New abbreviation"), sub: t!("What you type and the text that replaces it"), action: Action::EditSnippet(None) }];
+    rows.extend(cfg.input.snippets.iter().enumerate().map(|(index, s)| {
+        // On one line: an address or a signature has several.
+        let text = s.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        Item::Snippet { index, trigger: s.trigger.clone(), text }
+    }));
+    rows
 }
 
 /// Where the list of pages starts.
@@ -1414,6 +1428,7 @@ const WELCOME_SHORTCUTS: [Shortcut; Shortcut::ALL.len()] = [
     Shortcut::PasteLower,
     Shortcut::PasteSingleLine,
     Shortcut::FileLocks,
+    Shortcut::SendToZone,
 ];
 
 /// The ones that work with what was chosen, in pages (at least one).
@@ -1722,6 +1737,8 @@ enum Item {
     Feature { module: Module, on: bool },
     /// An automation rule, with its switch.
     Rule { index: usize, text: String, sub: String, ok: bool },
+    /// An abbreviation of the text expansion.
+    Snippet { index: usize, trigger: String, text: String },
     /// The editable preview of the quick panel or the open island.
     Editor { kind: Kind, state: editor::State },
 }
@@ -1735,6 +1752,7 @@ impl Item {
             Item::Toggle { field: Field::TimerFocus, .. } => installed(Module::Timer) && !kyse_core::modules::windows_10(),
             Item::Toggle { field, .. } => field.installed(cfg),
             Item::Choice { choice: Choice::BarScreen, .. } => installed(Module::TaskbarLook) && crate::panel::many_screens(cfg),
+            Item::Choice { choice: Choice::ZoneScreen, .. } => installed(Module::Zones) && crate::panel::many_zone_screens(cfg),
             Item::Choice { choice, .. } => choice.module().is_none_or(installed),
             Item::Hotkey { shortcut, .. } => installed(shortcut.module()),
             Item::Positions | Item::Editor { kind: Kind::Island, .. } | Item::Button { action: Action::Arrange(Edit::Reset(Kind::Island)), .. } => installed(Module::Island),
@@ -1748,12 +1766,17 @@ impl Item {
             Item::Button { action: Action::RunShortcut(shortcut), .. } => installed(shortcut.module()),
             Item::Button { action: Action::ClaudeLimits, .. } => installed(Module::Island),
             Item::Button { action: Action::BarSame, .. } => crate::panel::bar_screen(cfg).is_some_and(|(id, _)| cfg.bar.has_own(&id)),
+            Item::Button { action: Action::DrawZones, .. } => installed(Module::Zones),
+            Item::Button { action: Action::ZonesSame, .. } => {
+                installed(Module::Zones) && crate::panel::zone_screen(cfg).is_some_and(|(id, _)| cfg.zones.has_own(&id))
+            }
             Item::Button { action: Action::Unpin(_), .. } => installed(Module::PinWindow),
             Item::Button { action: Action::RestoreWindows, .. } => installed(Module::RestoreWindows),
             Item::Button { action: Action::PickCopilotApp, .. } => installed(Module::CopilotKey),
             Item::Button { action: Action::PasteCalendar, .. } => installed(Module::Calendar),
             Item::Button { action: Action::DockReseed, .. } => installed(Module::Dock),
             Item::Rule { .. } | Item::Button { action: Action::NewRule, .. } => installed(Module::Automations),
+            Item::Snippet { .. } | Item::Button { action: Action::EditSnippet(_), .. } => installed(Module::Snippets),
             Item::Profile { .. } | Item::Button { action: Action::Profile(_), .. } => installed(Module::Profiles),
             Item::Button { action: Action::Function(_), .. } | Item::Function { .. } => installed(Module::Functions),
             _ => true,
@@ -1764,7 +1787,7 @@ impl Item {
         match self {
             Item::Toggle { sub: Some(_), .. } | Item::Choice { sub: Some(_), .. } | Item::Button { .. } | Item::Hotkey { .. } | Item::Module { .. } => 64.0,
             Item::Toggle { .. } | Item::Choice { .. } => 52.0,
-            Item::Pinned { .. } => 60.0,
+            Item::Pinned { .. } | Item::Snippet { .. } => 60.0,
             Item::Rule { .. } | Item::Function { .. } | Item::Profile { .. } | Item::Preset { .. } | Item::Expander { .. } | Item::Feature { .. } => 64.0,
             Item::Logo => 112.0,
             Item::Note(_) => 56.0,
@@ -1834,6 +1857,7 @@ impl Item {
             Item::Expander { .. } | Item::Feature { .. } => None,
             Item::Preset { preset, .. } => Some((preset.label().to_string(), tf!("{} list features", preset.description()))),
             Item::Rule { text, sub, .. } => Some((text.clone(), tf!("{sub} automation rule"))),
+            Item::Snippet { trigger, text, .. } => Some((trigger.clone(), text.clone())),
             Item::Editor { kind, .. } => {
                 let (label, more) = editor::search_text(*kind);
                 Some((label.into(), more.into()))
@@ -2081,6 +2105,7 @@ impl El {
                         Hit::Command(Action::Maint(action))
                     },
                     Item::Rule { index, .. } => Hit::Command(Action::ToggleRule(*index)),
+                    Item::Snippet { index, .. } => Hit::Command(Action::EditSnippet(Some(*index))),
                     Item::Profile { index, on, .. } => Hit::Command(Action::SetProfile((!on).then_some(*index))),
                     Item::Preset { preset, .. } => Hit::Command(Action::UsePreset(*preset)),
                     Item::Expander { .. } => Hit::Expand,
@@ -2196,6 +2221,11 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
                         list.push((at(row.right - 108.0), Action::AddRuleAction(*index), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Change what it does") }));
                     }
                     list
+                }
+                Item::Snippet { index, .. } => {
+                    let cy = (row.top + row.bottom) / 2.0;
+                    let delete = rect(row.right - 52.0, cy - 16.0, row.right - 20.0, cy + 16.0);
+                    vec![(delete, Action::DeleteSnippet(*index), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Remove the abbreviation") })]
                 }
                 Item::Profile { index, .. } => {
                     let cy = (row.top + row.bottom) / 2.0;
@@ -2933,6 +2963,7 @@ impl Settings {
                             let on = cfg.automations.rules.get(*index).is_some_and(|rule| rule.enabled);
                             push(&mut nodes, text.clone(), sub, Role::Toggle(on), zone, *enabled, target);
                         }
+                        Item::Snippet { trigger, text, .. } => push(&mut nodes, trigger.clone(), text, Role::Button, zone, true, target),
                         Item::Profile { name, sub, on, .. } => push(&mut nodes, name.clone(), sub, Role::Toggle(*on), zone, true, target),
                         Item::Preset { preset, on } => {
                             push(&mut nodes, preset.label().to_string(), preset.description(), Role::Radio { selected: *on }, zone, true, target);
@@ -3097,6 +3128,11 @@ impl Settings {
     /// Opens the Dock's page (from its context menu).
     pub fn open_dock_page(&mut self) {
         self.go(Page::Dock);
+    }
+
+    /// The menu bar's settings (from its context menu).
+    pub fn open_menu_bar_page(&mut self) {
+        self.go(Page::Bar);
     }
 
     pub fn open_duplicates_page(&mut self) {
@@ -3341,6 +3377,18 @@ impl Settings {
         }
         self.dirty = true;
         true
+    }
+
+    /// The button was released without the message arriving (Alt+Tab, a notice
+    /// from Windows): nothing keeps following the mouse, and the slider stays at
+    /// the value it had.
+    pub fn lost_button(&mut self, cfg: &Config) -> Option<Action> {
+        self.cancel_drag();
+        let slider = self.sliding.take()?;
+        unsafe {
+            let _ = ReleaseCapture();
+        }
+        Some(Action::Slide(slider, slider.get(cfg), true))
     }
 
     /// The button was released over an editor: a click, or dropping what is being
@@ -4341,6 +4389,12 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             label(text, Some(sub), r.right - 148.0);
             let on = cfg.automations.rules.get(*index).is_some_and(|rule| rule.enabled);
             toggle_switch(p, pal, rect(r.right - 60.0, cy - 10.0, r.right - 20.0, cy + 10.0), if on { 1.0 } else { 0.0 }, enabled);
+        }
+        Item::Snippet { trigger, text, .. } => {
+            // Always on one line: the whole text is seen when it is edited.
+            let right = r.right - 64.0;
+            p.text(trigger, Font::Label, rect(text_l, cy - 20.0, right, cy + 1.0), Align::Left, fg, 1.0);
+            p.text(text, Font::Caption, rect(text_l, cy + 2.0, right, cy + 20.0), Align::Left, fg_sub, 1.0);
         }
         Item::Slider { slider, icon } => {
             let top = r.top + 32.0;

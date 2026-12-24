@@ -28,6 +28,21 @@ pub fn pretty_hotkey(hotkey: &str) -> String {
         .join("+")
 }
 
+/// Chinese and Japanese are written without spaces, but Windows text
+/// recognition puts one between every two characters ("你 好").
+pub fn without_cjk_gaps(text: &str) -> String {
+    let cjk = |c: char| matches!(c, '\u{2e80}'..='\u{9fff}' | '\u{f900}'..='\u{faff}' | '\u{ff00}'..='\u{ffef}' | '\u{20000}'..='\u{3ffff}');
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        let between = c == ' ' && out.chars().next_back().is_some_and(cjk) && chars.peek().is_some_and(|&next| cjk(next));
+        if !between {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Clipboard transformations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transform {
@@ -52,7 +67,14 @@ impl Transform {
 
 #[cfg(test)]
 mod tests {
-    use super::{pretty_hotkey, Transform};
+    use super::{pretty_hotkey, without_cjk_gaps, Transform};
+
+    #[test]
+    fn recognized_chinese_and_japanese_lose_their_gaps() {
+        assert_eq!(without_cjk_gaps("你 好 ， 世 界"), "你好，世界");
+        assert_eq!(without_cjk_gaps("テ ス ト Windows 11 の 設 定"), "テスト Windows 11 の設定");
+        assert_eq!(without_cjk_gaps("two words, año 1"), "two words, año 1");
+    }
 
     #[test]
     fn transforms() {

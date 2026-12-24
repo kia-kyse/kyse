@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	La píldora con lo que 
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve.
 Rest the mouse in a corner of the screen to do something.	Deja el ratón en una esquina de la pantalla para hacer algo.
-The background of the Windows taskbar: clear, a color or glass.	El fondo de la barra de Windows: transparente, de un color o de cristal.
 Kyse's files and the backup of your settings.	Los archivos de Kyse y la copia de seguridad de los ajustes.
 Which version of Kyse you have.	Qué versión de Kyse tienes.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar.
@@ -104,7 +103,7 @@ Named layouts	Distribuciones con nombre
 Save how they are now (“Work”, “Home”) and go back to them whenever you want	Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras
 Pinned windows	Ventanas fijadas
 Text expansion	Expansión de texto
-Type an abbreviation and it's replaced with the full text	Escribe un atajo y se cambia por el texto completo
+Type an abbreviation and it's replaced with the full text	Escribe una abreviatura y se cambia por el texto completo
 Mouse	Ratón
 No acceleration	Sin aceleración
 The pointer travels the same distance at any speed	El puntero recorre lo mismo a cualquier velocidad
@@ -300,9 +299,6 @@ See the welcome again	Ver la bienvenida
 Choose the language, features and look again	Elegir otra vez el idioma, las funciones y el aspecto
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.
-No abbreviations yet	Sin atajos todavía
- and {more} more	 y {more} más
-. Edit them in the configuration (Advanced).	. Se editan en la configuración (Avanzado).
 What to delete	Qué borrar
 Measuring what can be deleted…	Midiendo lo que se puede borrar…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.
@@ -1982,3 +1978,58 @@ There are no loose files to sort	No hay archivos sueltos para ordenar
 There may be more: this folder is very big.	Puede haber más: esta carpeta es muy grande.
 This folder is too big to go through whole. Try with one inside it.	Esta carpeta es demasiado grande para recorrerla entera. Prueba con una de adentro.
 This is a link to another folder. Open it and use the original one.	Este es un enlace a otra carpeta. Ábrelo y usa la original.
+Cancel	Cancelar
+Couldn't open the abbreviation	No pude abrir la abreviatura
+Edit the abbreviation	Editar la abreviatura
+It clashes with {clash}: one is inside the other	Choca con {clash}: una está dentro de la otra
+New abbreviation	Abreviatura nueva
+Remove the abbreviation	Quitar la abreviatura
+The abbreviation can't start or end with a space	La abreviatura no puede empezar ni terminar con un espacio
+The abbreviation is too long: up to {} characters	La abreviatura es muy larga: hasta {} caracteres
+The text that replaces it	El texto que la reemplaza
+Type the abbreviation	Escribe la abreviatura
+Type the text that replaces it	Escribe el texto que la reemplaza
+What you type	Lo que escribes
+What you type and the text that replaces it	Lo que escribes y el texto que lo reemplaza
+You already have {}	Ya tienes {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} y {time} se cambian por la fecha de hoy y la hora. El texto puede tener varias líneas.
+Connect that screen to draw its zones	Conecta esa pantalla para dibujar sus zonas
+Couldn't open the zones	No pude abrir las zonas
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Arrastra una ventana con Mayús pulsada y suéltala en una zona, o pulsa {} y un número
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	Arrastra en un hueco para dibujar una zona, o arrastra los bordes. El doble clic divide una zona en dos (con Mayús, al revés) y el clic derecho la borra.
+Draw my zones	Dibujar mis zonas
+First activate the window you want to move	Activa primero la ventana que quieres mover
+Over the screen itself, with the mouse	Sobre la propia pantalla, con el ratón
+Send the window to a zone	Enviar la ventana a una zona
+Start over	Empezar de cero
+The ones you drew	Las que dibujaste
+There is one zone for each number key, from 1 to 9. Delete one to add another.	Hay una zona por cada tecla de número, del 1 al 9. Borra una para añadir otra.
+This screen no longer has its own zones	Esta pantalla deja de tener sus propias zonas
+Arrow	Flecha
+Capture copied	Captura copiada
+Copy and close	Copiar y cerrar
+Couldn't copy the capture	No pude copiar la captura
+Cover something private	Tapar algo privado
+Crop it, add arrows or text and cover what's private. Enter saves it	Recórtala, añade flechas o texto y tapa lo privado. Intro la guarda
+Crop|verb	Recortar
+Edit before saving	Editar antes de guardar
+Edit the capture	Editar la captura
+Frame	Recuadro
+Redo	Rehacer
+The app in use, the icons and the clock at the top	La app en uso, los iconos y el reloj, arriba
+Mac-style menu bar	Barra de menús estilo Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra superior arriba menu iconos estado ocultar barra de tareas seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra estilo Mac arriba, y el fondo de la barra de Windows: transparente, de un color o de cristal.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	Arriba: la app en uso, los iconos del sistema y el reloj. También enciende el Dock
+Hide the Windows taskbar	Ocultar la barra de Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con el Dock encendido. La flecha de la barra de menús la muestra un momento, y al cerrar Kyse vuelve
+Window title	Título de la ventana
+Next to the name of the app	Junto al nombre de la app
+Show the Windows taskbar	Mostrar la barra de Windows
+Not connected	Sin conexión
+No internet	Sin internet
+Menu bar settings…	Ajustes de la barra de menús…
+About this PC	Acerca de este PC
+Task Manager	Administrador de tareas
+Sleep	Suspender
+Restart or shut down…	Reiniciar o apagar…

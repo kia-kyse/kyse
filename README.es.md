@@ -94,7 +94,7 @@ depende de tu PC y de las funciones que enciendas.
 
 ### Ventanas, Dock y barra de tareas
 
-- **Zonas.** Arrastra una ventana con Mayús y suéltala en su sitio.
+- **Zonas.** Arrastra una ventana con Mayús y suéltala en su sitio, o mándala con el teclado. Dibuja tus propias zonas, distintas en cada monitor.
 - **Ventanas en su sitio.** Cada una vuelve a donde estaba al cambiar de pantallas o salir de la suspensión.
 - **Distribuciones con nombre.** Guarda cómo están las ventanas y vuelve a ponerlas así cuando quieras.
 - **Fijar encima.** Deja una ventana siempre a la vista, o solo un recorte de ella en vivo.
@@ -126,7 +126,7 @@ depende de tu PC y de las funciones que enciendas.
 
 ### Pantalla
 
-- **Captura rápida.** Marca una zona, guárdala y arrástrala desde la isla, o déjala flotando encima de todo.
+- **Captura rápida.** Marca una zona, recórtala, añade flechas o texto, tapa lo privado y arrástrala desde la isla, o déjala flotando encima de todo.
 - **Copiar texto de la pantalla.** Reconoce el texto de cualquier zona con el OCR de Windows.
 - **Selector de color y regla.** Copia un color o mide un hueco en píxeles.
 - **Monitores externos.** Brillo, contraste y entrada, sin tocar los botones del monitor.

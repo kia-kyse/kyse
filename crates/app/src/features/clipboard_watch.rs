@@ -289,9 +289,10 @@ impl ClipboardWatch {
         HISTORY.with(|h| h.borrow_mut().enabled = on);
     }
 
-    /// The history, most recent first.
-    pub fn entries(&self) -> Vec<Entry> {
-        HISTORY.with(|h| h.borrow().entries.clone())
+    /// What `show` makes of the last `most` entries, most recent first. Without
+    /// copying them: each one can be 100 KB of text.
+    pub fn list<T>(&self, most: usize, show: impl FnMut(&Entry) -> T) -> Vec<T> {
+        HISTORY.with(|h| h.borrow().entries.iter().take(most).map(show).collect())
     }
 
     pub fn entry(&self, id: u64) -> Option<Entry> {
@@ -361,13 +362,20 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         if quiet() {
             return LRESULT(0);
         }
+        let (clean, keep) = (ENABLED.with(Cell::get), HISTORY.with(|h| h.borrow().enabled));
         // Looked at before cleaning the link: rewriting it loses the mark.
-        let private = private_copy(hwnd);
-        if ENABLED.with(Cell::get) && !private && clean_clipboard() {
-            CLEANED.with(|c| c.set(true));
+        if !(clean || keep) || private_copy(hwnd) {
+            return LRESULT(0);
         }
-        if HISTORY.with(|h| h.borrow().enabled) && !private {
-            if let Ok(text) = arboard::Clipboard::new().and_then(|mut c| c.get_text()) {
+        let mut text = arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok();
+        if clean {
+            if let Some(link) = text.as_deref().and_then(clean_link) {
+                CLEANED.with(|c| c.set(true));
+                text = Some(link);
+            }
+        }
+        if keep {
+            if let Some(text) = text {
                 HISTORY.with(|h| h.borrow_mut().add(text));
             } else if HISTORY.with(|h| h.borrow().images) {
                 // Only without text: Excel and others also copy a picture of the cells.
@@ -394,19 +402,18 @@ fn private_copy(hwnd: HWND) -> bool {
     marked(w!("CanIncludeInClipboardHistory")).is_some_and(|format| clipboard_image::read_number(hwnd, format) != Some(1))
 }
 
-fn clean_clipboard() -> bool {
-    let Ok(mut clipboard) = arboard::Clipboard::new() else { return false };
-    let Ok(text) = clipboard.get_text() else { return false };
+/// Leaves the copied link in the clipboard without its tracking, if it had any.
+fn clean_link(text: &str) -> Option<String> {
     // Long texts aren't a single link.
     if text.len() > 4096 {
-        return false;
+        return None;
     }
-    let Some(clean) = clean_url(&text) else { return false };
-    match clipboard.set_text(clean) {
-        Ok(()) => true,
+    let clean = clean_url(text)?;
+    match arboard::Clipboard::new().and_then(|mut c| c.set_text(clean.as_str())) {
+        Ok(()) => Some(clean),
         Err(err) => {
             tracing::debug!("couldn't rewrite the link: {err}");
-            false
+            None
         }
     }
 }
