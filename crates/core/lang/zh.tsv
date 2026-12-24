@@ -300,9 +300,6 @@ See the welcome again	再次查看欢迎页
 Choose the language, features and look again	重新选择语言、功能和外观
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	没有日历。Google 日历：设置 › 你的日历 › iCal 格式的私密地址。Outlook：日历 › 共享日历 › 发布日历 (ICS)。
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	已连接到 {host}。此电脑每 15 分钟读取一次；要移除，请关闭日历。
-No abbreviations yet	还没有缩写
- and {more} more	，还有 {more} 个
-. Edit them in the configuration (Advanced).	。可在配置中编辑（高级）。
 What to delete	要删除的内容
 Measuring what can be deleted…	正在测量可删除的内容…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	盾牌表示 Windows 会请求管理员权限。缓存会自动重新生成；回收站清空后无法恢复。
@@ -1982,3 +1979,41 @@ There are no loose files to sort	没有需要整理的零散文件
 There may be more: this folder is very big.	可能还有更多：此文件夹非常大。
 This folder is too big to go through whole. Try with one inside it.	此文件夹太大，无法全部检查。请试试其中的一个。
 This is a link to another folder. Open it and use the original one.	这是指向另一个文件夹的链接。请打开它并使用原文件夹。
+Cancel	取消
+Couldn't open the abbreviation	无法打开缩写
+Edit the abbreviation	编辑缩写
+It clashes with {clash}: one is inside the other	与 {clash} 冲突：其中一个包含另一个
+New abbreviation	新建缩写
+Remove the abbreviation	移除缩写
+The abbreviation can't start or end with a space	缩写的开头和结尾不能是空格
+The abbreviation is too long: up to {} characters	缩写过长：最多 {} 个字符
+The text that replaces it	替换成的文本
+Type the abbreviation	请输入缩写
+Type the text that replaces it	请输入替换成的文本
+What you type	你输入的内容
+What you type and the text that replaces it	你输入的内容和替换成的文本
+You already have {}	已经有 {} 了
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} 和 {time} 会替换为今天的日期和时间。文本可以有多行。
+Connect that screen to draw its zones	请连接该屏幕以绘制它的分区
+Couldn't open the zones	无法打开分区
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	按住 Shift 拖动窗口并放到某个分区，或按 {} 再按数字
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	在空白处拖动可绘制分区，也可以拖动边框。双击把分区一分为二（按住 Shift 则换方向），右键单击删除。
+Draw my zones	绘制我的分区
+First activate the window you want to move	请先激活要移动的窗口
+Over the screen itself, with the mouse	直接在屏幕上用鼠标绘制
+Send the window to a zone	将窗口发送到分区
+Start over	重新开始
+The ones you drew	你绘制的
+There is one zone for each number key, from 1 to 9. Delete one to add another.	数字键 1 到 9 各对应一个分区。删除一个才能再添加。
+This screen no longer has its own zones	此屏幕不再有自己的分区
+Arrow	箭头
+Capture copied	截图已复制
+Copy and close	复制并关闭
+Couldn't copy the capture	无法复制截图
+Cover something private	遮盖隐私内容
+Crop it, add arrows or text and cover what's private. Enter saves it	裁剪、添加箭头或文字，并遮盖隐私内容。按 Enter 保存
+Crop|verb	裁剪
+Edit before saving	保存前编辑
+Edit the capture	编辑截图
+Frame	方框
+Redo	重做

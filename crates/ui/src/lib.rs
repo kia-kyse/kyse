@@ -68,6 +68,7 @@ use island::Island;
 use launcher::Launcher;
 use panel::{Action, Key as PanelKey, Panel};
 pub use settings::fold;
+pub use tooltip::Tooltips;
 pub use panel::{rate_label, QuickAction, SystemStats};
 use settings::{Key as SettingsKey, Settings};
 use theme::Palette;
@@ -377,6 +378,11 @@ pub enum UiEvent {
     OpenDataFolder,
     NewRule,
     AddRuleAction(usize),
+    /// Write an abbreviation (`None`) or change the one in that place.
+    EditSnippet(Option<usize>),
+    /// Draw the zones of a display (identifier and name), or the ones they all
+    /// share.
+    DrawZones(Option<(String, String)>),
     /// Custom functions (Settings or the launcher).
     Function(FunctionAction),
     /// Apply the profile in that position, or remove the current one.
@@ -1608,9 +1614,16 @@ impl State {
                     self.emit_config(cfg);
                 }
             }
+            Action::ZonesSame => {
+                if let Some((id, _)) = panel::zone_screen(&self.cfg) {
+                    let mut cfg = self.cfg.clone();
+                    cfg.zones.screens.retain(|s| !s.screen.eq_ignore_ascii_case(&id));
+                    self.emit_config(cfg);
+                }
+            }
             // Only what is being adjusted changes.
-            Action::Choose(panel::Choice::BarScreen, i) => {
-                panel::pick_bar_screen(&self.cfg, i);
+            Action::Choose(choice @ (panel::Choice::BarScreen | panel::Choice::ZoneScreen), i) => {
+                choice.choose(&mut self.cfg.clone(), i);
                 if let Some(settings) = &mut self.settings {
                     settings.mark_dirty();
                 }
@@ -1731,6 +1744,19 @@ impl State {
             }
             Action::Function(action) => {
                 let _ = self.events.send(UiEvent::Function(action));
+            }
+            Action::DrawZones => {
+                let _ = self.events.send(UiEvent::DrawZones(panel::zone_screen(&self.cfg)));
+            }
+            Action::EditSnippet(index) => {
+                let _ = self.events.send(UiEvent::EditSnippet(index));
+            }
+            Action::DeleteSnippet(index) => {
+                let mut cfg = self.cfg.clone();
+                if index < cfg.input.snippets.len() {
+                    cfg.input.snippets.remove(index);
+                    self.emit_config(cfg);
+                }
             }
             Action::DeleteRule(index) => {
                 let mut cfg = self.cfg.clone();

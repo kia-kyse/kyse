@@ -7,6 +7,7 @@ extern crate kyse_macros;
 
 #[macro_use]
 pub mod i18n;
+pub mod annotate;
 pub mod arrange;
 pub mod config;
 pub mod context_menu;
@@ -26,6 +27,7 @@ pub mod automations;
 pub mod bulk_rename;
 pub mod shortcut_sheets;
 pub mod url;
+pub mod zones;
 
 pub use arrange::Arrangement;
 pub use context_menu::MenuItem;
@@ -35,7 +37,7 @@ pub use config::{
     AccentColor, AppearanceConfig, ColorFormat, ThemeColors, UiTheme,
     awake_duration_label, cleaning_label, cycle_awake_duration, timer_label, AudioConfig, AutoThemeConfig,
     AutomationsConfig, BarConfig, BarFace, BarScreen, BarStyle, ClipboardConfig, Config, Corner, Rule, CornerAction, DockConfig, DockHide, DockItem, DockPosition, FunctionsConfig, HotCornersConfig, InputConfig, IslandConfig, IslandDisplay, IslandOpen, IslandPage, IslandPart, IslandPosition, IslandRest, PanelConfig,
-    KeepAwakeConfig, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, PillPosition, PeekKey, ZoneLayout, ZonesConfig, CalendarConfig, MediaSources, PastePlainConfig, PinWindowConfig, QuitAppConfig, Snippet, TaskbarConfig, TextToolsConfig,
+    KeepAwakeConfig, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, PillPosition, PeekKey, ZoneLayout, ZoneScreen, ZonesConfig, CalendarConfig, MediaSources, PastePlainConfig, PinWindowConfig, QuitAppConfig, Snippet, TaskbarConfig, TextToolsConfig,
     TimerConfig, ToolsConfig, AWAKE_DURATIONS, CLEANING_DURATIONS, TIMER_PRESETS,
 };
 

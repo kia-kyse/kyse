@@ -4,15 +4,15 @@
 
 use std::cell::RefCell;
 
+use kyse_core::zones::Zone;
 use kyse_core::ZonesConfig;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreatePen, CreateSolidBrush, DeleteDC, DeleteObject,
-    DrawTextW, EndPaint, FillRect, GetMonitorInfoW, InvalidateRect, MonitorFromPoint, RoundRect, SelectObject, SetBkMode,
-    SetTextColor, DT_CENTER, DT_SINGLELINE, DT_VCENTER, FW_SEMIBOLD, MONITORINFO, MONITOR_DEFAULTTONEAREST, PAINTSTRUCT,
-    PS_SOLID, SRCCOPY, TRANSPARENT,
+    CreatePen, CreateSolidBrush, DeleteObject, DrawTextW, FillRect, GetMonitorInfoW, InvalidateRect, MonitorFromPoint, RoundRect,
+    SelectObject, SetTextColor, DRAW_TEXT_FORMAT, DT_CENTER, DT_SINGLELINE, DT_VCENTER, FW_SEMIBOLD, HDC, HMONITOR, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    PS_SOLID,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::GetDpiForSystem;
@@ -23,20 +23,20 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 
-use super::overlay;
+use super::{overlay, screens};
 
 /// Whatever is painted in this color is transparent.
-const KEY: COLORREF = COLORREF(0x00FF_00FF);
-const ALPHA: u8 = 215;
-const ZONE: COLORREF = COLORREF(0x0026_2626);
-const ZONE_BORDER: COLORREF = COLORREF(0x0050_5050);
+pub(super) const KEY: COLORREF = COLORREF(0x00FF_00FF);
+pub(super) const ALPHA: u8 = 215;
+pub(super) const ZONE: COLORREF = COLORREF(0x0026_2626);
+pub(super) const ZONE_BORDER: COLORREF = COLORREF(0x0050_5050);
 /// Windows blue (BGR).
-const ACTIVE: COLORREF = COLORREF(0x00D4_7800);
-const ACTIVE_BORDER: COLORREF = COLORREF(0x00FF_B060);
-const TEXT: COLORREF = COLORREF(0x00F0_F0F0);
+pub(super) const ACTIVE: COLORREF = COLORREF(0x00D4_7800);
+pub(super) const ACTIVE_BORDER: COLORREF = COLORREF(0x00FF_B060);
+pub(super) const TEXT: COLORREF = COLORREF(0x00F0_F0F0);
 /// The window is placed a moment after it is dropped, once Windows has finished
 /// moving it.
-const SNAP_DELAY_MS: u32 = 40;
+pub(super) const SNAP_DELAY_MS: u32 = 40;
 const SNAP_TIMER: usize = 1;
 
 #[derive(Default)]
@@ -47,6 +47,9 @@ struct State {
     /// Work area of the monitor being shown and its zones (screen pixels).
     area: RECT,
     zones: Vec<RECT>,
+    /// The monitor the mouse is on and its identifier, while a window is dragged:
+    /// finding it out takes a moment.
+    screen: Option<(HMONITOR, Option<String>)>,
     hovered: Option<usize>,
     visible: bool,
     /// Window, and the zone it goes to when the drag ends.
@@ -57,30 +60,47 @@ thread_local! {
     static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
-fn scale() -> f32 {
+pub(super) fn scale() -> f32 {
     unsafe { GetDpiForSystem() as f32 / 96.0 }
 }
 
-/// The zones of the monitor `pt` is on, with the requested spacing.
-fn zones_at(pt: POINT, cfg: &ZonesConfig) -> (RECT, Vec<RECT>) {
+/// The part of a monitor that windows can use.
+pub(super) fn work_area(monitor: HMONITOR) -> RECT {
     let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
     unsafe {
-        let monitor = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
         let _ = GetMonitorInfoW(monitor, &mut info);
     }
-    let work = info.rcWork;
-    (work, layout(work, cfg, scale()))
+    info.rcWork
 }
 
-/// Splits `work` into zones: `gap` between them and with the edges.
-pub fn layout(work: RECT, cfg: &ZonesConfig, scale: f32) -> Vec<RECT> {
-    let gap = cfg.gap.min(64) as f32 * scale;
+/// The identifier of a monitor, only if some are divided differently: finding
+/// it out takes a moment.
+pub(super) fn screen_id(monitor: HMONITOR, cfg: &ZonesConfig) -> Option<String> {
+    if cfg.screens.is_empty() {
+        return None;
+    }
+    let device = screens::device_of(monitor)?;
+    screens::list().into_iter().find(|s| s.device == device).map(|s| s.id)
+}
+
+/// The zones of a monitor, in screen pixels.
+pub(super) fn of_screen(monitor: HMONITOR, id: Option<&str>, cfg: &ZonesConfig) -> (RECT, Vec<RECT>) {
+    let work = work_area(monitor);
+    (work, place(work, &cfg.zones_of(id), gap(cfg)))
+}
+
+/// The space between zones, in pixels.
+pub(super) fn gap(cfg: &ZonesConfig) -> f32 {
+    cfg.gap.min(64) as f32 * scale()
+}
+
+/// The zones inside `work`, with `gap` between them and with the edges.
+pub(super) fn place(work: RECT, zones: &[Zone], gap: f32) -> Vec<RECT> {
     let half = gap / 2.0;
     let (x0, y0) = (work.left as f32 + half, work.top as f32 + half);
     let (w, h) = ((work.right - work.left) as f32 - gap, (work.bottom - work.top) as f32 - gap);
-    cfg.layout
-        .fractions()
-        .into_iter()
+    zones
+        .iter()
         .map(|[l, t, r, b]| RECT {
             left: (x0 + l * w + half).round() as i32,
             top: (y0 + t * h + half).round() as i32,
@@ -90,7 +110,23 @@ pub fn layout(work: RECT, cfg: &ZonesConfig, scale: f32) -> Vec<RECT> {
         .collect()
 }
 
-fn contains(r: &RECT, pt: POINT) -> bool {
+/// The zone at a point: of two drawn one over the other, the smallest.
+pub(super) fn at(zones: &[RECT], pt: POINT) -> Option<usize> {
+    (0..zones.len()).filter(|&i| contains(&zones[i], pt)).min_by_key(|&i| area(&zones[i]))
+}
+
+fn area(r: &RECT) -> i64 {
+    (r.right - r.left) as i64 * (r.bottom - r.top) as i64
+}
+
+/// The smallest ones go last, on top, so all of them are seen.
+pub(super) fn back_to_front(zones: &[RECT]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..zones.len()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(area(&zones[i])));
+    order
+}
+
+pub(super) fn contains(r: &RECT, pt: POINT) -> bool {
     pt.x >= r.left && pt.x < r.right && pt.y >= r.top && pt.y < r.bottom
 }
 
@@ -101,13 +137,18 @@ pub fn drag(pt: POINT, shift: bool, cfg: &ZonesConfig) {
         if s.window.is_none() {
             let fg = unsafe { GetForegroundWindow() };
             s.window = (!fg.is_invalid()).then_some(fg);
+            s.screen = None;
         }
         if !shift {
             hide_overlay(&mut s);
             return;
         }
-        let (area, zones) = zones_at(pt, cfg);
-        let hovered = zones.iter().position(|z| contains(z, pt));
+        let monitor = unsafe { MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST) };
+        if s.screen.as_ref().is_none_or(|(m, _)| *m != monitor) {
+            s.screen = Some((monitor, screen_id(monitor, cfg)));
+        }
+        let (area, zones) = of_screen(monitor, s.screen.as_ref().and_then(|(_, id)| id.as_deref()), cfg);
+        let hovered = at(&zones, pt);
         let moved = area != s.area || !s.visible;
         let changed = moved || hovered != s.hovered || zones != s.zones;
         s.area = area;
@@ -142,8 +183,9 @@ pub fn drop(pt: POINT, shift: bool, cfg: &ZonesConfig) {
         let mut s = cell.borrow_mut();
         let window = s.window.take();
         let target = if shift && s.visible {
-            let (_, zones) = zones_at(pt, cfg);
-            zones.into_iter().find(|z| contains(z, pt))
+            let monitor = unsafe { MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST) };
+            let zones = of_screen(monitor, screen_id(monitor, cfg).as_deref(), cfg).1;
+            at(&zones, pt).map(|i| zones[i])
         } else {
             None
         };
@@ -170,7 +212,7 @@ fn hide_overlay(s: &mut State) {
 }
 
 /// Places the window in the zone, counting the invisible border of Windows 11.
-fn snap(window: HWND, zone: RECT) {
+pub(super) fn snap(window: HWND, zone: RECT) {
     unsafe {
         if IsZoomed(window).as_bool() {
             let _ = ShowWindow(window, SW_RESTORE);
@@ -211,62 +253,52 @@ unsafe fn create() -> Option<HWND> {
     Some(hwnd)
 }
 
-unsafe fn paint(hwnd: HWND) {
-    let mut ps = PAINTSTRUCT::default();
-    let dc = BeginPaint(hwnd, &mut ps);
-    let (area, zones, hovered) = STATE.with(|c| {
-        let s = c.borrow();
-        (s.area, s.zones.clone(), s.hovered)
-    });
-    let (w, h) = (area.right - area.left, area.bottom - area.top);
-    let mem = CreateCompatibleDC(dc);
-    let bitmap = CreateCompatibleBitmap(dc, w, h);
-    let old = SelectObject(mem, bitmap);
-
-    let key = CreateSolidBrush(KEY);
-    FillRect(mem, &RECT { left: 0, top: 0, right: w, bottom: h }, key);
-    let _ = DeleteObject(key);
-
+/// Paints the zones, with their numbers, on a window that covers `area`.
+pub(super) unsafe fn draw(dc: HDC, area: RECT, zones: &[RECT], active: Option<usize>) {
     let s = scale();
-    let radius = (16.0 * s) as i32;
-    let font = overlay::font((40.0 * s) as i32, FW_SEMIBOLD.0 as i32);
-    let old_font = SelectObject(mem, font);
-    SetBkMode(mem, TRANSPARENT);
-    SetTextColor(mem, TEXT);
-    for (i, zone) in zones.iter().enumerate() {
-        let active = hovered == Some(i);
-        let (fill, border) = if active { (ACTIVE, ACTIVE_BORDER) } else { (ZONE, ZONE_BORDER) };
-        let brush = CreateSolidBrush(fill);
-        let pen = CreatePen(PS_SOLID, (2.0 * s).max(1.0) as i32, border);
-        let (old_brush, old_pen) = (SelectObject(mem, brush), SelectObject(mem, pen));
-        let mut r = RECT {
-            left: zone.left - area.left,
-            top: zone.top - area.top,
-            right: zone.right - area.left,
-            bottom: zone.bottom - area.top,
-        };
-        let _ = RoundRect(mem, r.left, r.top, r.right, r.bottom, radius, radius);
-        SelectObject(mem, old_brush);
-        SelectObject(mem, old_pen);
-        let _ = DeleteObject(brush);
-        let _ = DeleteObject(pen);
-        let mut label: Vec<u16> = (i + 1).to_string().encode_utf16().collect();
-        DrawTextW(mem, &mut label, &mut r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    fill(dc, RECT { left: 0, top: 0, right: area.right - area.left, bottom: area.bottom - area.top }, KEY);
+    for i in back_to_front(zones) {
+        let zone = zones[i];
+        let r = RECT { left: zone.left - area.left, top: zone.top - area.top, right: zone.right - area.left, bottom: zone.bottom - area.top };
+        let colors = if active == Some(i) { (ACTIVE, ACTIVE_BORDER) } else { (ZONE, ZONE_BORDER) };
+        rounded(dc, r, 16.0 * s, colors.0, colors.1, 2.0 * s);
+        write(dc, &(i + 1).to_string(), r, 40.0 * s, FW_SEMIBOLD.0 as i32, TEXT, DT_CENTER.0 | DT_VCENTER.0 | DT_SINGLELINE.0);
     }
-    SelectObject(mem, old_font);
-    let _ = DeleteObject(font);
+}
 
-    let _ = BitBlt(dc, 0, 0, w, h, mem, 0, 0, SRCCOPY);
-    SelectObject(mem, old);
-    let _ = DeleteObject(bitmap);
-    let _ = DeleteDC(mem);
-    let _ = EndPaint(hwnd, &ps);
+pub(super) unsafe fn fill(dc: HDC, r: RECT, color: COLORREF) {
+    let brush = CreateSolidBrush(color);
+    FillRect(dc, &r, brush);
+    let _ = DeleteObject(brush);
+}
+
+pub(super) unsafe fn rounded(dc: HDC, r: RECT, radius: f32, back: COLORREF, border: COLORREF, width: f32) {
+    let (brush, pen) = (CreateSolidBrush(back), CreatePen(PS_SOLID, width.max(1.0) as i32, border));
+    let (old_brush, old_pen) = (SelectObject(dc, brush), SelectObject(dc, pen));
+    let _ = RoundRect(dc, r.left, r.top, r.right, r.bottom, radius as i32, radius as i32);
+    SelectObject(dc, old_brush);
+    SelectObject(dc, old_pen);
+    let _ = DeleteObject(brush);
+    let _ = DeleteObject(pen);
+}
+
+/// Writes with `format` (DT_…) and returns the height of the text.
+pub(super) unsafe fn write(dc: HDC, text: &str, mut r: RECT, size: f32, weight: i32, color: COLORREF, format: u32) -> i32 {
+    let font = overlay::font(size as i32, weight);
+    let old = SelectObject(dc, font);
+    SetTextColor(dc, color);
+    let mut text: Vec<u16> = text.encode_utf16().collect();
+    let height = DrawTextW(dc, &mut text, &mut r, DRAW_TEXT_FORMAT(format));
+    SelectObject(dc, old);
+    let _ = DeleteObject(font);
+    height
 }
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
         WM_PAINT => {
-            paint(hwnd);
+            let (area, zones, hovered) = STATE.with_borrow(|s| (s.area, s.zones.clone(), s.hovered));
+            overlay::paint(hwnd, |dc, _, _| draw(dc, area, &zones, hovered));
             LRESULT(0)
         }
         WM_TIMER if wparam.0 == SNAP_TIMER => {
@@ -289,16 +321,14 @@ mod tests {
     fn zones_fill_the_screen_with_even_gaps() {
         let work = RECT { left: 0, top: 0, right: 1000, bottom: 600 };
         for kind in ZoneLayout::ALL {
-            let cfg = ZonesConfig { enabled: true, layout: kind, gap: 10, ..Default::default() };
-            let zones = layout(work, &cfg, 1.0);
+            let zones = place(work, &kind.fractions(), 10.0);
             assert_eq!(zones.len(), kind.fractions().len());
             for z in &zones {
                 assert!(z.left >= 10 && z.top >= 10 && z.right <= 990 && z.bottom <= 590, "{kind:?}: {z:?}");
                 assert!(z.right > z.left && z.bottom > z.top);
             }
         }
-        let cfg = ZonesConfig { enabled: true, layout: ZoneLayout::Columns2, gap: 10, ..Default::default() };
-        let z = layout(work, &cfg, 1.0);
+        let z = place(work, &ZoneLayout::Columns2.fractions(), 10.0);
         assert_eq!(z[1].left - z[0].right, 10, "gap between columns");
     }
 }
