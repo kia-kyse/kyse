@@ -337,7 +337,7 @@ impl Island {
     pub fn new(hwnd: HWND, geo: &Geometry, cfg: &Config, notify_msg: u32, level_msg: u32, notice_msg: u32) -> Result<Self> {
         let shared: SharedMedia = Arc::new(Mutex::new(None));
         let (tx, rx) = mpsc::channel();
-        let media_filter: media::SourceFilter = Arc::new(std::sync::atomic::AtomicU8::new(media::filter_bits(&cfg.island.media_sources)));
+        let media_filter: media::SourceFilter = Arc::new(std::sync::atomic::AtomicU8::new(media::filter_bits(&cfg.island)));
         {
             let shared = shared.clone();
             let raw = hwnd.0 as isize;
@@ -460,7 +460,7 @@ impl Island {
     /// Works out the window's position again according to the configuration and the
     /// screen.
     pub fn relayout(&mut self, geo: &Geometry, cfg: &Config) -> Result<()> {
-        let sources = media::filter_bits(&cfg.island.media_sources);
+        let sources = media::filter_bits(&cfg.island);
         if self.media_filter.swap(sources, std::sync::atomic::Ordering::Relaxed) != sources {
             let _ = self.media_tx.send(MediaCmd::Look);
         }

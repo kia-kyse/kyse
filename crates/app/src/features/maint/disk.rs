@@ -214,6 +214,7 @@ pub fn scan(root: &Path, files: &AtomicU64, bytes: &AtomicU64, cancel: &AtomicBo
         nodes[parent].size += size;
         nodes[parent].files += count;
     }
+    nodes.shrink_to_fit();
     Tree { root_path: root.to_path_buf(), nodes }
 }
 
@@ -250,6 +251,8 @@ fn read_dir(dir: &Path, files: &AtomicU64, bytes: &AtomicU64) -> Read {
         out.files += 1;
         keep_top(&mut out.top, name, len);
     }
+    // There is one for each folder of the drive: without room to spare.
+    out.top.shrink_to_fit();
     files.fetch_add(out.files, Ordering::Relaxed);
     bytes.fetch_add(out.bytes, Ordering::Relaxed);
     out

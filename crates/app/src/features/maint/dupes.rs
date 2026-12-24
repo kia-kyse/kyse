@@ -73,8 +73,8 @@ pub fn find(roots: &[PathBuf], min_size: u64, seen: &AtomicU64, cancel: &AtomicB
         if files.len() < 2 {
             continue;
         }
-        for same_head in split_by(files, |p| digest(p, Some(HEAD))) {
-            let same = if size as usize <= HEAD { vec![same_head] } else { split_by(same_head, |p| digest(p, None)) };
+        for same_head in split_by(files, |p| digest(p, Some(HEAD), cancel)) {
+            let same = if size as usize <= HEAD { vec![same_head] } else { split_by(same_head, |p| digest(p, None, cancel)) };
             for mut files in same {
                 files.sort();
                 groups.push(Group { size, files });
@@ -135,12 +135,17 @@ fn split_by(files: Vec<PathBuf>, key: impl Fn(&Path) -> Option<u64>) -> Vec<Vec<
 }
 
 /// Digest of the content (of the first `limit` bytes, or of everything).
-fn digest(path: &Path, limit: Option<usize>) -> Option<u64> {
+/// `None` if it can't be read or the search was stopped.
+fn digest(path: &Path, limit: Option<usize>, cancel: &AtomicBool) -> Option<u64> {
     let mut file = std::fs::File::open(path).ok()?;
     let mut hasher = DefaultHasher::new();
-    let mut buf = vec![0u8; 1 << 20];
     let mut left = limit.unwrap_or(usize::MAX);
+    let mut buf = vec![0u8; left.min(1 << 20)];
     while left > 0 {
+        // A video can take a good while.
+        if cancel.load(Ordering::Relaxed) {
+            return None;
+        }
         let want = buf.len().min(left);
         let n = file.read(&mut buf[..want]).ok()?;
         if n == 0 {

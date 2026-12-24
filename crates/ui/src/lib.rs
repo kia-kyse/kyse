@@ -429,6 +429,9 @@ pub enum UiEvent {
     ShareFiles(Vec<std::path::PathBuf>),
     /// Pin or delete a clipboard entry.
     PickerSecondary(PickerKind, u64, Secondary),
+    /// Every ten minutes with everything closed: time to let go of what is no longer
+    /// needed.
+    Idle,
     Quit,
 }
 
@@ -506,6 +509,9 @@ const VK_ESCAPE: usize = 0x1B;
 const WM_PICKER_CHAR: u32 = 0x0102; // WM_CHAR
 /// How long after closing everything the memory is given back, in half seconds.
 const TRIM_AFTER: u32 = 30;
+/// And then every so often: with everything closed, the clock, the music and the
+/// alerts on the island also leave texts and icons behind.
+const TRIM_AGAIN: u32 = 1200;
 /// After closing the panel with a click outside, ignore an immediate click on
 /// the button.
 const REOPEN_GUARD: Duration = Duration::from_millis(250);
@@ -567,7 +573,7 @@ impl Ui {
             frame_interval: None,
             last_frame: Instant::now(),
             slow_ticks: 0,
-            trim_in: TRIM_AFTER,
+            closed_for: 0,
             above: Default::default(),
         };
         STATE.with(|cell| *cell.borrow_mut() = Some(state));
@@ -1135,8 +1141,8 @@ struct State {
     frame_interval: Option<u32>,
     last_frame: Instant,
     slow_ticks: u32,
-    /// Half seconds until the memory of what was open is given back.
-    trim_in: u32,
+    /// Half seconds with Settings, the panel, the launcher and the island closed.
+    closed_for: u32,
     /// What stayed on top of the Dock, the button and the island in spite of
     /// raising them.
     above: [Vec<isize>; 3],
@@ -1304,18 +1310,22 @@ impl State {
     }
 
     /// A while after closing Settings, the panel, the launcher or the island, gives
-    /// back the memory they needed.
+    /// back the memory they needed; and again every so often.
     fn trim_when_closed(&mut self) {
         let open = self.panel.open || self.picker.open || self.island.open || self.settings.as_ref().is_some_and(|s| s.visible);
         if open {
-            self.trim_in = TRIM_AFTER;
-        } else if self.trim_in > 0 {
-            self.trim_in -= 1;
-            if self.trim_in == 0 {
-                self.gfx.forget_texts();
-                app_icons::forget();
-                give_back_memory();
-            }
+            self.closed_for = 0;
+            return;
+        }
+        self.closed_for = self.closed_for.wrapping_add(1);
+        let again = self.closed_for.is_multiple_of(TRIM_AGAIN);
+        if self.closed_for == TRIM_AFTER || again {
+            self.gfx.forget_texts();
+            app_icons::forget();
+            give_back_memory();
+        }
+        if again {
+            let _ = self.events.send(UiEvent::Idle);
         }
     }
 

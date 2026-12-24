@@ -4,9 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::Arc;
 use std::time::Duration;
 
 use windows::Win32::Foundation::{LPARAM, WPARAM};
@@ -15,9 +13,13 @@ use windows::Win32::UI::Shell::{FOLDERID_Downloads, SHGetKnownFolderPath, KF_FLA
 use windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW;
 
 use super::folder_watch::FolderWatch;
+use super::switch::Switch;
 
 /// How often it looks while something is arriving.
 const LOOK: Duration = Duration::from_secs(2);
+/// With nothing arriving it only looks when Windows says something changed, and
+/// after this time in case a notice was missed.
+const QUIET_LOOK: Duration = Duration::from_secs(60);
 const TEMPORARY: &[&str] = &["crdownload", "part", "partial", "tmp", "download", "opdownload", "!ut", "aria2"];
 
 pub(super) fn downloads_dir() -> Option<PathBuf> {
@@ -54,7 +56,7 @@ fn snapshot(dir: &Path) -> Option<HashMap<String, u64>> {
 }
 
 /// Sends the name of each file that finishes downloading.
-pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<AtomicBool>) {
+pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Switch) {
     let spawned = std::thread::Builder::new().name("downloads".into()).spawn(move || {
         let Some(dir) = downloads_dir() else {
             tracing::warn!("couldn't find the Downloads folder");
@@ -74,37 +76,34 @@ pub fn spawn(tx: Sender<String>, main_thread: u32, wake: u32, enabled: Arc<Atomi
 }
 
 /// Until `send` says there is nobody left to tell.
-fn follow(dir: &Path, enabled: &AtomicBool, mut send: impl FnMut(String) -> bool) {
+fn follow(dir: &Path, enabled: &Switch, mut send: impl FnMut(String) -> bool) {
     let mut known: HashSet<String> = HashSet::new();
     let mut pending: HashMap<String, u64> = HashMap::new();
     let mut watching = false;
     let mut watch: Option<FolderWatch> = None;
-    let mut quiet = 0;
     loop {
-        if !enabled.load(Ordering::Relaxed) {
+        if !enabled.is_on() {
             watching = false;
             watch = None;
-            std::thread::sleep(LOOK);
-            continue;
+            enabled.wait_until(true);
         }
         if watch.is_none() {
             watch = FolderWatch::new(dir);
         }
         match &watch {
-            // Everything announced: nothing to do until it changes. Once a minute it
-            // looks anyway, in case a notice was missed.
-            Some(w) if watching && pending.is_empty() => match w.changed(LOOK) {
-                Some(false) if quiet < 30 => {
-                    quiet += 1;
-                    continue;
-                }
+            // Everything announced: nothing to do until it changes.
+            Some(w) if watching && pending.is_empty() => match w.changed(QUIET_LOOK) {
                 // A download changes the folder all the time: not after each piece.
-                Some(_) => std::thread::sleep(LOOK / 2),
+                Some(true) => std::thread::sleep(LOOK / 2),
+                Some(false) => {}
                 None => watch = None,
             },
             _ => std::thread::sleep(LOOK),
         }
-        quiet = 0;
+        // Turned off while it waited.
+        if !enabled.is_on() {
+            continue;
+        }
         // What has changed up to now is seen in this look.
         if let Some(w) = &watch {
             (0..50).find(|_| w.changed(Duration::ZERO) != Some(true));
@@ -149,7 +148,11 @@ mod tests {
         std::fs::write(dir.join("old.txt"), "old").unwrap();
         let (tx, rx) = std::sync::mpsc::channel();
         let folder = dir.clone();
-        let thread = std::thread::spawn(move || follow(&folder, &AtomicBool::new(true), |name| tx.send(name).is_ok()));
+        let thread = std::thread::spawn(move || {
+            let on = Switch::default();
+            on.set(true);
+            follow(&folder, &on, |name| tx.send(name).is_ok())
+        });
         // The first look is what was already there.
         assert!(rx.recv_timeout(LOOK * 2).is_err());
         std::fs::write(dir.join("film.mp4.crdownload"), "half").unwrap();

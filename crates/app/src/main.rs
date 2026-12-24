@@ -13,9 +13,8 @@ mod setup;
 
 use std::collections::HashSet;
 use std::fs::{self, File};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
@@ -48,6 +47,7 @@ use features::pin_window::{self, Pins};
 use features::quit_app::{self, Outcome};
 use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zones};
 use features::audio_devices::OutputWatch;
+use features::switch::Switch;
 use features::desktops::{self, Target as DesktopTarget};
 use features::bluetooth_audio::{self, Headset};
 use features::notes::Notes;
@@ -574,8 +574,8 @@ struct App {
     /// Highlight clicks turned on with its shortcut (not saved).
     highlighting: bool,
     battery_rx: Receiver<Vec<(String, u8)>>,
-    battery_on: Arc<AtomicBool>,
-    toasts_on: Arc<AtomicBool>,
+    battery_on: Switch,
+    toasts_on: Switch,
     /// AI limits already announced: when they reset and up to what percentage.
     limits_warned: std::collections::HashMap<String, (i64, u32)>,
     /// Accessories already announced (until they recharge).
@@ -584,7 +584,7 @@ struct App {
     notes: Option<Notes>,
     downloads_rx: Receiver<String>,
     maint: features::maint::Maint,
-    downloads_on: Arc<AtomicBool>,
+    downloads_on: Switch,
     outputs: OutputWatch,
     /// Name of each process in the last list (for the alert when closing it).
     process_names: Vec<(u32, String)>,
@@ -640,13 +640,13 @@ impl App {
         features::search::spawn(search_rx, move |found| post(Job::Found(found)));
         let (function_tx, function_rx) = mpsc::channel();
         let (battery_tx, battery_rx) = mpsc::channel();
-        let battery_on = Arc::new(AtomicBool::new(false));
+        let battery_on = Switch::default();
         accessory_battery::spawn(battery_tx, main_thread, WM_APP_WAKE, battery_on.clone());
-        let toasts_on = Arc::new(AtomicBool::new(false));
+        let toasts_on = Switch::default();
         let post = poster(&job_tx, main_thread);
         features::notifications::spawn(toasts_on.clone(), move |event| post(Job::Toast(event)));
         let (downloads_tx, downloads_rx) = mpsc::channel();
-        let downloads_on = Arc::new(AtomicBool::new(false));
+        let downloads_on = Switch::default();
         downloads::spawn(downloads_tx, main_thread, WM_APP_WAKE, downloads_on.clone());
         let mut app = Self {
             cfg,
@@ -1012,6 +1012,11 @@ impl App {
                     }
                 }
                 UiEvent::ShareFiles(paths) => self.share_files(paths),
+                UiEvent::Idle => {
+                    if self.maint.rest() {
+                        self.push_maint();
+                    }
+                }
                 UiEvent::Quit => unsafe { PostQuitMessage(0) },
             }
         }
@@ -2043,8 +2048,8 @@ impl App {
         let island = &self.cfg.island;
         let shown = island.enabled && (island.rest.accessories || island.pages.contains(&kyse_core::IslandPage::System));
         let battery = !self.paused && (shown || (island.notices_on() && island.battery_alerts));
-        self.toasts_on.store(!self.paused && island.notices_on() && island.notifications, Ordering::Relaxed);
-        self.battery_on.store(battery, Ordering::Relaxed);
+        self.toasts_on.set(!self.paused && island.notices_on() && island.notifications);
+        self.battery_on.set(battery);
         if let Some(clipboard) = &self.clipboard {
             if self.paused {
                 clipboard.set_recording(false);
@@ -2053,7 +2058,7 @@ impl App {
             }
         }
         let downloads = self.cfg.island.notices_on() && self.cfg.island.downloads;
-        self.downloads_on.store(downloads, Ordering::Relaxed);
+        self.downloads_on.set(downloads);
         if !self.cfg.audio.follow_new_output {
             self.outputs.reset();
         }
@@ -2348,24 +2353,20 @@ impl App {
 
     fn clipboard_items(&self) -> Vec<PickerItem> {
         let Some(clipboard) = &self.clipboard else { return Vec::new() };
-        clipboard
-            .entries()
-            .into_iter()
-            .map(|e| {
-                let title = clip_title(&e, 90);
-                let sub = match &e.image {
-                    Some(image) => {
-                        let size = features::peek::pretty_size(image.png.len() as u64);
-                        if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
-                    }
-                    None => {
-                        let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
-                        if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
-                    }
-                };
-                PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
-            })
-            .collect()
+        clipboard.list(usize::MAX, |e| {
+            let title = clip_title(e, 90);
+            let sub = match &e.image {
+                Some(image) => {
+                    let size = features::peek::pretty_size(image.png.len() as u64);
+                    if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
+                }
+                None => {
+                    let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
+                    if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
+                }
+            };
+            PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
+        })
     }
 
     fn show_processes(&mut self) {
@@ -2486,13 +2487,7 @@ impl App {
             let clips: Vec<kyse_ui::Clip> = self
                 .clipboard
                 .as_ref()
-                .map(|c| {
-                    c.entries()
-                        .into_iter()
-                        .take(5)
-                        .map(|e| kyse_ui::Clip { id: e.id, text: clip_title(&e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) })
-                        .collect()
-                })
+                .map(|c| c.list(5, |e| kyse_ui::Clip { id: e.id, text: clip_title(e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) }))
                 .unwrap_or_default();
             if clips != self.island_clips {
                 self.island_clips = clips.clone();
@@ -3617,7 +3612,8 @@ fn foreground_icon() -> Vec<IconSource> {
 fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     match &entry.image {
         Some(image) => tf!("Image, {} × {}", image.width, image.height),
-        None => entry.text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect(),
+        // Each word takes up at least one character: no more than `max` are needed.
+        None => entry.text.split_whitespace().take(max).collect::<Vec<_>>().join(" ").chars().take(max).collect(),
     }
 }
 

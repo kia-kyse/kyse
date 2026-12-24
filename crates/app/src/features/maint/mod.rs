@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use kyse_ui::{fmt_bytes, AppRow, DupFile, DupGroup, Leftovers, CleanRow, DiskEntry, DiskView, DriveRow, MaintAction, MaintPage, MaintView, StartupRow, TweakRow, UpdateRow};
 
@@ -75,7 +75,12 @@ impl Waker {
     }
 }
 
+/// With Settings closed, the map of a disk is let go after this time without use.
+const KEEP_TREE: Duration = Duration::from_secs(30 * 60);
+
 pub struct Maint {
+    /// Last action, or last result that arrived.
+    used: Instant,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     waker: Waker,
@@ -129,6 +134,7 @@ impl Maint {
             .map(|id| CleanState { id, measure: None, measuring: false, selected: id.default_selected() })
             .collect();
         Self {
+            used: Instant::now(),
             tx,
             rx,
             waker: Waker { thread: main_thread, msg: wake_msg },
@@ -175,7 +181,22 @@ impl Maint {
         self.scan.is_some() || self.dup_scan.is_some()
     }
 
+    /// Settings has been closed for a while. The map of a whole drive takes up tens
+    /// of megabytes: it doesn't stay until Kyse closes. `true` if it was let go.
+    pub fn rest(&mut self) -> bool {
+        if self.tree.is_none() || self.used.elapsed() < KEEP_TREE {
+            return false;
+        }
+        self.tree = None;
+        self.dir = 0;
+        self.entries = Vec::new();
+        self.denied = 0;
+        self.disk_note = None;
+        true
+    }
+
     pub fn on_action(&mut self, action: MaintAction) {
+        self.used = Instant::now();
         match action {
             MaintAction::Opened(MaintPage::Clean) => {
                 let stale = self.measured_at.is_none_or(|t| t.elapsed().as_secs() > 60);
@@ -386,6 +407,7 @@ impl Maint {
         let mut changed = false;
         while let Ok(msg) = self.rx.try_recv() {
             changed = true;
+            self.used = Instant::now();
             match msg {
                 Msg::Measured(id, m) => {
                     if let Some(c) = self.clean.iter_mut().find(|c| c.id == id) {
