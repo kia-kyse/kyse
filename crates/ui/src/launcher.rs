@@ -17,7 +17,7 @@ use crate::screen::{self, Geometry};
 use crate::theme::island::{AWAKE, BORDER, BORDER_HOVER, FILL, FILL_HOVER, TEXT};
 
 /// Spacing between the island and the button.
-const GAP: f32 = 8.0;
+pub const GAP: f32 = 8.0;
 /// The lowest opacity that still receives the mouse on the whole surface.
 const CLICKABLE: f32 = 0.01;
 const PILL_H: f32 = 30.0;
@@ -45,6 +45,18 @@ pub fn at_start(cfg: &Config) -> bool {
 /// What the island leaves free before the clock: only space, or the button too.
 pub fn room_at_tray(cfg: &Config) -> f32 {
     GAP + if cfg.taskbar.launcher && place(cfg) == LauncherPlace::Tray { SLOT } else { 0.0 }
+}
+
+/// Where the button is if it was dropped by hand on a horizontal taskbar: its
+/// two ends (screen px). The island keeps clear of it.
+pub fn dropped(geo: &Geometry, cfg: &Config) -> Option<(f32, f32)> {
+    if !cfg.taskbar.launcher || place(cfg) != LauncherPlace::Custom || geo.edge.vertical() {
+        return None;
+    }
+    let size = PILL_H * geo.scale();
+    let track = Track { start: geo.bar.left as f32, end: geo.bar.right as f32, tray: None, size, margin: 0.0, gap: 0.0 };
+    let start = track.spot(LauncherPlace::Custom, cfg.taskbar.launcher_at);
+    Some((start, start + size))
 }
 
 /// A stretch of the taskbar: where it starts and ends, where the clock area

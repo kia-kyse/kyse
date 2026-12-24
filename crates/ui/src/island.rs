@@ -306,6 +306,17 @@ pub struct Island {
     painted: Option<(RECT, f32)>,
 }
 
+/// Room to leave before the island so that the button dropped there isn't under
+/// it: hidden, it would take the button's mouse. `button` is how far its two
+/// ends are from where the island starts counting. Further away it isn't in the
+/// way.
+fn past_button(room: f32, button: Option<(f32, f32)>) -> f32 {
+    match button {
+        Some((near, end)) if near < room + IDLE.0 + crate::launcher::GAP && end + crate::launcher::GAP > room => end + crate::launcher::GAP,
+        _ => room,
+    }
+}
+
 /// In the taskbar, the island starts after a gap (the margin and the button).
 /// If it doesn't fit open in its window with it, part of the gap goes into
 /// moving the window: (gap left inside, how much it moves).
@@ -510,17 +521,20 @@ impl Island {
                 let bar_h = geo.bar_height();
                 // With the button on the left, the island goes after it.
                 let left = cfg.taskbar.left_margin + if launcher_first { crate::launcher::SLOT } else { 0.0 };
+                let button = crate::launcher::dropped(geo, cfg);
                 if self.launcher_after {
                     let (x, w) = (geo.bar.left, (CORNER_W * s).ceil() as i32);
                     self.corner = Some((x, geo.bar.top, x + w, geo.bar.bottom));
                 }
                 let (left, x) = if far {
                     let end = crate::screen::tray_start(false).unwrap_or(geo.bar.right);
-                    let (room, moved) = fit_open(crate::launcher::room_at_tray(cfg));
+                    let button = button.map(|(start, stop)| ((end as f32 - stop) / s, (end as f32 - start) / s));
+                    let (room, moved) = fit_open(past_button(crate::launcher::room_at_tray(cfg), button));
                     self.from_tray = (moved * s).round() as i32;
                     (room, (end - self.from_tray - w_px).max(geo.bar.left))
                 } else {
-                    let (room, moved) = fit_open(left);
+                    let button = button.map(|(start, stop)| ((start - geo.bar.left as f32) / s, (stop - geo.bar.left as f32) / s));
+                    let (room, moved) = fit_open(past_button(left, button));
                     (room, geo.bar.left + (moved * s).round() as i32)
                 };
                 match geo.edge {
@@ -2071,6 +2085,18 @@ fn local_clock() -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_button_dropped_on_the_island_pushes_it_aside() {
+        // At the start of the taskbar, almost like the "at the start" option.
+        assert_eq!(past_button(10.0, Some((17.0, 47.0))), 55.0);
+        // Over the end of the hidden island.
+        assert_eq!(past_button(10.0, Some((120.0, 150.0))), 158.0);
+        // Far away, on the other side or without a button: as always.
+        assert_eq!(past_button(10.0, Some((500.0, 530.0))), 10.0);
+        assert_eq!(past_button(8.0, Some((-200.0, -170.0))), 8.0);
+        assert_eq!(past_button(10.0, None), 10.0);
+    }
 
     fn pieces() -> Vec<Piece> {
         let gauge = |label: &'static str, v: &str| Piece { label, room: "88%", ..Piece::text(v.into()) };
