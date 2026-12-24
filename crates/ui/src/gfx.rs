@@ -144,7 +144,6 @@ impl Surface {
     }
 }
 
-#[cfg(test)]
 impl Surface {
     /// What was drawn, in BGRA and top-down.
     pub fn pixels(&self) -> Vec<u8> {
@@ -171,6 +170,7 @@ impl Surface {
         pixels
     }
 
+    #[cfg(test)]
     /// Saves what was drawn in a BMP, to look at it without opening windows.
     pub fn save(&self, path: &std::path::Path) {
         let pixels = self.pixels();

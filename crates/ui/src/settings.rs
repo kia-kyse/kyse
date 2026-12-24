@@ -891,7 +891,7 @@ fn claude_limits() -> bool {
     crate::panel::CLAUDE_LIMITS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-fn module_icon(module: Module) -> char {
+pub(crate) fn module_icon(module: Module) -> char {
     use Module::*;
     match module {
         Module::Profiles => glyph::PROFILE,

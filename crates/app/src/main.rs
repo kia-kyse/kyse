@@ -745,7 +745,8 @@ impl App {
             }
         }
         // The same for the File Explorer menu.
-        features::context_menu::apply(&features::context_menu::shown(&app.cfg));
+        let menu = features::context_menu::shown(&app.cfg);
+        std::thread::spawn(move || features::context_menu::apply(&menu));
         if let Err(err) = features::context_menu::listen(WM_APP_WAKE) {
             tracing::warn!("right-click menu: {err}");
         }

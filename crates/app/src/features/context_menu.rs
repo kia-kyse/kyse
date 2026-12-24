@@ -70,6 +70,31 @@ fn places(item: MenuItem) -> &'static [&'static str] {
     }
 }
 
+/// Where the icon of an option is.
+fn icon_file(item: MenuItem) -> PathBuf {
+    kyse_core::paths::data_dir().join("menu").join(format!("{}.ico", item.id()))
+}
+
+/// Draws the ones that are missing or have changed. Without them the options
+/// are there just the same.
+fn draw_icons(items: &[MenuItem]) {
+    if items.is_empty() {
+        return;
+    }
+    let drawn = kyse_ui::MenuIcons::new().and_then(|mut icons| {
+        for &item in items {
+            let (file, data) = (icon_file(item), icons.draw(item)?);
+            if std::fs::read(&file).ok().as_ref() != Some(&data) {
+                kyse_core::paths::write_atomic(&file, data)?;
+            }
+        }
+        Ok(())
+    });
+    if let Err(err) = drawn {
+        tracing::warn!("icons of the right-click menu: {err:#}");
+    }
+}
+
 /// Everything that has to be in the registry for these options.
 fn entries(items: &[MenuItem], exe: &Path) -> Vec<(String, &'static str, String)> {
     let exe = exe.display();
@@ -86,6 +111,7 @@ fn entries(items: &[MenuItem], exe: &Path) -> Vec<(String, &'static str, String)
             all.push((place.to_string(), "MultiSelectModel", "Player".into()));
             let key = format!(r"{place}\shell\{}", verb(item));
             all.push((key.clone(), "MUIVerb", item.label().into()));
+            all.push((key.clone(), "Icon", icon_file(item).display().to_string()));
             // "Player" is any number of files at once.
             all.push((key.clone(), "MultiSelectModel", if item.on() == On::Folder { "Single" } else { "Player" }.into()));
             if item.on() == On::Images {
@@ -106,6 +132,10 @@ pub fn apply(items: &[MenuItem]) -> bool {
 }
 
 fn apply_for(items: &[MenuItem], exe: &Path) -> bool {
+    // At start it is done on another thread.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _turn = ONE_AT_A_TIME.lock();
+    draw_icons(items);
     let gone = |key: &str| !reg::key_exists(Root::User, key) || reg::delete_key(Root::User, key);
     let mut ok = true;
     for place in [FILES, FOLDERS] {
@@ -121,6 +151,10 @@ fn apply_for(items: &[MenuItem], exe: &Path) -> bool {
     }
     for item in MenuItem::ALL.into_iter().filter(|i| !items.contains(i)) {
         ok &= gone(&class_key(item));
+        let _ = std::fs::remove_file(icon_file(item));
+    }
+    if items.is_empty() {
+        let _ = std::fs::remove_dir(kyse_core::paths::data_dir().join("menu"));
     }
     entries(items, exe).into_iter().all(|(key, name, text)| {
         let value = Value::Sz(text);

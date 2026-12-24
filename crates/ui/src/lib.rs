@@ -36,6 +36,7 @@ mod island_open;
 mod dock;
 mod editor;
 mod maint;
+mod menu_icon;
 mod vsync;
 pub mod http;
 mod lyrics;
@@ -122,6 +123,7 @@ pub enum FunctionAction {
 }
 
 pub use app_icons::{start_apps, AppIcon, IconSource, StartApp};
+pub use menu_icon::MenuIcons;
 pub use maint::{fmt_bytes, AppRow, DupFile, DupGroup, HealthRow, Leftovers, CleanRow, DiskEntry, DiskView, DriveRow, MaintAction, MaintPage, MaintView, StartupRow, TweakRow, UpdateRow};
 pub use media::MediaInfo;
 pub use brightness::{list as list_monitors, MonitorInfo, MonitorSet, Which as WhichMonitor};
