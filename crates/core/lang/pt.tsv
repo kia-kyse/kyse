@@ -300,9 +300,6 @@ See the welcome again	Ver as boas-vindas
 Choose the language, features and look again	Escolher de novo o idioma, os recursos e o visual
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Sem calendário. No Google Agenda: Configurações › sua agenda › Endereço secreto no formato iCal. No Outlook: Calendário › Calendários compartilhados › Publicar um calendário (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Conectado a {host}. É lido a cada 15 minutos neste PC; para remover, desligue o calendário.
-No abbreviations yet	Ainda sem abreviações
- and {more} more	 e mais {more}
-. Edit them in the configuration (Advanced).	. Edite na configuração (Avançado).
 What to delete	O que apagar
 Measuring what can be deleted…	Medindo o que pode ser apagado…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	O escudo indica que o Windows pedirá permissão de administrador. Os caches são recriados sozinhos; a Lixeira não pode ser recuperada depois.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	Não há arquivos soltos para organizar
 There may be more: this folder is very big.	Pode haver mais: esta pasta é muito grande.
 This folder is too big to go through whole. Try with one inside it.	Esta pasta é grande demais para percorrer inteira. Tente com uma de dentro.
 This is a link to another folder. Open it and use the original one.	Este é um link para outra pasta. Abra-o e use a original.
+Cancel	Cancelar
+Couldn't open the abbreviation	Não consegui abrir a abreviação
+Edit the abbreviation	Editar a abreviação
+It clashes with {clash}: one is inside the other	Conflita com {clash}: uma está dentro da outra
+New abbreviation	Nova abreviação
+Remove the abbreviation	Remover a abreviação
+The abbreviation can't start or end with a space	A abreviação não pode começar nem terminar com espaço
+The abbreviation is too long: up to {} characters	A abreviação é longa demais: até {} caracteres
+The text that replaces it	O texto que a substitui
+Type the abbreviation	Digite a abreviação
+Type the text that replaces it	Digite o texto que a substitui
+What you type	O que você digita
+What you type and the text that replaces it	O que você digita e o texto que o substitui
+You already have {}	Você já tem {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} e {time} viram a data de hoje e a hora. O texto pode ter várias linhas.

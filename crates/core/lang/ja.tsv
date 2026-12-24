@@ -300,9 +300,6 @@ See the welcome again	ようこそ画面をもう一度見る
 Choose the language, features and look again	言語、機能、見た目を選び直します
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	カレンダーがありません。Google カレンダー：設定 › カレンダー › iCal 形式の非公開 URL。Outlook：予定表 › 共有の予定表 › 予定表の公開 (ICS)。
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	{host} に接続中。この PC から 15 分ごとに読み込みます。解除するにはカレンダーをオフにします。
-No abbreviations yet	略語はまだありません
- and {more} more	、他 {more} 件
-. Edit them in the configuration (Advanced).	。構成で編集できます（詳細設定）。
 What to delete	削除するもの
 Measuring what can be deleted…	削除できるものを測定しています…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	盾は、Windows が管理者の許可を求めることを示します。キャッシュは自動で再作成されますが、ごみ箱の中身は後で復元できません。
@@ -1982,3 +1979,18 @@ There are no loose files to sort	整理するファイルはありません
 There may be more: this folder is very big.	ほかにもあるかもしれません。このフォルダーは非常に大きいです。
 This folder is too big to go through whole. Try with one inside it.	このフォルダーは大きすぎて全体を調べられません。中のフォルダーで試してください。
 This is a link to another folder. Open it and use the original one.	これは別のフォルダーへのリンクです。開いて元のフォルダーを使ってください。
+Cancel	キャンセル
+Couldn't open the abbreviation	略語を開けませんでした
+Edit the abbreviation	略語を編集
+It clashes with {clash}: one is inside the other	{clash} と重なっています：一方がもう一方に含まれます
+New abbreviation	新しい略語
+Remove the abbreviation	略語を削除
+The abbreviation can't start or end with a space	略語の先頭と末尾に空白は使えません
+The abbreviation is too long: up to {} characters	略語が長すぎます：{} 文字まで
+The text that replaces it	置き換える文章
+Type the abbreviation	略語を入力してください
+Type the text that replaces it	置き換える文章を入力してください
+What you type	入力する文字
+What you type and the text that replaces it	入力する文字と、置き換える文章
+You already have {}	{} はすでにあります
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} と {time} は今日の日付と時刻に置き換わります。複数行の文章も使えます。

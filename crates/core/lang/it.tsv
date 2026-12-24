@@ -300,9 +300,6 @@ See the welcome again	Rivedi il benvenuto
 Choose the language, features and look again	Scegli di nuovo lingua, funzioni e aspetto
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Nessun calendario. In Google Calendar: Impostazioni › il tuo calendario › Indirizzo segreto in formato iCal. In Outlook: Calendario › Calendari condivisi › Pubblica un calendario (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Collegato a {host}. Si legge ogni 15 minuti da questo PC; per toglierlo, spegni il calendario.
-No abbreviations yet	Ancora nessuna abbreviazione
- and {more} more	 e altre {more}
-. Edit them in the configuration (Advanced).	. Si modificano nella configurazione (Avanzate).
 What to delete	Cosa eliminare
 Measuring what can be deleted…	Misuro ciò che si può eliminare…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Lo scudo indica che Windows chiederà i permessi di amministratore. Le cache si ricreano da sole; il cestino non si può recuperare dopo.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	Non ci sono file da ordinare
 There may be more: this folder is very big.	Potrebbero essercene altre: questa cartella è molto grande.
 This folder is too big to go through whole. Try with one inside it.	Questa cartella è troppo grande per esaminarla tutta. Prova con una al suo interno.
 This is a link to another folder. Open it and use the original one.	È un collegamento a un'altra cartella. Aprilo e usa quella originale.
+Cancel	Annulla
+Couldn't open the abbreviation	Non riesco ad aprire l'abbreviazione
+Edit the abbreviation	Modifica l'abbreviazione
+It clashes with {clash}: one is inside the other	È in conflitto con {clash}: una è dentro l'altra
+New abbreviation	Nuova abbreviazione
+Remove the abbreviation	Rimuovi l'abbreviazione
+The abbreviation can't start or end with a space	L'abbreviazione non può iniziare o finire con uno spazio
+The abbreviation is too long: up to {} characters	L'abbreviazione è troppo lunga: massimo {} caratteri
+The text that replaces it	Il testo che la sostituisce
+Type the abbreviation	Scrivi l'abbreviazione
+Type the text that replaces it	Scrivi il testo che la sostituisce
+What you type	Quello che scrivi
+What you type and the text that replaces it	Quello che scrivi e il testo che lo sostituisce
+You already have {}	Hai già {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} e {time} diventano la data di oggi e l'ora. Il testo può avere più righe.

@@ -300,9 +300,6 @@ See the welcome again	Показать приветствие снова
 Choose the language, features and look again	Заново выбрать язык, функции и вид
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Календаря нет. В Google Календаре: Настройки › ваш календарь › Закрытый адрес в формате iCal. В Outlook: Календарь › Общие календари › Опубликовать календарь (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Подключено к {host}. Читается каждые 15 минут с этого ПК; чтобы убрать, выключите календарь.
-No abbreviations yet	Сокращений пока нет
- and {more} more	 и ещё {more}
-. Edit them in the configuration (Advanced).	. Меняются в конфигурации (Дополнительно).
 What to delete	Что удалить
 Measuring what can be deleted…	Подсчёт того, что можно удалить…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Щит означает, что Windows запросит права администратора. Кэш создаётся заново сам; содержимое корзины потом не вернуть.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	Нет файлов для сортировки
 There may be more: this folder is very big.	Возможно, есть ещё: эта папка очень большая.
 This folder is too big to go through whole. Try with one inside it.	Эта папка слишком велика, чтобы пройти её целиком. Попробуйте одну из вложенных.
 This is a link to another folder. Open it and use the original one.	Это ссылка на другую папку. Откройте её и используйте оригинал.
+Cancel	Отмена
+Couldn't open the abbreviation	Не удалось открыть сокращение
+Edit the abbreviation	Изменить сокращение
+It clashes with {clash}: one is inside the other	Конфликтует с {clash}: одно содержится в другом
+New abbreviation	Новое сокращение
+Remove the abbreviation	Удалить сокращение
+The abbreviation can't start or end with a space	Сокращение не может начинаться или заканчиваться пробелом
+The abbreviation is too long: up to {} characters	Сокращение слишком длинное: не более {} символов
+The text that replaces it	Текст, который его заменит
+Type the abbreviation	Введите сокращение
+Type the text that replaces it	Введите текст, который его заменит
+What you type	Что вы вводите
+What you type and the text that replaces it	Что вы вводите и какой текст это заменит
+You already have {}	{} уже есть
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} и {time} заменяются сегодняшней датой и временем. Текст может состоять из нескольких строк.

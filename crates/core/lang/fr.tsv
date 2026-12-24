@@ -300,9 +300,6 @@ See the welcome again	Revoir l'accueil
 Choose the language, features and look again	Choisir à nouveau la langue, les fonctionnalités et l'aspect
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Pas de calendrier. Dans Google Agenda : Paramètres › votre agenda › Adresse secrète au format iCal. Dans Outlook : Calendrier › Calendriers partagés › Publier un calendrier (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Connecté à {host}. Lu toutes les 15 minutes depuis ce PC ; pour l'enlever, désactivez le calendrier.
-No abbreviations yet	Pas encore d'abréviations
- and {more} more	 et {more} de plus
-. Edit them in the configuration (Advanced).	. Modifiables dans la configuration (Avancé).
 What to delete	Que supprimer
 Measuring what can be deleted…	Mesure de ce qui peut être supprimé…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Le bouclier indique que Windows demandera l'autorisation d'administrateur. Les caches se recréent seuls ; la corbeille ne peut pas être récupérée ensuite.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	Aucun fichier à ranger
 There may be more: this folder is very big.	Il peut y en avoir d'autres : ce dossier est très gros.
 This folder is too big to go through whole. Try with one inside it.	Ce dossier est trop gros pour être parcouru en entier. Essayez avec un de ses sous-dossiers.
 This is a link to another folder. Open it and use the original one.	C'est un lien vers un autre dossier. Ouvrez-le et utilisez l'original.
+Cancel	Annuler
+Couldn't open the abbreviation	Impossible d'ouvrir l'abréviation
+Edit the abbreviation	Modifier l'abréviation
+It clashes with {clash}: one is inside the other	Conflit avec {clash} : l'une est contenue dans l'autre
+New abbreviation	Nouvelle abréviation
+Remove the abbreviation	Retirer l'abréviation
+The abbreviation can't start or end with a space	L'abréviation ne peut pas commencer ni finir par une espace
+The abbreviation is too long: up to {} characters	L'abréviation est trop longue : {} caractères maximum
+The text that replaces it	Le texte qui la remplace
+Type the abbreviation	Tapez l'abréviation
+Type the text that replaces it	Tapez le texte qui la remplace
+What you type	Ce que vous tapez
+What you type and the text that replaces it	Ce que vous tapez et le texte qui le remplace
+You already have {}	Vous avez déjà {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} et {time} deviennent la date du jour et l'heure. Le texte peut avoir plusieurs lignes.

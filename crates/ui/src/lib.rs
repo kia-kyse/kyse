@@ -377,6 +377,8 @@ pub enum UiEvent {
     OpenDataFolder,
     NewRule,
     AddRuleAction(usize),
+    /// Write an abbreviation (`None`) or change the one in that place.
+    EditSnippet(Option<usize>),
     /// Custom functions (Settings or the launcher).
     Function(FunctionAction),
     /// Apply the profile in that position, or remove the current one.
@@ -1731,6 +1733,16 @@ impl State {
             }
             Action::Function(action) => {
                 let _ = self.events.send(UiEvent::Function(action));
+            }
+            Action::EditSnippet(index) => {
+                let _ = self.events.send(UiEvent::EditSnippet(index));
+            }
+            Action::DeleteSnippet(index) => {
+                let mut cfg = self.cfg.clone();
+                if index < cfg.input.snippets.len() {
+                    cfg.input.snippets.remove(index);
+                    self.emit_config(cfg);
+                }
             }
             Action::DeleteRule(index) => {
                 let mut cfg = self.cfg.clone();

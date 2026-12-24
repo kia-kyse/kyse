@@ -1712,6 +1712,9 @@ pub enum Action {
     NewRule,
     AddRuleAction(usize),
     DeleteRule(usize),
+    /// Write an abbreviation of the text expansion (`None`: a new one) or remove it.
+    EditSnippet(Option<usize>),
+    DeleteSnippet(usize),
     /// Something from the custom functions.
     Function(crate::FunctionAction),
     /// Show the welcome again; turn its pages and finish it.

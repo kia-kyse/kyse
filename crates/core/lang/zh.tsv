@@ -300,9 +300,6 @@ See the welcome again	再次查看欢迎页
 Choose the language, features and look again	重新选择语言、功能和外观
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	没有日历。Google 日历：设置 › 你的日历 › iCal 格式的私密地址。Outlook：日历 › 共享日历 › 发布日历 (ICS)。
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	已连接到 {host}。此电脑每 15 分钟读取一次；要移除，请关闭日历。
-No abbreviations yet	还没有缩写
- and {more} more	，还有 {more} 个
-. Edit them in the configuration (Advanced).	。可在配置中编辑（高级）。
 What to delete	要删除的内容
 Measuring what can be deleted…	正在测量可删除的内容…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	盾牌表示 Windows 会请求管理员权限。缓存会自动重新生成；回收站清空后无法恢复。
@@ -1982,3 +1979,18 @@ There are no loose files to sort	没有需要整理的零散文件
 There may be more: this folder is very big.	可能还有更多：此文件夹非常大。
 This folder is too big to go through whole. Try with one inside it.	此文件夹太大，无法全部检查。请试试其中的一个。
 This is a link to another folder. Open it and use the original one.	这是指向另一个文件夹的链接。请打开它并使用原文件夹。
+Cancel	取消
+Couldn't open the abbreviation	无法打开缩写
+Edit the abbreviation	编辑缩写
+It clashes with {clash}: one is inside the other	与 {clash} 冲突：其中一个包含另一个
+New abbreviation	新建缩写
+Remove the abbreviation	移除缩写
+The abbreviation can't start or end with a space	缩写的开头和结尾不能是空格
+The abbreviation is too long: up to {} characters	缩写过长：最多 {} 个字符
+The text that replaces it	替换成的文本
+Type the abbreviation	请输入缩写
+Type the text that replaces it	请输入替换成的文本
+What you type	你输入的内容
+What you type and the text that replaces it	你输入的内容和替换成的文本
+You already have {}	已经有 {} 了
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} 和 {time} 会替换为今天的日期和时间。文本可以有多行。

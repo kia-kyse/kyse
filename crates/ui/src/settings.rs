@@ -444,10 +444,7 @@ impl Page {
                 Card::new(Some(t!("Pinned windows")), pinned_items(cfg, &live.pinned)),
             ],
             Page::Input => vec![
-                Card::expander(vec![
-                    t(Field::Snippets, glyph::CARET, t!("Text expansion"), t!("Type an abbreviation and it's replaced with the full text")),
-                    Item::Note(snippets_note(cfg)),
-                ]),
+                Card::expander(snippet_rows(cfg, t(Field::Snippets, glyph::CARET, t!("Text expansion"), t!("Type an abbreviation and it's replaced with the full text")))),
                 Card::new(
                     Some(t!("Mouse")),
                     vec![
@@ -1044,15 +1041,16 @@ fn calendar_note(cfg: &Config) -> String {
     tf!("Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.")
 }
 
-fn snippets_note(cfg: &Config) -> String {
-    let list: Vec<String> = cfg.input.snippets.iter().take(3).map(|s| format!("{} \u{2192} {}", s.trigger, s.text)).collect();
-    let more = cfg.input.snippets.len().saturating_sub(3);
-    let mut text = if list.is_empty() { t!("No abbreviations yet").to_string() } else { list.join(", ") };
-    if more > 0 {
-        text.push_str(&tf!(" and {more} more"));
-    }
-    text.push_str(t!(". Edit them in the configuration (Advanced)."));
-    text
+/// Text expansion: its switch, one row for each abbreviation and the button for
+/// another one.
+fn snippet_rows(cfg: &Config, toggle: Item) -> Vec<Item> {
+    let mut rows = vec![toggle, Item::Button { icon: glyph::ADD, label: t!("New abbreviation"), sub: t!("What you type and the text that replaces it"), action: Action::EditSnippet(None) }];
+    rows.extend(cfg.input.snippets.iter().enumerate().map(|(index, s)| {
+        // On one line: an address or a signature has several.
+        let text = s.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        Item::Snippet { index, trigger: s.trigger.clone(), text }
+    }));
+    rows
 }
 
 /// Where the list of pages starts.
@@ -1722,6 +1720,8 @@ enum Item {
     Feature { module: Module, on: bool },
     /// An automation rule, with its switch.
     Rule { index: usize, text: String, sub: String, ok: bool },
+    /// An abbreviation of the text expansion.
+    Snippet { index: usize, trigger: String, text: String },
     /// The editable preview of the quick panel or the open island.
     Editor { kind: Kind, state: editor::State },
 }
@@ -1754,6 +1754,7 @@ impl Item {
             Item::Button { action: Action::PasteCalendar, .. } => installed(Module::Calendar),
             Item::Button { action: Action::DockReseed, .. } => installed(Module::Dock),
             Item::Rule { .. } | Item::Button { action: Action::NewRule, .. } => installed(Module::Automations),
+            Item::Snippet { .. } | Item::Button { action: Action::EditSnippet(_), .. } => installed(Module::Snippets),
             Item::Profile { .. } | Item::Button { action: Action::Profile(_), .. } => installed(Module::Profiles),
             Item::Button { action: Action::Function(_), .. } | Item::Function { .. } => installed(Module::Functions),
             _ => true,
@@ -1764,7 +1765,7 @@ impl Item {
         match self {
             Item::Toggle { sub: Some(_), .. } | Item::Choice { sub: Some(_), .. } | Item::Button { .. } | Item::Hotkey { .. } | Item::Module { .. } => 64.0,
             Item::Toggle { .. } | Item::Choice { .. } => 52.0,
-            Item::Pinned { .. } => 60.0,
+            Item::Pinned { .. } | Item::Snippet { .. } => 60.0,
             Item::Rule { .. } | Item::Function { .. } | Item::Profile { .. } | Item::Preset { .. } | Item::Expander { .. } | Item::Feature { .. } => 64.0,
             Item::Logo => 112.0,
             Item::Note(_) => 56.0,
@@ -1834,6 +1835,7 @@ impl Item {
             Item::Expander { .. } | Item::Feature { .. } => None,
             Item::Preset { preset, .. } => Some((preset.label().to_string(), tf!("{} list features", preset.description()))),
             Item::Rule { text, sub, .. } => Some((text.clone(), tf!("{sub} automation rule"))),
+            Item::Snippet { trigger, text, .. } => Some((trigger.clone(), text.clone())),
             Item::Editor { kind, .. } => {
                 let (label, more) = editor::search_text(*kind);
                 Some((label.into(), more.into()))
@@ -2081,6 +2083,7 @@ impl El {
                         Hit::Command(Action::Maint(action))
                     },
                     Item::Rule { index, .. } => Hit::Command(Action::ToggleRule(*index)),
+                    Item::Snippet { index, .. } => Hit::Command(Action::EditSnippet(Some(*index))),
                     Item::Profile { index, on, .. } => Hit::Command(Action::SetProfile((!on).then_some(*index))),
                     Item::Preset { preset, .. } => Hit::Command(Action::UsePreset(*preset)),
                     Item::Expander { .. } => Hit::Expand,
@@ -2196,6 +2199,11 @@ fn walk_cards(cfg: &Config, v: &View, cards: Vec<Card>, (x0, x1): (f32, f32), y:
                         list.push((at(row.right - 108.0), Action::AddRuleAction(*index), ButtonKind::Icon { icon: glyph::EDIT, name: t!("Change what it does") }));
                     }
                     list
+                }
+                Item::Snippet { index, .. } => {
+                    let cy = (row.top + row.bottom) / 2.0;
+                    let delete = rect(row.right - 52.0, cy - 16.0, row.right - 20.0, cy + 16.0);
+                    vec![(delete, Action::DeleteSnippet(*index), ButtonKind::Icon { icon: glyph::DELETE, name: t!("Remove the abbreviation") })]
                 }
                 Item::Profile { index, .. } => {
                     let cy = (row.top + row.bottom) / 2.0;
@@ -2933,6 +2941,7 @@ impl Settings {
                             let on = cfg.automations.rules.get(*index).is_some_and(|rule| rule.enabled);
                             push(&mut nodes, text.clone(), sub, Role::Toggle(on), zone, *enabled, target);
                         }
+                        Item::Snippet { trigger, text, .. } => push(&mut nodes, trigger.clone(), text, Role::Button, zone, true, target),
                         Item::Profile { name, sub, on, .. } => push(&mut nodes, name.clone(), sub, Role::Toggle(*on), zone, true, target),
                         Item::Preset { preset, on } => {
                             push(&mut nodes, preset.label().to_string(), preset.description(), Role::Radio { selected: *on }, zone, true, target);
@@ -4341,6 +4350,12 @@ fn draw_row(p: &Painter, cfg: &Config, pal: &Palette, ui: &Ui, r: Rect, item: &I
             label(text, Some(sub), r.right - 148.0);
             let on = cfg.automations.rules.get(*index).is_some_and(|rule| rule.enabled);
             toggle_switch(p, pal, rect(r.right - 60.0, cy - 10.0, r.right - 20.0, cy + 10.0), if on { 1.0 } else { 0.0 }, enabled);
+        }
+        Item::Snippet { trigger, text, .. } => {
+            // Always on one line: the whole text is seen when it is edited.
+            let right = r.right - 64.0;
+            p.text(trigger, Font::Label, rect(text_l, cy - 20.0, right, cy + 1.0), Align::Left, fg, 1.0);
+            p.text(text, Font::Caption, rect(text_l, cy + 2.0, right, cy + 20.0), Align::Left, fg_sub, 1.0);
         }
         Item::Slider { slider, icon } => {
             let top = r.top + 32.0;

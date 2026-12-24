@@ -844,6 +844,35 @@ pub struct Snippet {
     pub text: String,
 }
 
+impl Snippet {
+    /// The longest abbreviation: only this many of the last characters typed are
+    /// remembered.
+    pub const TRIGGER_MAX: usize = 48;
+
+    /// Why it can't be saved among `others`. An abbreviation inside another one
+    /// would be replaced first, and the long one could never be typed.
+    pub fn problem(&self, others: &[Snippet]) -> Option<String> {
+        if self.trigger.trim().is_empty() {
+            return Some(t!("Type the abbreviation").into());
+        }
+        if self.trigger.chars().any(char::is_control) || self.trigger.trim() != self.trigger {
+            return Some(t!("The abbreviation can't start or end with a space").into());
+        }
+        if self.trigger.chars().count() > Self::TRIGGER_MAX {
+            return Some(tf!("The abbreviation is too long: up to {} characters", Self::TRIGGER_MAX));
+        }
+        if self.text.is_empty() {
+            return Some(t!("Type the text that replaces it").into());
+        }
+        let others = || others.iter().map(|o| o.trigger.as_str()).filter(|o| !o.is_empty());
+        if others().any(|o| o == self.trigger) {
+            return Some(tf!("You already have {}", self.trigger));
+        }
+        let clash = others().find(|o| o.contains(&self.trigger) || self.trigger.contains(o))?;
+        Some(tf!("It clashes with {clash}: one is inside the other"))
+    }
+}
+
 /// The example ones, with the abbreviations in whichever language.
 fn sample_snippets(language: Language) -> Vec<Snippet> {
     let word = |text| crate::i18n::tr_in(language, text);
@@ -2446,6 +2475,18 @@ mod tests {
         c.input.snippets[0].trigger = ";hoy".into();
         c.set_language(Language::French);
         assert_eq!((c.profiles.list[0].name.as_str(), c.input.snippets[0].trigger.as_str()), ("Travail", ";hoy"));
+    }
+
+    #[test]
+    fn an_abbreviation_that_could_never_be_typed_is_not_saved() {
+        let snippet = |trigger: &str, text: &str| Snippet { trigger: trigger.into(), text: text.into() };
+        let others = [snippet(";date", "{date}"), snippet("", "written by hand and left empty")];
+        assert_eq!(snippet(";mail", "me@example.com").problem(&others), None);
+        assert_eq!(snippet("best regards", "Best regards,\nKia").problem(&others), None);
+        for (trigger, text) in [("", "x"), ("  ", "x"), (" ;a", "x"), (";a ", "x"), (";a", ""), (";date", "x"), (";dates", "x"), (";da", "x"), ("date", "x")] {
+            assert!(snippet(trigger, text).problem(&others).is_some(), "{trigger:?} {text:?}");
+        }
+        assert!(snippet(&"a".repeat(Snippet::TRIGGER_MAX + 1), "x").problem(&[]).is_some());
     }
 
     #[test]

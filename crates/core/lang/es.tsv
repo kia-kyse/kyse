@@ -104,7 +104,7 @@ Named layouts	Distribuciones con nombre
 Save how they are now (“Work”, “Home”) and go back to them whenever you want	Guarda cómo están ahora («Trabajo», «Casa») y vuelve a ellas cuando quieras
 Pinned windows	Ventanas fijadas
 Text expansion	Expansión de texto
-Type an abbreviation and it's replaced with the full text	Escribe un atajo y se cambia por el texto completo
+Type an abbreviation and it's replaced with the full text	Escribe una abreviatura y se cambia por el texto completo
 Mouse	Ratón
 No acceleration	Sin aceleración
 The pointer travels the same distance at any speed	El puntero recorre lo mismo a cualquier velocidad
@@ -300,9 +300,6 @@ See the welcome again	Ver la bienvenida
 Choose the language, features and look again	Elegir otra vez el idioma, las funciones y el aspecto
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Sin calendario. En Google Calendar: Configuración › tu calendario › Dirección secreta en formato iCal. En Outlook: Calendario › Compartido › Publicar un calendario (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Conectado a {host}. Se lee cada 15 minutos desde este PC; para quitarlo, apaga el calendario.
-No abbreviations yet	Sin atajos todavía
- and {more} more	 y {more} más
-. Edit them in the configuration (Advanced).	. Se editan en la configuración (Avanzado).
 What to delete	Qué borrar
 Measuring what can be deleted…	Midiendo lo que se puede borrar…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	El escudo indica que Windows pedirá permiso de administrador. Las cachés se vuelven a crear solas; la Papelera no se puede recuperar después.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	No hay archivos sueltos para ordenar
 There may be more: this folder is very big.	Puede haber más: esta carpeta es muy grande.
 This folder is too big to go through whole. Try with one inside it.	Esta carpeta es demasiado grande para recorrerla entera. Prueba con una de adentro.
 This is a link to another folder. Open it and use the original one.	Este es un enlace a otra carpeta. Ábrelo y usa la original.
+Cancel	Cancelar
+Couldn't open the abbreviation	No pude abrir la abreviatura
+Edit the abbreviation	Editar la abreviatura
+It clashes with {clash}: one is inside the other	Choca con {clash}: una está dentro de la otra
+New abbreviation	Abreviatura nueva
+Remove the abbreviation	Quitar la abreviatura
+The abbreviation can't start or end with a space	La abreviatura no puede empezar ni terminar con un espacio
+The abbreviation is too long: up to {} characters	La abreviatura es muy larga: hasta {} caracteres
+The text that replaces it	El texto que la reemplaza
+Type the abbreviation	Escribe la abreviatura
+Type the text that replaces it	Escribe el texto que la reemplaza
+What you type	Lo que escribes
+What you type and the text that replaces it	Lo que escribes y el texto que lo reemplaza
+You already have {}	Ya tienes {}
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} y {time} se cambian por la fecha de hoy y la hora. El texto puede tener varias líneas.

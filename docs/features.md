@@ -314,7 +314,7 @@ When you connect headphones or speakers, the sound moves to them and the island 
 
 ### Mouse and keyboard
 
-**Text expansion**: you type a trigger (`;date`, `;time` or, in Spanish, `;fecha`, `;hora`; your own go in `[input].snippets`) and it is replaced by its text. **No mouse acceleration** and **focus follows the mouse** (only for this session: when you turn them off or quit, things go back to how they were). **Filters** for phantom clicks and for keys that repeat by mistake.
+**Text expansion**: you type an abbreviation (`;date`, `;time` or, in Spanish, `;fecha`, `;hora`) and it is replaced by its text. *New abbreviation*, in Settings › Mouse and keyboard, adds your own, with a text of one line or several; click one to change it. **No mouse acceleration** and **focus follows the mouse** (only for this session: when you turn them off or quit, things go back to how they were). **Filters** for phantom clicks and for keys that repeat by mistake.
 
 ### Mouse side buttons
 

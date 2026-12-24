@@ -471,6 +471,8 @@ enum Job {
     Update(anyhow::Result<Option<String>>, bool),
     /// That version was installed (or not).
     Updated(String, anyhow::Result<()>),
+    /// An abbreviation was written: the one it replaces (if any) and the new one.
+    Snippet(Option<kyse_core::Snippet>, kyse_core::Snippet),
 }
 
 /// Thread message with which the hooks thread wakes the main loop.
@@ -777,6 +779,10 @@ impl App {
                 if self.notes.as_ref().is_some_and(|n| n.pre_translate(&msg)) {
                     continue;
                 }
+                if features::snippet_editor::pre_translate(&msg) {
+                    self.drain_events();
+                    continue;
+                }
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
                 self.drain_events();
@@ -996,6 +1002,7 @@ impl App {
                 UiEvent::UsePreset(preset) => self.use_preset(preset),
                 UiEvent::NewRule => self.new_rule(),
                 UiEvent::AddRuleAction(i) => self.add_rule_action(i),
+                UiEvent::EditSnippet(index) => self.edit_snippet(index),
                 UiEvent::PickerCreated(..) => {}
                 UiEvent::PickerQuery(PickerKind::Rename, pattern) => {
                     if let (Some(ui), Some(pending)) = (&self.ui, &self.rename) {
@@ -2234,6 +2241,7 @@ impl App {
             }
             Job::Ejected(name, outcome) => self.on_ejected(name, outcome),
             Job::Snooze(text) => self.snooze(&text),
+            Job::Snippet(old, new) => self.save_snippet(old, new),
             Job::Update(found, by_hand) => self.on_update_found(found, by_hand),
             Job::Updated(version, done) => self.on_updated(version, done),
             Job::Headsets(list) => self.on_headsets(list),
@@ -3264,6 +3272,33 @@ impl App {
         if let Some(notes) = &mut self.notes {
             notes.toggle(dark);
         }
+    }
+
+    /// Opens the window where an abbreviation is written.
+    fn edit_snippet(&self, index: Option<usize>) {
+        let list = &self.cfg.input.snippets;
+        let old = index.and_then(|i| list.get(i).cloned());
+        let others = list.iter().enumerate().filter(|(i, _)| Some(*i) != index).map(|(_, s)| s.clone()).collect();
+        let post = poster(&self.job_tx, self.main_thread);
+        let replaced = old.clone();
+        let save = move |new| {
+            post(Job::Snippet(replaced.clone(), new));
+        };
+        if let Err(err) = features::snippet_editor::open(old, others, kyse_ui::dark_mode(&self.cfg), Box::new(save)) {
+            tracing::warn!("abbreviation: {err:#}");
+            self.notify(glyph::WARNING, t!("Couldn't open the abbreviation"));
+        }
+    }
+
+    fn save_snippet(&mut self, old: Option<kyse_core::Snippet>, new: kyse_core::Snippet) {
+        let mut cfg = self.cfg.clone();
+        let list = &mut cfg.input.snippets;
+        // By what it said: the list may have changed while it was being written.
+        match old.and_then(|old| list.iter().position(|s| *s == old)) {
+            Some(i) => list[i] = new,
+            None => list.push(new),
+        }
+        self.update_config(cfg);
     }
 
     // --- Timer -------------------------------------------------------------

@@ -21,6 +21,7 @@ pub mod processes;
 pub mod quick_actions;
 pub mod quit_app;
 pub mod screen_pick;
+pub mod snippet_editor;
 pub mod sysmon;
 pub mod zones;
 pub mod laptop_battery;

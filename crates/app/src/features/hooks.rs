@@ -135,7 +135,7 @@ const CTRL_GAP_MS: u128 = 400;
 /// At most one highlight movement every so often.
 const CLICK_MOVE_MS: u128 = 12;
 /// What text expansion remembers.
-const TYPED_MAX: usize = 48;
+const TYPED_MAX: usize = Snippet::TRIGGER_MAX;
 /// Holding both Ctrl keys this long leaves cleaning mode.
 const CLEANING_EXIT_MS: u128 = 1500;
 const LLMHF_INJECTED: u32 = 1;

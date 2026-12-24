@@ -300,9 +300,6 @@ See the welcome again	Willkommen erneut ansehen
 Choose the language, features and look again	Sprache, Funktionen und Aussehen neu wählen
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Kein Kalender. In Google Kalender: Einstellungen › dein Kalender › Privatadresse im iCal-Format. In Outlook: Kalender › Freigegebene Kalender › Kalender veröffentlichen (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Verbunden mit {host}. Wird alle 15 Minuten von diesem PC gelesen; zum Entfernen den Kalender ausschalten.
-No abbreviations yet	Noch keine Kürzel
- and {more} more	 und {more} weitere
-. Edit them in the configuration (Advanced).	. Bearbeitbar in der Konfiguration (Erweitert).
 What to delete	Was gelöscht wird
 Measuring what can be deleted…	Es wird gemessen, was gelöscht werden kann…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Der Schild bedeutet, dass Windows nach Administratorrechten fragt. Caches entstehen von selbst neu; der Papierkorb lässt sich danach nicht wiederherstellen.
@@ -1982,3 +1979,18 @@ There are no loose files to sort	Es gibt keine losen Dateien zu ordnen
 There may be more: this folder is very big.	Es kann mehr geben: Dieser Ordner ist sehr groß.
 This folder is too big to go through whole. Try with one inside it.	Dieser Ordner ist zu groß, um ihn ganz zu durchsuchen. Versuche es mit einem darin.
 This is a link to another folder. Open it and use the original one.	Das ist eine Verknüpfung zu einem anderen Ordner. Öffne sie und nimm das Original.
+Cancel	Abbrechen
+Couldn't open the abbreviation	Kürzel konnte nicht geöffnet werden
+Edit the abbreviation	Kürzel bearbeiten
+It clashes with {clash}: one is inside the other	Kollidiert mit {clash}: Das eine steckt im anderen
+New abbreviation	Neues Kürzel
+Remove the abbreviation	Kürzel entfernen
+The abbreviation can't start or end with a space	Das Kürzel darf nicht mit einem Leerzeichen beginnen oder enden
+The abbreviation is too long: up to {} characters	Das Kürzel ist zu lang: höchstens {} Zeichen
+The text that replaces it	Der Text, der es ersetzt
+Type the abbreviation	Gib das Kürzel ein
+Type the text that replaces it	Gib den Text ein, der es ersetzt
+What you type	Was du tippst
+What you type and the text that replaces it	Was du tippst und der Text, der es ersetzt
+You already have {}	{} gibt es schon
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} und {time} werden durch das heutige Datum und die Uhrzeit ersetzt. Der Text darf mehrere Zeilen haben.
