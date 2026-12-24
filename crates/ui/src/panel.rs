@@ -224,6 +224,10 @@ pub enum Field {
     BarLook,
     BarHideLine,
     BarNormalMaximized,
+    /// The Mac-style menu bar, the taskbar hidden with it, and the window's title.
+    MenuBar,
+    MenuBarHideTaskbar,
+    MenuBarTitle,
     AutoTheme,
     Timer,
     QuitHold,
@@ -321,7 +325,7 @@ pub enum Field {
 }
 
 impl Field {
-    pub(crate) const ALL: [Field; 127] = [
+    pub(crate) const ALL: [Field; 130] = [
         Field::KeepAwake,
         Field::KeepDisplay,
         Field::PastePlain,
@@ -342,6 +346,9 @@ impl Field {
         Field::IslandFullscreen,
         Field::NoticePill,
         Field::HotCorners,
+        Field::MenuBar,
+        Field::MenuBarHideTaskbar,
+        Field::MenuBarTitle,
         Field::BarLook,
         Field::BarHideLine,
         Field::BarNormalMaximized,
@@ -476,6 +483,9 @@ impl Field {
             Field::BarLook => c.bar.enabled,
             Field::BarHideLine => c.bar.hide_line,
             Field::BarNormalMaximized => c.bar.normal_when_maximized,
+            Field::MenuBar => c.menu_bar.enabled,
+            Field::MenuBarHideTaskbar => c.menu_bar.hide_taskbar,
+            Field::MenuBarTitle => c.menu_bar.title,
             Field::AutoTheme => c.auto_theme.enabled,
             Field::Timer => c.timer.running,
             Field::QuitHold => c.quit_app.hold,
@@ -597,6 +607,10 @@ impl Field {
             Field::BarLook => &mut c.bar.enabled,
             Field::BarHideLine => &mut c.bar.hide_line,
             Field::BarNormalMaximized => &mut c.bar.normal_when_maximized,
+            // The Dock comes with it.
+            Field::MenuBar => return c.set_menu_bar(value),
+            Field::MenuBarHideTaskbar => &mut c.menu_bar.hide_taskbar,
+            Field::MenuBarTitle => &mut c.menu_bar.title,
             Field::AutoTheme => &mut c.auto_theme.enabled,
             Field::Timer => &mut c.timer.running,
             Field::QuitHold => &mut c.quit_app.hold,
@@ -711,6 +725,7 @@ impl Field {
             IslandShelf => Module::Shelf,
             HotCorners => Module::HotCorners,
             BarLook | BarHideLine | BarNormalMaximized => Module::TaskbarLook,
+            MenuBar | MenuBarHideTaskbar | MenuBarTitle => Module::MenuBar,
             AutoTheme => Module::AutoTheme,
             Timer => Module::Timer,
             MuteMic => Module::MuteMic,
@@ -819,6 +834,8 @@ impl Field {
             Field::CalendarCountdown | Field::CalendarTimeLeft => c.island.enabled && c.calendar.enabled,
             Field::LauncherBackground => c.taskbar.launcher,
             Field::BarHideLine | Field::BarNormalMaximized => c.bar.enabled,
+            Field::MenuBarHideTaskbar => c.menu_bar.enabled && c.dock.enabled,
+            Field::MenuBarTitle => c.menu_bar.enabled,
             Field::DockRunning | Field::DockIndicators | Field::DockLabels | Field::DockBounce | Field::DockAttention => c.dock.enabled,
             Field::MediaSpotify | Field::MediaYouTubeMusic | Field::MediaYouTube | Field::MediaWeb | Field::MediaApps => {
                 c.island.enabled && c.island.show_media

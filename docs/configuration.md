@@ -250,6 +250,11 @@ normal_when_maximized = true
 # color = "black"
 # opacity = 80
 
+[menu_bar]             # Mac-style bar at the top of the main display, with the look of [bar]
+enabled = false
+hide_taskbar = true    # hides the Windows taskbar while the Dock is on
+title = true           # the window's title next to the name of the app
+
 [functions]            # custom functions
 enabled = true
 on = []                # the ones turned on, by file name

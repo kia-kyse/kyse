@@ -58,6 +58,10 @@ fn main() -> Result<()> {
     if let Some(code) = features::maint::admin::from_args() {
         std::process::exit(code);
     }
+    // The one that gives the taskbar back if Kyse closes badly.
+    if let Some(code) = kyse_ui::taskbar::from_args() {
+        std::process::exit(code);
+    }
     // The helper that loads the taskbar DLL, the same.
     if let Some(code) = features::taskbar_look::from_args() {
         std::process::exit(code);
@@ -91,9 +95,9 @@ fn main() -> Result<()> {
     }
 
     // In case last time there was no chance to undo a rule's or a profile's
-    // changes.
-    features::automations::undo_leftovers();
-    kyse_ui::on_session_end(features::automations::undo_leftovers);
+    // changes, or to give the taskbar back.
+    undo_leftovers();
+    kyse_ui::on_session_end(undo_leftovers);
 
     features::self_update::clean_up();
     setup::refresh_entry();
@@ -111,6 +115,12 @@ fn main() -> Result<()> {
     keep_awake::apply(false, false);
     tracing::info!("{APP_NAME} closed");
     Ok(())
+}
+
+/// Leaves Windows as it was before Kyse.
+fn undo_leftovers() {
+    features::automations::undo_leftovers();
+    kyse_ui::taskbar::undo_leftovers();
 }
 
 fn init_logging() {
@@ -1452,6 +1462,7 @@ impl App {
             self.auto_theme = AutoTheme::default();
         }
         if let Some(ui) = &self.ui {
+            ui.set_plain_bar(wants.normal_bar);
             ui.set_dock_hidden(wants.hide_dock);
             ui.set_island_hidden(wants.hide_island);
             ui.set_profile(wants.profile.clone());
@@ -2088,7 +2099,10 @@ impl App {
         }
         self.screens_seen = now;
         if let Some(ui) = &self.ui {
-            ui.set_screens(features::screens::list().into_iter().map(|s| (s.id, s.name)).collect());
+            let screens = features::screens::list();
+            let main = features::screens::main_device();
+            let main = screens.iter().find(|s| Some(&s.device) == main.as_ref()).map(|s| s.id.clone());
+            ui.set_screens(screens.into_iter().map(|s| (s.id, s.name)).collect(), main);
         }
     }
 

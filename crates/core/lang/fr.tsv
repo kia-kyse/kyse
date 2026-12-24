@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	La pastille avec la lec
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Quand l'île est désactivée, les alertes activées sortent dans une petite pastille et disparaissent seules.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Vos applis dans une barre qui grossit sous la souris, comme sur Mac. Ne consomme que lorsqu'elle bouge.
 Rest the mouse in a corner of the screen to do something.	Laissez la souris dans un coin de l'écran pour faire quelque chose.
-The background of the Windows taskbar: clear, a color or glass.	Le fond de la barre de Windows : transparent, de couleur ou en verre.
 Kyse's files and the backup of your settings.	Les fichiers de Kyse et la sauvegarde des paramètres.
 Which version of Kyse you have.	Quelle version de Kyse vous avez.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Fichiers temporaires, caches et corbeille. On mesure d'abord ; rien n'est supprimé avant d'appuyer sur Nettoyer.
@@ -2017,3 +2016,20 @@ Edit before saving	Modifier avant d'enregistrer
 Edit the capture	Modifier la capture
 Frame	Cadre
 Redo	Rétablir
+The app in use, the icons and the clock at the top	L’appli en cours, les icônes et l’horloge, en haut
+Mac-style menu bar	Barre des menus façon Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barre en haut menus icônes état masquer barre des tâches seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Une barre façon Mac en haut, et le fond de la barre des tâches de Windows : transparent, de couleur ou en verre.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	En haut : l’appli en cours, les icônes du système et l’horloge. Active aussi le Dock
+Hide the Windows taskbar	Masquer la barre des tâches de Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Tant que le Dock est actif. La flèche de la barre des menus l’affiche un moment, et elle revient quand Kyse se ferme
+Window title	Titre de la fenêtre
+Next to the name of the app	À côté du nom de l’appli
+Show the Windows taskbar	Afficher la barre des tâches de Windows
+Not connected	Non connecté
+No internet	Pas d’Internet
+Menu bar settings…	Réglages de la barre des menus…
+About this PC	À propos de ce PC
+Task Manager	Gestionnaire des tâches
+Sleep	Mettre en veille
+Restart or shut down…	Redémarrer ou arrêter…

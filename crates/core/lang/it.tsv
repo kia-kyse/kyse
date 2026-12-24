@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	La pillola con ciò che
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Con l'isola spenta, gli avvisi attivi escono in una piccola pillola e spariscono da soli.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Le tue app in una barra che si ingrandisce sotto il mouse, come su Mac. Consuma solo mentre si muove.
 Rest the mouse in a corner of the screen to do something.	Lascia il mouse in un angolo dello schermo per fare qualcosa.
-The background of the Windows taskbar: clear, a color or glass.	Lo sfondo della barra di Windows: trasparente, colorato o di vetro.
 Kyse's files and the backup of your settings.	I file di Kyse e il backup delle impostazioni.
 Which version of Kyse you have.	Quale versione di Kyse hai.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Temporanei, cache e cestino. Prima si misura; non si elimina nulla finché non premi Pulisci.
@@ -2017,3 +2016,20 @@ Edit before saving	Modifica prima di salvare
 Edit the capture	Modifica la cattura
 Frame	Riquadro
 Redo	Ripeti
+The app in use, the icons and the clock at the top	L’app in uso, le icone e l’orologio, in alto
+Mac-style menu bar	Barra dei menu in stile Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra in alto menu icone stato nascondere barra applicazioni seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra in stile Mac in alto, e lo sfondo della barra delle applicazioni: trasparente, colorato o di vetro.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	In alto: l’app in uso, le icone di sistema e l’orologio. Attiva anche il Dock
+Hide the Windows taskbar	Nascondi la barra di Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con il Dock attivo. La freccia nella barra dei menu la mostra per un momento, e chiudendo Kyse ritorna
+Window title	Titolo della finestra
+Next to the name of the app	Accanto al nome dell’app
+Show the Windows taskbar	Mostra la barra di Windows
+Not connected	Non connesso
+No internet	Niente internet
+Menu bar settings…	Impostazioni della barra dei menu…
+About this PC	Informazioni su questo PC
+Task Manager	Gestione attività
+Sleep	Sospendi
+Restart or shut down…	Riavvia o spegni…

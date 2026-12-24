@@ -43,6 +43,7 @@ pub struct Config {
     pub auto_theme: AutoThemeConfig,
     pub taskbar: TaskbarConfig,
     pub bar: BarConfig,
+    pub menu_bar: MenuBarConfig,
     pub timer: TimerConfig,
     pub input: InputConfig,
     pub audio: AudioConfig,
@@ -1654,6 +1655,23 @@ impl Default for BarConfig {
             normal_when_maximized: false,
             screens: Vec::new(),
         }
+    }
+}
+
+/// A Mac-style menu bar at the top, instead of the taskbar.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MenuBarConfig {
+    pub enabled: bool,
+    /// The Windows taskbar hides (with the Dock on).
+    pub hide_taskbar: bool,
+    /// The window's title, after the name of the app.
+    pub title: bool,
+}
+
+impl Default for MenuBarConfig {
+    fn default() -> Self {
+        Self { enabled: false, hide_taskbar: true, title: true }
     }
 }
 

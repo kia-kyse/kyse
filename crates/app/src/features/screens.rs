@@ -87,6 +87,13 @@ pub fn device_of(monitor: HMONITOR) -> Option<String> {
     unsafe { GetMonitorInfoW(monitor, &mut info as *mut _ as *mut MONITORINFO) }.as_bool().then(|| text(&info.szDevice))
 }
 
+/// The main display's.
+pub fn main_device() -> Option<String> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTOPRIMARY};
+    device_of(unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY) })
+}
+
 fn text(wide: &[u16]) -> String {
     String::from_utf16_lossy(&wide[..wide.iter().position(|&c| c == 0).unwrap_or(wide.len())])
 }
@@ -94,12 +101,10 @@ fn text(wide: &[u16]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::Foundation::POINT;
-    use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTOPRIMARY};
 
     #[test]
     fn the_main_screen_is_in_the_list() {
-        let device = device_of(unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY) }).unwrap();
+        let device = main_device().unwrap();
         let list = list();
         // In a remote session or without a display there is nothing to list.
         if !list.is_empty() {

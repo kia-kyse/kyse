@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	再生中の曲、通�
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	アイランドがオフのとき、有効な通知は小さなピルに表示され、自動で消えます。
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	マウスを重ねると拡大するアプリのバー。Mac のような動きで、動いている間だけ負荷がかかります。
 Rest the mouse in a corner of the screen to do something.	画面の隅にマウスを置くと操作を実行します。
-The background of the Windows taskbar: clear, a color or glass.	Windows タスクバーの背景：透明、単色、ガラス。
 Kyse's files and the backup of your settings.	Kyse のファイルと設定のバックアップ。
 Which version of Kyse you have.	お使いの Kyse のバージョン。
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	一時ファイル、キャッシュ、ごみ箱。まず測定し、「クリーンアップ」を押すまで何も削除しません。
@@ -2017,3 +2016,20 @@ Edit before saving	保存する前に編集
 Edit the capture	キャプチャを編集
 Frame	枠
 Redo	やり直す
+The app in use, the icons and the clock at the top	使用中のアプリ、アイコン、時計を上に表示
+Mac-style menu bar	Mac 風メニューバー
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos アップル 上 メニューバー ステータス アイコン タスクバーを隠す seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	上に置く Mac 風のバーと、Windows のタスクバーの背景。透明、単色、ガラス。
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	上に、使用中のアプリ、システムのアイコン、時計を表示します。Dock もオンになります
+Hide the Windows taskbar	Windows のタスクバーを隠す
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Dock がオンの間だけ。メニューバーの矢印で少しの間表示でき、Kyse を閉じると元に戻ります
+Window title	ウィンドウのタイトル
+Next to the name of the app	アプリ名の横に表示
+Show the Windows taskbar	Windows のタスクバーを表示
+Not connected	未接続
+No internet	インターネットなし
+Menu bar settings…	メニューバーの設定…
+About this PC	この PC について
+Task Manager	タスク マネージャー
+Sleep	スリープ
+Restart or shut down…	再起動またはシャットダウン…

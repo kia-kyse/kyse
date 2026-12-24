@@ -208,7 +208,7 @@ impl Page {
             Page::Dock => t!("Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves."),
             Page::Power => t!("Keep the PC awake, light mode by day and dark by night, and monitor brightness."),
             Page::Desktop => t!("Rest the mouse in a corner of the screen to do something."),
-            Page::Bar => t!("The background of the Windows taskbar: clear, a color or glass."),
+            Page::Bar => t!("A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass."),
             Page::Advanced => t!("Kyse's files and the backup of your settings."),
             Page::About => t!("Which version of Kyse you have."),
             Page::Clean => t!("Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean."),
@@ -770,6 +770,11 @@ impl Page {
             ],
             Page::Bar => vec![
                 Card::expander(vec![
+                    t(Field::MenuBar, glyph::PANEL_TOP, t!("Mac-style menu bar"), t!("At the top: the app in use, the system icons and the clock. It turns on the Dock too")),
+                    t(Field::MenuBarHideTaskbar, glyph::EYE_OFF, t!("Hide the Windows taskbar"), t!("While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back")),
+                    t(Field::MenuBarTitle, glyph::FONT, t!("Window title"), t!("Next to the name of the app")),
+                ]),
+                Card::expander(vec![
                     t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), t!("Turning it off or closing Kyse brings back the Windows one")),
                     Item::Choice { choice: Choice::BarScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
                     Item::Choice { choice: Choice::BarStyle, icon: None, sub: None },
@@ -963,6 +968,7 @@ pub(crate) fn module_icon(module: Module) -> char {
         Lyrics => glyph::PLAYLIST,
         HotCorners => glyph::CORNER,
         TaskbarLook => glyph::TASKBAR,
+        MenuBar => glyph::PANEL_TOP,
         Functions => glyph::PUZZLE,
         Dock => glyph::DOCK,
         CleanUp => glyph::BROOM,
@@ -3122,6 +3128,11 @@ impl Settings {
     /// Opens the Dock's page (from its context menu).
     pub fn open_dock_page(&mut self) {
         self.go(Page::Dock);
+    }
+
+    /// The menu bar's settings (from its context menu).
+    pub fn open_menu_bar_page(&mut self) {
+        self.go(Page::Bar);
     }
 
     pub fn open_duplicates_page(&mut self) {

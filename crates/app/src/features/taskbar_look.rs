@@ -13,15 +13,14 @@ use std::time::{Duration, Instant};
 use kyse_core::{paths, BarConfig, BarFace, BarStyle, Config};
 use kyse_taskbar::{Look, Looks, Style, CLASS_NAME, COPYDATA_ID, TAP_CLSID};
 use windows::core::{s, w, HRESULT, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{BOOL, HWND, LPARAM, TRUE, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Gdi::{MonitorFromWindow, HMONITOR, MONITOR_DEFAULTTONEAREST};
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 
 use super::screens::Screen;
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, FindWindowW, GetClassNameW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, SendMessageTimeoutW,
-    HWND_MESSAGE, SMTO_ABORTIFHUNG, WM_COPYDATA,
+    FindWindowExW, FindWindowW, GetWindowThreadProcessId, SendMessageTimeoutW, HWND_MESSAGE, SMTO_ABORTIFHUNG, WM_COPYDATA,
 };
 
 const ARG: &str = "--barra";
@@ -92,7 +91,7 @@ impl TaskbarLook {
         if !bar.screens.is_empty() && !self.screens.as_ref().is_some_and(|(t, _)| *t == trays) {
             self.screens = Some((trays.clone(), super::screens::list()));
         }
-        let maximized = if bar.normal_when_maximized { maximized_monitors() } else { Vec::new() };
+        let maximized = if bar.normal_when_maximized { kyse_ui::maximized_monitors() } else { Vec::new() };
         let face = |tray: &Tray| {
             let device = super::screens::device_of(HMONITOR(tray.monitor as *mut _))?;
             let (_, screens) = self.screens.as_ref().filter(|_| !bar.screens.is_empty())?;
@@ -205,26 +204,6 @@ fn trays() -> Vec<Tray> {
             found.push(Tray { window, monitor: monitor.0 as isize });
             after = hwnd;
         }
-    }
-    found
-}
-
-/// The monitors with some maximized window in view (on this desktop).
-fn maximized_monitors() -> Vec<isize> {
-    unsafe extern "system" fn each(hwnd: HWND, found: LPARAM) -> BOOL {
-        if IsZoomed(hwnd).as_bool() && IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() && !super::window_layout::cloaked(hwnd) {
-            let mut class = [0u16; 32];
-            let n = GetClassNameW(hwnd, &mut class) as usize;
-            // The desktop also says it is maximized.
-            if !matches!(String::from_utf16_lossy(&class[..n]).as_str(), "Progman" | "WorkerW") {
-                (*(found.0 as *mut Vec<isize>)).push(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST).0 as isize);
-            }
-        }
-        TRUE
-    }
-    let mut found: Vec<isize> = Vec::new();
-    unsafe {
-        let _ = EnumWindows(Some(each), LPARAM(&mut found as *mut _ as isize));
     }
     found
 }
