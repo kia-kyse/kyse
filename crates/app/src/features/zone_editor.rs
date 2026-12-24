@@ -473,8 +473,10 @@ mod tests {
         };
 
         let editor = start(vec![[0.0, 0.0, 0.5, 1.0]]);
-        // A new one on the empty half, sticking to the borders.
-        mouse(editor, WM_LBUTTONDOWN, 0.507, 0.01);
+        // A new one on the empty half, sticking to the borders. In pixels: too close
+        // to the other zone, on a small screen, it would grab its border.
+        let beside = 0.5 + 12.0 / editor.1 .0 as f32;
+        mouse(editor, WM_LBUTTONDOWN, beside, 0.01);
         mouse(editor, WM_MOUSEMOVE, 0.7, 0.3);
         assert_eq!(count(), Some(2));
         mouse(editor, WM_MOUSEMOVE, 0.995, 0.502);
