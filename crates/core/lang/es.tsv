@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	La píldora con lo que 
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Con la isla apagada, los avisos que tengas activados salen en una píldora pequeña y se van solos.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Tus apps en una barra que se amplía bajo el ratón, como en Mac. Solo gasta mientras se mueve.
 Rest the mouse in a corner of the screen to do something.	Deja el ratón en una esquina de la pantalla para hacer algo.
-The background of the Windows taskbar: clear, a color or glass.	El fondo de la barra de Windows: transparente, de un color o de cristal.
 Kyse's files and the backup of your settings.	Los archivos de Kyse y la copia de seguridad de los ajustes.
 Which version of Kyse you have.	Qué versión de Kyse tienes.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Temporales, cachés y papelera. Primero se mide; no se borra nada hasta que pulses Limpiar.
@@ -1982,3 +1981,20 @@ There are no loose files to sort	No hay archivos sueltos para ordenar
 There may be more: this folder is very big.	Puede haber más: esta carpeta es muy grande.
 This folder is too big to go through whole. Try with one inside it.	Esta carpeta es demasiado grande para recorrerla entera. Prueba con una de adentro.
 This is a link to another folder. Open it and use the original one.	Este es un enlace a otra carpeta. Ábrelo y usa la original.
+The app in use, the icons and the clock at the top	La app en uso, los iconos y el reloj, arriba
+Mac-style menu bar	Barra de menús estilo Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra superior arriba menu iconos estado ocultar barra de tareas seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra estilo Mac arriba, y el fondo de la barra de Windows: transparente, de un color o de cristal.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	Arriba: la app en uso, los iconos del sistema y el reloj. También enciende el Dock
+Hide the Windows taskbar	Ocultar la barra de Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con el Dock encendido. La flecha de la barra de menús la muestra un momento, y al cerrar Kyse vuelve
+Window title	Título de la ventana
+Next to the name of the app	Junto al nombre de la app
+Show the Windows taskbar	Mostrar la barra de Windows
+Not connected	Sin conexión
+No internet	Sin internet
+Menu bar settings…	Ajustes de la barra de menús…
+About this PC	Acerca de este PC
+Task Manager	Administrador de tareas
+Sleep	Suspender
+Restart or shut down…	Reiniciar o apagar…

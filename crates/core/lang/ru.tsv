@@ -36,7 +36,6 @@ The pill with what's playing, alerts and the file shelf.	Плашка с тек�
 With the island off, the alerts you have turned on appear in a small pill and go away on their own.	Когда остров выключен, включённые уведомления появляются в маленькой плашке и исчезают сами.
 Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves.	Ваши приложения на панели, которая увеличивается под мышью, как на Mac. Тратит ресурсы только в движении.
 Rest the mouse in a corner of the screen to do something.	Задержите мышь в углу экрана, чтобы что-то сделать.
-The background of the Windows taskbar: clear, a color or glass.	Фон панели задач Windows: прозрачный, цветной или стеклянный.
 Kyse's files and the backup of your settings.	Файлы Kyse и резервная копия настроек.
 Which version of Kyse you have.	Какая у вас версия Kyse.
 Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean.	Временные файлы, кэш и корзина. Сначала подсчёт; ничего не удаляется, пока вы не нажмёте «Очистить».
@@ -1982,3 +1981,20 @@ There are no loose files to sort	Нет файлов для сортировки
 There may be more: this folder is very big.	Возможно, есть ещё: эта папка очень большая.
 This folder is too big to go through whole. Try with one inside it.	Эта папка слишком велика, чтобы пройти её целиком. Попробуйте одну из вложенных.
 This is a link to another folder. Open it and use the original one.	Это ссылка на другую папку. Откройте её и используйте оригинал.
+The app in use, the icons and the clock at the top	Текущее приложение, значки и часы наверху
+Mac-style menu bar	Строка меню как на Mac
+macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple верхняя панель строка меню значки скрыть панель задач seelen mydockfinder
+A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Строка как на Mac наверху и фон панели задач Windows: прозрачный, цветной или стеклянный.
+At the top: the app in use, the system icons and the clock. It turns on the Dock too	Наверху: текущее приложение, системные значки и часы. Включает и Dock
+Hide the Windows taskbar	Скрыть панель задач Windows
+While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Пока включён Dock. Стрелка в строке меню ненадолго показывает её, а после закрытия Kyse она возвращается
+Window title	Заголовок окна
+Next to the name of the app	Рядом с названием приложения
+Show the Windows taskbar	Показать панель задач Windows
+Not connected	Нет подключения
+No internet	Нет интернета
+Menu bar settings…	Параметры строки меню…
+About this PC	Об этом компьютере
+Task Manager	Диспетчер задач
+Sleep	Спящий режим
+Restart or shut down…	Перезагрузка или выключение…

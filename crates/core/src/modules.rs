@@ -94,6 +94,7 @@ pub enum Module {
     // Desktop
     HotCorners,
     TaskbarLook,
+    MenuBar,
     Dock,
     // Maintenance: each tool, separately.
     CleanUp,
@@ -110,7 +111,7 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Module; 72] = [
+    pub const ALL: [Module; 73] = [
         Module::PinWindow,
         Module::CropLock,
         Module::QuitApp,
@@ -172,6 +173,7 @@ impl Module {
         Module::Notifications,
         Module::HotCorners,
         Module::TaskbarLook,
+        Module::MenuBar,
         Module::Dock,
         Module::Profiles,
         Module::Automations,
@@ -211,7 +213,7 @@ impl Module {
                 t!("Tools")
             }
             Island | Downloads | Calendar | Lyrics | Notifications => "Dynamic Island",
-            HotCorners | TaskbarLook | Dock => t!("Desktop"),
+            HotCorners | TaskbarLook | MenuBar | Dock => t!("Desktop"),
             Automations | Functions | Profiles => t!("Automation"),
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => t!("Maintenance"),
         }
@@ -282,6 +284,7 @@ impl Module {
             Lyrics => t!("Lyrics of what's playing"),
             HotCorners => t!("Hot corners"),
             TaskbarLook => t!("Transparent taskbar"),
+            MenuBar => t!("Mac-style menu bar"),
             Dock => "Dock",
             CleanUp => t!("Cleanup"),
             DiskSpace => t!("Disk space"),
@@ -363,6 +366,7 @@ impl Module {
             Lyrics => n!("lyrics karaoke song music spotify sing words"),
             HotCorners => n!("hot corners edge gesture mac lock show desktop mouse"),
             TaskbarLook => n!("translucenttb transparent glass blur acrylic color customize"),
+            MenuBar => n!("macos apple top bar menubar status icons hide taskbar seelen mydockfinder"),
             Dock => n!("mac app launcher icons favorites bar magnification rocketdock"),
             CleanUp => n!("junk temp files cache free space ccleaner delete trash disk full"),
             DiskSpace => n!("storage full treesize windirstat large folders big files analyze"),
@@ -441,6 +445,7 @@ impl Module {
             Lyrics => t!("Lyrics in sync with the song"),
             HotCorners => t!("Actions when you move the mouse to a corner"),
             TaskbarLook => t!("Clear, a color or glass"),
+            MenuBar => t!("The app in use, the icons and the clock at the top"),
             Dock => t!("Your apps in a bar with magnification, like on a Mac"),
             Profiles => t!("Work, Gaming, Class: several changes at once, with a click or a rule"),
             Functions => t!("Create your own or import others': links, templates and scripts"),
@@ -530,6 +535,7 @@ impl Module {
             Lyrics => c.island.lyrics = false,
             HotCorners => c.hot_corners.enabled = false,
             TaskbarLook => c.bar.enabled = false,
+            MenuBar => c.set_menu_bar(false),
             Dock => c.dock.enabled = false,
             // It only does something when asked: there is nothing to turn off.
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => {}
@@ -600,6 +606,7 @@ impl Module {
             Lyrics => c.island.lyrics = true,
             HotCorners => c.hot_corners.enabled = true,
             TaskbarLook => c.bar.enabled = true,
+            MenuBar => c.set_menu_bar(true),
             Dock => c.dock.enabled = true,
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => {}
         }
