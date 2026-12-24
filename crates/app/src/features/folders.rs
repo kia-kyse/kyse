@@ -40,15 +40,33 @@ fn fixed(path: &Path) -> bool {
     if untouchable(path) || home.is_some_and(|h| path.is_dir() && path.parent().is_some_and(|p| same(p, &h))) {
         return true;
     }
+    account_folders().iter().any(|known| same(known, path))
+}
+
+/// Desktop, Documents, Downloads… where they really are.
+fn account_folders() -> Vec<PathBuf> {
     [&FOLDERID_Desktop, &FOLDERID_Documents, &FOLDERID_Downloads, &FOLDERID_Music, &FOLDERID_Pictures, &FOLDERID_Videos, &FOLDERID_SkyDrive]
         .into_iter()
         .filter_map(|id| unsafe {
             let raw = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
             let known = raw.to_string().ok();
             CoTaskMemFree(Some(raw.0 as *const _));
-            known
+            known.map(PathBuf::from)
         })
-        .any(|known| same(Path::new(&known), path))
+        .collect()
+}
+
+/// Whether one of the account's folders is somewhere inside: OneDrive or a folder
+/// on another drive where they were moved. Taking it away would leave the person
+/// without their desktop or their documents.
+pub fn holds_account_folder(folder: &Path) -> bool {
+    holds_any(folder, &account_folders())
+}
+
+fn holds_any(folder: &Path, known: &[PathBuf]) -> bool {
+    let low = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
+    let folder = low(folder);
+    known.iter().map(|k| low(k)).any(|k| k != folder && k.starts_with(&folder))
 }
 
 /// Moves into `folder` with its name, or with "(2)" if there already is one.
@@ -64,7 +82,7 @@ fn relocate(from: &Path, folder: &Path) -> std::io::Result<PathBuf> {
 pub fn unpack(asked: &Path) -> i32 {
     let title = t!("Take everything out of this folder");
     let folder = match check(asked) {
-        Ok(folder) if !fixed(&folder) => folder,
+        Ok(folder) if !fixed(&folder) && !holds_account_folder(&folder) => folder,
         Ok(_) => return refuse(title, t!("This folder has to stay where it is: Windows or your account use it.")),
         Err(why) => return refuse(title, why),
     };
@@ -132,7 +150,7 @@ fn take_out(folder: &Path, items: Vec<PathBuf>) -> usize {
 
 pub fn into_new(paths: Vec<PathBuf>) -> i32 {
     let title = t!("Move into a new folder");
-    if paths.iter().any(|p| fixed(p)) {
+    if paths.iter().any(|p| fixed(p) || holds_account_folder(p)) {
         return refuse(title, t!("Something you selected has to stay where it is: Windows or your account use it."));
     }
     let Some((folder, left)) = group(&paths) else {
@@ -171,6 +189,8 @@ pub fn delete_empty(asked: &Path) -> i32 {
     let mut found = Vec::new();
     let deadline = Instant::now() + LOOKING;
     empty_ones(&folder, deadline, &mut found);
+    // An empty Documents or Pictures that was moved here is still needed.
+    found.retain(|f| !fixed(f) && !holds_account_folder(f));
     let cut = Instant::now() >= deadline;
     if found.is_empty() {
         let text = if cut { t!("This folder is too big to go through whole. Try with one inside it.") } else { t!("There are no empty folders in here.") };
@@ -313,5 +333,17 @@ mod tests {
         let root = scratch("fixed");
         assert!(!fixed(&root));
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn notices_the_folders_of_the_account_inside_others() {
+        let known = [PathBuf::from(r"D:\Data\Mine\Documents"), PathBuf::from(r"C:\Users\x\OneDrive\Desktop")];
+        for folder in [r"D:\Data", r"d:\data\MINE", r"C:\Users\x\OneDrive"] {
+            assert!(holds_any(Path::new(folder), &known), "{folder}");
+        }
+        // The folder itself isn't inside itself, and a similar name isn't it.
+        for folder in [r"D:\Data\Mine\Documents", r"D:\Data\Mi", r"D:\Data\Mine\Documents\Old", r"E:\Data"] {
+            assert!(!holds_any(Path::new(folder), &known), "{folder}");
+        }
     }
 }

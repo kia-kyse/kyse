@@ -229,9 +229,9 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<Me
                 tracing::warn!("couldn't get the media session manager");
             }
         }
-        let Some(listening) = &mut listening else { continue };
-        listening.follow();
-        let mgr = &listening.manager;
+        let Some(current) = &mut listening else { continue };
+        let answers = current.follow();
+        let mgr = &current.manager;
 
         let allowed = filter.load(Ordering::Relaxed);
         let chosen = choose(mgr, allowed, &mut sources);
@@ -242,6 +242,12 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<Me
             if let Err(err) = execute(session, cmd) {
                 tracing::debug!("media command {cmd:?} failed: {err}");
             }
+        }
+
+        // The Windows service behind it restarted: this one won't say anything again.
+        if !answers {
+            tracing::info!("the media session manager stopped answering");
+            listening = None;
         }
 
         let info = chosen.map(|(session, (mut info, thumbnail))| {
@@ -282,8 +288,9 @@ impl Listening {
     }
 
     /// Listens to the sessions that opened and lets go of the ones that closed.
-    fn follow(&mut self) {
-        let Ok(now) = self.manager.GetSessions() else { return };
+    /// `false` if the manager no longer answers.
+    fn follow(&mut self) -> bool {
+        let Ok(now) = self.manager.GetSessions() else { return false };
         let now: Vec<Session> = now.into_iter().collect();
         self.sessions.retain(|(session, tokens)| {
             let open = now.contains(session);
@@ -303,6 +310,7 @@ impl Listening {
             ];
             self.sessions.push((session, tokens));
         }
+        true
     }
 }
 

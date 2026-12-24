@@ -3343,6 +3343,18 @@ impl Settings {
         true
     }
 
+    /// The button was released without the message arriving (Alt+Tab, a notice
+    /// from Windows): nothing keeps following the mouse, and the slider stays at
+    /// the value it had.
+    pub fn lost_button(&mut self, cfg: &Config) -> Option<Action> {
+        self.cancel_drag();
+        let slider = self.sliding.take()?;
+        unsafe {
+            let _ = ReleaseCapture();
+        }
+        Some(Action::Slide(slider, slider.get(cfg), true))
+    }
+
     /// The button was released over an editor: a click, or dropping what is being
     /// dragged.
     fn drop_slot(&mut self, drag: editor::Drag, at: (f32, f32), cfg: &Config) -> Option<Action> {

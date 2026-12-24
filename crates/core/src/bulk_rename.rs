@@ -46,8 +46,10 @@ pub fn problem(old: &[&str], new: &[String], exists: impl Fn(&str) -> bool) -> O
     if old.iter().zip(new).all(|(a, b)| *a == b) {
         return Some(t!("Type how you want them to be named").into());
     }
-    for name in new {
-        if name.trim().is_empty() || name.starts_with('.') && name.len() <= 1 {
+    for (old, name) in old.iter().zip(new) {
+        // With only the extension left (".jpg") it has no name either.
+        let bare = name == split(old, false).1;
+        if name.trim().is_empty() || name == "." || bare {
             return Some(t!("A file would be left without a name").into());
         }
         if name.contains(INVALID) {
@@ -178,6 +180,10 @@ mod tests {
         assert!(problem(&old, &["x.txt".into(), "X.TXT".into()], none).unwrap().contains("Two files"));
         assert!(problem(&old, &["x?.txt".into(), "y.txt".into()], none).is_some());
         assert!(problem(&old, &["c.txt".into(), "d.txt".into()], |n| n == "d.txt").unwrap().contains("There's already"));
+        // Taking out the whole name leaves just ".txt"; a file can be called ".env".
+        let left = preview(&files(&["a.txt", "b.txt"]), "a>");
+        assert!(problem(&old, &left, none).unwrap().contains("without a name"));
+        assert_eq!(problem(&["env"], &[".env".into()], none), None);
         // Swapping names among themselves is allowed.
         assert_eq!(problem(&old, &["b.txt".into(), "a.txt".into()], |_| true), None);
     }

@@ -121,7 +121,10 @@ pub fn clean_title(title: &str) -> String {
             _ => {}
         }
     }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    let out = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    // A title that is all in brackets ("[Interlude]") stays as it is: without it,
+    // every one of them would share the same lyrics.
+    if out.is_empty() { title.trim().to_string() } else { out }
 }
 
 /// The lyrics and their original LRC text (to save it).
@@ -254,5 +257,6 @@ mod tests {
         assert_eq!(json_string(json, "syncedLyrics").as_deref(), Some("[00:01.00]Café \"ya\"\n[00:02.00]🎵"));
         assert_eq!(clean_title("Song (Official Video) [4K]"), "Song");
         assert_eq!(clean_title("Track | Live"), "Track");
+        assert_eq!(clean_title("[Interlude]"), "[Interlude]");
     }
 }

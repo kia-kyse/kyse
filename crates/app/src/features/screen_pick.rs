@@ -649,7 +649,7 @@ fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
     let result = engine.RecognizeAsync(&bitmap)?.get()?;
     let mut lines = Vec::new();
     for line in result.Lines()? {
-        lines.push(line.Text()?.to_string());
+        lines.push(kyse_core::text::without_cjk_gaps(&line.Text()?.to_string()));
     }
     Ok(lines.join("\n").trim().to_string())
 }
