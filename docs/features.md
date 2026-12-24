@@ -75,6 +75,14 @@ With the island off, the alerts you have turned on (volume, Caps Lock, microphon
 
 Settings › Dock › *Show the Dock*. A bar with your apps, at the bottom or on one side of the screen, that magnifies under the mouse like on a Mac. The first time, it copies the apps pinned to the taskbar; after a line come the open ones that aren't pinned, with a dot below. Click: opens the app, brings it to the front, minimizes it if it was already in front or moves to its next window; middle click: another window. It bounces when an app opens and when an app wants attention. Drag an icon to move it; drag it out of the Dock to remove it (with a "poof"). Drop an app, folder or file to pin it; a document dropped on an app opens with it. Right-click: open, pin or unpin, show in File Explorer, close windows and its settings. It can hide always or when a window covers it, and comes back when the mouse reaches the edge. Size, magnification and opacity have sliders with a preview. At rest it doesn't draw or poll anything: Windows tells it about windows that open and close (shell hook), icons are loaded once on another thread, and it only animates while something moves. When it is off there is no hook and no thread.
 
+### Mac-style menu bar
+
+Settings › Taskbar › *Mac-style menu bar*, off by default. A bar at the top of the main display with the app in use and the title of its window on the left, and the network, the volume, the battery, Kyse's quick panel and the clock on the right. The logo opens a menu with the usual things (about this PC, Settings, Task Manager, sleep, restart, lock); the name of the app, one to minimize, maximize or close it. The network, the volume and the battery open the Windows quick settings, the clock opens the notifications, and the wheel over the volume changes it. If the island is at the top of that display, it goes in the middle of the bar.
+
+It turns on the Dock too, and with both the Windows taskbar hides (you can choose not to). The arrow in the menu bar shows it for a moment, with the icons next to the clock; click anywhere else and it hides again. When you turn the bar off, pause Kyse or quit it, the taskbar comes back, and it also does if Kyse closes unexpectedly.
+
+It looks like the transparent taskbar: with it on, the bar is clear, of that color or made of glass too, and so is the Dock (with glass, it takes the color without the blur). If you chose the normal one while a window is maximized, they change with it. On a clear background the text turns light or dark depending on the wallpaper behind it.
+
 ### Transparent taskbar
 
 Settings › Taskbar. A clear, solid color or frosted glass background, with or without the line at the top and, if you like, the normal one while a window is maximized. When you turn it off, pause Kyse or quit it, the Windows one comes back. Windows 11 only, and with several displays each one can have a different look. Don't use it at the same time as TranslucentTB.

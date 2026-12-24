@@ -189,6 +189,8 @@ pub struct Dock {
     paused: bool,
     active: bool,
     dark: bool,
+    /// The background's color, border and opacity when the menu bar decides them.
+    look: Option<(Color, Color, f32)>,
     params: Params,
 
     entries: Vec<Entry>,
@@ -259,6 +261,7 @@ impl Dock {
             paused: false,
             active: false,
             dark: true,
+            look: None,
             params: Params::new(48.0, 60),
             entries: Vec::new(),
             separator: None,
@@ -1031,10 +1034,12 @@ impl Dock {
         } else {
             (rgba(0.96, 0.96, 0.97, 1.0), rgba(0.0, 0.0, 0.0, 0.10), rgba(0.98, 0.98, 0.98, 0.96), rgba(0.08, 0.08, 0.09, 0.95), rgba(0.0, 0.0, 0.0, 0.6))
         };
+        let own = (bg, border, self.cfg.opacity.min(100) as f32 / 100.0);
+        let (bg, border, opacity) = self.look.unwrap_or(own);
         Scene {
             shelf,
             radius: (p.thickness() * 0.3).min(22.0),
-            opacity: self.cfg.opacity.min(100) as f32 / 100.0,
+            opacity,
             catch,
             separator,
             icons,
@@ -1358,6 +1363,14 @@ impl Dock {
             MenuChoice::Settings => return Some(DockAction::OpenSettings),
         }
         None
+    }
+
+    /// The look of the menu bar (color, border and opacity), or its own with `None`.
+    pub fn set_look(&mut self, look: Option<(Color, Color, f32)>) {
+        if self.look != look {
+            self.look = look;
+            self.dirty = true;
+        }
     }
 
     pub fn set_dark(&mut self, dark: bool) {
