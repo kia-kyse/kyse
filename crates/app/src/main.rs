@@ -2346,24 +2346,20 @@ impl App {
 
     fn clipboard_items(&self) -> Vec<PickerItem> {
         let Some(clipboard) = &self.clipboard else { return Vec::new() };
-        clipboard
-            .entries()
-            .into_iter()
-            .map(|e| {
-                let title = clip_title(&e, 90);
-                let sub = match &e.image {
-                    Some(image) => {
-                        let size = features::peek::pretty_size(image.png.len() as u64);
-                        if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
-                    }
-                    None => {
-                        let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
-                        if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
-                    }
-                };
-                PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
-            })
-            .collect()
+        clipboard.list(usize::MAX, |e| {
+            let title = clip_title(e, 90);
+            let sub = match &e.image {
+                Some(image) => {
+                    let size = features::peek::pretty_size(image.png.len() as u64);
+                    if e.time.is_empty() { size } else { tf!("Copied at {}, {size}", e.time) }
+                }
+                None => {
+                    let (lines, chars) = (e.text.lines().count(), e.text.chars().count());
+                    if lines > 1 { tf!("{chars} characters in {lines} lines") } else { tf!("{chars} characters") }
+                }
+            };
+            PickerItem { pinned: e.pinned, thumb: e.image.as_ref().map(|i| i.thumb.clone()), ..PickerItem::new(glyph::PASTE, title, sub, e.id) }
+        })
     }
 
     fn show_processes(&mut self) {
@@ -2484,13 +2480,7 @@ impl App {
             let clips: Vec<kyse_ui::Clip> = self
                 .clipboard
                 .as_ref()
-                .map(|c| {
-                    c.entries()
-                        .into_iter()
-                        .take(5)
-                        .map(|e| kyse_ui::Clip { id: e.id, text: clip_title(&e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) })
-                        .collect()
-                })
+                .map(|c| c.list(5, |e| kyse_ui::Clip { id: e.id, text: clip_title(e, 80), thumb: e.image.as_ref().map(|i| i.thumb.clone()) }))
                 .unwrap_or_default();
             if clips != self.island_clips {
                 self.island_clips = clips.clone();
@@ -3615,7 +3605,8 @@ fn foreground_icon() -> Vec<IconSource> {
 fn clip_title(entry: &features::clipboard_watch::Entry, max: usize) -> String {
     match &entry.image {
         Some(image) => tf!("Image, {} × {}", image.width, image.height),
-        None => entry.text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect(),
+        // Each word takes up at least one character: no more than `max` are needed.
+        None => entry.text.split_whitespace().take(max).collect::<Vec<_>>().join(" ").chars().take(max).collect(),
     }
 }
 
