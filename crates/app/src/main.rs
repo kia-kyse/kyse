@@ -1012,6 +1012,11 @@ impl App {
                     }
                 }
                 UiEvent::ShareFiles(paths) => self.share_files(paths),
+                UiEvent::Idle => {
+                    if self.maint.rest() {
+                        self.push_maint();
+                    }
+                }
                 UiEvent::Quit => unsafe { PostQuitMessage(0) },
             }
         }
