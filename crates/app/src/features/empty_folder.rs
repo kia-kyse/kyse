@@ -1,72 +1,22 @@
 //! Empty a folder from its right-click menu: what is inside goes to the Recycle
-//! Bin and the folder stays. The menu entry is a plain registry verb of this
-//! user, so it needs no administrator permission and works with Kyse closed:
-//! File Explorer opens `kyse.exe --empty-folder <folder>`, which asks, does it
-//! and leaves.
+//! Bin and the folder stays. It also decides which folders can't be touched.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use kyse_core::Config;
 use windows::core::{HSTRING, PCWSTR};
 use windows::Win32::Storage::FileSystem::GetVolumePathNameW;
 use windows::Win32::UI::Shell::{
     SHFileOperationW, SHQueryRecycleBinW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW, SHQUERYRBINFO,
 };
-use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_DEFBUTTON2, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, MESSAGEBOX_STYLE};
+use windows::Win32::UI::WindowsAndMessaging::{MB_DEFBUTTON2, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_YESNO, MESSAGEBOX_STYLE};
 
-use super::maint::{self, reg::{self, Root, Value}};
+use super::maint;
 
-const ARG: &str = "--empty-folder";
-/// `Directory` is only for folders: drives have a class of their own.
-const VERB: &str = r"Software\Classes\Directory\shell\Kyse.EmptyFolder";
-const COMMAND: &str = r"Software\Classes\Directory\shell\Kyse.EmptyFolder\command";
 /// Counting a huge folder isn't worth a longer wait.
 const COUNTING: Duration = Duration::from_secs(3);
 
-/// Puts the entry in the menu, or takes it away. It is written again at every
-/// start: the program may have moved and the language may have changed.
-pub fn apply(enabled: bool) -> bool {
-    if !enabled {
-        return !reg::key_exists(Root::User, VERB) || reg::delete_key(Root::User, VERB);
-    }
-    let Ok(exe) = std::env::current_exe() else { return false };
-    let exe = exe.display();
-    let values = [
-        (VERB, "MUIVerb", t!("Empty this folder").to_string()),
-        (VERB, "Icon", format!("\"{exe}\",0")),
-        // One at a time: each folder has its own question.
-        (VERB, "MultiSelectModel", "Single".into()),
-        (COMMAND, "", format!("\"{exe}\" {ARG} \"%1\"")),
-    ];
-    values.into_iter().all(|(key, name, text)| {
-        let value = Value::Sz(text);
-        reg::get(Root::User, key, name).as_ref() == Some(&value) || reg::set(Root::User, key, name, &value)
-    })
-}
-
-/// Is the entry in the menu, and does it open this program?
-pub fn opens(exe: &Path) -> bool {
-    let command = reg::get(Root::User, COMMAND, "");
-    matches!(command, Some(Value::Sz(c)) if c.to_lowercase().starts_with(&format!("\"{}\"", exe.display()).to_lowercase()))
-}
-
-/// If File Explorer opened it to empty a folder, does it and returns the exit
-/// code.
-pub fn from_args() -> Option<i32> {
-    let mut args = std::env::args_os().skip(1);
-    if args.next()? != ARG {
-        return None;
-    }
-    crate::platform::enable_dpi_awareness();
-    let _ = Config::reread(); // for the language
-    Some(match args.next() {
-        Some(folder) => ask_and_empty(Path::new(&folder)),
-        None => 1,
-    })
-}
-
-fn ask_and_empty(asked: &Path) -> i32 {
+pub fn ask_and_empty(asked: &Path) -> i32 {
     let folder = match check(asked) {
         Ok(folder) => folder,
         Err(why) => {
@@ -108,17 +58,16 @@ fn ask_and_empty(asked: &Path) -> i32 {
 }
 
 fn say(text: &str, look: MESSAGEBOX_STYLE) -> bool {
-    let (text, title) = (HSTRING::from(text), HSTRING::from(t!("Empty folder")));
-    unsafe { MessageBoxW(None, &text, &title, look | MB_TOPMOST | MB_SETFOREGROUND) == IDYES }
+    super::folders::say(t!("Empty folder"), text, look)
 }
 
 /// The real folder, if it is one that can be emptied.
-fn check(asked: &Path) -> Result<PathBuf, &'static str> {
+pub fn check(asked: &Path) -> Result<PathBuf, &'static str> {
     let gone = t!("That folder no longer exists.");
     let data = asked.symlink_metadata().map_err(|_| gone)?;
     // It would empty another folder, somewhere else.
     if data.file_type().is_symlink() {
-        return Err(t!("This is a link to another folder. Open it and empty the original one."));
+        return Err(t!("This is a link to another folder. Open it and use the original one."));
     }
     if !data.is_dir() {
         return Err(gone);
@@ -126,7 +75,7 @@ fn check(asked: &Path) -> Result<PathBuf, &'static str> {
     // Without `..`, short names, links on the way or drives made up with `subst`.
     let folder = plain(asked.canonicalize().map_err(|_| gone)?);
     if untouchable(&folder) {
-        return Err(t!("Kyse doesn't empty this folder: Windows, your apps or your account need what is inside."));
+        return Err(t!("Kyse leaves this folder alone: Windows, your apps or your account need what is inside."));
     }
     Ok(folder)
 }
@@ -145,7 +94,7 @@ fn plain(path: PathBuf) -> PathBuf {
 
 /// Whole drives, Windows, the programs, and the folders of the accounts and
 /// those where apps keep their things. What a person has inside theirs is fine.
-fn untouchable(folder: &Path) -> bool {
+pub fn untouchable(folder: &Path) -> bool {
     if folder.parent().is_none() || maint::is_protected(folder) {
         return true;
     }
@@ -163,7 +112,7 @@ fn untouchable(folder: &Path) -> bool {
 
 /// What hangs from the folder, except the `desktop.ini` that gives it its name
 /// or its icon: it is part of the folder.
-fn contents(folder: &Path) -> std::io::Result<Vec<PathBuf>> {
+pub fn contents(folder: &Path) -> std::io::Result<Vec<PathBuf>> {
     let mut items = Vec::new();
     for entry in std::fs::read_dir(folder)? {
         let entry = entry?;
@@ -225,7 +174,7 @@ fn has_recycle_bin(folder: &Path) -> bool {
 /// everything back. The question was already asked; Windows only adds its own
 /// if something is so big that it would be deleted for good. `false` if it was
 /// stopped there.
-fn delete(items: &[PathBuf]) -> bool {
+pub fn delete(items: &[PathBuf]) -> bool {
     use std::os::windows::ffi::OsStrExt;
     let mut from: Vec<u16> = Vec::new();
     for item in items {
@@ -354,16 +303,5 @@ mod tests {
         assert!(inside.join("desktop.ini").is_file());
         assert_eq!(std::fs::read_to_string(outside.join("mine.txt")).unwrap(), "mine");
         std::fs::remove_dir_all(root).unwrap();
-    }
-
-    /// Changes this account's menu for a moment. It isn't done if the entry is
-    /// already there.
-    #[test]
-    #[ignore]
-    fn the_menu_entry_comes_and_goes() {
-        assert!(!reg::key_exists(Root::User, VERB), "the entry is already there");
-        let exe = std::env::current_exe().unwrap();
-        assert!(apply(true) && apply(true) && opens(&exe) && !opens(Path::new(r"C:\other\kyse.exe")));
-        assert!(apply(false) && apply(false) && !reg::key_exists(Root::User, VERB));
     }
 }

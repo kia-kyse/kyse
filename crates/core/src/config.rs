@@ -47,6 +47,7 @@ pub struct Config {
     pub audio: AudioConfig,
     pub clipboard: ClipboardConfig,
     pub tools: ToolsConfig,
+    pub context_menu: crate::context_menu::ContextMenuConfig,
     pub appearance: AppearanceConfig,
     pub zones: ZonesConfig,
     pub calendar: CalendarConfig,
@@ -1053,8 +1054,11 @@ pub struct ToolsConfig {
     /// Tidy Downloads into folders by type.
     pub tidy_downloads: bool,
     pub tidy_downloads_hotkey: String,
-    /// "Empty this folder" in the right-click menu of folders.
+    /// These only live in the right-click menu of File Explorer.
+    pub into_new_folder: bool,
     pub empty_folder: bool,
+    pub unpack_folder: bool,
+    pub empty_subfolders: bool,
     /// Eject USB disks and see what keeps them busy.
     pub eject_usb: bool,
     pub eject_usb_hotkey: String,
@@ -1159,7 +1163,10 @@ impl Default for ToolsConfig {
             convert_images_hotkey: "Super+Alt+Shift+I".into(),
             tidy_downloads: true,
             tidy_downloads_hotkey: "Super+Alt+Shift+D".into(),
+            into_new_folder: false,
             empty_folder: false,
+            unpack_folder: false,
+            empty_subfolders: false,
             eject_usb: true,
             eject_usb_hotkey: "Super+Alt+Shift+E".into(),
             app_time: false,

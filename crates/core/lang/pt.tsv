@@ -963,7 +963,6 @@ First activate the window you want to crop	Ative primeiro a janela que quer reco
 Highlight clicks on	Realce de cliques ligado
 Highlight clicks off	Realce de cliques desligado
 Couldn't copy to the clipboard	Não consegui copiar para a área de transferência
-I found no text in that area	Não encontrei texto nessa área
 Text copied ({n} characters)	Texto copiado ({n} caracteres)
 {text} copied	{text} copiado
 Watching the area: I'll tell you when it changes	Vigiando a área: aviso quando mudar
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	Um mapa do que mais ocupa espaço
 Shrink to {} pixels	Reduzir para {} pixels
 Now in {place}{}	Agora em {place}{}
 Here, when it is {there} in {place}{}	Aqui, quando em {place} são {there}{}
-Files back in Downloads: {done}	Arquivos de volta em Downloads: {done}
 Files tidied: {done}. Undo with the same shortcut	Arquivos organizados: {done}. O mesmo atalho desfaz
 Nothing yet: come back in a while	Ainda não há nada: volte daqui a pouco
 Delete the history	Apagar o histórico
@@ -1699,8 +1697,6 @@ You can unplug {name} now	Já pode desconectar {name}
 {asked}. Enter copies it	{asked}. Enter copia
 {name} is in use	{name} está em uso
 {n} files	{n} arquivos
-{} to their folder; the last hour stays	{} para a sua pasta; o da última hora fica
-{} back to Downloads	{} de volta a Downloads
 {} h {} min	{} h {} min
 {} {}, from exchangerate-api.com. Enter copies it	{} {}, segundo exchangerate-api.com. Enter copia
 {}\n\nRemind you again in 10 minutes?	{}\n\nLembrar de novo em 10 minutos?
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	Vão para a Lixeira. A pasta fica.
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Esta unidade não tem Lixeira: eles são apagados para sempre e não podem ser recuperados. A pasta fica.
 Couldn't remove everything: {left} are still there. Some program may be using them.	Não foi possível tirar tudo: restam {left}. Algum programa pode estar usando.
 That folder no longer exists.	Essa pasta não existe mais.
-This is a link to another folder. Open it and empty the original one.	É um link para outra pasta. Abra-o e esvazie a original.
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	O Kyse não esvazia esta pasta: o Windows, seus apps ou sua conta precisam do que há dentro.
 Couldn't change the File Explorer menu	Não foi possível alterar o menu do Explorador
 Empty folder contents	Esvaziar o conteúdo de pastas
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	Adiciona uma opção ao menu do botão direito das pastas. Pergunta antes e mantém a pasta
-Add “Empty this folder” to the right-click menu	Adicionar “Esvaziar esta pasta” ao menu do botão direito
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Ao escolhê-la, o Kyse pergunta antes. O conteúdo vai para a Lixeira e a pasta fica
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Em “Mostrar mais opções”. Ao escolhê-la, o Kyse pergunta antes. O conteúdo vai para a Lixeira e a pasta fica
+Context menu	Menu de contexto
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	O que o Kyse adiciona ao clicar com o botão direito em arquivos e pastas. Cada opção vem com sua função.
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	Ficam juntas em “Kyse” ao clicar com o botão direito no Explorador. Se desativar todas, “Kyse” também some.
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	Ficam juntas em “Kyse”, dentro de “Mostrar mais opções” do botão direito. Se desativar todas, “Kyse” também some.
+Files and folders	Arquivos e pastas
+Images	Imagens
+Folders	Pastas
+Adds “{}”	Adiciona “{}”
+Who's using this?	Quem está usando isto?
+Leave on the island shelf	Deixar na prateleira da ilha
+Rename with a pattern	Renomear com um padrão
+Move into a new folder	Mover para uma nova pasta
+Convert or shrink image	Converter ou reduzir imagem
+Copy the text in the image	Copiar o texto da imagem
+Take everything out of this folder	Tirar tudo desta pasta
+Take everything out of this folder?	Tirar tudo desta pasta?
+Take everything out of a folder	Tirar tudo de uma pasta
+Sort its files by type	Organizar os arquivos por tipo
+Delete empty subfolders	Excluir subpastas vazias
+Find duplicates here	Procurar duplicados aqui
+Which program won't let you delete or move it	Qual programa não deixa excluir ou mover
+Shows a QR code to download the files on your phone over your home Wi-Fi	Mostra um código QR para baixar os arquivos no celular pelo Wi-Fi de casa
+To take it out later, in another window or app	Para tirar depois, em outra janela ou app
+Number, replace or add text to all the selected names, with a preview	Numerar, substituir ou adicionar texto a todos os nomes escolhidos, com prévia
+Creates a folder with what you selected inside, ready for you to type its name	Cria uma pasta com o que você escolheu dentro, pronta para digitar o nome
+To JPG, PNG or smaller. The original isn't touched	Para JPG, PNG ou menor. A original não é alterada
+Reads the text of a photo or a capture without opening it	Lê o texto de uma foto ou captura sem abri-la
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	O Kyse pergunta antes. O conteúdo vai para a Lixeira e a pasta fica
+Moves what is inside one level up and removes the empty folder. It asks first	Move o conteúdo um nível acima e remove a pasta vazia. Pergunta antes
+Each loose file goes to a folder for its type; you see it first and can undo it	Cada arquivo solto vai para uma pasta do seu tipo; você vê antes e pode desfazer
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	Encontra as pastas sem nada dentro e mostra antes de mandar para a Lixeira
+Files with the same content, even if their names differ	Arquivos com o mesmo conteúdo, mesmo com nomes diferentes
+Adds an option to the right-click menu: puts what you selected in a new folder	Adiciona uma opção ao menu do botão direito: coloca a seleção em uma nova pasta
+Adds an option to the right-click menu of folders: moves what is inside one level up	Adiciona uma opção ao menu do botão direito das pastas: move o conteúdo um nível acima
+Adds an option to the right-click menu of folders. It shows which ones first	Adiciona uma opção ao menu do botão direito das pastas. Antes mostra quais são
+group files selection new folder right click context menu explorer	agrupar arquivos seleção nova pasta botão direito menu de contexto explorador
+flatten unpack move up nested zip folder inside folder right click context menu explorer	achatar desempacotar subir nível zip pasta dentro de pasta botão direito menu de contexto explorador
+clean empty folders tidy delete right click context menu explorer	limpar pastas vazias organizar excluir botão direito menu de contexto explorador
+Couldn't create a folder here.	Não foi possível criar uma pasta aqui.
+Couldn't move everything: {left} are still there. Some program may be using them.	Não foi possível mover tudo: restam {left}. Algum programa pode estar usando.
+Delete 1 empty folder?	Excluir 1 pasta vazia?
+Delete {} empty folders?	Excluir {} pastas vazias?
+Files back where they were: {done}	Arquivos de volta ao lugar: {done}
+{} back where they were	{} de volta ao lugar
+{} to the folder for their type	{} para a pasta do seu tipo
+{} go to {}, and this folder is removed.	{} vão para {}, e esta pasta é removida.
+I found no text there	Não encontrei texto ali
+Kyse isn't answering. Open it and try again.	O Kyse não responde. Abra-o e tente de novo.
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	O Kyse não mexe nesta pasta: o Windows, seus apps ou sua conta precisam do que há dentro.
+Something you selected has to stay where it is: Windows or your account use it.	Algo que você escolheu precisa ficar onde está: o Windows ou sua conta o usa.
+This folder has to stay where it is: Windows or your account use it.	Esta pasta precisa ficar onde está: o Windows ou sua conta a usa.
+There are no empty folders in here.	Não há pastas vazias aqui.
+There are no files inside them.	Não há arquivos dentro delas.
+There are no loose files to sort	Não há arquivos soltos para organizar
+There may be more: this folder is very big.	Pode haver mais: esta pasta é muito grande.
+This folder is too big to go through whole. Try with one inside it.	Esta pasta é grande demais para percorrer inteira. Tente com uma de dentro.
+This is a link to another folder. Open it and use the original one.	Este é um link para outra pasta. Abra-o e use a original.

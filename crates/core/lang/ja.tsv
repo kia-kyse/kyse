@@ -963,7 +963,6 @@ First activate the window you want to crop	先に切り抜くウィンドウを�
 Highlight clicks on	クリックの強調：オン
 Highlight clicks off	クリックの強調：オフ
 Couldn't copy to the clipboard	クリップボードにコピーできませんでした
-I found no text in that area	その範囲にテキストはありませんでした
 Text copied ({n} characters)	テキストをコピーしました（{n} 文字）
 {text} copied	{text} をコピーしました
 Watching the area: I'll tell you when it changes	範囲を監視中：変わったらお知らせします
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	容量を多く使っているものをマ
 Shrink to {} pixels	{} ピクセルに縮小
 Now in {place}{}	{place} の現在時刻{}
 Here, when it is {there} in {place}{}	{place} が {there} のときのこちらの時刻{}
-Files back in Downloads: {done}	ダウンロードに戻したファイル：{done}
 Files tidied: {done}. Undo with the same shortcut	整理したファイル：{done}。同じショートカットで元に戻せます
 Nothing yet: come back in a while	まだ何もありません。しばらくしてからどうぞ
 Delete the history	記録を削除
@@ -1699,8 +1697,6 @@ You can unplug {name} now	{name} を抜いても大丈夫です
 {asked}. Enter copies it	{asked}。Enter でコピー
 {name} is in use	{name} は使用中です
 {n} files	{n} 個のファイル
-{} to their folder; the last hour stays	{}をフォルダーへ。1 時間以内のものは残ります
-{} back to Downloads	{}をダウンロードに戻す
 {} h {} min	{} 時間 {} 分
 {} {}, from exchangerate-api.com. Enter copies it	{} {}（exchangerate-api.com）。Enter でコピー
 {}\n\nRemind you again in 10 minutes?	{}\n\n10 分後にもう一度お知らせしますか？
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	ごみ箱へ移ります。フォ�
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	このドライブにはごみ箱がありません。完全に削除され、元に戻せません。フォルダーは残ります。
 Couldn't remove everything: {left} are still there. Some program may be using them.	すべては削除できませんでした。{left} 個残っています。プログラムが使用中かもしれません。
 That folder no longer exists.	そのフォルダーはもうありません。
-This is a link to another folder. Open it and empty the original one.	これは別のフォルダーへのリンクです。開いて、元のフォルダーを空にしてください。
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse はこのフォルダーを空にしません。Windows、アプリ、またはアカウントが中身を必要としています。
 Couldn't change the File Explorer menu	エクスプローラーのメニューを変更できませんでした
 Empty folder contents	フォルダーの中身を空にする
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	フォルダーの右クリックメニューに項目を追加します。先に確認し、フォルダーは残します
-Add “Empty this folder” to the right-click menu	右クリックメニューに「このフォルダーを空にする」を追加
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	選ぶと、まず確認します。中身はごみ箱へ移り、フォルダーは残ります
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	「その他のオプションを確認」の中。選ぶと、まず確認します。中身はごみ箱へ移り、フォルダーは残ります
+Context menu	コンテキストメニュー
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	ファイルやフォルダーを右クリックしたときに Kyse が追加する項目です。各項目は対応する機能に付属します。
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	エクスプローラーの右クリックで「Kyse」の中にまとまっています。すべてオフにすると「Kyse」も表示されません。
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	右クリックメニューの「その他のオプションを確認」にある「Kyse」にまとまっています。すべてオフにすると「Kyse」も表示されません。
+Files and folders	ファイルとフォルダー
+Images	画像
+Folders	フォルダー
+Adds “{}”	「{}」を追加します
+Who's using this?	使用中のアプリは？
+Leave on the island shelf	アイランドの棚に置く
+Rename with a pattern	パターンで名前を変更
+Move into a new folder	新しいフォルダーにまとめる
+Convert or shrink image	画像を変換・縮小
+Copy the text in the image	画像内の文字をコピー
+Take everything out of this folder	このフォルダーの中身をすべて出す
+Take everything out of this folder?	このフォルダーの中身をすべて出しますか？
+Take everything out of a folder	フォルダーの中身をすべて出す
+Sort its files by type	ファイルを種類別に整理
+Delete empty subfolders	空のサブフォルダーを削除
+Find duplicates here	ここで重複を探す
+Which program won't let you delete or move it	削除や移動を妨げているプログラムを表示します
+Shows a QR code to download the files on your phone over your home Wi-Fi	QR コードを表示し、自宅の Wi-Fi でスマホにダウンロードできます
+To take it out later, in another window or app	あとで別のウィンドウやアプリに取り出せます
+Number, replace or add text to all the selected names, with a preview	選んだすべての名前に番号付け、置換、文字の追加をプレビュー付きで行います
+Creates a folder with what you selected inside, ready for you to type its name	選んだものを入れたフォルダーを作り、すぐ名前を入力できます
+To JPG, PNG or smaller. The original isn't touched	JPG、PNG、または縮小。元の画像はそのままです
+Reads the text of a photo or a capture without opening it	写真やスクリーンショットを開かずに文字を読み取ります
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	先に確認します。中身はごみ箱へ移り、フォルダーは残ります
+Moves what is inside one level up and removes the empty folder. It asks first	中身を一つ上の階層へ移し、空のフォルダーを削除します。先に確認します
+Each loose file goes to a folder for its type; you see it first and can undo it	各ファイルを種類別のフォルダーへ移します。事前に確認でき、元に戻せます
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	中身のないフォルダーを探し、ごみ箱へ移す前に表示します
+Files with the same content, even if their names differ	名前が違っても中身が同じファイル
+Adds an option to the right-click menu: puts what you selected in a new folder	右クリックメニューに項目を追加：選んだものを新しいフォルダーに入れます
+Adds an option to the right-click menu of folders: moves what is inside one level up	フォルダーの右クリックメニューに項目を追加：中身を一つ上の階層へ移します
+Adds an option to the right-click menu of folders. It shows which ones first	フォルダーの右クリックメニューに項目を追加します。対象を先に表示します
+group files selection new folder right click context menu explorer	まとめる ファイル 選択 新しいフォルダー 右クリック メニュー エクスプローラー
+flatten unpack move up nested zip folder inside folder right click context menu explorer	展開 上へ移動 入れ子 zip フォルダーの中のフォルダー 右クリック メニュー エクスプローラー
+clean empty folders tidy delete right click context menu explorer	空のフォルダー 掃除 整理 削除 右クリック メニュー エクスプローラー
+Couldn't create a folder here.	ここにフォルダーを作成できませんでした。
+Couldn't move everything: {left} are still there. Some program may be using them.	すべては移動できませんでした。残り {left} 件はプログラムが使用中かもしれません。
+Delete 1 empty folder?	空のフォルダー 1 個を削除しますか？
+Delete {} empty folders?	空のフォルダー {} 個を削除しますか？
+Files back where they were: {done}	元の場所に戻したファイル: {done}
+{} back where they were	{}を元の場所に戻します
+{} to the folder for their type	{}を種類別のフォルダーへ
+{} go to {}, and this folder is removed.	{}を {} へ移し、このフォルダーは削除します。
+I found no text there	文字が見つかりませんでした
+Kyse isn't answering. Open it and try again.	Kyse が応答しません。開いてからもう一度お試しください。
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	このフォルダーには触れません。Windows、アプリ、またはアカウントが中身を必要としています。
+Something you selected has to stay where it is: Windows or your account use it.	選んだ中に動かせないものがあります。Windows またはアカウントが使用しています。
+This folder has to stay where it is: Windows or your account use it.	このフォルダーは動かせません。Windows またはアカウントが使用しています。
+There are no empty folders in here.	ここに空のフォルダーはありません。
+There are no files inside them.	中にファイルはありません。
+There are no loose files to sort	整理するファイルはありません
+There may be more: this folder is very big.	ほかにもあるかもしれません。このフォルダーは非常に大きいです。
+This folder is too big to go through whole. Try with one inside it.	このフォルダーは大きすぎて全体を調べられません。中のフォルダーで試してください。
+This is a link to another folder. Open it and use the original one.	これは別のフォルダーへのリンクです。開いて元のフォルダーを使ってください。

@@ -264,7 +264,8 @@ pub enum Field {
     Reminders,
     ConvertImages,
     TidyDownloads,
-    EmptyFolder,
+    /// An option of the right-click menu.
+    Menu(kyse_core::MenuItem),
     EjectUsb,
     AppTime,
     BluetoothAudio,
@@ -275,7 +276,7 @@ pub enum Field {
 }
 
 impl Field {
-    pub(crate) const ALL: [Field; 115] = [
+    pub(crate) const ALL: [Field; 126] = [
         Field::KeepAwake,
         Field::KeepDisplay,
         Field::PastePlain,
@@ -383,7 +384,6 @@ impl Field {
         Field::Reminders,
         Field::ConvertImages,
         Field::TidyDownloads,
-        Field::EmptyFolder,
         Field::EjectUsb,
         Field::AppTime,
         Field::BluetoothAudio,
@@ -391,6 +391,18 @@ impl Field {
         Field::NotificationCodes,
         Field::VirtualDesktops,
         Field::AgentAlerts,
+        Field::Menu(kyse_core::MenuItem::WhoUses),
+        Field::Menu(kyse_core::MenuItem::ToPhone),
+        Field::Menu(kyse_core::MenuItem::ToShelf),
+        Field::Menu(kyse_core::MenuItem::Rename),
+        Field::Menu(kyse_core::MenuItem::IntoNewFolder),
+        Field::Menu(kyse_core::MenuItem::ConvertImage),
+        Field::Menu(kyse_core::MenuItem::CopyText),
+        Field::Menu(kyse_core::MenuItem::EmptyFolder),
+        Field::Menu(kyse_core::MenuItem::UnpackFolder),
+        Field::Menu(kyse_core::MenuItem::SortFiles),
+        Field::Menu(kyse_core::MenuItem::EmptySubfolders),
+        Field::Menu(kyse_core::MenuItem::Duplicates),
     ];
 
     pub fn get(self, c: &Config) -> bool {
@@ -501,7 +513,7 @@ impl Field {
             Field::SearchMoney => c.tools.search_money,
             Field::Reminders => c.tools.reminders,
             Field::ConvertImages => c.tools.convert_images,
-            Field::EmptyFolder => c.tools.empty_folder,
+            Field::Menu(item) => item.shown(c),
             Field::TidyDownloads => c.tools.tidy_downloads,
             Field::EjectUsb => c.tools.eject_usb,
             Field::AppTime => c.tools.app_time,
@@ -621,7 +633,7 @@ impl Field {
             Field::SearchMoney => &mut c.tools.search_money,
             Field::Reminders => &mut c.tools.reminders,
             Field::ConvertImages => &mut c.tools.convert_images,
-            Field::EmptyFolder => &mut c.tools.empty_folder,
+            Field::Menu(item) => return item.show(c, value),
             Field::TidyDownloads => &mut c.tools.tidy_downloads,
             Field::EjectUsb => &mut c.tools.eject_usb,
             Field::AppTime => &mut c.tools.app_time,
@@ -700,7 +712,6 @@ impl Field {
             Reminders => Module::Reminders,
             ConvertImages => Module::ConvertImages,
             TidyDownloads => Module::TidyDownloads,
-            EmptyFolder => Module::EmptyFolder,
             EjectUsb => Module::EjectUsb,
             AppTime => Module::AppTime,
             BluetoothAudio => Module::BluetoothAudio,
@@ -708,6 +719,8 @@ impl Field {
             NotificationCodes => Module::Notifications,
             VirtualDesktops => Module::VirtualDesktops,
             AgentAlerts => Module::Island,
+            // Putting one in the menu adds its feature: they are always shown.
+            Menu(_) => return None,
             Autostart | Launcher | LauncherBackground | Animations => return None,
         })
     }
@@ -2760,7 +2773,7 @@ mod tests {
         assert!(heights[0] < 600.0, "reasonable panel: {}", heights[0]);
         // Each switch appears in a single tab.
         let mut sorted = seen.clone();
-        sorted.sort_by_key(|f| *f as usize);
+        sorted.sort_by_key(|f| Field::ALL.iter().position(|a| a == f));
         sorted.dedup();
         assert_eq!(sorted.len(), seen.len(), "no repeats");
         assert!(seen.len() >= 35, "almost everything is in the panel: {}", seen.len());

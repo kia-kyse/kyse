@@ -34,6 +34,7 @@ kyse-core.workspace = true
 [dependencies.windows]
 workspace = true
 features = [
+    "implement",
     "Foundation",
     "Foundation_Collections",
     "Globalization",
@@ -93,9 +94,9 @@ features = [
     "Win32_UI_WindowsAndMessaging",
 ]
 
-# Only for the test that puts the graphics card to work.
+# Only for the tests that put the graphics card to work and open a right-click menu.
 [dev-dependencies]
-windows = { version = "0.58", features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common"] }
+windows = { version = "0.58", features = ["Win32_Graphics_Direct3D", "Win32_UI_Shell_Common", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common"] }
 
 [lints]
 workspace = true

@@ -1,4 +1,4 @@
-//! Tidy Downloads: each loose file to the folder for its type. It is shown
+//! Tidy Downloads (or another folder, from its right-click menu): each loose file to the folder for its type. It is shown
 //! before doing it, it doesn't delete or overwrite anything and it can be
 //! undone (on another day too: what was moved is written to a file).
 
@@ -56,6 +56,11 @@ impl Plan {
         super::downloads::downloads_dir().map(|dir| Self::of(dir, SystemTime::now()))
     }
 
+    /// A folder chosen on purpose: what just arrived too.
+    pub fn in_folder(dir: PathBuf) -> Self {
+        Self::of(dir, SystemTime::now() + FRESH * 2)
+    }
+
     fn of(dir: PathBuf, now: SystemTime) -> Self {
         use std::os::windows::fs::MetadataExt;
         const HIDDEN_OR_SYSTEM: u32 = 0x2 | 0x4;
@@ -79,7 +84,7 @@ impl Plan {
         let mut rows = Vec::new();
         let count = |n: usize| if n == 1 { t!("1 file").to_string() } else { tf!("{n} files") };
         if !self.files.is_empty() {
-            rows.push(PickerItem::new(glyph::CHECK, t!("Tidy everything"), tf!("{} to their folder; the last hour stays", count(self.files.len())), ALL));
+            rows.push(PickerItem::new(glyph::CHECK, t!("Tidy everything"), tf!("{} to the folder for their type", count(self.files.len())), ALL));
         }
         for (i, g) in GROUPS.iter().enumerate() {
             let mine: Vec<&PathBuf> = self.files.iter().filter(|(_, of)| *of == i).map(|(p, _)| p).collect();
@@ -91,7 +96,7 @@ impl Plan {
         }
         let undo = moved(&log_file()).len();
         if undo > 0 {
-            rows.push(PickerItem::new(glyph::HISTORY, t!("Undo the last time"), tf!("{} back to Downloads", count(undo)), UNDO));
+            rows.push(PickerItem::new(glyph::HISTORY, t!("Undo the last time"), tf!("{} back where they were", count(undo)), UNDO));
         }
         rows
     }

@@ -963,7 +963,6 @@ First activate the window you want to crop	Aktiviere zuerst das Fenster zum Auss
 Highlight clicks on	Klicks hervorheben: an
 Highlight clicks off	Klicks hervorheben: aus
 Couldn't copy to the clipboard	Kopieren in die Zwischenablage nicht möglich
-I found no text in that area	In diesem Bereich keinen Text gefunden
 Text copied ({n} characters)	Text kopiert ({n} Zeichen)
 {text} copied	{text} kopiert
 Watching the area: I'll tell you when it changes	Bereich wird beobachtet: ich melde Änderungen
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	Eine Karte der größten Platzfresser
 Shrink to {} pixels	Auf {} Pixel verkleinern
 Now in {place}{}	Jetzt in {place}{}
 Here, when it is {there} in {place}{}	Hier, wenn es in {place} {there} ist{}
-Files back in Downloads: {done}	Dateien zurück in Downloads: {done}
 Files tidied: {done}. Undo with the same shortcut	Dateien aufgeräumt: {done}. Rückgängig mit demselben Kürzel
 Nothing yet: come back in a while	Noch nichts da: schau später wieder vorbei
 Delete the history	Aufzeichnung löschen
@@ -1699,8 +1697,6 @@ You can unplug {name} now	Du kannst {name} jetzt abziehen
 {asked}. Enter copies it	{asked}. Enter kopiert es
 {name} is in use	{name} wird gerade benutzt
 {n} files	{n} Dateien
-{} to their folder; the last hour stays	{} in ihren Ordner; was neuer als 1 Stunde ist, bleibt
-{} back to Downloads	{} zurück nach Downloads
 {} h {} min	{} Std. {} Min.
 {} {}, from exchangerate-api.com. Enter copies it	{} {}, laut exchangerate-api.com. Enter kopiert es
 {}\n\nRemind you again in 10 minutes?	{}\n\nIn 10 Minuten noch einmal erinnern?
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	Sie kommen in den Papierkorb. Der 
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Dieses Laufwerk hat keinen Papierkorb: Sie werden endgültig gelöscht und lassen sich nicht wiederherstellen. Der Ordner bleibt.
 Couldn't remove everything: {left} are still there. Some program may be using them.	Nicht alles konnte entfernt werden: {left} sind noch da. Vielleicht verwendet sie ein Programm.
 That folder no longer exists.	Diesen Ordner gibt es nicht mehr.
-This is a link to another folder. Open it and empty the original one.	Das ist eine Verknüpfung mit einem anderen Ordner. Öffne sie und leere das Original.
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse leert diesen Ordner nicht: Windows, deine Apps oder dein Konto brauchen den Inhalt.
 Couldn't change the File Explorer menu	Das Explorer-Menü konnte nicht geändert werden
 Empty folder contents	Ordnerinhalt leeren
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	Fügt dem Rechtsklickmenü von Ordnern eine Option hinzu. Fragt vorher und behält den Ordner
-Add “Empty this folder” to the right-click menu	„Diesen Ordner leeren“ ins Rechtsklickmenü aufnehmen
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Bei Auswahl fragt Kyse zuerst. Der Inhalt kommt in den Papierkorb, der Ordner bleibt
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Unter „Weitere Optionen anzeigen“. Bei Auswahl fragt Kyse zuerst. Der Inhalt kommt in den Papierkorb, der Ordner bleibt
+Context menu	Kontextmenü
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	Was Kyse beim Rechtsklick auf Dateien und Ordner hinzufügt. Jede Option kommt mit ihrer Funktion.
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	Sie stehen beim Rechtsklick im Explorer unter „Kyse“. Sind alle aus, fehlt auch „Kyse“.
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	Sie stehen unter „Kyse“ in „Weitere Optionen anzeigen“ des Rechtsklickmenüs. Sind alle aus, fehlt auch „Kyse“.
+Files and folders	Dateien und Ordner
+Images	Bilder
+Folders	Ordner
+Adds “{}”	Fügt „{}“ hinzu
+Who's using this?	Wer benutzt das?
+Leave on the island shelf	In der Insel-Ablage lassen
+Rename with a pattern	Mit Muster umbenennen
+Move into a new folder	In neuen Ordner verschieben
+Convert or shrink image	Bild umwandeln oder verkleinern
+Copy the text in the image	Text im Bild kopieren
+Take everything out of this folder	Alles aus diesem Ordner holen
+Take everything out of this folder?	Alles aus diesem Ordner holen?
+Take everything out of a folder	Alles aus einem Ordner holen
+Sort its files by type	Dateien nach Typ ordnen
+Delete empty subfolders	Leere Unterordner löschen
+Find duplicates here	Hier nach Duplikaten suchen
+Which program won't let you delete or move it	Welches Programm Löschen oder Verschieben verhindert
+Shows a QR code to download the files on your phone over your home Wi-Fi	Zeigt einen QR-Code, um die Dateien im WLAN aufs Handy zu laden
+To take it out later, in another window or app	Um es später in einem anderen Fenster oder einer App herauszunehmen
+Number, replace or add text to all the selected names, with a preview	Alle ausgewählten Namen nummerieren, ersetzen oder ergänzen, mit Vorschau
+Creates a folder with what you selected inside, ready for you to type its name	Erstellt einen Ordner mit der Auswahl darin; du tippst nur noch den Namen
+To JPG, PNG or smaller. The original isn't touched	In JPG, PNG oder kleiner. Das Original bleibt unberührt
+Reads the text of a photo or a capture without opening it	Liest den Text eines Fotos oder Screenshots, ohne es zu öffnen
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	Kyse fragt zuerst. Der Inhalt kommt in den Papierkorb, der Ordner bleibt
+Moves what is inside one level up and removes the empty folder. It asks first	Verschiebt den Inhalt eine Ebene höher und entfernt den leeren Ordner. Fragt vorher
+Each loose file goes to a folder for its type; you see it first and can undo it	Jede lose Datei kommt in einen Ordner für ihren Typ; du siehst es vorher und kannst es rückgängig machen
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	Findet Ordner ohne Inhalt und zeigt sie, bevor sie in den Papierkorb kommen
+Files with the same content, even if their names differ	Dateien mit gleichem Inhalt, auch bei anderem Namen
+Adds an option to the right-click menu: puts what you selected in a new folder	Neue Option im Rechtsklickmenü: legt die Auswahl in einen neuen Ordner
+Adds an option to the right-click menu of folders: moves what is inside one level up	Neue Option im Rechtsklickmenü von Ordnern: verschiebt den Inhalt eine Ebene höher
+Adds an option to the right-click menu of folders. It shows which ones first	Neue Option im Rechtsklickmenü von Ordnern. Zeigt vorher, welche es sind
+group files selection new folder right click context menu explorer	gruppieren dateien auswahl neuer ordner rechtsklick kontextmenü explorer
+flatten unpack move up nested zip folder inside folder right click context menu explorer	auspacken hochschieben verschachtelt zip ordner im ordner rechtsklick kontextmenü explorer
+clean empty folders tidy delete right click context menu explorer	leere ordner aufräumen löschen rechtsklick kontextmenü explorer
+Couldn't create a folder here.	Hier konnte kein Ordner erstellt werden.
+Couldn't move everything: {left} are still there. Some program may be using them.	Nicht alles konnte verschoben werden: {left} sind noch da. Vielleicht benutzt sie ein Programm.
+Delete 1 empty folder?	1 leeren Ordner löschen?
+Delete {} empty folders?	{} leere Ordner löschen?
+Files back where they were: {done}	Dateien wieder an ihrem Platz: {done}
+{} back where they were	{} zurück an ihren Platz
+{} to the folder for their type	{} in den Ordner für ihren Typ
+{} go to {}, and this folder is removed.	{} kommen nach {}, und dieser Ordner wird entfernt.
+I found no text there	Dort habe ich keinen Text gefunden
+Kyse isn't answering. Open it and try again.	Kyse antwortet nicht. Öffne es und versuche es noch einmal.
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	Kyse lässt diesen Ordner in Ruhe: Windows, deine Apps oder dein Konto brauchen den Inhalt.
+Something you selected has to stay where it is: Windows or your account use it.	Etwas aus der Auswahl muss bleiben, wo es ist: Windows oder dein Konto benutzt es.
+This folder has to stay where it is: Windows or your account use it.	Dieser Ordner muss bleiben, wo er ist: Windows oder dein Konto benutzt ihn.
+There are no empty folders in here.	Hier gibt es keine leeren Ordner.
+There are no files inside them.	Darin sind keine Dateien.
+There are no loose files to sort	Es gibt keine losen Dateien zu ordnen
+There may be more: this folder is very big.	Es kann mehr geben: Dieser Ordner ist sehr groß.
+This folder is too big to go through whole. Try with one inside it.	Dieser Ordner ist zu groß, um ihn ganz zu durchsuchen. Versuche es mit einem darin.
+This is a link to another folder. Open it and use the original one.	Das ist eine Verknüpfung zu einem anderen Ordner. Öffne sie und nimm das Original.

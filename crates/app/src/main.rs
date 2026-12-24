@@ -65,8 +65,8 @@ fn main() -> Result<()> {
     if let Some(code) = features::claude_limits::from_args() {
         std::process::exit(code);
     }
-    // File Explorer asks to empty a folder: it works with Kyse open or closed.
-    if let Some(code) = features::empty_folder::from_args() {
+    // An option of the right-click menu, with Kyse open or closed.
+    if let Some(code) = features::context_menu::from_args() {
         std::process::exit(code);
     }
     // Install or remove Kyse: its own window, and nothing else.
@@ -459,6 +459,8 @@ enum Job {
     Toast(features::notifications::Event),
     /// The apps the Copilot key can open.
     CopilotApps(Vec<kyse_ui::StartApp>),
+    /// The text read in some images.
+    ImageText(Result<String>),
     /// Something went wrong (or there is something to say).
     Notice(char, String),
     Ejected(String, features::eject::Outcome),
@@ -743,8 +745,9 @@ impl App {
             }
         }
         // The same for the File Explorer menu.
-        if app.cfg.tools.empty_folder {
-            features::empty_folder::apply(true);
+        features::context_menu::apply(&features::context_menu::shown(&app.cfg));
+        if let Err(err) = features::context_menu::listen(WM_APP_WAKE) {
+            tracing::warn!("right-click menu: {err}");
         }
         app.notify(glyph::CHECK, tf!("{APP_NAME} is ready"));
         if let Some(ui) = &app.ui {
@@ -1011,6 +1014,49 @@ impl App {
         }
         while let Ok(job) = self.job_rx.try_recv() {
             self.on_job(job);
+        }
+        while let Some((item, paths)) = features::context_menu::next_request() {
+            self.on_right_click(item, paths);
+        }
+    }
+
+    /// An option of the right-click menu, on what was selected.
+    fn on_right_click(&mut self, item: kyse_core::MenuItem, paths: Vec<std::path::PathBuf>) {
+        use kyse_core::MenuItem as M;
+        tracing::info!("right-click menu: {} on {}", item.id(), paths.len());
+        match item {
+            M::WhoUses => self.show_file_locks(paths),
+            M::ToPhone => self.share_files(paths),
+            M::ToShelf => {
+                if let Some(ui) = &self.ui {
+                    ui.add_to_shelf(paths);
+                }
+            }
+            M::Rename => self.start_rename(paths),
+            M::ConvertImage => self.show_images(paths),
+            M::CopyText => {
+                let pictures = features::images::pictures(paths);
+                let post = poster(&self.job_tx, self.main_thread);
+                std::thread::spawn(move || post(Job::ImageText(screen_pick::image_text(&pictures))));
+            }
+            M::SortFiles => {
+                if let Some(folder) = paths.into_iter().next() {
+                    match features::empty_folder::check(&folder) {
+                        Ok(folder) => self.show_plan(features::tidy::Plan::in_folder(folder)),
+                        Err(why) => self.notify(glyph::WARNING, why),
+                    }
+                }
+            }
+            M::Duplicates => {
+                if let Some(folder) = paths.into_iter().next() {
+                    self.maint.duplicates_in(folder);
+                    if let Some(ui) = &self.ui {
+                        ui.open_duplicates();
+                    }
+                }
+            }
+            // Those are done where they are chosen, without going through here.
+            M::IntoNewFolder | M::EmptyFolder | M::UnpackFolder | M::EmptySubfolders => {}
         }
     }
 
@@ -1672,10 +1718,9 @@ impl App {
             }
         }
         kyse_core::i18n::set_language(new.language);
-        let menu = new.tools.empty_folder;
-        // Its text is in the language of Kyse.
-        if (menu != self.cfg.tools.empty_folder || (menu && new.language != self.cfg.language)) && !features::empty_folder::apply(menu) {
-            new.tools.empty_folder = self.cfg.tools.empty_folder;
+        let menu = features::context_menu::shown(&new);
+        // Its texts are in the language of Kyse.
+        if (menu != features::context_menu::shown(&self.cfg) || new.language != self.cfg.language) && !features::context_menu::apply(&menu) {
             self.notify(glyph::WARNING, t!("Couldn't change the File Explorer menu"));
         }
         let old = std::mem::replace(&mut self.cfg, new);
@@ -2117,7 +2162,7 @@ impl App {
                     self.run_function(&id, None, false);
                 }
             }
-            Binding::FileLocks => self.show_file_locks(),
+            Binding::FileLocks => self.show_file_locks(explorer::selection()),
             Binding::Capture => self.pick(Mode::Capture),
             Binding::TextActions => self.grab_text(),
             Binding::Layouts => {
@@ -2133,9 +2178,9 @@ impl App {
                     self.share_files(paths);
                 }
             }
-            Binding::BulkRename => self.start_rename(),
+            Binding::BulkRename => self.start_rename(explorer::selection()),
             Binding::Reminders => self.show_reminders(),
-            Binding::ConvertImages => self.show_images(),
+            Binding::ConvertImages => self.show_images(explorer::selection()),
             Binding::TidyDownloads => self.show_tidy(),
             Binding::EjectUsb => self.show_eject(),
             Binding::AppTime => self.show_app_time(),
@@ -2169,6 +2214,7 @@ impl App {
                 }
             }
             Job::Notice(icon, text) => self.notify(icon, text),
+            Job::ImageText(text) => self.on_picked(Picked::Text(text)),
             Job::CopilotApps(apps) => {
                 let row = |(i, a): (usize, &kyse_ui::StartApp)| PickerItem::new(glyph::APP, a.name.clone(), "", i as u64).of_app([IconSource::File(a.path.clone())]);
                 let mut items: Vec<PickerItem> = apps.iter().enumerate().map(row).collect();
@@ -2549,8 +2595,8 @@ impl App {
     }
 
     /// What to convert the selected images to.
-    fn show_images(&mut self) {
-        self.pictures = features::images::pictures(explorer::selection());
+    fn show_images(&mut self, paths: Vec<std::path::PathBuf>) {
+        self.pictures = features::images::pictures(paths);
         if self.pictures.is_empty() {
             self.notify(glyph::INFO, t!("Select images in File Explorer"));
             return;
@@ -2595,7 +2641,15 @@ impl App {
             self.notify(glyph::WARNING, t!("Can’t find the Downloads folder"));
             return;
         };
+        self.show_plan(plan);
+    }
+
+    fn show_plan(&mut self, plan: features::tidy::Plan) {
         let items = plan.rows();
+        if items.is_empty() {
+            self.notify(glyph::CHECK, t!("There are no loose files to sort"));
+            return;
+        }
         self.tidy = Some(plan);
         if let Some(ui) = &self.ui {
             ui.toggle_picker(PickerKind::Tidy, items);
@@ -2612,7 +2666,7 @@ impl App {
                 group => plan.apply(Some(group as usize)),
             };
             let text = match (id == UNDO, failed) {
-                (true, 0) => tf!("Files back in Downloads: {done}"),
+                (true, 0) => tf!("Files back where they were: {done}"),
                 (false, 0) => tf!("Files tidied: {done}. Undo with the same shortcut"),
                 _ => tf!("Moved: {done}. Not moved because they are in use: {failed}"),
             };
@@ -2668,8 +2722,7 @@ impl App {
     }
 
     /// Which programs are using what is selected in File Explorer.
-    fn show_file_locks(&mut self) {
-        let paths = explorer::selection();
+    fn show_file_locks(&mut self, paths: Vec<std::path::PathBuf>) {
         let Some(first) = paths.first() else {
             self.notify(glyph::INFO, t!("Select a file in File Explorer"));
             return;
@@ -3108,8 +3161,8 @@ impl App {
     }
 
     /// Rename what is selected in File Explorer.
-    fn start_rename(&mut self) {
-        let Some(pending) = features::bulk_rename::Pending::new(explorer::selection()) else {
+    fn start_rename(&mut self, paths: Vec<std::path::PathBuf>) {
+        let Some(pending) = features::bulk_rename::Pending::new(paths) else {
             self.notify(glyph::INFO, t!("Select files in File Explorer"));
             return;
         };
@@ -3391,7 +3444,7 @@ impl App {
 
     fn on_picked(&mut self, picked: Picked) {
         match picked {
-            Picked::Text(Ok(text)) if text.is_empty() => self.notify(glyph::COPY, t!("I found no text in that area")),
+            Picked::Text(Ok(text)) if text.is_empty() => self.notify(glyph::COPY, t!("I found no text there")),
             Picked::Text(Ok(text)) => {
                 let n = text.chars().count();
                 self.copy(glyph::COPY, text, tf!("Text copied ({n} characters)"));

@@ -9,7 +9,7 @@ use windows::core::{w, Result, GUID, HSTRING, VARIANT};
 use windows::Win32::Foundation::{E_FAIL, GENERIC_READ, GENERIC_WRITE};
 use windows::Win32::Graphics::Imaging::{
     CLSID_WICImagingFactory, GUID_ContainerFormatJpeg, GUID_ContainerFormatPng, GUID_WICPixelFormat24bppBGR, GUID_WICPixelFormat32bppBGRA,
-    IWICBitmapFrameDecode, IWICBitmapFrameEncode, IWICBitmapSource, IWICImagingFactory, WICBitmapDitherTypeNone, WICBitmapEncoderNoCache,
+    IWICBitmapFrameDecode, IWICBitmapFrameEncode, IWICBitmapSource, IWICImagingFactory, WICBitmapCacheOnLoad, WICBitmapDitherTypeNone, WICBitmapEncoderNoCache,
     WICBitmapInterpolationModeFant, WICBitmapPaletteTypeCustom, WICBitmapTransformFlipHorizontal, WICBitmapTransformFlipVertical,
     WICBitmapTransformOptions, WICBitmapTransformRotate0, WICBitmapTransformRotate180, WICBitmapTransformRotate270, WICBitmapTransformRotate90,
     WICDecodeMetadataCacheOnDemand,
@@ -18,7 +18,7 @@ use windows::Win32::System::Com::StructuredStorage::{IPropertyBag2, PropVariantT
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
 
 /// What it can open. Not GIFs: they would lose the animation.
-const KNOWN: &[&str] = &["jpg", "jpeg", "jfif", "png", "bmp", "tif", "tiff", "webp", "heic", "heif", "avif", "jxr", "ico"];
+pub const KNOWN: &[&str] = &["jpg", "jpeg", "jfif", "png", "bmp", "tif", "tiff", "webp", "heic", "heif", "avif", "jxr", "ico"];
 /// Anything bigger than this isn't opened whole in memory (bytes, at 4 per
 /// pixel).
 const MAX_RAW: u64 = 1 << 30;
@@ -113,6 +113,29 @@ pub fn convert(path: &Path, job: Job) -> Result<Option<PathBuf>> {
             let _ = std::fs::remove_file(&to);
         }
         written.map(|()| Some(to))
+    }
+}
+
+/// The image, upright, as BGRA pixels with its width and height.
+pub fn pixels(path: &Path) -> Result<(Vec<u8>, u32, u32)> {
+    unsafe {
+        let factory: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let frame = factory.CreateDecoderFromFilename(&HSTRING::from(path.as_os_str()), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?.GetFrame(0)?;
+        let (mut width, mut height) = (0, 0);
+        frame.GetSize(&mut width, &mut height)?;
+        if u64::from(width) * u64::from(height) * 4 > MAX_RAW || width == 0 || height == 0 {
+            return Err(E_FAIL.into());
+        }
+        let converter = factory.CreateFormatConverter()?;
+        converter.Initialize(&frame, &GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom)?;
+        // Turning reads by columns: from memory, not from the file.
+        let whole = factory.CreateBitmapFromSource(&converter, WICBitmapCacheOnLoad)?;
+        let turned = factory.CreateBitmapFlipRotator()?;
+        turned.Initialize(&whole, turn(&frame))?;
+        turned.GetSize(&mut width, &mut height)?;
+        let mut bytes = vec![0u8; width as usize * height as usize * 4];
+        turned.CopyPixels(std::ptr::null(), width * 4, &mut bytes)?;
+        Ok((bytes, width, height))
     }
 }
 

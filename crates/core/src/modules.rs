@@ -72,7 +72,11 @@ pub enum Module {
     BulkRename,
     ConvertImages,
     TidyDownloads,
+    // Only in the right-click menu
     EmptyFolder,
+    IntoNewFolder,
+    UnpackFolder,
+    EmptySubfolders,
     Automations,
     ColorPicker,
     ScreenRuler,
@@ -106,7 +110,7 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Module; 69] = [
+    pub const ALL: [Module; 72] = [
         Module::PinWindow,
         Module::CropLock,
         Module::QuitApp,
@@ -151,6 +155,9 @@ impl Module {
         Module::ConvertImages,
         Module::TidyDownloads,
         Module::EmptyFolder,
+        Module::IntoNewFolder,
+        Module::UnpackFolder,
+        Module::EmptySubfolders,
         Module::ColorPicker,
         Module::ScreenRuler,
         Module::CopyText,
@@ -196,7 +203,8 @@ impl Module {
         match self {
             PinWindow | CropLock | QuitApp | Zones | RestoreWindows | VirtualDesktops | AltDrag | AppWindows => t!("Windows|app windows"),
             Snippets | MouseTweaks | QuickAccent | FindMouse | Highlighter | MouseButtons | CopilotKey | ShortcutSheet => t!("Mouse and keyboard"),
-            PastePlain | TextTools | CleanUrls | ClipboardHistory | Shelf | Peek | TextActions | ShareToPhone | BulkRename | ConvertImages | TidyDownloads | EmptyFolder => t!("Clipboard and files"),
+            PastePlain | TextTools | CleanUrls | ClipboardHistory | Shelf | Peek | TextActions | ShareToPhone | BulkRename | ConvertImages | TidyDownloads => t!("Clipboard and files"),
+            EmptyFolder | IntoNewFolder | UnpackFolder | EmptySubfolders => t!("Context menu"),
             MuteMic | SwitchOutput | FollowOutput | BluetoothAudio => t!("Sound"),
             KeepAwake | AutoTheme | MonitorControl => t!("Power and screen"),
             CommandBar | Processes | Notes | Reminders | FileLocks | EjectUsb | AppTime | Capture | PinCapture | ColorPicker | ScreenRuler | CopyText | QuickActions | Cleaning | SystemMonitor | Timer => {
@@ -248,6 +256,9 @@ impl Module {
             ConvertImages => t!("Convert images"),
             TidyDownloads => t!("Tidy Downloads"),
             EmptyFolder => t!("Empty folder contents"),
+            IntoNewFolder => t!("Move into a new folder"),
+            UnpackFolder => t!("Take everything out of a folder"),
+            EmptySubfolders => t!("Delete empty subfolders"),
             EjectUsb => t!("Eject USB"),
             AppTime => t!("Time per app"),
             Capture => t!("Quick capture"),
@@ -325,6 +336,9 @@ impl Module {
             Reminders => n!("reminder alarm alert remember task todo later time"),
             ConvertImages => n!("photo resize compress jpg jpeg png webp heic format shrink picture"),
             EmptyFolder => n!("clear delete contents inside right click context menu explorer recycle bin"),
+            IntoNewFolder => n!("group files selection new folder right click context menu explorer"),
+            UnpackFolder => n!("flatten unpack move up nested zip folder inside folder right click context menu explorer"),
+            EmptySubfolders => n!("clean empty folders tidy delete right click context menu explorer"),
             TidyDownloads => n!("organize folder clean mess sort files declutter"),
             EjectUsb => n!("safely remove flash drive pendrive external disk unplug eject"),
             AppTime => n!("screen time usage statistics productivity hours tracking"),
@@ -401,6 +415,9 @@ impl Module {
             ConvertImages => t!("Turns the images selected in File Explorer into JPG or PNG, or shrinks them"),
             TidyDownloads => t!("Moves each loose file to the folder for its type, and you can undo it"),
             EmptyFolder => t!("Adds an option to the right-click menu of folders. It asks first and keeps the folder"),
+            IntoNewFolder => t!("Adds an option to the right-click menu: puts what you selected in a new folder"),
+            UnpackFolder => t!("Adds an option to the right-click menu of folders: moves what is inside one level up"),
+            EmptySubfolders => t!("Adds an option to the right-click menu of folders. It shows which ones first"),
             EjectUsb => t!("Ejects a USB drive and, if it won’t go, says which program is using it"),
             AppTime => t!("How long you used each program today and this week. Stays on this PC"),
             Capture => t!("An area of the screen, straight to the island's shelf"),
@@ -485,6 +502,9 @@ impl Module {
             ConvertImages => c.tools.convert_images = false,
             TidyDownloads => c.tools.tidy_downloads = false,
             EmptyFolder => c.tools.empty_folder = false,
+            IntoNewFolder => c.tools.into_new_folder = false,
+            UnpackFolder => c.tools.unpack_folder = false,
+            EmptySubfolders => c.tools.empty_subfolders = false,
             EjectUsb => c.tools.eject_usb = false,
             AppTime => c.tools.app_time = false,
             Capture => c.tools.capture = false,
@@ -555,6 +575,9 @@ impl Module {
             ConvertImages => c.tools.convert_images = true,
             TidyDownloads => c.tools.tidy_downloads = true,
             EmptyFolder => c.tools.empty_folder = true,
+            IntoNewFolder => c.tools.into_new_folder = true,
+            UnpackFolder => c.tools.unpack_folder = true,
+            EmptySubfolders => c.tools.empty_subfolders = true,
             EjectUsb => c.tools.eject_usb = true,
             AppTime => c.tools.app_time = true,
             Capture => c.tools.capture = true,
@@ -659,6 +682,9 @@ impl Preset {
                             | ConvertImages
                             | TidyDownloads
                             | EmptyFolder
+                            | IntoNewFolder
+                            | UnpackFolder
+                            | EmptySubfolders
                             | EjectUsb
                             | ShareToPhone
                             | MuteMic

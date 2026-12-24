@@ -9,6 +9,7 @@ extern crate kyse_macros;
 pub mod i18n;
 pub mod arrange;
 pub mod config;
+pub mod context_menu;
 pub mod paths;
 pub mod functions;
 pub mod icon;
@@ -27,6 +28,7 @@ pub mod shortcut_sheets;
 pub mod url;
 
 pub use arrange::Arrangement;
+pub use context_menu::MenuItem;
 pub use i18n::Language;
 pub use config::{
     ButtonAction, CopilotKey, SelfUpdate, DesktopKeys, DesktopsConfig, MonitorsConfig, Profile, ProfileIcon, ProfilesConfig,

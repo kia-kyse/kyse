@@ -56,6 +56,8 @@ pub mod images;
 pub mod tidy;
 pub mod eject;
 pub mod empty_folder;
+pub mod folders;
+pub mod context_menu;
 pub mod self_update;
 pub mod app_time;
 pub mod notifications;

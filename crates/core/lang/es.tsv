@@ -963,7 +963,6 @@ First activate the window you want to crop	Activa primero la ventana que quieres
 Highlight clicks on	Resaltar clics activado
 Highlight clicks off	Resaltar clics desactivado
 Couldn't copy to the clipboard	No pude copiar al portapapeles
-I found no text in that area	No encontré texto en esa zona
 Text copied ({n} characters)	Texto copiado ({n} caracteres)
 {text} copied	{text} copiado
 Watching the area: I'll tell you when it changes	Vigilando la zona: te aviso cuando cambie
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	Un mapa de lo que más ocupa
 Shrink to {} pixels	Reducir a {} píxeles
 Now in {place}{}	Ahora en {place}{}
 Here, when it is {there} in {place}{}	Aquí, cuando en {place} son las {there}{}
-Files back in Downloads: {done}	Archivos de vuelta en Descargas: {done}
 Files tidied: {done}. Undo with the same shortcut	Archivos ordenados: {done}. Con el mismo atajo se deshace
 Nothing yet: come back in a while	Aún no hay nada: vuelve en un rato
 Delete the history	Borrar lo apuntado
@@ -1699,8 +1697,6 @@ You can unplug {name} now	Ya puedes desenchufar {name}
 {asked}. Enter copies it	{asked}. Intro lo copia
 {name} is in use	{name} está en uso
 {n} files	{n} archivos
-{} to their folder; the last hour stays	{} a su carpeta; lo de la última hora se queda
-{} back to Downloads	{} de vuelta a Descargas
 {} h {} min	{} h {} min
 {} {}, from exchangerate-api.com. Enter copies it	{} {}, según exchangerate-api.com. Intro lo copia
 {}\n\nRemind you again in 10 minutes?	{}\n\n¿Te lo recuerdo otra vez en 10 minutos?
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	Van a la Papelera. La carpeta se q
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Esta unidad no tiene Papelera: se borran para siempre y no se pueden recuperar. La carpeta se queda.
 Couldn't remove everything: {left} are still there. Some program may be using them.	No se pudo quitar todo: quedan {left}. Quizá los esté usando algún programa.
 That folder no longer exists.	Esa carpeta ya no existe.
-This is a link to another folder. Open it and empty the original one.	Es un enlace a otra carpeta. Ábrelo y vacía la original.
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse no vacía esta carpeta: Windows, tus apps o tu cuenta necesitan lo que hay dentro.
 Couldn't change the File Explorer menu	No se pudo cambiar el menú del Explorador
 Empty folder contents	Vaciar el contenido de carpetas
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	Añade una opción al menú de clic derecho de las carpetas. Pregunta antes y conserva la carpeta
-Add “Empty this folder” to the right-click menu	Añadir «Vaciar esta carpeta» al menú de clic derecho
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	Al elegirla, Kyse pregunta antes. El contenido va a la Papelera y la carpeta se queda
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	En «Mostrar más opciones». Al elegirla, Kyse pregunta antes. El contenido va a la Papelera y la carpeta se queda
+Context menu	Menú contextual
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	Lo que Kyse agrega al hacer clic derecho en archivos y carpetas. Cada opción viene con su función.
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	Están juntas en «Kyse» al hacer clic derecho en el Explorador. Si las apagas todas, «Kyse» tampoco aparece.
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	Están juntas en «Kyse», dentro de «Mostrar más opciones» del clic derecho. Si las apagas todas, «Kyse» tampoco aparece.
+Files and folders	Archivos y carpetas
+Images	Imágenes
+Folders	Carpetas
+Adds “{}”	Añade «{}»
+Who's using this?	¿Quién está usando esto?
+Leave on the island shelf	Dejar en el estante de la isla
+Rename with a pattern	Renombrar con un patrón
+Move into a new folder	Meter en una carpeta nueva
+Convert or shrink image	Convertir o achicar imagen
+Copy the text in the image	Copiar el texto de la imagen
+Take everything out of this folder	Sacar todo de esta carpeta
+Take everything out of this folder?	¿Sacar todo de esta carpeta?
+Take everything out of a folder	Sacar todo de una carpeta
+Sort its files by type	Ordenar sus archivos por tipo
+Delete empty subfolders	Borrar subcarpetas vacías
+Find duplicates here	Buscar duplicados aquí
+Which program won't let you delete or move it	Qué programa no te deja borrarlo o moverlo
+Shows a QR code to download the files on your phone over your home Wi-Fi	Muestra un código QR para bajar los archivos en el celular por el Wi-Fi de casa
+To take it out later, in another window or app	Para sacarlo después, en otra ventana o app
+Number, replace or add text to all the selected names, with a preview	Numerar, reemplazar o agregar texto en todos los nombres elegidos, con vista previa
+Creates a folder with what you selected inside, ready for you to type its name	Crea una carpeta con lo que elegiste adentro, lista para que escribas el nombre
+To JPG, PNG or smaller. The original isn't touched	A JPG, PNG o más chica. La original no se toca
+Reads the text of a photo or a capture without opening it	Lee el texto de una foto o captura sin abrirla
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	Kyse pregunta antes. El contenido va a la Papelera y la carpeta se queda
+Moves what is inside one level up and removes the empty folder. It asks first	Mueve lo de adentro un nivel arriba y quita la carpeta vacía. Pregunta antes
+Each loose file goes to a folder for its type; you see it first and can undo it	Cada archivo suelto va a una carpeta según su tipo; lo ves antes y lo puedes deshacer
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	Busca las carpetas sin nada adentro y te las muestra antes de mandarlas a la Papelera
+Files with the same content, even if their names differ	Archivos con el mismo contenido aunque tengan otro nombre
+Adds an option to the right-click menu: puts what you selected in a new folder	Añade una opción al menú de clic derecho: mete lo que elegiste en una carpeta nueva
+Adds an option to the right-click menu of folders: moves what is inside one level up	Añade una opción al menú de clic derecho de las carpetas: mueve lo de adentro un nivel arriba
+Adds an option to the right-click menu of folders. It shows which ones first	Añade una opción al menú de clic derecho de las carpetas. Antes te muestra cuáles son
+group files selection new folder right click context menu explorer	agrupar archivos selección carpeta nueva clic derecho menú contextual explorador
+flatten unpack move up nested zip folder inside folder right click context menu explorer	aplanar desempacar subir nivel zip carpeta dentro de carpeta clic derecho menú contextual explorador
+clean empty folders tidy delete right click context menu explorer	limpiar carpetas vacías ordenar borrar clic derecho menú contextual explorador
+Couldn't create a folder here.	No se pudo crear una carpeta aquí.
+Couldn't move everything: {left} are still there. Some program may be using them.	No se pudo mover todo: quedan {left}. Puede que algún programa los esté usando.
+Delete 1 empty folder?	¿Borrar 1 carpeta vacía?
+Delete {} empty folders?	¿Borrar {} carpetas vacías?
+Files back where they were: {done}	Archivos de vuelta en su lugar: {done}
+{} back where they were	{} de vuelta a su lugar
+{} to the folder for their type	{} a la carpeta de su tipo
+{} go to {}, and this folder is removed.	{} van a {}, y esta carpeta se quita.
+I found no text there	No encontré texto ahí
+Kyse isn't answering. Open it and try again.	Kyse no responde. Ábrelo y prueba otra vez.
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	Kyse no toca esta carpeta: Windows, tus apps o tu cuenta necesitan lo que hay dentro.
+Something you selected has to stay where it is: Windows or your account use it.	Algo de lo que elegiste tiene que quedarse donde está: lo usan Windows o tu cuenta.
+This folder has to stay where it is: Windows or your account use it.	Esta carpeta tiene que quedarse donde está: la usan Windows o tu cuenta.
+There are no empty folders in here.	Aquí no hay carpetas vacías.
+There are no files inside them.	No tienen ningún archivo adentro.
+There are no loose files to sort	No hay archivos sueltos para ordenar
+There may be more: this folder is very big.	Puede haber más: esta carpeta es muy grande.
+This folder is too big to go through whole. Try with one inside it.	Esta carpeta es demasiado grande para recorrerla entera. Prueba con una de adentro.
+This is a link to another folder. Open it and use the original one.	Este es un enlace a otra carpeta. Ábrelo y usa la original.

@@ -613,6 +613,17 @@ pub fn grab_text(r: RECT) -> Result<String> {
     recognize(pixels, w as u32, h as u32)
 }
 
+/// The text of these images, one after another. From a separate thread too.
+pub fn image_text(paths: &[std::path::PathBuf]) -> Result<String> {
+    let mut texts = Vec::new();
+    for path in paths {
+        let (pixels, w, h) = super::images::pixels(path).with_context(|| tf!("Couldn't open {}", path.display()))?;
+        texts.push(recognize(pixels, w, h)?);
+    }
+    texts.retain(|t| !t.is_empty());
+    Ok(texts.join("\n\n"))
+}
+
 /// Text of the image, line by line.
 fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
     unsafe {
@@ -641,4 +652,21 @@ fn recognize(pixels: Vec<u8>, w: u32, h: u32) -> Result<String> {
         lines.push(line.Text()?.to_string());
     }
     Ok(lines.join("\n").trim().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `KYSE_IMAGE=photo.png KYSE_TEXT=word cargo test -p kyse reads_an_image -- --ignored`
+    #[test]
+    #[ignore]
+    fn reads_an_image() {
+        unsafe {
+            let _ = RoInitialize(RO_INIT_MULTITHREADED);
+        }
+        let text = image_text(&[std::env::var_os("KYSE_IMAGE").unwrap().into()]).unwrap();
+        println!("{text}");
+        assert!(text.contains(&std::env::var("KYSE_TEXT").unwrap()));
+    }
 }

@@ -963,7 +963,6 @@ First activate the window you want to crop	Сначала активируйте
 Highlight clicks on	Подсветка нажатий включена
 Highlight clicks off	Подсветка нажатий выключена
 Couldn't copy to the clipboard	Не удалось скопировать в буфер обмена
-I found no text in that area	В этой области нет текста
 Text copied ({n} characters)	Текст скопирован (символов: {n})
 {text} copied	{text}: скопировано
 Watching the area: I'll tell you when it changes	Наблюдаю за областью: сообщу об изменениях
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	Карта того, что занимае
 Shrink to {} pixels	Уменьшить до {} пикселей
 Now in {place}{}	Сейчас: {place}{}
 Here, when it is {there} in {place}{}	Здесь, когда {place}: {there}{}
-Files back in Downloads: {done}	Файлов возвращено в «Загрузки»: {done}
 Files tidied: {done}. Undo with the same shortcut	Файлов разложено: {done}. Отмена тем же сочетанием
 Nothing yet: come back in a while	Пока ничего нет: загляните позже
 Delete the history	Удалить записи
@@ -1699,8 +1697,6 @@ You can unplug {name} now	Теперь можно отключить {name}
 {asked}. Enter copies it	{asked}. Enter копирует
 {name} is in use	{name} используется
 {n} files	Файлов: {n}
-{} to their folder; the last hour stays	{} по папкам; за последний час остаются
-{} back to Downloads	{} обратно в «Загрузки»
 {} h {} min	{} ч {} мин
 {} {}, from exchangerate-api.com. Enter copies it	{} {}, по данным exchangerate-api.com. Enter копирует
 {}\n\nRemind you again in 10 minutes?	{}\n\nНапомнить ещё раз через 10 минут?
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	Они уйдут в корзин�
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	На этом диске нет корзины: они удалятся навсегда, восстановить их нельзя. Папка останется.
 Couldn't remove everything: {left} are still there. Some program may be using them.	Удалось убрать не всё: осталось {left}. Возможно, их использует какая-то программа.
 That folder no longer exists.	Этой папки больше нет.
-This is a link to another folder. Open it and empty the original one.	Это ссылка на другую папку. Откройте её и очистите исходную.
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse не очищает эту папку: её содержимое нужно Windows, вашим приложениям или учётной записи.
 Couldn't change the File Explorer menu	Не удалось изменить меню Проводника
 Empty folder contents	Очистка содержимого папок
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	Добавляет пункт в меню правой кнопки для папок. Сначала спрашивает и сохраняет папку
-Add “Empty this folder” to the right-click menu	Добавить «Очистить эту папку» в меню правой кнопки
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	При выборе Kyse сначала спросит. Содержимое уйдёт в корзину, папка останется
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	В «Показать дополнительные параметры». При выборе Kyse сначала спросит. Содержимое уйдёт в корзину, папка останется
+Context menu	Контекстное меню
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	Что Kyse добавляет в меню правой кнопки для файлов и папок. Каждый пункт идёт вместе со своей функцией.
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	Они собраны в пункте «Kyse» меню правой кнопки в Проводнике. Если выключить все, «Kyse» тоже исчезнет.
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	Они собраны в пункте «Kyse» в разделе «Показать дополнительные параметры». Если выключить все, «Kyse» тоже исчезнет.
+Files and folders	Файлы и папки
+Images	Изображения
+Folders	Папки
+Adds “{}”	Добавит «{}»
+Who's using this?	Кто это использует?
+Leave on the island shelf	Оставить на полке острова
+Rename with a pattern	Переименовать по шаблону
+Move into a new folder	Переместить в новую папку
+Convert or shrink image	Преобразовать или уменьшить изображение
+Copy the text in the image	Скопировать текст с изображения
+Take everything out of this folder	Вынуть всё из этой папки
+Take everything out of this folder?	Вынуть всё из этой папки?
+Take everything out of a folder	Вынуть всё из папки
+Sort its files by type	Разложить файлы по типам
+Delete empty subfolders	Удалить пустые подпапки
+Find duplicates here	Найти дубликаты здесь
+Which program won't let you delete or move it	Какая программа не даёт удалить или переместить
+Shows a QR code to download the files on your phone over your home Wi-Fi	Показывает QR-код, чтобы скачать файлы на телефон по домашнему Wi-Fi
+To take it out later, in another window or app	Чтобы достать позже в другом окне или приложении
+Number, replace or add text to all the selected names, with a preview	Нумерация, замена или добавление текста во всех выбранных именах, с предпросмотром
+Creates a folder with what you selected inside, ready for you to type its name	Создаёт папку с выбранным внутри, остаётся ввести её имя
+To JPG, PNG or smaller. The original isn't touched	В JPG, PNG или меньше. Оригинал не меняется
+Reads the text of a photo or a capture without opening it	Читает текст с фото или снимка экрана, не открывая его
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	Kyse сначала спросит. Содержимое уйдёт в корзину, папка останется
+Moves what is inside one level up and removes the empty folder. It asks first	Переносит содержимое на уровень выше и убирает пустую папку. Сначала спросит
+Each loose file goes to a folder for its type; you see it first and can undo it	Каждый файл попадёт в папку своего типа; это видно заранее и можно отменить
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	Находит пустые папки и показывает их перед отправкой в корзину
+Files with the same content, even if their names differ	Файлы с одинаковым содержимым, даже если имена разные
+Adds an option to the right-click menu: puts what you selected in a new folder	Пункт в меню правой кнопки: складывает выбранное в новую папку
+Adds an option to the right-click menu of folders: moves what is inside one level up	Пункт в меню правой кнопки для папок: переносит содержимое на уровень выше
+Adds an option to the right-click menu of folders. It shows which ones first	Добавляет пункт в меню правой кнопки для папок. Сначала показывает, какие именно
+group files selection new folder right click context menu explorer	сгруппировать файлы выбор новая папка правая кнопка контекстное меню проводник
+flatten unpack move up nested zip folder inside folder right click context menu explorer	вынуть поднять вложенная zip папка в папке правая кнопка контекстное меню проводник
+clean empty folders tidy delete right click context menu explorer	очистить пустые папки порядок удалить правая кнопка контекстное меню проводник
+Couldn't create a folder here.	Не удалось создать здесь папку.
+Couldn't move everything: {left} are still there. Some program may be using them.	Не всё удалось переместить: осталось {left}. Возможно, их использует программа.
+Delete 1 empty folder?	Удалить 1 пустую папку?
+Delete {} empty folders?	Удалить пустые папки ({})?
+Files back where they were: {done}	Файлов возвращено на место: {done}
+{} back where they were	{} обратно на место
+{} to the folder for their type	{} в папку своего типа
+{} go to {}, and this folder is removed.	{} переместятся в {}, а эта папка будет убрана.
+I found no text there	Текст там не найден
+Kyse isn't answering. Open it and try again.	Kyse не отвечает. Откройте его и попробуйте снова.
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	Kyse не трогает эту папку: её содержимое нужно Windows, приложениям или вашей учётной записи.
+Something you selected has to stay where it is: Windows or your account use it.	Что-то из выбранного должно остаться на месте: это нужно Windows или вашей учётной записи.
+This folder has to stay where it is: Windows or your account use it.	Эта папка должна остаться на месте: она нужна Windows или вашей учётной записи.
+There are no empty folders in here.	Здесь нет пустых папок.
+There are no files inside them.	В них нет файлов.
+There are no loose files to sort	Нет файлов для сортировки
+There may be more: this folder is very big.	Возможно, есть ещё: эта папка очень большая.
+This folder is too big to go through whole. Try with one inside it.	Эта папка слишком велика, чтобы пройти её целиком. Попробуйте одну из вложенных.
+This is a link to another folder. Open it and use the original one.	Это ссылка на другую папку. Откройте её и используйте оригинал.

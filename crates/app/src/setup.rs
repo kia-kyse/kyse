@@ -23,7 +23,7 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId, PostMessageW, WM_CLOSE};
 
 use crate::features::self_update::{self, EXTRAS, PROGRAM};
-use crate::features::{autostart, claude_limits, empty_folder, maint};
+use crate::features::{autostart, claude_limits, context_menu, maint};
 use maint::reg::{self, Root, Value};
 
 const INSTALL: &str = "--instalar";
@@ -197,8 +197,8 @@ fn take_away(choices: &Choices) -> Result<(), String> {
     if matches!(reg::get(Root::User, RUN, APP_NAME), Some(Value::Sz(cmd)) if same_path(cmd.trim_matches('"'), &exe)) {
         let _ = autostart::apply(false);
     }
-    if empty_folder::opens(&exe) {
-        empty_folder::apply(false);
+    if context_menu::opens(&exe) {
+        context_menu::apply(&[]);
     }
     for place in [&FOLDERID_Programs, &FOLDERID_Desktop] {
         if let Some(file) = known(place).map(|p| p.join("Kyse.lnk")) {

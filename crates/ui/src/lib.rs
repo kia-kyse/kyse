@@ -284,6 +284,12 @@ pub mod glyph {
     pub const BOOKSHELF: char = '\u{E8F1}';
     pub const MOVE_TO_FOLDER: char = '\u{E8DE}';
     pub const FOLDER_OPEN: char = '\u{E838}';
+    pub const NEW_FOLDER: char = '\u{E8F4}';
+    /// "MoveUp"-like: out of the folder.
+    pub const FOLDER_OUT: char = '\u{E8DA}';
+    pub const FOLDER_LIST: char = '\u{F12B}';
+    /// Three dots.
+    pub const MORE: char = '\u{E712}';
     pub const BLUETOOTH: char = '\u{E702}';
     pub const DEVICES: char = '\u{E772}';
     pub const DIAGNOSTIC: char = '\u{E9D9}';
@@ -988,6 +994,17 @@ impl Ui {
     /// Opens (or brings to the front) the Settings window.
     pub fn open_settings(&self) {
         with_state(|s| s.open_settings());
+    }
+
+    /// Settings, on the duplicates page.
+    pub fn open_duplicates(&self) {
+        with_state(|s| {
+            s.open_settings();
+            if let Some(settings) = &mut s.settings {
+                settings.open_duplicates_page();
+            }
+            s.kick();
+        });
     }
 
     /// The welcome of the first start, in the Settings window.

@@ -963,7 +963,6 @@ First activate the window you want to crop	请先激活要裁剪的窗口
 Highlight clicks on	突出显示点击：已开启
 Highlight clicks off	突出显示点击：已关闭
 Couldn't copy to the clipboard	无法复制到剪贴板
-I found no text in that area	该区域没有找到文字
 Text copied ({n} characters)	已复制文字（{n} 个字符）
 {text} copied	已复制 {text}
 Watching the area: I'll tell you when it changes	正在监视该区域：变化时会提醒你
@@ -1631,7 +1630,6 @@ A map of what takes up the most space	占用空间最多的内容一目了然
 Shrink to {} pixels	缩小到 {} 像素
 Now in {place}{}	{place} 当前时间{}
 Here, when it is {there} in {place}{}	{place} 为 {there} 时本地时间{}
-Files back in Downloads: {done}	已移回“下载”的文件：{done}
 Files tidied: {done}. Undo with the same shortcut	已整理文件：{done}。用同一快捷键可撤销
 Nothing yet: come back in a while	暂无数据，请稍后再来
 Delete the history	删除记录
@@ -1699,8 +1697,6 @@ You can unplug {name} now	现在可以拔出 {name}
 {asked}. Enter copies it	{asked}。按 Enter 复制
 {name} is in use	{name} 正在使用
 {n} files	{n} 个文件
-{} to their folder; the last hour stays	{}移到对应文件夹；最近一小时的保留
-{} back to Downloads	{}移回“下载”
 {} h {} min	{} 小时 {} 分钟
 {} {}, from exchangerate-api.com. Enter copies it	{} {}，数据来自 exchangerate-api.com。按 Enter 复制
 {}\n\nRemind you again in 10 minutes?	{}\n\n10 分钟后再次提醒？
@@ -1926,11 +1922,63 @@ They go to the Recycle Bin. The folder stays.	它们将移到回收站。文件�
 This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	此驱动器没有回收站：它们将被永久删除，无法恢复。文件夹保留。
 Couldn't remove everything: {left} are still there. Some program may be using them.	未能全部移除：还剩 {left} 个。可能有程序正在使用它们。
 That folder no longer exists.	该文件夹已不存在。
-This is a link to another folder. Open it and empty the original one.	这是指向另一个文件夹的链接。请清空原始文件夹。
-Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse 不会清空此文件夹：Windows、你的应用或账户需要其中的内容。
 Couldn't change the File Explorer menu	无法更改文件资源管理器菜单
 Empty folder contents	清空文件夹内容
 Adds an option to the right-click menu of folders. It asks first and keeps the folder	在文件夹的右键菜单中添加一个选项。会先询问，并保留文件夹
-Add “Empty this folder” to the right-click menu	在右键菜单中添加“清空此文件夹”
-When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	选择后，Kyse 会先询问。内容移到回收站，文件夹保留
-Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays	位于“显示更多选项”中。选择后，Kyse 会先询问。内容移到回收站，文件夹保留
+Context menu	右键菜单
+What Kyse adds when you right-click files and folders. Each option comes with its feature.	右键单击文件和文件夹时 Kyse 添加的内容。每个选项随对应功能一起提供。
+They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.	它们归在文件资源管理器右键菜单的“Kyse”下。全部关闭后，“Kyse”也不会出现。
+They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.	它们归在右键菜单“显示更多选项”中的“Kyse”下。全部关闭后，“Kyse”也不会出现。
+Files and folders	文件和文件夹
+Images	图片
+Folders	文件夹
+Adds “{}”	将添加“{}”
+Who's using this?	谁在使用它？
+Leave on the island shelf	放到灵动岛暂存架
+Rename with a pattern	按规则重命名
+Move into a new folder	移入新文件夹
+Convert or shrink image	转换或缩小图片
+Copy the text in the image	复制图片中的文字
+Take everything out of this folder	取出此文件夹中的所有内容
+Take everything out of this folder?	取出此文件夹中的所有内容？
+Take everything out of a folder	取出文件夹中的所有内容
+Sort its files by type	按类型整理其中的文件
+Delete empty subfolders	删除空的子文件夹
+Find duplicates here	在此查找重复文件
+Which program won't let you delete or move it	查看是哪个程序不让你删除或移动它
+Shows a QR code to download the files on your phone over your home Wi-Fi	显示二维码，通过家庭 Wi-Fi 在手机上下载文件
+To take it out later, in another window or app	稍后可在其他窗口或应用中取出
+Number, replace or add text to all the selected names, with a preview	为所有选中的名称编号、替换或添加文字，并可预览
+Creates a folder with what you selected inside, ready for you to type its name	创建一个包含所选内容的文件夹，直接输入名称即可
+To JPG, PNG or smaller. The original isn't touched	转为 JPG、PNG 或缩小，不改动原图
+Reads the text of a photo or a capture without opening it	无需打开即可读取照片或截图中的文字
+Kyse asks first. The contents go to the Recycle Bin and the folder stays	Kyse 会先询问。内容移到回收站，文件夹保留
+Moves what is inside one level up and removes the empty folder. It asks first	将内容上移一级并移除空文件夹，会先询问
+Each loose file goes to a folder for its type; you see it first and can undo it	每个零散文件按类型归入文件夹；可先预览并可撤销
+Finds the folders with nothing inside and shows them before sending them to the Recycle Bin	找出空文件夹，移到回收站前先显示给你
+Files with the same content, even if their names differ	内容相同的文件，即使名称不同
+Adds an option to the right-click menu: puts what you selected in a new folder	在右键菜单中添加选项：将所选内容放入新文件夹
+Adds an option to the right-click menu of folders: moves what is inside one level up	在文件夹右键菜单中添加选项：将内容上移一级
+Adds an option to the right-click menu of folders. It shows which ones first	在文件夹右键菜单中添加选项，会先显示是哪些
+group files selection new folder right click context menu explorer	分组 文件 选中 新文件夹 右键 菜单 资源管理器
+flatten unpack move up nested zip folder inside folder right click context menu explorer	展开 上移 嵌套 zip 文件夹套文件夹 右键 菜单 资源管理器
+clean empty folders tidy delete right click context menu explorer	清理 空文件夹 整理 删除 右键 菜单 资源管理器
+Couldn't create a folder here.	无法在此创建文件夹。
+Couldn't move everything: {left} are still there. Some program may be using them.	未能全部移动：还剩 {left} 个，可能有程序正在使用。
+Delete 1 empty folder?	删除 1 个空文件夹？
+Delete {} empty folders?	删除 {} 个空文件夹？
+Files back where they were: {done}	已放回原处的文件：{done}
+{} back where they were	{}放回原处
+{} to the folder for their type	{}移到对应类型的文件夹
+{} go to {}, and this folder is removed.	{}将移到 {}，并移除此文件夹。
+I found no text there	那里没有找到文字
+Kyse isn't answering. Open it and try again.	Kyse 没有响应。请打开它后重试。
+Kyse leaves this folder alone: Windows, your apps or your account need what is inside.	Kyse 不会动此文件夹：Windows、你的应用或账户需要其中的内容。
+Something you selected has to stay where it is: Windows or your account use it.	所选内容中有些必须留在原处：Windows 或你的账户正在使用。
+This folder has to stay where it is: Windows or your account use it.	此文件夹必须留在原处：Windows 或你的账户正在使用。
+There are no empty folders in here.	这里没有空文件夹。
+There are no files inside them.	其中没有任何文件。
+There are no loose files to sort	没有需要整理的零散文件
+There may be more: this folder is very big.	可能还有更多：此文件夹非常大。
+This folder is too big to go through whole. Try with one inside it.	此文件夹太大，无法全部检查。请试试其中的一个。
+This is a link to another folder. Open it and use the original one.	这是指向另一个文件夹的链接。请打开它并使用原文件夹。

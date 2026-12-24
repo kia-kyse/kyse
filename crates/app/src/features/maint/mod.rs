@@ -465,8 +465,7 @@ impl Maint {
                     }
                 }
                 Msg::DupPicked(path) => {
-                    let scope = tf!("In {}", path.display());
-                    self.start_dups(vec![path], scope);
+                    self.duplicates_in(path);
                 }
                 Msg::DupRecycled { generation, path, ok } => {
                     self.dup_recycling = false;
@@ -667,6 +666,12 @@ impl Maint {
             perf_busy: self.perf_busy.clone(),
             perf_status: self.perf_status.clone(),
         }
+    }
+
+    /// Looks for duplicates in this folder (from the right-click menu).
+    pub fn duplicates_in(&mut self, folder: PathBuf) {
+        let scope = tf!("In {}", folder.display());
+        self.start_dups(vec![folder], scope);
     }
 
     fn start_dups(&mut self, roots: Vec<PathBuf>, scope: String) {

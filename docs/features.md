@@ -269,11 +269,30 @@ Select images in File Explorer and press `Win+Alt+Shift+I`: to JPG, to PNG or re
 
 `Win+Alt+Shift+D` shows what would be moved: each loose file to the folder for its type (Pictures, Documents, Videos, Music, Compressed, Installers), everything or just one type. Files from the last hour, unfinished downloads and anything it doesn't recognize stay where they are. It doesn't delete or overwrite anything, and the last time can be undone, even on another day.
 
-### Empty folder contents
+### Context menu
 
-Off by default: Settings › Clipboard and files. It adds *Empty this folder* to the right-click menu of folders. What is inside goes to the Recycle Bin and the folder stays, with its icon. It always asks first, showing the folder, how many files it has and how much they take up. In Windows 11 the entry is under *Show more options*: only signed packages can add entries to the first menu. If you don't see *Show more options*, turn it on in the Windows settings for the context menu.
+Settings › Context menu chooses what Kyse adds when you right-click in File Explorer. Everything is grouped in a *Kyse* submenu, and it works on everything you selected at once. Each option comes with its feature: it is in the menu while the feature is added and on, and putting an option in the menu adds its feature. You can also take an option off the menu and keep the feature and its shortcut.
 
-It works with Kyse closed too. It doesn't empty whole drives, Windows or program folders, or your account's folder, and it doesn't follow links to other folders. USB sticks and network folders have no Recycle Bin: there it warns that the files are deleted for good. Turning it off or removing Kyse takes the entry away.
+| On | Option | What it does |
+|---|---|---|
+| Files and folders | Who's using this? | Which program won't let you delete or move it |
+| Files | Send to phone | The QR code to download them |
+| Files and folders | Leave on the island shelf | To take it out later |
+| Files and folders | Rename with a pattern | All the names at once, with a preview |
+| Files and folders | Move into a new folder * | Creates it with the selection inside and lets you type its name |
+| Images | Convert or shrink image | To JPG, PNG or smaller, as a copy |
+| Images | Copy the text in the image | Without opening it |
+| Folders | Empty this folder * | What is inside goes to the Recycle Bin and the folder stays |
+| Folders | Take everything out of this folder * | Moves what is inside one level up and removes the empty folder |
+| Folders | Sort its files by type | Like *Tidy Downloads*, in any folder |
+| Folders | Delete empty subfolders * | Shows which ones first; they go to the Recycle Bin |
+| Folders | Find duplicates here | Opens the search on that folder |
+
+The ones with * only exist in the menu, are off by default and also work with Kyse closed. The others open Kyse if it is closed.
+
+In Windows 11 the submenu is under *Show more options*: only signed packages can add entries to the first menu. If you don't see *Show more options*, turn it on in the Windows settings for the context menu.
+
+The options that change folders leave whole drives, Windows, program folders and your account's folder alone, and don't follow links to other folders. Those that empty a folder, take out what is inside or delete folders ask first, and nothing is overwritten: a repeated name gets a number. USB sticks and network folders have no Recycle Bin: emptying a folder there warns that the files are deleted for good. Empty subfolders inside `.git`, hidden or system folders are left alone. Turning everything off or removing Kyse takes the submenu away.
 
 ### Eject USB
 

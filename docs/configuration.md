@@ -202,7 +202,10 @@ convert_images = true
 convert_images_hotkey = "Super+Alt+Shift+I"
 tidy_downloads = true
 tidy_downloads_hotkey = "Super+Alt+Shift+D"
-empty_folder = false     # "Empty this folder" in the right-click menu of folders
+into_new_folder = false  # these four only live in the right-click menu
+empty_folder = false
+unpack_folder = false
+empty_subfolders = false
 eject_usb = true
 eject_usb_hotkey = "Super+Alt+Shift+E"
 app_time = false
@@ -217,6 +220,10 @@ file_locks = true
 file_locks_hotkey = "Super+Alt+I"
 capture = true
 capture_hotkey = "Super+Alt+S"
+
+[context_menu]           # Settings › Context menu
+hidden = []              # options taken off the menu whose feature is still on: "who_uses", "to_phone", "to_shelf",
+                         # "rename", "convert_image", "copy_text", "sort_files", "duplicates"
 
 [hot_corners]
 enabled = false

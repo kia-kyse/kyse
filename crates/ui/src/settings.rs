@@ -80,6 +80,8 @@ pub enum Page {
     Windows,
     Input,
     Clipboard,
+    /// Kyse's submenu in File Explorer.
+    Menu,
     Sound,
     Tools,
     Island,
@@ -115,13 +117,13 @@ impl Page {
         (n!("Essentials"), &[Page::General, Page::Appearance, Page::QuickPanel, Page::Features, Page::Shortcuts]),
         (n!("Island"), &[Page::Island, Page::OpenIsland, Page::Pill]),
         (n!("Desktop"), &[Page::Dock, Page::Bar, Page::Desktop, Page::Windows, Page::Power]),
-        (n!("Utilities"), &[Page::Tools, Page::Clipboard, Page::Input, Page::Sound]),
+        (n!("Utilities"), &[Page::Tools, Page::Clipboard, Page::Menu, Page::Input, Page::Sound]),
         (n!("Automation"), &[Page::Profiles, Page::Automations, Page::Functions]),
         (n!("Maintenance"), &[Page::Clean, Page::Disk, Page::Performance, Page::Updates, Page::Duplicates, Page::Health, Page::Uninstall]),
         // What is opened once in a while, at the very bottom.
         (APP_NAME, &[Page::Advanced, Page::About]),
     ];
-    const ALL: [Page; 29] = [
+    const ALL: [Page; 30] = [
         Page::General,
         Page::Appearance,
         Page::QuickPanel,
@@ -137,6 +139,7 @@ impl Page {
         Page::Power,
         Page::Tools,
         Page::Clipboard,
+        Page::Menu,
         Page::Input,
         Page::Sound,
         Page::Profiles,
@@ -162,6 +165,7 @@ impl Page {
             Page::Windows => t!("Windows|app windows"),
             Page::Input => t!("Mouse and keyboard"),
             Page::Clipboard => t!("Clipboard and files"),
+            Page::Menu => t!("Context menu"),
             Page::Sound => t!("Sound"),
             Page::Tools => t!("Tools"),
             Page::Island => "Dynamic Island",
@@ -196,6 +200,7 @@ impl Page {
             Page::Windows => t!("Windows always on top, floating crops and closing apps with a shortcut."),
             Page::Input => t!("Text expansion and how the mouse and keyboard respond."),
             Page::Clipboard => t!("Clipboard history, pasting as plain text, clean links and the file shelf."),
+            Page::Menu => t!("What Kyse adds when you right-click files and folders. Each option comes with its feature."),
             Page::Sound => t!("Microphone and audio outputs."),
             Page::Tools => t!("Search, processes, notes, timer, screen tools, monitor and quick actions."),
             Page::Island => t!("The pill with what's playing, alerts and the file shelf."),
@@ -231,6 +236,7 @@ impl Page {
             Page::Windows => Some(glyph::WINDOW),
             Page::Input => Some(glyph::MOUSE),
             Page::Clipboard => Some(glyph::PASTE),
+            Page::Menu => Some(glyph::MORE),
             Page::Sound => Some(glyph::SPEAKERS),
             Page::Tools => Some(glyph::REPAIR),
             Page::Island => None,
@@ -508,7 +514,6 @@ impl Page {
                         t(Field::FileLocks, glyph::FILE_LOCK, t!("Who's using this file"), &tf!("{}with a file selected in File Explorer, which program won't let you delete or move it", hk(Shortcut::FileLocks))),
                         t(Field::ConvertImages, glyph::PICTURE, t!("Convert images"), &tf!("{}with images selected in File Explorer: to JPG, PNG or smaller, originals untouched", hk(Shortcut::ConvertImages))),
                         t(Field::TidyDownloads, glyph::MOVE_TO_FOLDER, t!("Tidy Downloads"), &tf!("{}each loose file goes to the folder for its type; you see it first and can undo it", hk(Shortcut::TidyDownloads))),
-                        t(Field::EmptyFolder, glyph::FOLDER_OPEN, t!("Add “Empty this folder” to the right-click menu"), if kyse_core::modules::windows_10() { t!("When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays") } else { t!("Under “Show more options”. When you choose it, Kyse asks first. The contents go to the Recycle Bin and the folder stays") }),
                         t(Field::EjectUsb, glyph::USB, t!("Eject USB"), &tf!("{}ejects the drive and, if it won’t go, says which program is using it", hk(Shortcut::EjectUsb))),
                     ],
                 ),
@@ -517,6 +522,7 @@ impl Page {
                     Item::Choice { choice: Choice::PeekKey, icon: None, sub: Some(t!("With Space alone, typing to find a file still works")) },
                 ]),
             ],
+            Page::Menu => menu_cards(cfg),
             Page::Sound => vec![Card::new(
                 None,
                 vec![
@@ -815,6 +821,44 @@ impl Page {
     }
 }
 
+/// The options of the right-click menu, by what they are offered on.
+fn menu_cards(cfg: &Config) -> Vec<Card> {
+    use kyse_core::MenuItem as M;
+    let row = |item: M| {
+        let what = match item {
+            M::WhoUses => t!("Which program won't let you delete or move it"),
+            M::ToPhone => t!("Shows a QR code to download the files on your phone over your home Wi-Fi"),
+            M::ToShelf => t!("To take it out later, in another window or app"),
+            M::Rename => t!("Number, replace or add text to all the selected names, with a preview"),
+            M::IntoNewFolder => t!("Creates a folder with what you selected inside, ready for you to type its name"),
+            M::ConvertImage => t!("To JPG, PNG or smaller. The original isn't touched"),
+            M::CopyText => t!("Reads the text of a photo or a capture without opening it"),
+            M::EmptyFolder => t!("Kyse asks first. The contents go to the Recycle Bin and the folder stays"),
+            M::UnpackFolder => t!("Moves what is inside one level up and removes the empty folder. It asks first"),
+            M::SortFiles => t!("Each loose file goes to a folder for its type; you see it first and can undo it"),
+            M::EmptySubfolders => t!("Finds the folders with nothing inside and shows them before sending them to the Recycle Bin"),
+            M::Duplicates => t!("Files with the same content, even if their names differ"),
+        };
+        let sub = match item.brings(cfg) {
+            Some(module) => format!("{what}. {}", tf!("Adds “{}”", module.label())),
+            None => what.to_string(),
+        };
+        Item::Toggle { field: Field::Menu(item), icon: module_icon(item.module()), label: item.label(), sub: Some(sub) }
+    };
+    let place = if kyse_core::modules::windows_10() {
+        t!("They are grouped under “Kyse” when you right-click in File Explorer. If you turn them all off, “Kyse” isn't there either.")
+    } else {
+        t!("They are grouped under “Kyse”, in “Show more options” of the right-click menu. If you turn them all off, “Kyse” isn't there either.")
+    };
+    let mut first = vec![Item::Note(place.into())];
+    first.extend([M::WhoUses, M::ToPhone, M::ToShelf, M::Rename, M::IntoNewFolder].map(row));
+    vec![
+        Card::new(Some(t!("Files and folders")), first),
+        Card::new(Some(t!("Images")), [M::ConvertImage, M::CopyText].map(row).to_vec()),
+        Card::new(Some(t!("Folders")), [M::EmptyFolder, M::UnpackFolder, M::SortFiles, M::EmptySubfolders, M::Duplicates].map(row).to_vec()),
+    ]
+}
+
 /// New versions of Kyse: what to do with them and the button that applies.
 fn update_rows(state: &UpdateState) -> Vec<Item> {
     use UpdateState as S;
@@ -886,6 +930,9 @@ fn module_icon(module: Module) -> char {
         ConvertImages => glyph::PICTURE,
         TidyDownloads => glyph::MOVE_TO_FOLDER,
         EmptyFolder => glyph::FOLDER_OPEN,
+        IntoNewFolder => glyph::NEW_FOLDER,
+        UnpackFolder => glyph::FOLDER_OUT,
+        EmptySubfolders => glyph::FOLDER_LIST,
         EjectUsb => glyph::USB,
         AppTime => glyph::CHART,
         Automations => glyph::AUTOMATION,
@@ -3052,6 +3099,10 @@ impl Settings {
         self.go(Page::Dock);
     }
 
+    pub fn open_duplicates_page(&mut self) {
+        self.go(Page::Duplicates);
+    }
+
     fn go(&mut self, page: Page) {
         if page != Page::Features {
             self.live.filter.clear();
@@ -4640,7 +4691,7 @@ mod tests {
                 }
             }
         }
-        seen.sort_by_key(|f| *f as usize);
+        seen.sort_by_key(|f| Field::ALL.iter().position(|a| a == f));
         assert_eq!(seen, Field::ALL.to_vec(), "each option is on a single page");
         assert!(Page::GROUPS.iter().flat_map(|(_, p)| p.iter()).eq(Page::ALL.iter()));
     }
@@ -4659,8 +4710,9 @@ mod tests {
         }
         for (i, (name, pages)) in Page::GROUPS.iter().enumerate() {
             for page in *pages {
-                // Without any feature there are no shortcuts to show.
-                assert!(page.visible(&cfg, &live) == (i == 0 || i == Page::GROUPS.len() - 1) || *page == Page::Shortcuts, "{name}: {page:?}");
+                // Without any feature there are no shortcuts to show, and the context menu is
+                // where its options are added.
+                assert!(page.visible(&cfg, &live) == (i == 0 || i == Page::GROUPS.len() - 1) || matches!(page, Page::Shortcuts | Page::Menu), "{name}: {page:?}");
             }
         }
         // Maintenance is removed tool by tool.
