@@ -6,7 +6,8 @@ use windows::Win32::Devices::Display::{
     DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
     DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME, QDC_ONLY_ACTIVE_PATHS,
 };
-use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, HMONITOR, MONITORINFO, MONITORINFOEXW};
+use windows::Win32::Foundation::{BOOL, LPARAM, RECT};
+use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Screen {
@@ -58,6 +59,26 @@ unsafe fn query() -> Option<Vec<Screen>> {
     }
     out.sort_by(|a, b| a.device.cmp(&b.device));
     Some(out)
+}
+
+/// The monitors, from left to right.
+pub fn monitors() -> Vec<HMONITOR> {
+    unsafe extern "system" fn add(monitor: HMONITOR, _: HDC, rect: *mut RECT, list: LPARAM) -> BOOL {
+        (*(list.0 as *mut Vec<(i32, i32, HMONITOR)>)).push(((*rect).left, (*rect).top, monitor));
+        true.into()
+    }
+    let mut list: Vec<(i32, i32, HMONITOR)> = Vec::new();
+    unsafe {
+        let _ = EnumDisplayMonitors(None, None, Some(add), LPARAM(&mut list as *mut _ as isize));
+    }
+    list.sort_by_key(|&(x, y, _)| (x, y));
+    list.into_iter().map(|(_, _, monitor)| monitor).collect()
+}
+
+/// The monitor with that identifier, if it is connected.
+pub fn monitor_of(id: &str) -> Option<HMONITOR> {
+    let device = list().into_iter().find(|s| s.id.eq_ignore_ascii_case(id))?.device;
+    monitors().into_iter().find(|&m| device_of(m).as_ref() == Some(&device))
 }
 
 /// The device name (`\\\\.\\DISPLAY1`) of a monitor.

@@ -131,6 +131,10 @@ In the launcher, type `in 20 min take the pizza out` or `at 18 call Ana` and pre
 
 Drag a window while holding Shift: the screen shows its zones (two or three columns, a wide one in the center, one large and two stacked, quarters or rows) and when you drop it, it fills the zone. Without Shift, Windows drags as usual. Layout and spacing are in Settings › Windows.
 
+*Draw my zones* opens them over the screen itself, to make your own (up to nine). Dragging on an empty spot draws one, and dragging a border moves the zones on both sides of it, or only one with Shift. A double click splits a zone in two and a right click deletes it. The borders stick to each other and to the halves, thirds and quarters of the screen; `Ctrl+Z` undoes, `Enter` saves and `Esc` leaves it as it was. With several monitors, *Screen* chooses which one the zones are for.
+
+`Win+Alt+W` sends the active window to a zone without the mouse: press its number, or choose it with the arrows and `Enter`. `Tab` goes to the next monitor.
+
 ### Windows back in place
 
 Every few seconds Kyse notes where each window is for each combination of displays. When you disconnect a monitor and connect it again, or the PC wakes up, it waits for Windows to finish moving things and puts each window back where it was (size, maximized or minimized) without taking the focus from anyone. *Rearrange now* is in Settings › Windows, in case it is off.
@@ -193,9 +197,11 @@ Off by default. `Win+Alt+Shift+U` shows how long each program was in front today
 
 `Win+Alt+S`: the screen freezes, you drag over an area and it is saved as a PNG in *Pictures › Kyse Captures*; it also stays on the island's shelf so you can drag it to a chat, an email or a folder.
 
+Before it is saved it opens in an editor to crop it, draw arrows and frames, write text and cover what is private. What is covered is erased from the image, not blurred: the squares only keep its average color. `Enter` saves it, `Ctrl+C` copies it without saving, `Ctrl+Z` undoes and the keys `1` to `5` change tool. *Edit before saving*, in Settings › Tools, turns the editor off.
+
 ### Pin a capture
 
-`Win+Alt+Shift+S`: mark an area and it stays floating on top of everything, where it was. You can drag it, the wheel makes it bigger, Ctrl + wheel makes it transparent and a double click closes it; right-click to copy or save it.
+`Win+Alt+Shift+S`: mark an area and it stays floating on top of everything, where it was. You can drag it, the wheel makes it bigger, Ctrl + wheel makes it transparent and a double click closes it; right-click to edit, copy or save it.
 
 ### Copy text from the screen
 
@@ -314,7 +320,7 @@ When you connect headphones or speakers, the sound moves to them and the island 
 
 ### Mouse and keyboard
 
-**Text expansion**: you type a trigger (`;date`, `;time` or, in Spanish, `;fecha`, `;hora`; your own go in `[input].snippets`) and it is replaced by its text. **No mouse acceleration** and **focus follows the mouse** (only for this session: when you turn them off or quit, things go back to how they were). **Filters** for phantom clicks and for keys that repeat by mistake.
+**Text expansion**: you type an abbreviation (`;date`, `;time` or, in Spanish, `;fecha`, `;hora`) and it is replaced by its text. *New abbreviation*, in Settings › Mouse and keyboard, adds your own, with a text of one line or several; click one to change it. **No mouse acceleration** and **focus follows the mouse** (only for this session: when you turn them off or quit, things go back to how they were). **Filters** for phantom clicks and for keys that repeat by mistake.
 
 ### Mouse side buttons
 

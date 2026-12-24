@@ -174,8 +174,10 @@ peek_key = "space"      # space | ctrl_space
 
 [zones]
 enabled = true          # dragging with Shift puts the window in a zone
-layout = "columns2"     # columns2 | columns3 | priority | main_and_stack | grid | rows2
+layout = "columns2"     # columns2 | columns3 | priority | main_and_stack | grid | rows2 | own
 gap = 8
+send_hotkey = "Super+Alt+W"  # the active window, to a zone
+# own = [[0.0, 0.0, 0.3, 1.0], [0.3, 0.0, 1.0, 1.0]]  # the ones you drew: left, top, right and bottom, from 0 to 1
 
 [tools]
 monitor_in_panel = true
@@ -220,6 +222,7 @@ file_locks = true
 file_locks_hotkey = "Super+Alt+I"
 capture = true
 capture_hotkey = "Super+Alt+S"
+edit_capture = true      # false: it is saved at once, without the editor
 
 [context_menu]           # Settings › Context menu
 hidden = []              # options taken off the menu whose feature is still on: "who_uses", "to_phone", "to_shelf",

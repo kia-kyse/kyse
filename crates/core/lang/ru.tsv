@@ -300,9 +300,6 @@ See the welcome again	Показать приветствие снова
 Choose the language, features and look again	Заново выбрать язык, функции и вид
 No calendar. In Google Calendar: Settings › your calendar › Secret address in iCal format. In Outlook: Calendar › Shared calendars › Publish a calendar (ICS).	Календаря нет. В Google Календаре: Настройки › ваш календарь › Закрытый адрес в формате iCal. В Outlook: Календарь › Общие календари › Опубликовать календарь (ICS).
 Connected to {host}. It's read every 15 minutes from this PC; to remove it, turn off the calendar.	Подключено к {host}. Читается каждые 15 минут с этого ПК; чтобы убрать, выключите календарь.
-No abbreviations yet	Сокращений пока нет
- and {more} more	 и ещё {more}
-. Edit them in the configuration (Advanced).	. Меняются в конфигурации (Дополнительно).
 What to delete	Что удалить
 Measuring what can be deleted…	Подсчёт того, что можно удалить…
 The shield means Windows will ask for administrator permission. Caches are created again on their own; the recycle bin can't be recovered afterwards.	Щит означает, что Windows запросит права администратора. Кэш создаётся заново сам; содержимое корзины потом не вернуть.
@@ -1982,3 +1979,41 @@ There are no loose files to sort	Нет файлов для сортировки
 There may be more: this folder is very big.	Возможно, есть ещё: эта папка очень большая.
 This folder is too big to go through whole. Try with one inside it.	Эта папка слишком велика, чтобы пройти её целиком. Попробуйте одну из вложенных.
 This is a link to another folder. Open it and use the original one.	Это ссылка на другую папку. Откройте её и используйте оригинал.
+Cancel	Отмена
+Couldn't open the abbreviation	Не удалось открыть сокращение
+Edit the abbreviation	Изменить сокращение
+It clashes with {clash}: one is inside the other	Конфликтует с {clash}: одно содержится в другом
+New abbreviation	Новое сокращение
+Remove the abbreviation	Удалить сокращение
+The abbreviation can't start or end with a space	Сокращение не может начинаться или заканчиваться пробелом
+The abbreviation is too long: up to {} characters	Сокращение слишком длинное: не более {} символов
+The text that replaces it	Текст, который его заменит
+Type the abbreviation	Введите сокращение
+Type the text that replaces it	Введите текст, который его заменит
+What you type	Что вы вводите
+What you type and the text that replaces it	Что вы вводите и какой текст это заменит
+You already have {}	{} уже есть
+{date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} и {time} заменяются сегодняшней датой и временем. Текст может состоять из нескольких строк.
+Connect that screen to draw its zones	Подключите этот экран, чтобы нарисовать его зоны
+Couldn't open the zones	Не удалось открыть зоны
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Перетащите окно, удерживая Shift, и отпустите в зоне или нажмите {} и цифру
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	Потяните по пустому месту, чтобы нарисовать зону, или двигайте границы. Двойной щелчок делит зону надвое (с Shift — в другую сторону), правый щелчок удаляет её.
+Draw my zones	Нарисовать свои зоны
+First activate the window you want to move	Сначала активируйте окно, которое хотите переместить
+Over the screen itself, with the mouse	Прямо на экране, мышью
+Send the window to a zone	Отправить окно в зону
+Start over	Начать заново
+The ones you drew	Нарисованные вами
+There is one zone for each number key, from 1 to 9. Delete one to add another.	На каждую цифру от 1 до 9 приходится одна зона. Удалите одну, чтобы добавить другую.
+This screen no longer has its own zones	У этого экрана больше нет своих зон
+Arrow	Стрелка
+Capture copied	Снимок скопирован
+Copy and close	Копировать и закрыть
+Couldn't copy the capture	Не удалось скопировать снимок
+Cover something private	Закрыть личное
+Crop it, add arrows or text and cover what's private. Enter saves it	Обрежьте, добавьте стрелки или текст и закройте личное. Enter сохраняет
+Crop|verb	Обрезать
+Edit before saving	Править перед сохранением
+Edit the capture	Правка снимка
+Frame	Рамка
+Redo	Вернуть

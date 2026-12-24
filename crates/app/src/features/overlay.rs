@@ -3,10 +3,13 @@
 
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, RECT};
-use windows::Win32::Graphics::Gdi::{CreateFontIndirectW, HFONT, LOGFONTW};
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontIndirectW, DeleteDC, DeleteObject, EndPaint, SelectObject,
+    SetBkMode, HDC, HFONT, LOGFONTW, PAINTSTRUCT, SRCCOPY, TRANSPARENT,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, GetSystemMetrics, LoadCursorW, RegisterClassW, SetForegroundWindow, ShowWindow, IDC_ARROW,
+    CreateWindowExW, GetClientRect, GetSystemMetrics, LoadCursorW, RegisterClassW, SetForegroundWindow, ShowWindow, IDC_ARROW,
     SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_SHOW,
     WNDCLASSW, WNDPROC, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
@@ -54,6 +57,27 @@ pub fn show(hwnd: HWND) {
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = SetForegroundWindow(hwnd);
+    }
+}
+
+/// Answers WM_PAINT: `draw` receives a copy in memory and its size, and it
+/// reaches the screen all at once, without flickering.
+pub fn paint(hwnd: HWND, draw: impl FnOnce(HDC, i32, i32)) {
+    unsafe {
+        let mut r = RECT::default();
+        let _ = GetClientRect(hwnd, &mut r);
+        let mut ps = PAINTSTRUCT::default();
+        let dc = BeginPaint(hwnd, &mut ps);
+        let mem = CreateCompatibleDC(dc);
+        let bitmap = CreateCompatibleBitmap(dc, r.right, r.bottom);
+        let old = SelectObject(mem, bitmap);
+        SetBkMode(mem, TRANSPARENT);
+        draw(mem, r.right, r.bottom);
+        let _ = BitBlt(dc, 0, 0, r.right, r.bottom, mem, 0, 0, SRCCOPY);
+        SelectObject(mem, old);
+        let _ = DeleteObject(bitmap);
+        let _ = DeleteDC(mem);
+        let _ = EndPaint(hwnd, &ps);
     }
 }
 

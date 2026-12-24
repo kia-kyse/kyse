@@ -94,7 +94,7 @@ shares, and it depends on your PC and on the features you turn on.
 
 ### Windows, Dock and taskbar
 
-- **Zones.** Drag a window while holding Shift and drop it into place.
+- **Zones.** Drag a window while holding Shift and drop it into place, or send it there with the keyboard. Draw your own zones, different on each monitor.
 - **Windows stay put.** Each one goes back to where it was when your displays change or the PC wakes up.
 - **Named layouts.** Save how your windows are arranged and bring them back whenever you want.
 - **Always on top.** Keep a window in view, or just a live crop of it.
@@ -126,7 +126,7 @@ shares, and it depends on your PC and on the features you turn on.
 
 ### Screen
 
-- **Quick capture.** Select an area, save it and drag it out of the island, or keep it floating on top of everything.
+- **Quick capture.** Select an area, crop it, add arrows or text, cover what is private and drag it out of the island, or keep it floating on top of everything.
 - **Copy text from the screen.** Recognize the text in any area with Windows OCR.
 - **Color picker and ruler.** Copy a color or measure a gap in pixels.
 - **External monitors.** Brightness, contrast and input, without reaching for the monitor's buttons.
