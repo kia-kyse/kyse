@@ -376,20 +376,19 @@ fn walk(target: &Target, now: SystemTime, delete: bool, out: &mut Walk) {
             if target.prefix.is_some() {
                 continue;
             }
+            // Looked at before going in: deleting what is inside changes its date.
+            let keep = target.min_age.is_some_and(|age| entry.metadata().map_or(true, |meta| recent(&meta, now, age)));
             let sub = Target { dir: path.clone(), prefix: None, min_age: target.min_age };
             walk(&sub, now, delete, out);
-            if delete {
+            if delete && !keep {
                 // Only if it ended up empty (otherwise it simply fails).
                 let _ = std::fs::remove_dir(&path);
             }
             continue;
         }
         let Ok(meta) = entry.metadata() else { continue };
-        if let Some(age) = target.min_age {
-            let recent = meta.modified().ok().and_then(|m| now.duration_since(m).ok()).is_some_and(|d| d < age);
-            if recent {
-                continue;
-            }
+        if target.min_age.is_some_and(|age| recent(&meta, now, age)) {
+            continue;
         }
         let len = meta.len();
         out.bytes += len;
@@ -402,6 +401,12 @@ fn walk(target: &Target, now: SystemTime, delete: bool, out: &mut Walk) {
             }
         }
     }
+}
+
+/// Made or changed less than `age` ago. What comes out of a .zip or an installer
+/// keeps the date it was changed, which can be years old, and is still in use.
+fn recent(meta: &std::fs::Metadata, now: SystemTime, age: Duration) -> bool {
+    [meta.created(), meta.modified()].into_iter().flatten().any(|time| now.duration_since(time).is_ok_and(|d| d < age))
 }
 
 fn remove_file(path: &Path, meta: &std::fs::Metadata) -> bool {
@@ -527,6 +532,33 @@ mod tests {
         assert_eq!((w.bytes, w.freed, w.files), (160, 160, 3));
         assert!(dir.exists(), "the top folder stays");
         assert!(!dir.join("sub").exists(), "the empty ones go away");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn what_was_just_extracted_stays() {
+        use std::os::windows::fs::FileTimesExt;
+        let dir = std::env::temp_dir().join(format!("kyse-clean-age-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("installer")).unwrap();
+        let old = SystemTime::now() - 30 * DAY;
+        for name in ["extracted.dll", "forgotten.tmp"] {
+            std::fs::write(dir.join(name), "x").unwrap();
+            let mut times = std::fs::FileTimes::new().set_modified(old);
+            if name == "forgotten.tmp" {
+                times = times.set_created(old);
+            }
+            std::fs::File::options().write(true).open(dir.join(name)).unwrap().set_times(times).unwrap();
+        }
+        let mut w = Walk::default();
+        walk(&Target { dir: dir.clone(), prefix: None, min_age: Some(DAY) }, SystemTime::now(), true, &mut w);
+        assert_eq!(w.files, 1);
+        assert!(dir.join("extracted.dll").exists() && !dir.join("forgotten.tmp").exists());
+        assert!(dir.join("installer").exists(), "a folder made today may be about to be used");
+        // The same folder, tomorrow.
+        let later = SystemTime::now() + 2 * DAY;
+        walk(&Target { dir: dir.clone(), prefix: None, min_age: Some(DAY) }, later, true, &mut w);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
