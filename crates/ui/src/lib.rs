@@ -506,6 +506,9 @@ const VK_ESCAPE: usize = 0x1B;
 const WM_PICKER_CHAR: u32 = 0x0102; // WM_CHAR
 /// How long after closing everything the memory is given back, in half seconds.
 const TRIM_AFTER: u32 = 30;
+/// And then every so often: with everything closed, the clock, the music and the
+/// alerts on the island also leave texts and icons behind.
+const TRIM_AGAIN: u32 = 1200;
 /// After closing the panel with a click outside, ignore an immediate click on
 /// the button.
 const REOPEN_GUARD: Duration = Duration::from_millis(250);
@@ -1311,11 +1314,12 @@ impl State {
             self.trim_in = TRIM_AFTER;
         } else if self.trim_in > 0 {
             self.trim_in -= 1;
-            if self.trim_in == 0 {
-                self.gfx.forget_texts();
-                app_icons::forget();
-                give_back_memory();
-            }
+        } else if self.frame_interval.is_none_or(|ms| ms > 20) {
+            // Not in the middle of an animation.
+            self.gfx.forget_texts();
+            app_icons::forget();
+            give_back_memory();
+            self.trim_in = TRIM_AGAIN;
         }
     }
 

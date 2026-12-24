@@ -104,7 +104,8 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
 - If you turn off "Animation effects" in Windows, nothing slides or moves in a loop.
 - No drawing module declares colors: they all come from `theme.rs`.
 - Media information is read on a separate thread when Windows says it changed (and every 4 s,
-  in case a notice was missed); the window is told with `PostMessage`.
+  in case a notice was missed); the window is told with `PostMessage`. With the island or its media
+  off, it isn't read at all.
 - Nothing is drawn again if it looks the same. With music, the three bars are painted straight
   into the bitmap, without Direct2D: starting and finishing a frame costs ten times more
   than painting them.
@@ -112,7 +113,10 @@ The three for the tray are drawn on a 16×16 grid so they come out sharp at that
   (`folder_watch.rs`), and the system is only measured while its figures are in view
   (`sysmon.rs`, on its own thread).
 - Fifteen seconds after closing Settings, the panel, the launcher and the island, the texts and icons
-  they had ready are let go and the memory goes back to Windows.
+  they had ready are let go and the memory goes back to Windows. The same happens every ten
+  minutes with everything closed, because the island also leaves texts behind.
+- The watcher threads of something that is off sleep until it is turned on (`switch.rs`): none of
+  them wakes up just to look whether it has work.
 - While something is animating, frames follow the monitor: a thread waits for each refresh
   of the compositor (`DwmFlush`) and tells the window (`vsync.rs`). Slow things (bars, clocks)
   stay on `SetTimer`, which uses less.
