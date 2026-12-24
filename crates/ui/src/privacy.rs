@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use windows::core::{w, HSTRING, PCWSTR, PWSTR};
 use windows::Management::Deployment::PackageManager;
-use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, WAIT_OBJECT_0};
+use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HANDLE, WAIT_TIMEOUT};
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
@@ -23,41 +23,64 @@ use windows::Win32::System::Registry::{
     RegCloseKey, RegEnumKeyExW, RegGetValueW, RegNotifyChangeKeyValue, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER,
     KEY_NOTIFY, KEY_READ, REG_NOTIFY_CHANGE_LAST_SET, REG_NOTIFY_CHANGE_NAME, RRF_RT_REG_QWORD,
 };
-use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForSingleObject, INFINITE};
 
 use crate::notices::{Notice, Notices, Sensor, Usage};
 
 const STORE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore");
 
+/// With something in use it looks again after this many milliseconds: if the app
+/// closes abruptly, the registry doesn't change and the alert would stay.
+const LOOK_AGAIN: u32 = 5000;
+
+/// What wakes the thread: Windows when the registry changes, and whoever wants
+/// it to end.
+struct Alarm {
+    event: HANDLE,
+    quit: AtomicBool,
+}
+
+// The handle can be used from any thread.
+unsafe impl Send for Alarm {}
+unsafe impl Sync for Alarm {}
+
+impl Drop for Alarm {
+    fn drop(&mut self) {
+        let _ = unsafe { CloseHandle(self.event) };
+    }
+}
+
 pub struct PrivacyWatcher {
-    quit: Arc<AtomicBool>,
+    alarm: Arc<Alarm>,
 }
 
 impl Drop for PrivacyWatcher {
     fn drop(&mut self) {
-        self.quit.store(true, Ordering::Relaxed);
+        self.alarm.quit.store(true, Ordering::Release);
+        let _ = unsafe { SetEvent(self.alarm.event) };
     }
 }
 
 pub fn spawn(notices: Notices) -> std::io::Result<PrivacyWatcher> {
-    let quit = Arc::new(AtomicBool::new(false));
-    let flag = quit.clone();
-    std::thread::Builder::new().name("privacy".into()).spawn(move || run(notices, flag))?;
-    Ok(PrivacyWatcher { quit })
+    let event = unsafe { CreateEventW(None, false, false, None) }?;
+    let alarm = Arc::new(Alarm { event, quit: AtomicBool::new(false) });
+    let inside = alarm.clone();
+    std::thread::Builder::new().name("privacy".into()).spawn(move || run(notices, &inside))?;
+    Ok(PrivacyWatcher { alarm })
 }
 
-fn run(notices: Notices, quit: Arc<AtomicBool>) {
+fn run(notices: Notices, alarm: &Alarm) {
+    let quit = || alarm.quit.load(Ordering::Acquire);
     unsafe {
         let mut key = HKEY::default();
         if RegOpenKeyExW(HKEY_CURRENT_USER, STORE, 0, KEY_READ | KEY_NOTIFY, &mut key) != ERROR_SUCCESS {
             tracing::warn!("couldn't open ConsentStore: no microphone/camera indicator");
             return;
         }
-        let Ok(event) = CreateEventW(None, false, false, None) else { return };
         let mut last: Option<Vec<Usage>> = None;
         let mut names = HashMap::new();
-        while !quit.load(Ordering::Relaxed) {
-            let armed = RegNotifyChangeKeyValue(key, true, REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_CHANGE_NAME, event, true);
+        while !quit() {
+            let armed = RegNotifyChangeKeyValue(key, true, REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_CHANGE_NAME, alarm.event, true);
             let mut check = || {
                 let now = scan(key, &mut names);
                 if last.as_ref() != Some(&now) {
@@ -71,18 +94,10 @@ fn run(notices: Notices, quit: Arc<AtomicBool>) {
                 std::thread::sleep(std::time::Duration::from_secs(2));
                 continue;
             }
-            // Wakes when something changes, or every second to check whether we are
-            // quitting. With something in use it looks again every few seconds: if the app
-            // closes abruptly, the registry doesn't change and the alert would stay.
-            let mut seconds = 0;
-            while !quit.load(Ordering::Relaxed) && WaitForSingleObject(event, 1000) != WAIT_OBJECT_0 {
-                seconds += 1;
-                if in_use && seconds % 5 == 0 {
-                    in_use = check();
-                }
+            while WaitForSingleObject(alarm.event, if in_use { LOOK_AGAIN } else { INFINITE }) == WAIT_TIMEOUT {
+                in_use = check();
             }
         }
-        let _ = CloseHandle(event);
         let _ = RegCloseKey(key);
     }
 }

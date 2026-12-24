@@ -43,6 +43,7 @@ pub mod automations;
 pub mod bulk_rename;
 pub mod share_phone;
 pub mod shortcut_sheet;
+pub mod switch;
 pub mod screens;
 pub mod usb;
 pub mod monitors;

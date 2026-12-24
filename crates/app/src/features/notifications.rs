@@ -5,13 +5,13 @@
 //! What they say isn't saved or written to the log.
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 use std::time::Duration;
 
 use windows::Win32::Foundation::E_ACCESSDENIED;
 use windows::UI::Notifications::Management::{UserNotificationListener, UserNotificationListenerAccessStatus};
 use windows::UI::Notifications::{NotificationKinds, ToastNotificationManager, ToastNotificationMode, UserNotification};
+
+use super::switch::Switch;
 
 const EVERY: Duration = Duration::from_millis(1500);
 /// Failures in a row before giving up (Explorer may be restarting).
@@ -126,18 +126,17 @@ pub enum Event {
 }
 
 /// `enabled` can be switched on and off while it runs.
-pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'static) {
+pub fn spawn(enabled: Switch, send: impl Fn(Event) -> bool + Send + 'static) {
     let _ = std::thread::Builder::new().name("notifications".into()).spawn(move || {
         let mut seen: Option<HashSet<u32>> = None;
-        let mut denied = false;
         let mut failures = 0;
         loop {
-            std::thread::sleep(EVERY);
-            if !enabled.load(Ordering::Relaxed) {
-                (seen, denied, failures) = (None, false, 0);
-                continue;
+            if !enabled.is_on() {
+                (seen, failures) = (None, 0);
+                enabled.wait_until(true);
             }
-            if denied {
+            std::thread::sleep(EVERY);
+            if !enabled.is_on() {
                 continue;
             }
             match poll(&mut seen) {
@@ -161,10 +160,11 @@ pub fn spawn(enabled: Arc<AtomicBool>, send: impl Fn(Event) -> bool + Send + 'st
                 }
                 Err(err) => {
                     tracing::warn!("Windows notifications: {err}");
-                    denied = true;
                     if !send(Event::Denied) {
                         return;
                     }
+                    // Not again until it is turned off and on.
+                    enabled.wait_until(false);
                 }
             }
         }

@@ -13,9 +13,8 @@ mod setup;
 
 use std::collections::HashSet;
 use std::fs::{self, File};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
@@ -48,6 +47,7 @@ use features::pin_window::{self, Pins};
 use features::quit_app::{self, Outcome};
 use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zones};
 use features::audio_devices::OutputWatch;
+use features::switch::Switch;
 use features::desktops::{self, Target as DesktopTarget};
 use features::bluetooth_audio::{self, Headset};
 use features::notes::Notes;
@@ -574,8 +574,8 @@ struct App {
     /// Highlight clicks turned on with its shortcut (not saved).
     highlighting: bool,
     battery_rx: Receiver<Vec<(String, u8)>>,
-    battery_on: Arc<AtomicBool>,
-    toasts_on: Arc<AtomicBool>,
+    battery_on: Switch,
+    toasts_on: Switch,
     /// AI limits already announced: when they reset and up to what percentage.
     limits_warned: std::collections::HashMap<String, (i64, u32)>,
     /// Accessories already announced (until they recharge).
@@ -584,7 +584,7 @@ struct App {
     notes: Option<Notes>,
     downloads_rx: Receiver<String>,
     maint: features::maint::Maint,
-    downloads_on: Arc<AtomicBool>,
+    downloads_on: Switch,
     outputs: OutputWatch,
     /// Name of each process in the last list (for the alert when closing it).
     process_names: Vec<(u32, String)>,
@@ -640,13 +640,13 @@ impl App {
         features::search::spawn(search_rx, move |found| post(Job::Found(found)));
         let (function_tx, function_rx) = mpsc::channel();
         let (battery_tx, battery_rx) = mpsc::channel();
-        let battery_on = Arc::new(AtomicBool::new(false));
+        let battery_on = Switch::default();
         accessory_battery::spawn(battery_tx, main_thread, WM_APP_WAKE, battery_on.clone());
-        let toasts_on = Arc::new(AtomicBool::new(false));
+        let toasts_on = Switch::default();
         let post = poster(&job_tx, main_thread);
         features::notifications::spawn(toasts_on.clone(), move |event| post(Job::Toast(event)));
         let (downloads_tx, downloads_rx) = mpsc::channel();
-        let downloads_on = Arc::new(AtomicBool::new(false));
+        let downloads_on = Switch::default();
         downloads::spawn(downloads_tx, main_thread, WM_APP_WAKE, downloads_on.clone());
         let mut app = Self {
             cfg,
@@ -2041,8 +2041,8 @@ impl App {
         let island = &self.cfg.island;
         let shown = island.enabled && (island.rest.accessories || island.pages.contains(&kyse_core::IslandPage::System));
         let battery = !self.paused && (shown || (island.notices_on() && island.battery_alerts));
-        self.toasts_on.store(!self.paused && island.notices_on() && island.notifications, Ordering::Relaxed);
-        self.battery_on.store(battery, Ordering::Relaxed);
+        self.toasts_on.set(!self.paused && island.notices_on() && island.notifications);
+        self.battery_on.set(battery);
         if let Some(clipboard) = &self.clipboard {
             if self.paused {
                 clipboard.set_recording(false);
@@ -2051,7 +2051,7 @@ impl App {
             }
         }
         let downloads = self.cfg.island.notices_on() && self.cfg.island.downloads;
-        self.downloads_on.store(downloads, Ordering::Relaxed);
+        self.downloads_on.set(downloads);
         if !self.cfg.audio.follow_new_output {
             self.outputs.reset();
         }
