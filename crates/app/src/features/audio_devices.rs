@@ -149,18 +149,22 @@ pub fn toggle_mic_mute() -> Result<(bool, String)> {
     }
 }
 
-/// Active audio outputs: (id, name).
-pub fn outputs() -> Result<Vec<(String, String)>> {
-    let enumerator = enumerator()?;
+/// Active audio outputs and their ids.
+fn active_outputs(enumerator: &IMMDeviceEnumerator) -> Result<Vec<(String, IMMDevice)>> {
     unsafe {
         let all = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
         let mut devices = Vec::new();
         for i in 0..all.GetCount()? {
             let device = all.Item(i)?;
-            devices.push((device_id(&device)?, device_name(&device)));
+            devices.push((device_id(&device)?, device));
         }
         Ok(devices)
     }
+}
+
+/// Active audio outputs: (id, name).
+pub fn outputs() -> Result<Vec<(String, String)>> {
+    Ok(active_outputs(&enumerator()?)?.into_iter().map(|(id, device)| (id, device_name(&device))).collect())
 }
 
 /// Makes `id` the default output (for everything: games, music and calls).
@@ -194,17 +198,25 @@ pub fn next_output() -> Result<Option<String>> {
 #[derive(Default)]
 pub struct OutputWatch {
     known: Option<Vec<String>>,
+    /// It looks every two seconds: the same one every time.
+    enumerator: Option<IMMDeviceEnumerator>,
 }
 
 impl OutputWatch {
     pub fn poll(&mut self) -> Option<(String, String)> {
-        let now = outputs().ok()?;
-        let ids: Vec<String> = now.iter().map(|(id, _)| id.clone()).collect();
+        if self.enumerator.is_none() {
+            self.enumerator = enumerator().ok();
+        }
+        let Ok(now) = active_outputs(self.enumerator.as_ref()?) else {
+            self.enumerator = None;
+            return None;
+        };
+        // Its name has to be read from the registry: only the new one's.
         let fresh = match &self.known {
-            Some(known) => now.into_iter().find(|(id, _)| !known.contains(id)),
+            Some(known) => now.iter().find(|(id, _)| !known.contains(id)).map(|(id, device)| (id.clone(), device_name(device))),
             None => None,
         };
-        self.known = Some(ids);
+        self.known = Some(now.into_iter().map(|(id, _)| id).collect());
         fresh
     }
 
