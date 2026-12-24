@@ -15,6 +15,7 @@
 //! - `health`: wear and temperature of the drives (returns its lines)
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use super::{clean, health, reg, startup, tweaks, uninstall};
 
@@ -46,7 +47,9 @@ pub fn run(lines: &[String]) -> Result<Vec<String>, Error> {
 
     let dir = kyse_core::paths::data_dir().join("tareas");
     std::fs::create_dir_all(&dir).map_err(|e| Error::Failed(e.to_string()))?;
-    let task = dir.join(format!("admin-{}.txt", std::process::id()));
+    // Two can be running at once (cleaning takes minutes): each has its own file.
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let task = dir.join(format!("admin-{}-{}.txt", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed)));
     let out = out_path(&task);
     let _ = std::fs::remove_file(&out);
     std::fs::write(&task, lines.join("\n")).map_err(|e| Error::Failed(e.to_string()))?;

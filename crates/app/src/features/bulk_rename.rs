@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use kyse_core::bulk_rename::{preview, problem};
 use kyse_ui::PickerItem;
+use windows::core::HSTRING;
+use windows::Win32::UI::Shell::StrCmpLogicalW;
 
 use kyse_ui::glyph;
 
@@ -21,8 +23,10 @@ impl Pending {
         // Only those in one folder (search results can come from several).
         let dir = paths.first()?.parent()?.to_path_buf();
         paths.retain(|p| p.parent() == Some(dir.as_path()));
-        // The way File Explorer shows them sorted by name.
-        paths.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()));
+        // The way File Explorer shows them sorted by name: 2 goes before 10.
+        let mut named: Vec<(HSTRING, PathBuf)> = paths.into_iter().map(|p| (HSTRING::from(p.file_name().unwrap_or_default()), p)).collect();
+        named.sort_by(|(a, _), (b, _)| unsafe { StrCmpLogicalW(a, b) }.cmp(&0));
+        let paths: Vec<PathBuf> = named.into_iter().map(|(_, p)| p).collect();
         (!paths.is_empty()).then_some(Self { paths })
     }
 
@@ -148,6 +152,14 @@ mod tests {
         assert_eq!(pending.apply("photo #"), Ok(2));
         assert_eq!(std::fs::read_to_string(dir.join("photo 1.txt")).unwrap(), "b.txt");
         assert_eq!(std::fs::read_to_string(dir.join("photo 2.txt")).unwrap(), "a.txt");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn numbers_them_in_file_explorers_order() {
+        let dir = folder("order", &["img10.jpg", "IMG2.jpg", "img1.jpg"]);
+        let pending = Pending::new(["img10.jpg", "IMG2.jpg", "img1.jpg"].map(|n| dir.join(n)).to_vec()).unwrap();
+        assert_eq!(pending.names(), ["img1.jpg", "IMG2.jpg", "img10.jpg"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -1740,6 +1740,8 @@ impl App {
         let (was, now) = (&old.keep_awake, &self.cfg.keep_awake);
         if was != now {
             let restarted = now.enabled && (!was.enabled || was.duration_minutes != now.duration_minutes);
+            // When the time runs out, that has its own alert.
+            let time_up = self.awake_until.is_some_and(|t| Instant::now() >= t);
             if !now.enabled {
                 self.awake_until = None;
             } else if restarted {
@@ -1753,7 +1755,7 @@ impl App {
                     m => tf!("Awake for {}", awake_duration_label(m)),
                 };
                 self.notify(glyph::COFFEE, text);
-            } else if was.enabled && !now.enabled && self.awake_until.is_none() {
+            } else if was.enabled && !now.enabled && !time_up {
                 self.notify(glyph::MOON, t!("Keep awake: off"));
             }
         }

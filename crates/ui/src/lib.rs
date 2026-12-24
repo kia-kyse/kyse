@@ -2478,10 +2478,10 @@ unsafe extern "system" fn settings_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM,
                 if let Some(settings) = &mut s.settings {
                     // The button was released outside, without the message arriving.
                     if wparam.0 & 1 == 0 {
-                        settings.cancel_drag();
+                        action = settings.lost_button(&s.cfg);
                     }
                     settings.on_mouse_move(x, y, &s.cfg);
-                    action = settings.on_drag(x, &s.cfg);
+                    action = action.or_else(|| settings.on_drag(x, &s.cfg));
                 }
                 if let Some(action) = action {
                     s.on_panel_action(action);
