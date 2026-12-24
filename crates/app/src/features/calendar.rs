@@ -76,7 +76,8 @@ impl Calendar {
         if url != self.url {
             self.url = url.to_string();
             self.last_fetch = None;
-            self.events.lock().unwrap().clear();
+            // Whatever is still downloading writes in its own list, not in this one.
+            self.events = Arc::default();
             self.notified.clear();
         }
         if self.url.is_empty() || self.fetching.load(Ordering::Relaxed) {
@@ -594,6 +595,7 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
     let (mut interval, mut count, mut until) = (1i64, None::<usize>, None::<i64>);
     let mut byday: Vec<(i32, u32)> = Vec::new();
     let mut bymonthday: Vec<i32> = Vec::new();
+    let mut bymonth: Vec<u32> = Vec::new();
     let mut setpos: Vec<i32> = Vec::new();
     let mut week_start = 0;
     for part in rule.split(';') {
@@ -608,6 +610,7 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
             }
             "BYSETPOS" => setpos = v.split(',').filter_map(|p| p.parse().ok()).collect(),
             "WKST" => week_start = parse_byday(v).map_or(0, |(_, d)| d),
+            "BYMONTH" => bymonth = v.split(',').filter_map(|m| m.parse().ok()).filter(|m| (1..=12).contains(m)).collect(),
             "BYMONTHDAY" => bymonthday = v.split(',').filter_map(|d| d.parse().ok()).collect(),
             _ => {}
         }
@@ -626,6 +629,37 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
         true
     };
     let (y0, m0, d0) = civil_from_days(start.days);
+    // The days of a month the rule falls on.
+    let in_month = |y: i64, m: u32| -> Vec<i64> {
+        let first = days_from_civil(y, m, 1);
+        let len = days_in_month(y, m);
+        let mut days: Vec<i64> = Vec::new();
+        for &(n, wd) in &byday {
+            // "2TU" = second Tuesday; "-1FR" = last Friday.
+            match n {
+                0 => days.extend((0..i64::from(len)).map(|i| first + i).filter(|&d| weekday(d) == wd)),
+                n => days.extend(nth_weekday(y, m, n, wd)),
+            }
+        }
+        for &md in &bymonthday {
+            let d = if md > 0 { md as u32 } else { (len as i32 + md + 1).max(1) as u32 };
+            if d <= len {
+                days.push(first + i64::from(d) - 1);
+            }
+        }
+        if byday.is_empty() && bymonthday.is_empty() && d0 <= len {
+            days.push(first + i64::from(d0) - 1);
+        }
+        days.sort_unstable();
+        // Outlook writes "the second Tuesday" as Tuesdays, position 2.
+        if !setpos.is_empty() {
+            let place = |p: i32| if p > 0 { Some(p as usize - 1) } else { days.len().checked_sub(p.unsigned_abs() as usize) };
+            let mut picked: Vec<i64> = setpos.iter().filter_map(|&p| days.get(place(p)?).copied()).collect();
+            picked.sort_unstable();
+            days = picked;
+        }
+        days
+    };
     for step in 0..MAX_STEPS as i64 {
         let more = match freq {
             "DAILY" => {
@@ -648,39 +682,18 @@ fn expand(rule: &str, start: Wall, frame: Frame, to: i64, push: &mut impl FnMut(
             "MONTHLY" => {
                 let months = i64::from(m0) - 1 + step * interval;
                 let (y, m) = (y0 + months.div_euclid(12), (months.rem_euclid(12) + 1) as u32);
-                let first = days_from_civil(y, m, 1);
-                let len = days_in_month(y, m);
-                let mut days: Vec<i64> = Vec::new();
-                for &(n, wd) in &byday {
-                    // "2TU" = second Tuesday; "-1FR" = last Friday.
-                    match n {
-                        0 => days.extend((0..i64::from(len)).map(|i| first + i).filter(|&d| weekday(d) == wd)),
-                        n => days.extend(nth_weekday(y, m, n, wd)),
-                    }
-                }
-                for &md in &bymonthday {
-                    let d = if md > 0 { md as u32 } else { (len as i32 + md + 1).max(1) as u32 };
-                    if d <= len {
-                        days.push(first + i64::from(d) - 1);
-                    }
-                }
-                if byday.is_empty() && bymonthday.is_empty() && d0 <= len {
-                    days.push(first + i64::from(d0) - 1);
-                }
-                days.sort_unstable();
-                // Outlook writes "the second Tuesday" as Tuesdays, position 2.
-                if !setpos.is_empty() {
-                    let place = |p: i32| if p > 0 { Some(p as usize - 1) } else { days.len().checked_sub(p.unsigned_abs() as usize) };
-                    let mut picked: Vec<i64> = setpos.iter().filter_map(|&p| days.get(place(p)?).copied()).collect();
-                    picked.sort_unstable();
-                    days = picked;
-                }
                 // A month without a valid day (February 31) doesn't end the series.
+                let due = bymonth.is_empty() || bymonth.contains(&m);
+                let days = if due { in_month(y, m) } else { Vec::new() };
                 days.into_iter().all(&mut emit) && days_from_civil(y, m, 1) <= limit / 86_400 + 1
             }
             "YEARLY" => {
                 let y = y0 + step * interval;
-                if d0 <= days_in_month(y, m0) { emit(days_from_civil(y, m0, d0)) } else { true }
+                // "The last Friday of November" also says the month and the day.
+                let months = if bymonth.is_empty() { vec![m0] } else { bymonth.clone() };
+                let mut days: Vec<i64> = months.into_iter().flat_map(|m| in_month(y, m)).collect();
+                days.sort_unstable();
+                days.into_iter().all(&mut emit) && days_from_civil(y, 1, 1) <= limit / 86_400 + 1
             }
             _ => {
                 emit(start.days);
@@ -786,6 +799,10 @@ BEGIN:STANDARD\nTZOFFSETFROM:-0400\nTZOFFSETTO:-0500\nDTSTART:19701101T020000\nR
         // The second Tuesday and the last weekday of the month.
         assert_eq!(starts("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2", utc(2026, 12, 8, 8, 0)), [utc(2026, 12, 8, 10, 0)]);
         assert_eq!(starts("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", utc(2026, 5, 29, 8, 0)), [utc(2026, 5, 29, 10, 0)]);
+        // Once a year: the fourth Thursday and the last Friday of November.
+        assert_eq!(starts("FREQ=YEARLY;BYMONTH=11;BYDAY=4TH", utc(2026, 11, 26, 8, 0)), [utc(2026, 11, 26, 10, 0)]);
+        assert_eq!(starts("FREQ=YEARLY;BYDAY=FR;BYSETPOS=-1;BYMONTH=11", utc(2027, 11, 26, 8, 0)), [utc(2027, 11, 26, 10, 0)]);
+        assert_eq!(starts("FREQ=YEARLY", utc(2027, 1, 6, 8, 0)), [utc(2027, 1, 6, 10, 0)]);
         // Alternate Sundays from Tuesday the 6th: with the week starting on Sunday, the
         // 18th; on Monday, the 11th.
         assert_eq!(starts("FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=SU,TU", utc(2026, 1, 11, 8, 0)), []);
