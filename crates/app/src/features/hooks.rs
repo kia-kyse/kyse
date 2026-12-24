@@ -32,8 +32,8 @@ use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetKeyState, GetKeyboardLayout, SendInput, ToUnicodeEx, INPUT, INPUT_0, INPUT_KEYBOARD,
     KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_APPS, VK_BACK, VK_CAPITAL, VK_CONTROL,
-    VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU,
-    VK_NEXT, VK_NUMLOCK, VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RIGHT, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE,
+    VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME, VK_LBUTTON, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU,
+    VK_NEXT, VK_NUMLOCK, VK_PRIOR, VK_RBUTTON, VK_RCONTROL, VK_RETURN, VK_RIGHT, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE,
     VK_TAB, VK_UP,
 };
 use windows::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN};
@@ -42,7 +42,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GA_ROOT, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SW_RESTORE, GetForegroundWindow, GetGUIThreadInfo, GetMessageW, GetWindowThreadProcessId, KillTimer,
     PostMessageW, PostThreadMessageW, SetTimer, SetWindowsHookExW, UnhookWindowsHookEx, GUITHREADINFO, GUI_INMOVESIZE,
     HHOOK, HWND_BROADCAST, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, MSLLHOOKSTRUCT, SC_MONITORPOWER, WH_KEYBOARD_LL,
-    WH_MOUSE_LL, WM_APP, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN,
+    WH_MOUSE_LL, WM_APP, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEHWHEEL, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_QUIT, WM_RBUTTONDOWN,
     WM_RBUTTONUP, WM_SYSCOMMAND, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WM_XBUTTONDOWN, WM_XBUTTONUP,
 };
 
@@ -222,7 +222,8 @@ struct HookState {
     /// Ctrl was pressed instead.
     copilot_down: bool,
     copilot_ctrl: bool,
-    /// Cleaning mode: since when both Ctrl keys are down.
+    /// Cleaning mode: which Ctrl keys are down (left, right) and since when both are.
+    cleaning_ctrl: [bool; 2],
     both_ctrl_since: Option<Instant>,
     cleaning_exit_sent: bool,
     /// Accents: letter being held (key, character, since when) and bar open.
@@ -298,6 +299,7 @@ impl HookState {
             side_swallowed: [false; 2],
             copilot_down: false,
             copilot_ctrl: false,
+            cleaning_ctrl: [false; 2],
             both_ctrl_since: None,
             cleaning_exit_sent: false,
             accent_held: None,
@@ -365,6 +367,7 @@ fn run(shared: Arc<Mutex<HookConfig>>, events: Sender<HookEvent>, main_thread: u
                         || cfg.side_buttons != [ButtonAction::Normal; 2];
                     with(|s| {
                         if cfg.cleaning && !s.cfg.cleaning {
+                            s.cleaning_ctrl = [false; 2];
                             s.both_ctrl_since = None;
                             s.cleaning_exit_sent = false;
                         }
@@ -452,6 +455,11 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
         let injected = info.flags.0 & LLKHF_INJECTED.0 != 0;
         if with(|s| s.cfg.cleaning).unwrap_or(false) {
             with(|s| cleaning_key(s, vk, down, up));
+            // Whatever was already down when it began (the shortcut that opened it) has to
+            // be let go, or it would stay pressed for every app.
+            if up && key_held(VIRTUAL_KEY(vk)) {
+                return CallNextHookEx(None, code, wparam, lparam);
+            }
             return LRESULT(1);
         }
         if !injected && with(|s| filter_key(s, vk, down, up)).unwrap_or(false) {
@@ -505,6 +513,10 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
         let pt = info.pt;
         let message = wparam.0 as u32;
         if with(|s| s.cfg.cleaning).unwrap_or(false) {
+            // The same with a button that was down when it began.
+            if matches!(message, WM_LBUTTONUP | WM_RBUTTONUP) && (key_held(VK_LBUTTON) || key_held(VK_RBUTTON)) {
+                return CallNextHookEx(None, code, wparam, lparam);
+            }
             return LRESULT(1);
         }
         let injected = info.flags & LLMHF_INJECTED != 0;
@@ -522,6 +534,14 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             with(|s| {
                 s.typed.clear();
                 // Ctrl+click is neither "Ctrl twice" nor the cheat sheet.
+                s.ctrl_alone = false;
+                s.ctrl_last_tap = None;
+                spoil_sheet(s);
+            });
+        }
+        if matches!(message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL | WM_MBUTTONDOWN) {
+            // Neither is Ctrl+wheel, to zoom.
+            with(|s| {
                 s.ctrl_alone = false;
                 s.ctrl_last_tap = None;
                 spoil_sheet(s);
@@ -715,18 +735,19 @@ fn copilot(down: bool) {
     }
 }
 
-/// Cleaning mode: only checks whether both Ctrl keys are down for a while.
+/// Cleaning mode: only checks whether both Ctrl keys are down for a while. They
+/// are counted here because Windows never hears about a swallowed key: for it,
+/// neither is down.
 fn cleaning_key(s: &mut HookState, vk: u16, down: bool, up: bool) {
-    if vk != VK_LCONTROL.0 && vk != VK_RCONTROL.0 {
-        return;
+    let side = match VIRTUAL_KEY(vk) {
+        VK_LCONTROL => 0,
+        VK_RCONTROL => 1,
+        _ => return,
+    };
+    if down || up {
+        s.cleaning_ctrl[side] = down;
     }
-    let both = unsafe { GetAsyncKeyState(VK_LCONTROL.0 as i32) < 0 && GetAsyncKeyState(VK_RCONTROL.0 as i32) < 0 };
-    // The hook comes before the state: this event's key doesn't count yet.
-    let both = both || (down && unsafe {
-        let other = if vk == VK_LCONTROL.0 { VK_RCONTROL } else { VK_LCONTROL };
-        GetAsyncKeyState(other.0 as i32) < 0
-    });
-    if up || !both {
+    if s.cleaning_ctrl != [true; 2] {
         s.both_ctrl_since = None;
         return;
     }
@@ -998,6 +1019,13 @@ fn snippet_text(text: &str) -> String {
 fn expand(snippet: &Snippet) {
     let text = snippet_text(&snippet.text);
     let mut inputs = Vec::new();
+    // If its last character is typed with AltGr ("@@"), it is still down: with it,
+    // Backspace would delete a whole word and Enter would be another shortcut.
+    if key_held(VK_CONTROL) && key_held(VK_MENU) {
+        let mut alt_gr = key(VK_RMENU, true);
+        unsafe { alt_gr.Anonymous.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY };
+        inputs.extend([alt_gr, key(VK_LCONTROL, true)]);
+    }
     for _ in 0..snippet.trigger.chars().count() {
         inputs.push(key(VK_BACK, false));
         inputs.push(key(VK_BACK, true));
@@ -1480,5 +1508,31 @@ mod copilot_tests {
         assert!(copilot_key(&mut s, VK_COPILOT, true, false, alone));
         assert!(copilot_key(&mut s, VK_COPILOT, false, true, alone));
         assert!(!s.copilot_down);
+    }
+}
+
+#[cfg(test)]
+mod cleaning_tests {
+    use super::*;
+
+    #[test]
+    fn holding_both_ctrl_keys_ends_cleaning_mode() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut s = HookState::new(tx, 0, 0);
+        let (left, right) = (VK_LCONTROL.0, VK_RCONTROL.0);
+        cleaning_key(&mut s, left, true, false);
+        assert!(s.both_ctrl_since.is_none(), "one isn't enough");
+        cleaning_key(&mut s, right, true, false);
+        assert!(s.both_ctrl_since.is_some());
+        // Letting one go starts over.
+        cleaning_key(&mut s, left, false, true);
+        assert!(s.both_ctrl_since.is_none());
+        cleaning_key(&mut s, left, true, false);
+        assert!(rx.try_recv().is_err(), "not yet");
+        s.both_ctrl_since = Instant::now().checked_sub(std::time::Duration::from_millis(CLEANING_EXIT_MS as u64 + 1));
+        cleaning_key(&mut s, left, true, false);
+        cleaning_key(&mut s, left, true, false);
+        assert!(matches!(rx.try_recv(), Ok(HookEvent::CleaningExit)));
+        assert!(rx.try_recv().is_err(), "only once");
     }
 }
