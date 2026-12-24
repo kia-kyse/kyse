@@ -394,7 +394,7 @@ impl Page {
                             k(Shortcut::PasteSingleLine),
                         ],
                     ),
-                    Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
+                    Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::SendToZone), k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
                     Card::new(Some(t!("Sound and mouse")), vec![k(Shortcut::MuteMic), k(Shortcut::SwitchOutput), k(Shortcut::Bluetooth), k(Shortcut::Highlighter)]),
                     Card::new(Some(t!("Monitor")), vec![k(Shortcut::Brighter), k(Shortcut::Darker), k(Shortcut::Monitors)]),
                 ]
@@ -413,8 +413,14 @@ impl Page {
                     n(Num::QuitHold, None),
                 ]),
                 Card::expander(vec![
-                    t(Field::Zones, glyph::GRID, t!("Window zones"), t!("Drag a window while holding Shift and drop it in a zone")),
+                    t(Field::Zones, glyph::GRID, t!("Window zones"), &match cfg.zones.send_hotkey.trim() {
+                        "" => t!("Drag a window while holding Shift and drop it in a zone").to_string(),
+                        keys => tf!("Drag a window while holding Shift and drop it in a zone, or press {} and a number", pretty_hotkey(keys)),
+                    }),
+                    Item::Choice { choice: Choice::ZoneScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
                     Item::Choice { choice: Choice::ZoneLayout, icon: None, sub: Some(t!("How each screen is divided")) },
+                    Item::Button { icon: glyph::EDIT, label: t!("Draw my zones"), sub: t!("Over the screen itself, with the mouse"), action: Action::DrawZones },
+                    Item::Button { icon: glyph::EQUALS, label: t!("Same as the others"), sub: t!("This screen no longer has its own zones"), action: Action::ZonesSame },
                     n(Num::ZoneGap, None),
                 ]),
                 Card::new(
@@ -994,6 +1000,7 @@ pub(crate) fn shortcut_glyph(shortcut: Shortcut) -> char {
         Shortcut::Monitors => glyph::MONITOR,
         Shortcut::TextActions => glyph::EFFECTS,
         Shortcut::Layouts => glyph::LAYOUT,
+        Shortcut::SendToZone => glyph::GRID,
         Shortcut::ShareToPhone => glyph::PHONE,
         Shortcut::BulkRename => glyph::RENAME,
         Shortcut::Reminders => glyph::BELL,
@@ -1412,6 +1419,7 @@ const WELCOME_SHORTCUTS: [Shortcut; Shortcut::ALL.len()] = [
     Shortcut::PasteLower,
     Shortcut::PasteSingleLine,
     Shortcut::FileLocks,
+    Shortcut::SendToZone,
 ];
 
 /// The ones that work with what was chosen, in pages (at least one).
@@ -1735,6 +1743,7 @@ impl Item {
             Item::Toggle { field: Field::TimerFocus, .. } => installed(Module::Timer) && !kyse_core::modules::windows_10(),
             Item::Toggle { field, .. } => field.installed(cfg),
             Item::Choice { choice: Choice::BarScreen, .. } => installed(Module::TaskbarLook) && crate::panel::many_screens(cfg),
+            Item::Choice { choice: Choice::ZoneScreen, .. } => installed(Module::Zones) && crate::panel::many_zone_screens(cfg),
             Item::Choice { choice, .. } => choice.module().is_none_or(installed),
             Item::Hotkey { shortcut, .. } => installed(shortcut.module()),
             Item::Positions | Item::Editor { kind: Kind::Island, .. } | Item::Button { action: Action::Arrange(Edit::Reset(Kind::Island)), .. } => installed(Module::Island),
@@ -1748,6 +1757,10 @@ impl Item {
             Item::Button { action: Action::RunShortcut(shortcut), .. } => installed(shortcut.module()),
             Item::Button { action: Action::ClaudeLimits, .. } => installed(Module::Island),
             Item::Button { action: Action::BarSame, .. } => crate::panel::bar_screen(cfg).is_some_and(|(id, _)| cfg.bar.has_own(&id)),
+            Item::Button { action: Action::DrawZones, .. } => installed(Module::Zones),
+            Item::Button { action: Action::ZonesSame, .. } => {
+                installed(Module::Zones) && crate::panel::zone_screen(cfg).is_some_and(|(id, _)| cfg.zones.has_own(&id))
+            }
             Item::Button { action: Action::Unpin(_), .. } => installed(Module::PinWindow),
             Item::Button { action: Action::RestoreWindows, .. } => installed(Module::RestoreWindows),
             Item::Button { action: Action::PickCopilotApp, .. } => installed(Module::CopilotKey),

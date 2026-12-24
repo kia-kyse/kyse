@@ -46,7 +46,7 @@ use features::screen_pick::{self, Mode, Picked};
 use features::{accent_bar, accessory_battery, audio_devices, crop_lock, mouse_fx, quick_actions};
 use features::pin_window::{self, Pins};
 use features::quit_app::{self, Outcome};
-use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zones};
+use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zone_picker, zones};
 use features::audio_devices::OutputWatch;
 use features::desktops::{self, Target as DesktopTarget};
 use features::bluetooth_audio::{self, Headset};
@@ -350,6 +350,7 @@ enum Binding {
     Capture,
     TextActions,
     Layouts,
+    SendToZone,
     ShareToPhone,
     BulkRename,
     Reminders,
@@ -410,6 +411,7 @@ fn binding_for(shortcut: Shortcut) -> Binding {
         Shortcut::Capture => Binding::Capture,
         Shortcut::TextActions => Binding::TextActions,
         Shortcut::Layouts => Binding::Layouts,
+        Shortcut::SendToZone => Binding::SendToZone,
         Shortcut::ShareToPhone => Binding::ShareToPhone,
         Shortcut::BulkRename => Binding::BulkRename,
         Shortcut::Reminders => Binding::Reminders,
@@ -473,6 +475,8 @@ enum Job {
     Updated(String, anyhow::Result<()>),
     /// An abbreviation was written: the one it replaces (if any) and the new one.
     Snippet(Option<kyse_core::Snippet>, kyse_core::Snippet),
+    /// The zones drawn for a display (identifier and name), or for all.
+    Zones(Option<(String, String)>, Vec<kyse_core::zones::Zone>),
 }
 
 /// Thread message with which the hooks thread wakes the main loop.
@@ -1003,6 +1007,7 @@ impl App {
                 UiEvent::NewRule => self.new_rule(),
                 UiEvent::AddRuleAction(i) => self.add_rule_action(i),
                 UiEvent::EditSnippet(index) => self.edit_snippet(index),
+                UiEvent::DrawZones(screen) => self.draw_zones(screen),
                 UiEvent::PickerCreated(..) => {}
                 UiEvent::PickerQuery(PickerKind::Rename, pattern) => {
                     if let (Some(ui), Some(pending)) = (&self.ui, &self.rename) {
@@ -2185,6 +2190,15 @@ impl App {
                     ui.toggle_picker(PickerKind::Layouts, self.layout_items());
                 }
             }
+            Binding::SendToZone => {
+                // The same shortcut closes it.
+                if !zone_picker::close() {
+                    match crop_lock::target() {
+                        Some(window) => zone_picker::open(window, &self.cfg.zones),
+                        None => self.notify(glyph::GRID, t!("First activate the window you want to move")),
+                    }
+                }
+            }
             Binding::ShareToPhone => {
                 let paths = explorer::selection();
                 if paths.is_empty() {
@@ -2242,6 +2256,7 @@ impl App {
             Job::Ejected(name, outcome) => self.on_ejected(name, outcome),
             Job::Snooze(text) => self.snooze(&text),
             Job::Snippet(old, new) => self.save_snippet(old, new),
+            Job::Zones(screen, zones) => self.save_zones(screen, zones),
             Job::Update(found, by_hand) => self.on_update_found(found, by_hand),
             Job::Updated(version, done) => self.on_updated(version, done),
             Job::Headsets(list) => self.on_headsets(list),
@@ -3298,6 +3313,42 @@ impl App {
             Some(i) => list[i] = new,
             None => list.push(new),
         }
+        self.update_config(cfg);
+    }
+
+    /// Draws the zones of one display (identifier and name), or the ones they all
+    /// share, over the one the mouse is on.
+    fn draw_zones(&self, screen: Option<(String, String)>) {
+        use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTOPRIMARY};
+        let monitor = match &screen {
+            Some((id, _)) => features::screens::monitor_of(id),
+            None => Some(unsafe {
+                let mut pt = Default::default();
+                let _ = windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut pt);
+                MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY)
+            }),
+        };
+        let Some(monitor) = monitor else {
+            self.notify(glyph::MONITOR, t!("Connect that screen to draw its zones"));
+            return;
+        };
+        let zones = self.cfg.zones.zones_of(screen.as_ref().map(|(id, _)| id.as_str()));
+        let post = poster(&self.job_tx, self.main_thread);
+        let save = move |zones| {
+            post(Job::Zones(screen.clone(), zones));
+        };
+        if let Err(err) = features::zone_editor::open(monitor, zones, &self.cfg.zones, Box::new(save)) {
+            tracing::warn!("zones: {err:#}");
+            self.notify(glyph::WARNING, t!("Couldn't open the zones"));
+        }
+    }
+
+    fn save_zones(&mut self, screen: Option<(String, String)>, zones: Vec<kyse_core::zones::Zone>) {
+        let mut cfg = self.cfg.clone();
+        let screen = screen.as_ref().map(|(id, name)| (id.as_str(), name.as_str()));
+        // With all of them deleted, the usual ones.
+        let layout = if zones.is_empty() { kyse_core::ZoneLayout::default() } else { kyse_core::ZoneLayout::Own };
+        cfg.zones.set_layout(screen, layout, Some(zones));
         self.update_config(cfg);
     }
 

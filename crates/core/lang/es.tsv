@@ -1994,3 +1994,15 @@ What you type	Lo que escribes
 What you type and the text that replaces it	Lo que escribes y el texto que lo reemplaza
 You already have {}	Ya tienes {}
 {date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} y {time} se cambian por la fecha de hoy y la hora. El texto puede tener varias líneas.
+Connect that screen to draw its zones	Conecta esa pantalla para dibujar sus zonas
+Couldn't open the zones	No pude abrir las zonas
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Arrastra una ventana con Mayús pulsada y suéltala en una zona, o pulsa {} y un número
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	Arrastra en un hueco para dibujar una zona, o arrastra los bordes. El doble clic divide una zona en dos (con Mayús, al revés) y el clic derecho la borra.
+Draw my zones	Dibujar mis zonas
+First activate the window you want to move	Activa primero la ventana que quieres mover
+Over the screen itself, with the mouse	Sobre la propia pantalla, con el ratón
+Send the window to a zone	Enviar la ventana a una zona
+Start over	Empezar de cero
+The ones you drew	Las que dibujaste
+There is one zone for each number key, from 1 to 9. Delete one to add another.	Hay una zona por cada tecla de número, del 1 al 9. Borra una para añadir otra.
+This screen no longer has its own zones	Esta pantalla deja de tener sus propias zonas

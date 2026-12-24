@@ -131,6 +131,10 @@ In the launcher, type `in 20 min take the pizza out` or `at 18 call Ana` and pre
 
 Drag a window while holding Shift: the screen shows its zones (two or three columns, a wide one in the center, one large and two stacked, quarters or rows) and when you drop it, it fills the zone. Without Shift, Windows drags as usual. Layout and spacing are in Settings › Windows.
 
+*Draw my zones* opens them over the screen itself, to make your own (up to nine). Dragging on an empty spot draws one, and dragging a border moves the zones on both sides of it, or only one with Shift. A double click splits a zone in two and a right click deletes it. The borders stick to each other and to the halves, thirds and quarters of the screen; `Ctrl+Z` undoes, `Enter` saves and `Esc` leaves it as it was. With several monitors, *Screen* chooses which one the zones are for.
+
+`Win+Alt+W` sends the active window to a zone without the mouse: press its number, or choose it with the arrows and `Enter`. `Tab` goes to the next monitor.
+
 ### Windows back in place
 
 Every few seconds Kyse notes where each window is for each combination of displays. When you disconnect a monitor and connect it again, or the PC wakes up, it waits for Windows to finish moving things and puts each window back where it was (size, maximized or minimized) without taking the focus from anyone. *Rearrange now* is in Settings › Windows, in case it is off.

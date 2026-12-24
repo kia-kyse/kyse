@@ -94,7 +94,7 @@ depende de tu PC y de las funciones que enciendas.
 
 ### Ventanas, Dock y barra de tareas
 
-- **Zonas.** Arrastra una ventana con Mayús y suéltala en su sitio.
+- **Zonas.** Arrastra una ventana con Mayús y suéltala en su sitio, o mándala con el teclado. Dibuja tus propias zonas, distintas en cada monitor.
 - **Ventanas en su sitio.** Cada una vuelve a donde estaba al cambiar de pantallas o salir de la suspensión.
 - **Distribuciones con nombre.** Guarda cómo están las ventanas y vuelve a ponerlas así cuando quieras.
 - **Fijar encima.** Deja una ventana siempre a la vista, o solo un recorte de ella en vivo.

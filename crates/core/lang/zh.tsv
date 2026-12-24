@@ -1994,3 +1994,15 @@ What you type	你输入的内容
 What you type and the text that replaces it	你输入的内容和替换成的文本
 You already have {}	已经有 {} 了
 {date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} 和 {time} 会替换为今天的日期和时间。文本可以有多行。
+Connect that screen to draw its zones	请连接该屏幕以绘制它的分区
+Couldn't open the zones	无法打开分区
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	按住 Shift 拖动窗口并放到某个分区，或按 {} 再按数字
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	在空白处拖动可绘制分区，也可以拖动边框。双击把分区一分为二（按住 Shift 则换方向），右键单击删除。
+Draw my zones	绘制我的分区
+First activate the window you want to move	请先激活要移动的窗口
+Over the screen itself, with the mouse	直接在屏幕上用鼠标绘制
+Send the window to a zone	将窗口发送到分区
+Start over	重新开始
+The ones you drew	你绘制的
+There is one zone for each number key, from 1 to 9. Delete one to add another.	数字键 1 到 9 各对应一个分区。删除一个才能再添加。
+This screen no longer has its own zones	此屏幕不再有自己的分区

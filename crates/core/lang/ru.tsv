@@ -1994,3 +1994,15 @@ What you type	Что вы вводите
 What you type and the text that replaces it	Что вы вводите и какой текст это заменит
 You already have {}	{} уже есть
 {date} and {time} are replaced with today's date and the time. The text can have several lines.	{date} и {time} заменяются сегодняшней датой и временем. Текст может состоять из нескольких строк.
+Connect that screen to draw its zones	Подключите этот экран, чтобы нарисовать его зоны
+Couldn't open the zones	Не удалось открыть зоны
+Drag a window while holding Shift and drop it in a zone, or press {} and a number	Перетащите окно, удерживая Shift, и отпустите в зоне или нажмите {} и цифру
+Drag on an empty spot to draw a zone, or drag the borders. Double click splits a zone in two (with Shift, the other way) and right click deletes it.	Потяните по пустому месту, чтобы нарисовать зону, или двигайте границы. Двойной щелчок делит зону надвое (с Shift — в другую сторону), правый щелчок удаляет её.
+Draw my zones	Нарисовать свои зоны
+First activate the window you want to move	Сначала активируйте окно, которое хотите переместить
+Over the screen itself, with the mouse	Прямо на экране, мышью
+Send the window to a zone	Отправить окно в зону
+Start over	Начать заново
+The ones you drew	Нарисованные вами
+There is one zone for each number key, from 1 to 9. Delete one to add another.	На каждую цифру от 1 до 9 приходится одна зона. Удалите одну, чтобы добавить другую.
+This screen no longer has its own zones	У этого экрана больше нет своих зон

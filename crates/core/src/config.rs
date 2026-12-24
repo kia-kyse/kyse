@@ -1,5 +1,6 @@
 use std::fs;
 
+use crate::zones::Zone;
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
 
@@ -564,11 +565,70 @@ pub struct ZonesConfig {
     pub restore_windows: bool,
     /// Opens the named window layouts.
     pub layouts_hotkey: String,
+    /// Shows the zones to send the active window to one with the keyboard.
+    pub send_hotkey: String,
+    /// The zones you drew, for `ZoneLayout::Own`: left, top, right and bottom,
+    /// from 0 to 1.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub own: Vec<Zone>,
+    /// Displays divided differently from the rest.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub screens: Vec<ZoneScreen>,
+}
+
+/// How one display is divided.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ZoneScreen {
+    /// The identifier Windows gives it, and what it is called (as in `BarScreen`).
+    pub screen: String,
+    pub name: String,
+    pub layout: ZoneLayout,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub own: Vec<Zone>,
+}
+
+impl ZonesConfig {
+    fn of(&self, screen: &str) -> Option<&ZoneScreen> {
+        self.screens.iter().find(|s| s.screen.eq_ignore_ascii_case(screen))
+    }
+
+    pub fn has_own(&self, screen: &str) -> bool {
+        self.of(screen).is_some()
+    }
+
+    /// The layout of a display and the zones drawn for it: its own or everyone's
+    /// (`None`).
+    pub fn layout_of(&self, screen: Option<&str>) -> (ZoneLayout, &[Zone]) {
+        match screen.and_then(|s| self.of(s)) {
+            Some(s) => (s.layout, &s.own),
+            None => (self.layout, &self.own),
+        }
+    }
+
+    /// The zones of a display, as fractions. Without any drawn, the usual ones.
+    pub fn zones_of(&self, screen: Option<&str>) -> Vec<Zone> {
+        let (layout, own) = self.layout_of(screen);
+        let own = if layout == ZoneLayout::Own { crate::zones::usable(own) } else { Vec::new() };
+        if own.is_empty() { layout.fractions() } else { own }
+    }
+
+    /// Changes the layout of one display (identifier and name) or everyone's;
+    /// `drawn`, if there are new ones.
+    pub fn set_layout(&mut self, screen: Option<(&str, &str)>, layout: ZoneLayout, drawn: Option<Vec<Zone>>) {
+        let own = drawn.unwrap_or_else(|| self.layout_of(screen.map(|(id, _)| id)).1.to_vec());
+        let Some((id, name)) = screen else {
+            (self.layout, self.own) = (layout, own);
+            return;
+        };
+        self.screens.retain(|s| !s.screen.eq_ignore_ascii_case(id));
+        self.screens.push(ZoneScreen { screen: id.into(), name: name.into(), layout, own });
+    }
 }
 
 impl Default for ZonesConfig {
     fn default() -> Self {
-        Self { enabled: true, layout: ZoneLayout::Columns2, gap: 8, restore_windows: true, layouts_hotkey: "Super+Alt+Shift+W".into() }
+        Self { enabled: true, layout: ZoneLayout::Columns2, gap: 8, restore_windows: true, layouts_hotkey: "Super+Alt+Shift+W".into(), send_hotkey: "Super+Alt+W".into(), own: Vec::new(), screens: Vec::new() }
     }
 }
 
@@ -585,9 +645,12 @@ pub enum ZoneLayout {
     MainAndStack,
     Grid,
     Rows2,
+    /// The ones you drew.
+    Own,
 }
 
 impl ZoneLayout {
+    /// The ready-made ones.
     pub const ALL: [Self; 6] = [Self::Columns2, Self::Columns3, Self::Priority, Self::MainAndStack, Self::Grid, Self::Rows2];
 
     pub fn label(self) -> &'static str {
@@ -598,13 +661,15 @@ impl ZoneLayout {
             Self::MainAndStack => t!("One large and two stacked"),
             Self::Grid => t!("Four quarters"),
             Self::Rows2 => t!("Two rows"),
+            Self::Own => t!("The ones you drew"),
         }
     }
 
     /// The zones as fractions (left, top, right, bottom) from 0 to 1.
-    pub fn fractions(self) -> Vec<[f32; 4]> {
+    /// The drawn ones are in the configuration ([`ZonesConfig::zones_of`]).
+    pub fn fractions(self) -> Vec<Zone> {
         match self {
-            Self::Columns2 => vec![[0.0, 0.0, 0.5, 1.0], [0.5, 0.0, 1.0, 1.0]],
+            Self::Columns2 | Self::Own => vec![[0.0, 0.0, 0.5, 1.0], [0.5, 0.0, 1.0, 1.0]],
             Self::Columns3 => vec![[0.0, 0.0, 1.0 / 3.0, 1.0], [1.0 / 3.0, 0.0, 2.0 / 3.0, 1.0], [2.0 / 3.0, 0.0, 1.0, 1.0]],
             Self::Priority => vec![[0.0, 0.0, 0.25, 1.0], [0.25, 0.0, 0.75, 1.0], [0.75, 0.0, 1.0, 1.0]],
             Self::MainAndStack => vec![[0.0, 0.0, 0.6, 1.0], [0.6, 0.0, 1.0, 0.5], [0.6, 0.5, 1.0, 1.0]],
@@ -2487,6 +2552,26 @@ mod tests {
             assert!(snippet(trigger, text).problem(&others).is_some(), "{trigger:?} {text:?}");
         }
         assert!(snippet(&"a".repeat(Snippet::TRIGGER_MAX + 1), "x").problem(&[]).is_some());
+    }
+
+    #[test]
+    fn each_screen_can_have_its_own_zones() {
+        let mut c = Config::default();
+        assert!(!c.to_toml().unwrap().contains("[[zones.screens]]"));
+        let drawn = vec![[0.0, 0.0, 0.3, 1.0], [0.3, 0.0, 1.0, 1.0]];
+        c.zones.set_layout(Some(("A", "Dell")), ZoneLayout::Own, Some(drawn.clone()));
+        let mut c = Config::parse(&c.to_toml().unwrap()).unwrap();
+        assert_eq!(c.zones.zones_of(Some("a")), drawn);
+        assert_eq!(c.zones.zones_of(Some("B")), ZoneLayout::Columns2.fractions());
+        assert_eq!(c.zones.zones_of(None), ZoneLayout::Columns2.fractions());
+        // Trying another layout doesn't lose the drawing.
+        c.zones.set_layout(Some(("A", "Dell")), ZoneLayout::Grid, None);
+        assert_eq!(c.zones.zones_of(Some("A")).len(), 4);
+        c.zones.set_layout(Some(("A", "Dell")), ZoneLayout::Own, None);
+        assert_eq!((c.zones.zones_of(Some("A")), c.zones.screens.len()), (drawn, 1));
+        // With nothing drawn there are zones all the same.
+        c.zones.set_layout(None, ZoneLayout::Own, None);
+        assert_eq!(c.zones.zones_of(None), ZoneLayout::Columns2.fractions());
     }
 
     #[test]

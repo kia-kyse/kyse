@@ -100,16 +100,30 @@ pub(crate) fn set_screens(screens: Vec<(String, String)>) {
     }
 }
 
-/// The connected ones, and the ones with their own look even if they aren't
-/// there now.
-fn bar_screens(c: &Config) -> Vec<(String, String)> {
+/// The connected ones, and the ones with something of their own even if they
+/// aren't there now.
+fn screens_with<'a>(own: impl Iterator<Item = (&'a String, &'a String)>) -> Vec<(String, String)> {
     let mut list = SCREENS.read().map(|s| s.clone()).unwrap_or_default();
-    for own in &c.bar.screens {
-        if !list.iter().any(|(id, _)| id.eq_ignore_ascii_case(&own.screen)) {
-            list.push((own.screen.clone(), own.name.clone()));
+    for (id, name) in own {
+        if !list.iter().any(|(other, _)| other.eq_ignore_ascii_case(id)) {
+            list.push((id.clone(), name.clone()));
         }
     }
     list
+}
+
+fn bar_screens(c: &Config) -> Vec<(String, String)> {
+    screens_with(c.bar.screens.iter().map(|s| (&s.screen, &s.name)))
+}
+
+fn zone_screens(c: &Config) -> Vec<(String, String)> {
+    screens_with(c.zones.screens.iter().map(|s| (&s.screen, &s.name)))
+}
+
+/// “All” and the name of each one.
+fn screen_names(list: Vec<(String, String)>) -> Vec<String> {
+    let name = |(i, (_, name)): (usize, (String, String))| if name.is_empty() { tf!("Screen {}", i + 1) } else { format!("{}: {name}", i + 1) };
+    std::iter::once(t!("All").to_string()).chain(list.into_iter().enumerate().map(name)).collect()
 }
 
 /// With a single display there is nothing to choose.
@@ -126,6 +140,36 @@ pub(crate) fn pick_bar_screen(c: &Config, index: usize) {
     if let Ok(mut current) = BAR_SCREEN.write() {
         *current = index.checked_sub(1).and_then(|i| bar_screens(c).into_iter().nth(i));
     }
+}
+
+/// The one whose zones are being adjusted; `None`: all of them.
+static ZONE_SCREEN: std::sync::RwLock<Option<(String, String)>> = std::sync::RwLock::new(None);
+
+pub(crate) fn many_zone_screens(c: &Config) -> bool {
+    zone_screens(c).len() > 1
+}
+
+pub(crate) fn zone_screen(c: &Config) -> Option<(String, String)> {
+    let current = ZONE_SCREEN.read().ok()?.clone()?;
+    (many_zone_screens(c) && zone_screens(c).contains(&current)).then_some(current)
+}
+
+pub(crate) fn pick_zone_screen(c: &Config, index: usize) {
+    if let Ok(mut current) = ZONE_SCREEN.write() {
+        *current = index.checked_sub(1).and_then(|i| zone_screens(c).into_iter().nth(i));
+    }
+}
+
+/// The layout of the one being adjusted, and whether it has zones drawn.
+fn zone_layout(c: &Config) -> (ZoneLayout, bool) {
+    let screen = zone_screen(c);
+    let (layout, own) = c.zones.layout_of(screen.as_ref().map(|(id, _)| id.as_str()));
+    (layout, !kyse_core::zones::usable(own).is_empty())
+}
+
+fn set_zone_layout(c: &mut Config, layout: ZoneLayout) {
+    let screen = zone_screen(c);
+    c.zones.set_layout(screen.as_ref().map(|(id, name)| (id.as_str(), name.as_str())), layout, None);
 }
 
 fn bar_face(c: &Config) -> BarFace {
@@ -810,6 +854,8 @@ pub enum Choice {
     ColorFormat,
     /// How the screen is split into zones.
     ZoneLayout,
+    /// Which display the zones are adjusted for. It isn't configuration.
+    ZoneScreen,
     /// Preview key.
     PeekKey,
     /// Look and color of the taskbar.
@@ -1110,6 +1156,7 @@ impl Choice {
             Choice::LauncherColor => t!("Icon color"),
             Choice::ColorFormat => t!("Color format"),
             Choice::ZoneLayout => t!("Zones"),
+            Choice::ZoneScreen => t!("Screen"),
             Choice::PeekKey => t!("Key"),
             Choice::BarStyle => t!("Look"),
             Choice::BarColor => t!("Color"),
@@ -1153,15 +1200,14 @@ impl Choice {
                 .collect(),
             Choice::LauncherColor => LauncherColor::ALL.iter().map(|c| c.label().to_string()).collect(),
             Choice::ColorFormat => ColorFormat::ALL.iter().map(|f| f.label().to_string()).collect(),
-            Choice::ZoneLayout => ZoneLayout::ALL.iter().map(|z| z.label().to_string()).collect(),
+            // The drawn ones, once there are some.
+            Choice::ZoneLayout => ZoneLayout::ALL.iter().chain(zone_layout(c).1.then_some(&ZoneLayout::Own)).map(|z| z.label().to_string()).collect(),
+            Choice::ZoneScreen => screen_names(zone_screens(c)),
             Choice::PeekKey => PeekKey::ALL.iter().map(|k| k.label().to_string()).collect(),
             Choice::BarStyle => BarStyle::ALL.iter().map(|b| b.label().to_string()).collect(),
             Choice::BarColor => LauncherColor::ALL.iter().map(|c| c.label().to_string()).collect(),
             Choice::Language => Language::ALL.iter().map(|l| l.label().to_string()).collect(),
-            Choice::BarScreen => {
-                let name = |(i, (_, name)): (usize, (String, String))| if name.is_empty() { tf!("Screen {}", i + 1) } else { format!("{}: {name}", i + 1) };
-                std::iter::once(t!("All").to_string()).chain(bar_screens(c).into_iter().enumerate().map(name)).collect()
-            }
+            Choice::BarScreen => screen_names(bar_screens(c)),
             Choice::Profile => std::iter::once(t!("None|profile").to_string()).chain(c.profiles.list.iter().map(|p| p.name.clone())).collect(),
             Choice::SelfUpdate => SelfUpdate::ALL.iter().map(|a| a.label().to_string()).collect(),
             Choice::CopilotKey => CopilotKey::ALL.iter().map(|a| a.label().to_string()).collect(),
@@ -1190,7 +1236,11 @@ impl Choice {
             Choice::Accent => AccentColor::ALL.iter().position(|&a| a == c.appearance.accent).unwrap_or(0),
             Choice::LauncherColor => LauncherColor::ALL.iter().position(|&k| k == c.taskbar.launcher_color).unwrap_or(0),
             Choice::ColorFormat => ColorFormat::ALL.iter().position(|&f| f == c.tools.color_format).unwrap_or(0),
-            Choice::ZoneLayout => ZoneLayout::ALL.iter().position(|&z| z == c.zones.layout).unwrap_or(0),
+            Choice::ZoneLayout => match zone_layout(c) {
+                (ZoneLayout::Own, true) => ZoneLayout::ALL.len(),
+                (layout, _) => ZoneLayout::ALL.iter().position(|&z| z == layout).unwrap_or(0),
+            },
+            Choice::ZoneScreen => zone_screen(c).and_then(|s| zone_screens(c).iter().position(|b| *b == s)).map_or(0, |i| i + 1),
             Choice::PeekKey => PeekKey::ALL.iter().position(|&k| k == c.clipboard.peek_key).unwrap_or(0),
             Choice::BarStyle => BarStyle::ALL.iter().position(|&b| b == bar_face(c).style).unwrap_or(0),
             Choice::BarColor => LauncherColor::ALL.iter().position(|&k| k == bar_face(c).color).unwrap_or(0),
@@ -1227,7 +1277,7 @@ impl Choice {
             }
             Choice::UiTheme | Choice::Accent => true,
             Choice::ColorFormat => c.tools.color_picker,
-            Choice::ZoneLayout => c.zones.enabled,
+            Choice::ZoneLayout | Choice::ZoneScreen => c.zones.enabled,
             Choice::PeekKey => c.clipboard.peek,
             Choice::BarStyle | Choice::BarScreen => c.bar.enabled,
             Choice::BarColor => c.bar.enabled && bar_face(c).style != BarStyle::Clear,
@@ -1267,7 +1317,8 @@ impl Choice {
             Choice::Accent => c.appearance.accent = AccentColor::ALL[index.min(AccentColor::ALL.len() - 1)],
             Choice::LauncherColor => c.taskbar.launcher_color = LauncherColor::ALL[index.min(LauncherColor::ALL.len() - 1)],
             Choice::ColorFormat => c.tools.color_format = ColorFormat::ALL[index.min(ColorFormat::ALL.len() - 1)],
-            Choice::ZoneLayout => c.zones.layout = ZoneLayout::ALL[index.min(ZoneLayout::ALL.len() - 1)],
+            Choice::ZoneLayout => set_zone_layout(c, ZoneLayout::ALL.get(index).copied().unwrap_or(ZoneLayout::Own)),
+            Choice::ZoneScreen => pick_zone_screen(c, index),
             Choice::PeekKey => c.clipboard.peek_key = PeekKey::ALL[index.min(PeekKey::ALL.len() - 1)],
             Choice::BarStyle => set_bar_face(c, |f| f.style = BarStyle::ALL[index.min(BarStyle::ALL.len() - 1)]),
             Choice::BarColor => set_bar_face(c, |f| f.color = LauncherColor::ALL[index.min(LauncherColor::ALL.len() - 1)]),
@@ -1297,7 +1348,7 @@ impl Choice {
             Choice::TimerFor => Module::Timer,
             Choice::CleaningFor => Module::Cleaning,
             Choice::ColorFormat => Module::ColorPicker,
-            Choice::ZoneLayout | Choice::Num(Num::ZoneGap) => Module::Zones,
+            Choice::ZoneLayout | Choice::ZoneScreen | Choice::Num(Num::ZoneGap) => Module::Zones,
             Choice::PeekKey => Module::Peek,
             Choice::BarStyle | Choice::BarColor | Choice::BarScreen => Module::TaskbarLook,
             Choice::DockPosition | Choice::DockHide => Module::Dock,
@@ -1714,6 +1765,10 @@ pub enum Action {
     DeleteRule(usize),
     /// Write an abbreviation of the text expansion (`None`: a new one) or remove it.
     EditSnippet(Option<usize>),
+    /// Draws the zones of the display being adjusted.
+    DrawZones,
+    /// The display being adjusted no longer has its own zones.
+    ZonesSame,
     DeleteSnippet(usize),
     /// Something from the custom functions.
     Function(crate::FunctionAction),

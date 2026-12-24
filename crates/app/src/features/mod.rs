@@ -23,6 +23,8 @@ pub mod quit_app;
 pub mod screen_pick;
 pub mod snippet_editor;
 pub mod sysmon;
+pub mod zone_editor;
+pub mod zone_picker;
 pub mod zones;
 pub mod laptop_battery;
 pub mod taskbar_look;
