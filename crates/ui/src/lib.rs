@@ -51,6 +51,7 @@ mod window;
 
 use std::cell::RefCell;
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
@@ -1373,7 +1374,8 @@ impl State {
 
     /// Whether there has to be a menu bar: on, and with Kyse not paused.
     fn wants_menu_bar(&self) -> bool {
-        self.cfg.menu_bar.enabled && self.cfg.installed(kyse_core::modules::Module::MenuBar) && !panel::paused()
+        let installed = self.cfg.installed(kyse_core::modules::Module::MenuBar);
+        self.cfg.menu_bar.enabled && installed && !panel::paused() && !SESSION_ENDING.load(Ordering::Relaxed)
     }
 
     /// If the menu bar or the Windows taskbar aren't as they should, asks for it to
@@ -2112,6 +2114,7 @@ fn mouse_pos(lparam: LPARAM) -> (f32, f32) {
 }
 
 static SESSION_END: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+static SESSION_ENDING: AtomicBool = AtomicBool::new(false);
 
 /// Explorer started (again): the taskbar is another one.
 fn taskbar_created() -> u32 {
@@ -2195,8 +2198,12 @@ pub fn on_session_end(f: fn()) {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if msg == WM_ENDSESSION {
-        if let Some(f) = SESSION_END.get().filter(|_| wparam.0 != 0) {
-            f();
+        if wparam.0 != 0 {
+            // From here on the taskbar doesn't hide again.
+            SESSION_ENDING.store(true, Ordering::Relaxed);
+            if let Some(f) = SESSION_END.get() {
+                f();
+            }
         }
         return LRESULT(0);
     }

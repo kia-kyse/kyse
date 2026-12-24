@@ -81,7 +81,7 @@ Settings › Taskbar › *Mac-style menu bar*, off by default. A bar at the top 
 
 It turns on the Dock too, and with both the Windows taskbar hides (you can choose not to). The arrow in the menu bar shows it for a moment, with the icons next to the clock; click anywhere else and it hides again. When you turn the bar off, pause Kyse or quit it, the taskbar comes back, and it also does if Kyse closes unexpectedly.
 
-It looks like the transparent taskbar: with it on, the bar and the Dock are clear, of that color or made of glass too, and the normal ones while a window is maximized if you chose that. On a clear background the text turns light or dark depending on the wallpaper behind it.
+It looks like the transparent taskbar: with it on, the bar is clear, of that color or made of glass too, and so is the Dock (with glass, it takes the color without the blur). If you chose the normal one while a window is maximized, they change with it. On a clear background the text turns light or dark depending on the wallpaper behind it.
 
 ### Transparent taskbar
 
