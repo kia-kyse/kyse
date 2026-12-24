@@ -120,6 +120,7 @@ Sube mientras la usas, hasta unos 115 MB ese día, y depende de tu PC y de las f
 - **Vista previa con Espacio.** Mira imágenes, PDF, vídeos y texto sin abrirlos.
 - **Pasar al móvil y recibir.** Con un código QR, por la red de casa y sin instalar nada en el teléfono.
 - **Archivos en lote.** Cambia nombres, convierte imágenes y ordena Descargas.
+- **Vaciar una carpeta.** Desde su menú de clic derecho: lo de dentro va a la Papelera y la carpeta se queda.
 - **Quién usa este archivo.** Descubre qué programa no te deja borrarlo o expulsar el USB.
 
 ### Pantalla

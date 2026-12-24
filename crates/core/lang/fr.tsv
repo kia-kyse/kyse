@@ -1915,3 +1915,22 @@ Couldn't remove {} from the list.	Impossible de retirer {} de la liste.
 I can't find the Downloads folder	Impossible de trouver le dossier Téléchargements
 I can't find your home network	Impossible de trouver le réseau de la maison
 I couldn't start sharing	Impossible de démarrer le partage
+Empty this folder	Vider ce dossier
+Empty this folder?	Vider ce dossier ?
+Empty folder	Vider le dossier
+Empty folders	Vider des dossiers
+Empty folders with a right click	Vider des dossiers d'un clic droit
+Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Clic droit sur un dossier : son contenu va à la Corbeille et le dossier reste
+clear delete contents inside right click context menu explorer recycle bin	effacer supprimer contenu clic droit menu contextuel explorateur corbeille
+What is inside goes to the Recycle Bin and the folder stays. It always asks first	Le contenu va à la Corbeille et le dossier reste. Kyse demande toujours avant
+What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	Le contenu va à la Corbeille et le dossier reste. Sous Windows 11, dans « Afficher plus d'options »
+Windows doesn't let Kyse see what is in this folder.	Windows ne laisse pas Kyse voir le contenu de ce dossier.
+This folder is already empty.	Ce dossier est déjà vide.
+Files: {}{more} · Folders: {}{more} · {size}{more}	Fichiers : {}{more} · Dossiers : {}{more} · {size}{more}
+They go to the Recycle Bin. The folder stays.	Ils vont à la Corbeille. Le dossier reste.
+This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Ce lecteur n'a pas de Corbeille : ils sont supprimés définitivement et ne peuvent pas être récupérés. Le dossier reste.
+Couldn't remove everything: {left} are still there. Some program may be using them.	Impossible de tout retirer : il en reste {left}. Un programme les utilise peut-être.
+That folder no longer exists.	Ce dossier n'existe plus.
+This is a link to another folder. Open it and empty the original one.	C'est un lien vers un autre dossier. Ouvrez-le et videz l'original.
+Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse ne vide pas ce dossier : Windows, vos apps ou votre compte ont besoin de son contenu.
+Couldn't change the File Explorer menu	Impossible de modifier le menu de l'Explorateur

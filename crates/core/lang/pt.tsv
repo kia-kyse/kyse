@@ -1915,3 +1915,22 @@ Couldn't remove {} from the list.	Não foi possível tirar {} da lista.
 I can't find the Downloads folder	Não encontrei a pasta Downloads
 I can't find your home network	Não encontrei a rede de casa
 I couldn't start sharing	Não foi possível iniciar o compartilhamento
+Empty this folder	Esvaziar esta pasta
+Empty this folder?	Esvaziar esta pasta?
+Empty folder	Esvaziar pasta
+Empty folders	Esvaziar pastas
+Empty folders with a right click	Esvaziar pastas com o botão direito
+Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Botão direito numa pasta: o conteúdo vai para a Lixeira e a pasta fica
+clear delete contents inside right click context menu explorer recycle bin	apagar excluir conteúdo botão direito menu de contexto explorador lixeira
+What is inside goes to the Recycle Bin and the folder stays. It always asks first	O conteúdo vai para a Lixeira e a pasta fica. Sempre pergunta antes
+What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	O conteúdo vai para a Lixeira e a pasta fica. No Windows 11, em “Mostrar mais opções”
+Windows doesn't let Kyse see what is in this folder.	O Windows não deixa o Kyse ver o que há nesta pasta.
+This folder is already empty.	Esta pasta já está vazia.
+Files: {}{more} · Folders: {}{more} · {size}{more}	Arquivos: {}{more} · Pastas: {}{more} · {size}{more}
+They go to the Recycle Bin. The folder stays.	Vão para a Lixeira. A pasta fica.
+This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Esta unidade não tem Lixeira: eles são apagados para sempre e não podem ser recuperados. A pasta fica.
+Couldn't remove everything: {left} are still there. Some program may be using them.	Não foi possível tirar tudo: restam {left}. Algum programa pode estar usando.
+That folder no longer exists.	Essa pasta não existe mais.
+This is a link to another folder. Open it and empty the original one.	É um link para outra pasta. Abra-o e esvazie a original.
+Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	O Kyse não esvazia esta pasta: o Windows, seus apps ou sua conta precisam do que há dentro.
+Couldn't change the File Explorer menu	Não foi possível alterar o menu do Explorador

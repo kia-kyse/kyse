@@ -264,6 +264,7 @@ pub enum Field {
     Reminders,
     ConvertImages,
     TidyDownloads,
+    EmptyFolder,
     EjectUsb,
     AppTime,
     BluetoothAudio,
@@ -274,7 +275,7 @@ pub enum Field {
 }
 
 impl Field {
-    pub(crate) const ALL: [Field; 114] = [
+    pub(crate) const ALL: [Field; 115] = [
         Field::KeepAwake,
         Field::KeepDisplay,
         Field::PastePlain,
@@ -382,6 +383,7 @@ impl Field {
         Field::Reminders,
         Field::ConvertImages,
         Field::TidyDownloads,
+        Field::EmptyFolder,
         Field::EjectUsb,
         Field::AppTime,
         Field::BluetoothAudio,
@@ -499,6 +501,7 @@ impl Field {
             Field::SearchMoney => c.tools.search_money,
             Field::Reminders => c.tools.reminders,
             Field::ConvertImages => c.tools.convert_images,
+            Field::EmptyFolder => c.tools.empty_folder,
             Field::TidyDownloads => c.tools.tidy_downloads,
             Field::EjectUsb => c.tools.eject_usb,
             Field::AppTime => c.tools.app_time,
@@ -618,6 +621,7 @@ impl Field {
             Field::SearchMoney => &mut c.tools.search_money,
             Field::Reminders => &mut c.tools.reminders,
             Field::ConvertImages => &mut c.tools.convert_images,
+            Field::EmptyFolder => &mut c.tools.empty_folder,
             Field::TidyDownloads => &mut c.tools.tidy_downloads,
             Field::EjectUsb => &mut c.tools.eject_usb,
             Field::AppTime => &mut c.tools.app_time,
@@ -696,6 +700,7 @@ impl Field {
             Reminders => Module::Reminders,
             ConvertImages => Module::ConvertImages,
             TidyDownloads => Module::TidyDownloads,
+            EmptyFolder => Module::EmptyFolder,
             EjectUsb => Module::EjectUsb,
             AppTime => Module::AppTime,
             BluetoothAudio => Module::BluetoothAudio,

@@ -1001,7 +1001,7 @@ fn browser_name(id: CleanId) -> &'static str {
 }
 
 /// Folders that can't be sent to the Recycle Bin from here.
-fn is_protected(path: &Path) -> bool {
+pub(crate) fn is_protected(path: &Path) -> bool {
     let p = path.to_string_lossy().to_lowercase();
     let under = |var: &str| std::env::var(var).is_ok_and(|d| !d.is_empty() && p.starts_with(&d.to_lowercase()));
     // Not the users' ones either, whole: inside them is fine.

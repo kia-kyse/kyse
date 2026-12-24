@@ -65,6 +65,10 @@ fn main() -> Result<()> {
     if let Some(code) = features::claude_limits::from_args() {
         std::process::exit(code);
     }
+    // File Explorer asks to empty a folder: it works with Kyse open or closed.
+    if let Some(code) = features::empty_folder::from_args() {
+        std::process::exit(code);
+    }
     // Install or remove Kyse: its own window, and nothing else.
     if let Some(code) = setup::from_args() {
         std::process::exit(code);
@@ -737,6 +741,10 @@ impl App {
             if let Err(err) = autostart::apply(true) {
                 tracing::warn!("autostart: {err:#}");
             }
+        }
+        // The same for the File Explorer menu.
+        if app.cfg.tools.empty_folder {
+            features::empty_folder::apply(true);
         }
         app.notify(glyph::CHECK, tf!("{APP_NAME} is ready"));
         if let Some(ui) = &app.ui {
@@ -1664,6 +1672,12 @@ impl App {
             }
         }
         kyse_core::i18n::set_language(new.language);
+        let menu = new.tools.empty_folder;
+        // Its text is in the language of Kyse.
+        if (menu != self.cfg.tools.empty_folder || (menu && new.language != self.cfg.language)) && !features::empty_folder::apply(menu) {
+            new.tools.empty_folder = self.cfg.tools.empty_folder;
+            self.notify(glyph::WARNING, t!("Couldn't change the File Explorer menu"));
+        }
         let old = std::mem::replace(&mut self.cfg, new);
         let (was, now) = (&old.input, &self.cfg.input);
         if now.copilot_key == kyse_core::CopilotKey::Open && was.copilot_key != now.copilot_key && now.copilot_open.is_empty() {

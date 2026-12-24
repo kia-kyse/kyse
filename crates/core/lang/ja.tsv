@@ -1915,3 +1915,22 @@ Couldn't remove {} from the list.	{} を一覧から削除できませんでし�
 I can't find the Downloads folder	「ダウンロード」フォルダーが見つかりません
 I can't find your home network	自宅のネットワークが見つかりません
 I couldn't start sharing	共有を開始できませんでした
+Empty this folder	このフォルダーを空にする
+Empty this folder?	このフォルダーを空にしますか？
+Empty folder	フォルダーを空にする
+Empty folders	フォルダーを空にする
+Empty folders with a right click	右クリックでフォルダーを空にする
+Right-click a folder to send what is inside to the Recycle Bin and keep the folder	フォルダーを右クリックすると、中身をごみ箱へ移し、フォルダーは残します
+clear delete contents inside right click context menu explorer recycle bin	削除 中身 右クリック コンテキストメニュー エクスプローラー ごみ箱
+What is inside goes to the Recycle Bin and the folder stays. It always asks first	中身はごみ箱へ移り、フォルダーは残ります。必ず先に確認します
+What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	中身はごみ箱へ移り、フォルダーは残ります。Windows 11 では「その他のオプションを確認」の中
+Windows doesn't let Kyse see what is in this folder.	Windows の制限により、Kyse はこのフォルダーの中身を確認できません。
+This folder is already empty.	このフォルダーはすでに空です。
+Files: {}{more} · Folders: {}{more} · {size}{more}	ファイル：{}{more} · フォルダー：{}{more} · {size}{more}
+They go to the Recycle Bin. The folder stays.	ごみ箱へ移ります。フォルダーは残ります。
+This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	このドライブにはごみ箱がありません。完全に削除され、元に戻せません。フォルダーは残ります。
+Couldn't remove everything: {left} are still there. Some program may be using them.	すべては削除できませんでした。{left} 個残っています。プログラムが使用中かもしれません。
+That folder no longer exists.	そのフォルダーはもうありません。
+This is a link to another folder. Open it and empty the original one.	これは別のフォルダーへのリンクです。開いて、元のフォルダーを空にしてください。
+Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse はこのフォルダーを空にしません。Windows、アプリ、またはアカウントが中身を必要としています。
+Couldn't change the File Explorer menu	エクスプローラーのメニューを変更できませんでした

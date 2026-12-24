@@ -269,6 +269,12 @@ Select images in File Explorer and press `Win+Alt+Shift+I`: to JPG, to PNG or re
 
 `Win+Alt+Shift+D` shows what would be moved: each loose file to the folder for its type (Pictures, Documents, Videos, Music, Compressed, Installers), everything or just one type. Files from the last hour, unfinished downloads and anything it doesn't recognize stay where they are. It doesn't delete or overwrite anything, and the last time can be undone, even on another day.
 
+### Empty folders
+
+Off by default: Settings › Clipboard and files. It adds *Empty this folder* to the right-click menu of folders. What is inside goes to the Recycle Bin and the folder stays, with its icon. It always asks first, showing the folder, how many files it has and how much they take up. In Windows 11 the entry is under *Show more options*: only signed packages can add entries to the first menu. If you don't see *Show more options*, turn it on in the Windows settings for the context menu.
+
+It works with Kyse closed too. It doesn't empty whole drives, Windows or program folders, or your account's folder, and it doesn't follow links to other folders. USB sticks and network folders have no Recycle Bin: there it warns that the files are deleted for good. Turning it off or removing Kyse takes the entry away.
+
 ### Eject USB
 
 `Win+Alt+Shift+E` ejects the USB drive (if there are several, you choose). If Windows won't allow it, it says which program is using it and lets you close it.

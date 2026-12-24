@@ -283,6 +283,7 @@ pub mod glyph {
     /// The shelf.
     pub const BOOKSHELF: char = '\u{E8F1}';
     pub const MOVE_TO_FOLDER: char = '\u{E8DE}';
+    pub const FOLDER_OPEN: char = '\u{E838}';
     pub const BLUETOOTH: char = '\u{E702}';
     pub const DEVICES: char = '\u{E772}';
     pub const DIAGNOSTIC: char = '\u{E9D9}';

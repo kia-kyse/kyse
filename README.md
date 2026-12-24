@@ -120,6 +120,7 @@ It goes up while you use it, about 115 MB at most that day, and it depends on yo
 - **Preview with Space.** Look at images, PDFs, videos and text without opening them.
 - **Send to your phone and receive.** With a QR code, over your home network, with nothing to install on the phone.
 - **Files in bulk.** Rename, convert images and tidy Downloads.
+- **Empty a folder.** From its right-click menu: what is inside goes to the Recycle Bin and the folder stays.
 - **Who is using this file.** Find the program that stops you deleting it or ejecting the USB drive.
 
 ### Screen

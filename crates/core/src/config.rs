@@ -1053,6 +1053,8 @@ pub struct ToolsConfig {
     /// Tidy Downloads into folders by type.
     pub tidy_downloads: bool,
     pub tidy_downloads_hotkey: String,
+    /// "Empty this folder" in the right-click menu of folders.
+    pub empty_folder: bool,
     /// Eject USB disks and see what keeps them busy.
     pub eject_usb: bool,
     pub eject_usb_hotkey: String,
@@ -1157,6 +1159,7 @@ impl Default for ToolsConfig {
             convert_images_hotkey: "Super+Alt+Shift+I".into(),
             tidy_downloads: true,
             tidy_downloads_hotkey: "Super+Alt+Shift+D".into(),
+            empty_folder: false,
             eject_usb: true,
             eject_usb_hotkey: "Super+Alt+Shift+E".into(),
             app_time: false,

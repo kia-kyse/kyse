@@ -55,7 +55,7 @@ crates/
                  functions (custom functions) · taskbar_look (loads the DLL and sends it the look)
                  search (the launcher's apps, files and sums) · pin_capture · monitors
                  rates and world_clock (the launcher's currencies and times) · reminders · images
-                 tidy (Downloads) · eject (USB) · app_time
+                 tidy (Downloads) · empty_folder (`--empty-folder`) · eject (USB) · app_time
                  desktops (virtual desktops) · bluetooth_audio · notifications
                  wireless_battery (HID++, XInput) · agents · claude_limits (`--statusline`)
                  self_update (new versions of Kyse)

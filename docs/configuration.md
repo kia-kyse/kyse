@@ -202,6 +202,7 @@ convert_images = true
 convert_images_hotkey = "Super+Alt+Shift+I"
 tidy_downloads = true
 tidy_downloads_hotkey = "Super+Alt+Shift+D"
+empty_folder = false     # "Empty this folder" in the right-click menu of folders
 eject_usb = true
 eject_usb_hotkey = "Super+Alt+Shift+E"
 app_time = false

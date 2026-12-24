@@ -1915,3 +1915,22 @@ Couldn't remove {} from the list.	Impossibile togliere {} dalla lista.
 I can't find the Downloads folder	Non trovo la cartella Download
 I can't find your home network	Non trovo la rete di casa
 I couldn't start sharing	Non è stato possibile avviare la condivisione
+Empty this folder	Svuota questa cartella
+Empty this folder?	Svuotare questa cartella?
+Empty folder	Svuota cartella
+Empty folders	Svuota cartelle
+Empty folders with a right click	Svuota cartelle con il tasto destro
+Right-click a folder to send what is inside to the Recycle Bin and keep the folder	Tasto destro su una cartella: il contenuto va nel Cestino e la cartella resta
+clear delete contents inside right click context menu explorer recycle bin	cancella elimina contenuto tasto destro menu contestuale esplora file cestino
+What is inside goes to the Recycle Bin and the folder stays. It always asks first	Il contenuto va nel Cestino e la cartella resta. Chiede sempre prima
+What is inside goes to the Recycle Bin and the folder stays. In Windows 11, under “Show more options”	Il contenuto va nel Cestino e la cartella resta. In Windows 11, in «Mostra altre opzioni»
+Windows doesn't let Kyse see what is in this folder.	Windows non permette a Kyse di vedere il contenuto di questa cartella.
+This folder is already empty.	Questa cartella è già vuota.
+Files: {}{more} · Folders: {}{more} · {size}{more}	File: {}{more} · Cartelle: {}{more} · {size}{more}
+They go to the Recycle Bin. The folder stays.	Vanno nel Cestino. La cartella resta.
+This drive has no Recycle Bin: they are deleted for good and can't be recovered. The folder stays.	Questa unità non ha un Cestino: vengono eliminati per sempre e non si possono recuperare. La cartella resta.
+Couldn't remove everything: {left} are still there. Some program may be using them.	Impossibile togliere tutto: ne restano {left}. Forse un programma li sta usando.
+That folder no longer exists.	Quella cartella non esiste più.
+This is a link to another folder. Open it and empty the original one.	È un collegamento a un'altra cartella. Aprilo e svuota l'originale.
+Kyse doesn't empty this folder: Windows, your apps or your account need what is inside.	Kyse non svuota questa cartella: Windows, le tue app o il tuo account hanno bisogno del contenuto.
+Couldn't change the File Explorer menu	Impossibile modificare il menu di Esplora file

@@ -72,6 +72,7 @@ pub enum Module {
     BulkRename,
     ConvertImages,
     TidyDownloads,
+    EmptyFolder,
     Automations,
     ColorPicker,
     ScreenRuler,
@@ -105,7 +106,7 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Module; 68] = [
+    pub const ALL: [Module; 69] = [
         Module::PinWindow,
         Module::CropLock,
         Module::QuitApp,
@@ -149,6 +150,7 @@ impl Module {
         Module::BulkRename,
         Module::ConvertImages,
         Module::TidyDownloads,
+        Module::EmptyFolder,
         Module::ColorPicker,
         Module::ScreenRuler,
         Module::CopyText,
@@ -194,7 +196,7 @@ impl Module {
         match self {
             PinWindow | CropLock | QuitApp | Zones | RestoreWindows | VirtualDesktops | AltDrag | AppWindows => t!("Windows|app windows"),
             Snippets | MouseTweaks | QuickAccent | FindMouse | Highlighter | MouseButtons | CopilotKey | ShortcutSheet => t!("Mouse and keyboard"),
-            PastePlain | TextTools | CleanUrls | ClipboardHistory | Shelf | Peek | TextActions | ShareToPhone | BulkRename | ConvertImages | TidyDownloads => t!("Clipboard and files"),
+            PastePlain | TextTools | CleanUrls | ClipboardHistory | Shelf | Peek | TextActions | ShareToPhone | BulkRename | ConvertImages | TidyDownloads | EmptyFolder => t!("Clipboard and files"),
             MuteMic | SwitchOutput | FollowOutput | BluetoothAudio => t!("Sound"),
             KeepAwake | AutoTheme | MonitorControl => t!("Power and screen"),
             CommandBar | Processes | Notes | Reminders | FileLocks | EjectUsb | AppTime | Capture | PinCapture | ColorPicker | ScreenRuler | CopyText | QuickActions | Cleaning | SystemMonitor | Timer => {
@@ -245,6 +247,7 @@ impl Module {
             Reminders => t!("Reminders"),
             ConvertImages => t!("Convert images"),
             TidyDownloads => t!("Tidy Downloads"),
+            EmptyFolder => t!("Empty folders"),
             EjectUsb => t!("Eject USB"),
             AppTime => t!("Time per app"),
             Capture => t!("Quick capture"),
@@ -321,6 +324,7 @@ impl Module {
             FileLocks => n!("locked file in use cannot delete unlock folder who uses unlocker"),
             Reminders => n!("reminder alarm alert remember task todo later time"),
             ConvertImages => n!("photo resize compress jpg jpeg png webp heic format shrink picture"),
+            EmptyFolder => n!("clear delete contents inside right click context menu explorer recycle bin"),
             TidyDownloads => n!("organize folder clean mess sort files declutter"),
             EjectUsb => n!("safely remove flash drive pendrive external disk unplug eject"),
             AppTime => n!("screen time usage statistics productivity hours tracking"),
@@ -396,6 +400,7 @@ impl Module {
             Reminders => t!("Type “in 20 min take the pizza out” in the finder and Kyse reminds you"),
             ConvertImages => t!("Turns the images selected in File Explorer into JPG or PNG, or shrinks them"),
             TidyDownloads => t!("Moves each loose file to the folder for its type, and you can undo it"),
+            EmptyFolder => t!("Right-click a folder to send what is inside to the Recycle Bin and keep the folder"),
             EjectUsb => t!("Ejects a USB drive and, if it won’t go, says which program is using it"),
             AppTime => t!("How long you used each program today and this week. Stays on this PC"),
             Capture => t!("An area of the screen, straight to the island's shelf"),
@@ -479,6 +484,7 @@ impl Module {
             Reminders => c.tools.reminders = false,
             ConvertImages => c.tools.convert_images = false,
             TidyDownloads => c.tools.tidy_downloads = false,
+            EmptyFolder => c.tools.empty_folder = false,
             EjectUsb => c.tools.eject_usb = false,
             AppTime => c.tools.app_time = false,
             Capture => c.tools.capture = false,
@@ -548,6 +554,7 @@ impl Module {
             Reminders => c.tools.reminders = true,
             ConvertImages => c.tools.convert_images = true,
             TidyDownloads => c.tools.tidy_downloads = true,
+            EmptyFolder => c.tools.empty_folder = true,
             EjectUsb => c.tools.eject_usb = true,
             AppTime => c.tools.app_time = true,
             Capture => c.tools.capture = true,
@@ -651,6 +658,7 @@ impl Preset {
                             | Reminders
                             | ConvertImages
                             | TidyDownloads
+                            | EmptyFolder
                             | EjectUsb
                             | ShareToPhone
                             | MuteMic
