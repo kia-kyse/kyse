@@ -19,7 +19,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, DestroyWindow, GetClassLongPtrW, GetCursorPos, GetWindowLongPtrW, LoadCursorW, SetClassLongPtrW, SetCursor,
     SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, CS_DBLCLKS, GCL_STYLE, GWL_EXSTYLE, HWND_TOPMOST, IDC_ARROW, IDC_CROSS,
-    IDC_HAND, IDC_SIZEALL, IDC_SIZENESW, IDC_SIZENS, IDC_SIZENWSE, IDC_SIZEWE, LWA_ALPHA, WM_CAPTURECHANGED, WM_CLOSE, WM_DESTROY,
+    IDC_HAND, IDC_SIZEALL, IDC_SIZENESW, IDC_SIZENS, IDC_SIZENWSE, IDC_SIZEWE, LWA_ALPHA, SWP_NOACTIVATE, WM_CAPTURECHANGED, WM_CLOSE, WM_DESTROY,
     WM_DISPLAYCHANGE, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_PAINT, WM_RBUTTONUP,
     WM_SETCURSOR, WS_EX_LAYERED,
 };
@@ -98,7 +98,8 @@ pub fn open(monitor: HMONITOR, zones: Vec<Zone>, cfg: &ZonesConfig, save: Box<dy
         SetClassLongPtrW(hwnd, GCL_STYLE, (GetClassLongPtrW(hwnd, GCL_STYLE) | CS_DBLCLKS.0 as usize) as isize);
         SetWindowLongPtrW(hwnd, GWL_EXSTYLE, GetWindowLongPtrW(hwnd, GWL_EXSTYLE) | WS_EX_LAYERED.0 as isize);
         let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), ALPHA, LWA_ALPHA);
-        SetWindowPos(hwnd, HWND_TOPMOST, area.left, area.top, area.right - area.left, area.bottom - area.top, Default::default())?;
+        // Activated while still hidden, it would be shown without the keyboard.
+        SetWindowPos(hwnd, HWND_TOPMOST, area.left, area.top, area.right - area.left, area.bottom - area.top, SWP_NOACTIVATE)?;
         let scale = GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
         let editor =
             Editor { hwnd, area, gap: zones::gap(cfg), scale, zones, history: Vec::new(), press: None, zone: None, button: None, full: false, save };
