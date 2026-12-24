@@ -72,7 +72,7 @@ impl PickerKind {
             PickerKind::Bluetooth => t!("Find headphones…"),
             PickerKind::Reminders => t!("In 20 min take the pizza out, at 18 call Ana…"),
             PickerKind::Images => t!("What to do with the images…"),
-            PickerKind::Tidy => t!("What to tidy in Downloads…"),
+            PickerKind::Tidy => t!("What to tidy…"),
             PickerKind::Eject => t!("Which USB drive to eject…"),
             PickerKind::AppTime => t!("Find a program…"),
             PickerKind::CopilotApp => t!("An app, or type a link or a path…"),

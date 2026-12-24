@@ -34,7 +34,7 @@
 Una Dynamic Island, un Dock, un buscador, zonas para ventanas, historial del portapapeles, capturas, limpieza del disco y
 más de sesenta funciones en una sola app. Sin cuenta, sin telemetría y sin suscripción.
 
-**Ligera con tu PC: menos del 0,1 % de CPU y unos 44 MB de memoria en segundo plano.** [Cómo se midió](#ligera-con-tu-pc).
+**Ligera con tu PC: menos del 0,01 % de CPU y unos 22 MB de memoria en segundo plano.** [Cómo se midió](#ligera-con-tu-pc).
 
 Kyse está **inspirada en [Vorssaint](https://github.com/vorssaint/vorssaint-utils), para Mac, pero diseñada para Windows**. Es un proyecto
 independiente, escrito en Rust. *Kyse* significa «cuchillo» en guaraní.
@@ -56,14 +56,15 @@ simplificado y japonés.
 
 Kyse es un programa nativo de Windows: sin Electron y sin un navegador dentro. El instalador pesa unos 3 MB.
 
-| En segundo plano | Kyse 0.1.0 |
+| En segundo plano | Kyse 0.1.1 |
 | --- | --- |
-| CPU | Entre 0,05 y 0,06 % del procesador (menos del 1 % de un núcleo) |
-| Memoria propia | 44 MB |
-| Memoria con lo que comparte con Windows | 74 MB |
+| CPU | Entre 0,005 y 0,006 % del procesador (menos del 0,1 % de un núcleo) |
+| Memoria propia | 22 MB al arrancar, unos 34 MB después de abrir y cerrar Ajustes y los paneles |
+| Memoria con lo que comparte con Windows | 59 MB al arrancar, unos 82 MB después de ese uso |
 
-Medido en Windows 11 con un Ryzen 5 5500X3D, en dos minutos separados, con la isla, el Dock y el botón de la barra encendidos.
-Sube mientras la usas, hasta unos 115 MB ese día, y depende de tu PC y de las funciones que enciendas.
+Medido en Windows 11 con un Ryzen 5 5500X3D, en dos minutos separados, en una copia de prueba con ajustes de uso diario: la isla,
+el Dock y el botón de la barra encendidos. Sube mientras la usas, hasta unos 118 MB en esa prueba contando lo que comparte, y
+depende de tu PC y de las funciones que enciendas.
 
 ## Todo lo que hace
 

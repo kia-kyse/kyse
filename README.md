@@ -34,7 +34,7 @@
 A Dynamic Island, a Dock, a launcher, window zones, clipboard history, screenshots, disk cleanup and more than sixty features
 in one app. No account, no telemetry and no subscription.
 
-**Light on your PC: less than 0.1 % CPU and about 44 MB of memory in the background.** [How it was measured](#light-on-your-pc).
+**Light on your PC: less than 0.01 % CPU and about 22 MB of memory in the background.** [How it was measured](#light-on-your-pc).
 
 Kyse is **inspired by [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for Mac, but designed for Windows**. It is an independent
 project, written in Rust.
@@ -56,14 +56,15 @@ and Japanese.
 
 Kyse is a native Windows program: no Electron and no browser inside. The installer is about 3 MB.
 
-| In the background | Kyse 0.1.0 |
+| In the background | Kyse 0.1.1 |
 | --- | --- |
-| CPU | 0.05 to 0.06 % of the processor (less than 1 % of one core) |
-| Memory of its own | 44 MB |
-| Memory counting what it shares with Windows | 74 MB |
+| CPU | 0.005 to 0.006 % of the processor (less than 0.1 % of one core) |
+| Memory of its own | 22 MB after starting, about 34 MB once you have opened and closed Settings and the panels |
+| Memory counting what it shares with Windows | 59 MB after starting, about 82 MB after that use |
 
-Measured on Windows 11 with a Ryzen 5 5500X3D, over two separate minutes, with the island, the Dock and the taskbar button on.
-It goes up while you use it, about 115 MB at most that day, and it depends on your PC and on the features you turn on.
+Measured on Windows 11 with a Ryzen 5 5500X3D, over two separate minutes, on a test copy with settings from real daily use:
+the island, the Dock and the taskbar button on. It goes up while you use it, about 118 MB at most in that test counting what it
+shares, and it depends on your PC and on the features you turn on.
 
 ## Everything it does
 
