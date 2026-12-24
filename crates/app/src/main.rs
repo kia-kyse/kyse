@@ -46,6 +46,7 @@ use features::screen_pick::{self, Mode, Picked};
 use features::{accent_bar, accessory_battery, audio_devices, crop_lock, mouse_fx, quick_actions};
 use features::pin_window::{self, Pins};
 use features::quit_app::{self, Outcome};
+use features::capture_editor::Done;
 use features::{autostart, calendar, capture, downloads, explorer, file_locks, focus, keep_awake, laptop_battery, paste_plain, peek, processes, zone_picker, zones};
 use features::audio_devices::OutputWatch;
 use features::desktops::{self, Target as DesktopTarget};
@@ -475,6 +476,8 @@ enum Job {
     Updated(String, anyhow::Result<()>),
     /// An abbreviation was written: the one it replaces (if any) and the new one.
     Snippet(Option<kyse_core::Snippet>, kyse_core::Snippet),
+    /// A capture came out of the editor.
+    Edited(Done),
     /// The zones drawn for a display (identifier and name), or for all.
     Zones(Option<(String, String)>, Vec<kyse_core::zones::Zone>),
 }
@@ -2256,6 +2259,7 @@ impl App {
             Job::Ejected(name, outcome) => self.on_ejected(name, outcome),
             Job::Snooze(text) => self.snooze(&text),
             Job::Snippet(old, new) => self.save_snippet(old, new),
+            Job::Edited(done) => self.edited_capture(done),
             Job::Zones(screen, zones) => self.save_zones(screen, zones),
             Job::Update(found, by_hand) => self.on_update_found(found, by_hand),
             Job::Updated(version, done) => self.on_updated(version, done),
@@ -3563,25 +3567,10 @@ impl App {
                     ui.set_watch(Some(w.view()));
                 }
             }
-            Picked::Capture(pixels, w, h) => match capture::save(&pixels, w, h) {
-                Ok(path) => {
-                    let island = &self.cfg.island;
-                    if island.enabled && island.shelf {
-                        if let Some(ui) = &self.ui {
-                            ui.add_to_shelf(vec![path]);
-                        }
-                        self.notify(glyph::CAMERA, t!("Capture on the shelf: drag it wherever you want"));
-                    } else {
-                        self.notify(glyph::CAMERA, t!("Capture saved in Pictures › Kyse Captures"));
-                    }
-                }
-                Err(err) => {
-                    tracing::warn!("capture: {err:#}");
-                    self.notify(glyph::WARNING, t!("Couldn't save the capture"));
-                }
-            },
+            Picked::Capture(pixels, w, h) if self.cfg.tools.edit_capture => self.edit_capture(pixels, w, h),
+            Picked::Capture(pixels, w, h) => self.save_capture(&pixels, w, h),
             Picked::Pin(pixels, w, h, at) => {
-                if let Err(err) = features::pin_capture::open(pixels, w, h, at, kyse_ui::accent_rgb(&self.cfg)) {
+                if let Err(err) = features::pin_capture::open(pixels, w, h, at, kyse_ui::dark_mode(&self.cfg), kyse_ui::accent_rgb(&self.cfg)) {
                     tracing::warn!("pin capture: {err:#}");
                     self.notify(glyph::WARNING, t!("I could not pin the capture"));
                 }
@@ -3597,6 +3586,52 @@ impl App {
                     self.notify(glyph::WARNING, err.to_string());
                 }
             },
+        }
+    }
+
+    fn edit_capture(&self, pixels: Vec<u8>, w: u32, h: u32) {
+        let post = poster(&self.job_tx, self.main_thread);
+        let done = move |done| {
+            post(Job::Edited(done));
+        };
+        let (dark, accent) = (kyse_ui::dark_mode(&self.cfg), kyse_ui::accent_rgb(&self.cfg));
+        // If the window can't be opened, at least the capture isn't lost.
+        if let Err(err) = features::capture_editor::open(pixels.clone(), w, h, dark, accent, Box::new(done)) {
+            tracing::warn!("edit the capture: {err:#}");
+            self.save_capture(&pixels, w, h);
+        }
+    }
+
+    fn edited_capture(&self, done: Done) {
+        match done {
+            Done::Save(pixels, w, h) => self.save_capture(&pixels, w, h),
+            Done::Copy(pixels, w, h) => match features::clipboard_image::write_pixels(pixels, w, h) {
+                Ok(()) => self.notify(glyph::COPY, t!("Capture copied")),
+                Err(err) => {
+                    tracing::warn!("copy the capture: {err}");
+                    self.notify(glyph::WARNING, t!("Couldn't copy the capture"));
+                }
+            },
+        }
+    }
+
+    fn save_capture(&self, pixels: &[u8], w: u32, h: u32) {
+        match capture::save(pixels, w, h) {
+            Ok(path) => {
+                let island = &self.cfg.island;
+                if island.enabled && island.shelf {
+                    if let Some(ui) = &self.ui {
+                        ui.add_to_shelf(vec![path]);
+                    }
+                    self.notify(glyph::CAMERA, t!("Capture on the shelf: drag it wherever you want"));
+                } else {
+                    self.notify(glyph::CAMERA, t!("Capture saved in Pictures › Kyse Captures"));
+                }
+            }
+            Err(err) => {
+                tracing::warn!("capture: {err:#}");
+                self.notify(glyph::WARNING, t!("Couldn't save the capture"));
+            }
         }
     }
 

@@ -7,6 +7,7 @@ extern crate kyse_macros;
 
 #[macro_use]
 pub mod i18n;
+pub mod annotate;
 pub mod arrange;
 pub mod config;
 pub mod context_menu;

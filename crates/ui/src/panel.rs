@@ -301,6 +301,7 @@ pub enum Field {
     DockAttention,
     MonitorControl,
     PinCapture,
+    EditCapture,
     SearchApps,
     SearchFiles,
     SearchMath,
@@ -320,7 +321,7 @@ pub enum Field {
 }
 
 impl Field {
-    pub(crate) const ALL: [Field; 126] = [
+    pub(crate) const ALL: [Field; 127] = [
         Field::KeepAwake,
         Field::KeepDisplay,
         Field::PastePlain,
@@ -421,6 +422,7 @@ impl Field {
         Field::DockAttention,
         Field::MonitorControl,
         Field::PinCapture,
+        Field::EditCapture,
         Field::SearchApps,
         Field::SearchFiles,
         Field::SearchMath,
@@ -551,6 +553,7 @@ impl Field {
             Field::Downloads => c.island.downloads,
             Field::MonitorControl => c.monitors.enabled,
             Field::PinCapture => c.tools.pin_capture,
+            Field::EditCapture => c.tools.edit_capture,
             Field::SearchApps => c.tools.search_apps,
             Field::SearchFiles => c.tools.search_files,
             Field::SearchMath => c.tools.search_math,
@@ -671,6 +674,7 @@ impl Field {
             Field::Downloads => &mut c.island.downloads,
             Field::MonitorControl => &mut c.monitors.enabled,
             Field::PinCapture => &mut c.tools.pin_capture,
+            Field::EditCapture => &mut c.tools.edit_capture,
             Field::SearchApps => &mut c.tools.search_apps,
             Field::SearchFiles => &mut c.tools.search_files,
             Field::SearchMath => &mut c.tools.search_math,
@@ -750,6 +754,7 @@ impl Field {
             Downloads => Module::Downloads,
             MonitorControl => Module::MonitorControl,
             PinCapture => Module::PinCapture,
+            EditCapture => Module::Capture,
             SearchApps => Module::CommandBar,
             SearchFiles => Module::CommandBar,
             SearchMath | SearchMoney => Module::CommandBar,
@@ -801,6 +806,7 @@ impl Field {
             | Field::RestAiLimit
             | Field::RestAiTokens => c.island.enabled,
             Field::QuitHold => c.quit_app.enabled,
+            Field::EditCapture => c.tools.capture,
             Field::HistoryImages => c.clipboard.history,
             Field::IslandRevealHover => c.island.enabled && c.island.hide_when_idle,
             Field::Downloads | Field::LaptopBattery | Field::Notifications | Field::AgentAlerts => c.island.notices_on(),

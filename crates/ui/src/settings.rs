@@ -562,12 +562,15 @@ impl Page {
                     t(Field::ColorPicker, glyph::EYEDROPPER, t!("Color picker"), &tf!("{}click anywhere and its color goes to the clipboard", hk(Shortcut::ColorPicker))),
                     Item::Choice { choice: Choice::ColorFormat, icon: None, sub: None },
                 ]),
+                Card::expander(vec![
+                    t(Field::Capture, glyph::PHOTO, t!("Quick capture"), &tf!("{}mark an area: it's saved in Pictures and stays on the island's shelf", hk(Shortcut::Capture))),
+                    t(Field::EditCapture, glyph::CROP, t!("Edit before saving"), t!("Crop it, add arrows or text and cover what's private. Enter saves it")),
+                ]),
                 Card::new(
                     Some(t!("Screen")),
                     vec![
                         t(Field::ScreenRuler, glyph::RULER, t!("Screen ruler"), &tf!("{}measures gaps and areas in pixels", hk(Shortcut::ScreenRuler))),
                         t(Field::CopyText, glyph::SCAN, t!("Copy text from the screen"), &tf!("{}mark an area and its text is copied", hk(Shortcut::CopyText))),
-                        t(Field::Capture, glyph::PHOTO, t!("Quick capture"), &tf!("{}mark an area: it's saved in Pictures and stays on the island's shelf", hk(Shortcut::Capture))),
                         t(Field::PinCapture, glyph::PUSHPIN, t!("Pin a capture"), &tf!("{}mark an area and it stays floating: the wheel enlarges it and a double click closes it", hk(Shortcut::PinCapture))),
                     ],
                 ),

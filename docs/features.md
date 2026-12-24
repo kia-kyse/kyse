@@ -197,9 +197,11 @@ Off by default. `Win+Alt+Shift+U` shows how long each program was in front today
 
 `Win+Alt+S`: the screen freezes, you drag over an area and it is saved as a PNG in *Pictures › Kyse Captures*; it also stays on the island's shelf so you can drag it to a chat, an email or a folder.
 
+Before it is saved it opens in an editor to crop it, draw arrows and frames, write text and cover what is private. What is covered is erased from the image, not blurred: the squares only keep its average color. `Enter` saves it, `Ctrl+C` copies it without saving, `Ctrl+Z` undoes and the keys `1` to `5` change tool. *Edit before saving*, in Settings › Tools, turns the editor off.
+
 ### Pin a capture
 
-`Win+Alt+Shift+S`: mark an area and it stays floating on top of everything, where it was. You can drag it, the wheel makes it bigger, Ctrl + wheel makes it transparent and a double click closes it; right-click to copy or save it.
+`Win+Alt+Shift+S`: mark an area and it stays floating on top of everything, where it was. You can drag it, the wheel makes it bigger, Ctrl + wheel makes it transparent and a double click closes it; right-click to edit, copy or save it.
 
 ### Copy text from the screen
 

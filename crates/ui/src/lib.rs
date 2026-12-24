@@ -68,6 +68,7 @@ use island::Island;
 use launcher::Launcher;
 use panel::{Action, Key as PanelKey, Panel};
 pub use settings::fold;
+pub use tooltip::Tooltips;
 pub use panel::{rate_label, QuickAction, SystemStats};
 use settings::{Key as SettingsKey, Settings};
 use theme::Palette;

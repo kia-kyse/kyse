@@ -35,6 +35,7 @@ pub mod focus;
 pub mod functions;
 pub mod folder_watch;
 pub mod capture;
+pub mod capture_editor;
 pub mod calendar;
 pub mod explorer;
 pub mod file_locks;

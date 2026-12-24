@@ -1126,6 +1126,8 @@ pub struct ToolsConfig {
     /// Quick capture: an area of the screen, saved and on the island's shelf.
     pub capture: bool,
     pub capture_hotkey: String,
+    /// It opens in the editor before it is saved.
+    pub edit_capture: bool,
     /// An area of the screen, floating on top of everything.
     pub pin_capture: bool,
     pub pin_capture_hotkey: String,
@@ -1242,6 +1244,7 @@ impl Default for ToolsConfig {
             file_locks_hotkey: "Super+Alt+I".into(),
             capture: true,
             capture_hotkey: "Super+Alt+S".into(),
+            edit_capture: true,
             pin_capture: true,
             pin_capture_hotkey: "Super+Alt+Shift+S".into(),
             text_actions: true,

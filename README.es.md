@@ -126,7 +126,7 @@ depende de tu PC y de las funciones que enciendas.
 
 ### Pantalla
 
-- **Captura rápida.** Marca una zona, guárdala y arrástrala desde la isla, o déjala flotando encima de todo.
+- **Captura rápida.** Marca una zona, recórtala, añade flechas o texto, tapa lo privado y arrástrala desde la isla, o déjala flotando encima de todo.
 - **Copiar texto de la pantalla.** Reconoce el texto de cualquier zona con el OCR de Windows.
 - **Selector de color y regla.** Copia un color o mide un hueco en píxeles.
 - **Monitores externos.** Brillo, contraste y entrada, sin tocar los botones del monitor.
