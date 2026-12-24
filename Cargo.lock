@@ -584,7 +584,7 @@ dependencies = [
 
 [[package]]
 name = "kyse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "kyse-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "kyse-macros",
@@ -614,11 +614,11 @@ dependencies = [
 
 [[package]]
 name = "kyse-macros"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "kyse-setup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kyse-core",
  "windows",
@@ -626,7 +626,7 @@ dependencies = [
 
 [[package]]
 name = "kyse-taskbar"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "windows",
  "windows-core",
@@ -634,7 +634,7 @@ dependencies = [
 
 [[package]]
 name = "kyse-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "kyse-core",

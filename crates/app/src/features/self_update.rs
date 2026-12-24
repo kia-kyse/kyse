@@ -191,6 +191,8 @@ mod tests {
 
     #[test]
     fn only_a_later_version_counts() {
+        // Trying a version before it is published: the published one is older.
+        assert_eq!(newer("v0.1.0", "0.1.1"), None);
         assert_eq!(newer("v0.2.0", "0.1.0").as_deref(), Some("0.2.0"));
         assert_eq!(newer("v0.10.0", "0.9.9").as_deref(), Some("0.10.0"));
         assert_eq!(newer("1.0.0", "0.9.9").as_deref(), Some("1.0.0"));
