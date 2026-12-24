@@ -136,10 +136,14 @@ impl Source {
 }
 
 /// Allowed sources, as a bit mask (set by the UI when the configuration
-/// changes).
+/// changes). 0: nobody shows what is playing.
 pub type SourceFilter = Arc<AtomicU8>;
 
-pub fn filter_bits(s: &kyse_core::MediaSources) -> u8 {
+pub fn filter_bits(island: &kyse_core::IslandConfig) -> u8 {
+    if !island.enabled || !island.show_media {
+        return 0;
+    }
+    let s = &island.media_sources;
     [(s.spotify, Source::Spotify), (s.youtube_music, Source::YouTubeMusic), (s.youtube, Source::YouTube), (s.web, Source::Web), (s.apps, Source::App)]
         .iter()
         .filter(|(on, _)| *on)
@@ -195,7 +199,7 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<Me
     }
 
     let mut listening: Option<Listening> = None;
-    let mut last_attempt = Instant::now() - Duration::from_secs(60);
+    let mut last_attempt: Option<Instant> = None;
     let mut last: Option<MediaInfo> = None;
     let mut track = TrackArt::default();
     // Classification per track (looking at the cover art is costly: once is
@@ -203,7 +207,13 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<Me
     let mut sources: HashMap<(String, String), Source> = HashMap::new();
 
     loop {
-        let mut cmd = match commands.recv_timeout(if track.missing() || listening.is_none() { POLL_ART } else { POLL }) {
+        // Nobody shows it: there is nothing to do until that changes.
+        let next = if listening.is_none() && filter.load(Ordering::Relaxed) == 0 {
+            commands.recv().map_err(|_| RecvTimeoutError::Disconnected)
+        } else {
+            commands.recv_timeout(if track.missing() || listening.is_none() { POLL_ART } else { POLL })
+        };
+        let mut cmd = match next {
             Ok(MediaCmd::Quit) | Err(RecvTimeoutError::Disconnected) => break, // the UI closed
             Ok(cmd) => Some(cmd),
             Err(RecvTimeoutError::Timeout) => None,
@@ -222,8 +232,22 @@ pub fn run(shared: SharedMedia, commands: Receiver<MediaCmd>, changes: Sender<Me
             break;
         }
 
-        if listening.is_none() && last_attempt.elapsed() > Duration::from_secs(5) {
-            last_attempt = Instant::now();
+        if filter.load(Ordering::Relaxed) == 0 {
+            listening = None;
+            last_attempt = None;
+            track = TrackArt::default();
+            *TIMELINE.lock().unwrap() = None;
+            if last.take().is_some() {
+                *shared.lock().unwrap() = None;
+                unsafe {
+                    let _ = PostMessageW(HWND(hwnd as _), notify_msg, WPARAM(0), LPARAM(0));
+                }
+            }
+            continue;
+        }
+
+        if listening.is_none() && last_attempt.is_none_or(|t| t.elapsed() > Duration::from_secs(5)) {
+            last_attempt = Some(Instant::now());
             listening = Manager::RequestAsync().and_then(|op| op.get()).ok().map(|m| Listening::new(m, changes.clone()));
             if listening.is_none() {
                 tracing::warn!("couldn't get the media session manager");
