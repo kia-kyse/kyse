@@ -31,10 +31,6 @@ jobs:
       - run: cargo +stable test --workspace --locked
 
   measure:
-    strategy:
-      fail-fast: false
-      matrix:
-        what: [before, after, reset]
     runs-on: windows-latest
     env:
       CARGO_PROFILE_RELEASE_LTO: "off"
@@ -43,26 +39,21 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Version to measure
+      - run: rustup toolchain install stable --profile minimal
+      - name: Three versions
         shell: bash
         run: |
-          cp crates/ui/examples/measure.rs .github/measure.ps1 "$RUNNER_TEMP"
-          if [ "${{ matrix.what }}" = before ]; then
-            git checkout -q v0.1.1
-            mkdir -p crates/ui/examples && cp "$RUNNER_TEMP/measure.rs" crates/ui/examples/
-          else
-            # The second time the memory is given back, after 30 seconds instead of 10 minutes.
-            sed -i 's/TRIM_AGAIN: u32 = 1200/TRIM_AGAIN: u32 = 60/' crates/ui/src/lib.rs
-          fi
-          if [ "${{ matrix.what }}" = reset ]; then
-            sed -i 's/^            self.gfx.forget_texts();/            self.gfx.forget_texts(); let _ = self.gfx.reset(self.gfx_dpi);/' crates/ui/src/lib.rs
-          fi
-          git diff --stat
-      - run: rustup toolchain install stable --profile minimal
-      - run: cargo +stable build --release -p kyse -p kyse-ui --bin kyse --example measure
-      - name: Whole app
-        shell: pwsh
-        run: '& "$env:RUNNER_TEMP/measure.ps1" target/release/kyse.exe'
-      - name: Interface
-        shell: pwsh
-        run: target/release/examples/measure.exe
+          build() { cargo +stable build --release -p kyse-ui --example measure && cp target/release/examples/measure.exe "$RUNNER_TEMP/$1.exe"; }
+          cp crates/ui/examples/measure.rs "$RUNNER_TEMP"
+          # The second time the memory is given back, after 30 seconds instead of 10 minutes.
+          sed -i 's/TRIM_AGAIN: u32 = 1200/TRIM_AGAIN: u32 = 60/' crates/ui/src/lib.rs && build again
+          sed -i 's/TRIM_AGAIN: u32 = 60/TRIM_AGAIN: u32 = 1_000_000/' crates/ui/src/lib.rs && build once
+          git checkout -q -f v0.1.1 && mkdir -p crates/ui/examples && cp "$RUNNER_TEMP/measure.rs" crates/ui/examples/ && build published
+      - name: Four rounds of the three at once
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          for round in 1 2 3 4; do
+            for v in again once published; do ./$v.exe $v & done
+            wait
+          done
