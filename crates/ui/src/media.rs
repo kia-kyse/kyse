@@ -454,7 +454,7 @@ fn art_aspect(reference: &IRandomAccessStreamReference) -> Option<f32> {
     let stream = reference.OpenReadAsync().ok()?.get().ok()?;
     let decoder = BitmapDecoder::CreateAsync(&stream).ok()?.get().ok()?;
     let (w, h) = (decoder.PixelWidth().ok()?, decoder.PixelHeight().ok()?);
-    (h > 0).then(|| w as f32 / h as f32)
+    (h > 0).then_some(w as f32 / h as f32)
 }
 
 /// Information, album and AUMID of the app.
