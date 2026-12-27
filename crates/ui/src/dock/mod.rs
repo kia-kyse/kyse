@@ -8,9 +8,11 @@
 //! there is no window, hook or thread.
 
 pub(crate) mod apps;
+pub mod genie;
 pub(crate) mod icons;
 pub use icons::pixels as icon_pixels;
 pub mod layout;
+mod warp;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -206,6 +208,8 @@ pub struct Dock {
     apps_dirty: bool,
     last_scan: Instant,
     shell_hooked: bool,
+    /// Windows go into their icon and come out of it.
+    genie: Option<genie::Genie>,
 
     hovered: bool,
     cursor: Option<f32>,
@@ -276,6 +280,7 @@ impl Dock {
             apps_dirty: false,
             last_scan: Instant::now(),
             shell_hooked: false,
+            genie: None,
             hovered: false,
             cursor: None,
             amount: 0.0,
@@ -315,6 +320,7 @@ impl Dock {
         self.geo = Some(*geo);
         self.dirty = true;
         self.set_active(self.installed && self.cfg.enabled && !self.paused);
+        self.refresh_genie();
         if !self.active {
             return Ok(());
         }
@@ -337,6 +343,7 @@ impl Dock {
     pub fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
         self.set_active(self.installed && self.cfg.enabled && !paused);
+        self.refresh_genie();
         self.dirty = true;
     }
 
@@ -365,6 +372,68 @@ impl Dock {
                 self.requested.clear();
                 self.shown = 0.0;
             }
+        }
+    }
+
+    /// Starts, changes or stops the effect for minimizing. Also when Windows'
+    /// animations are turned on or off.
+    pub fn refresh_genie(&mut self) {
+        use kyse_core::MinimizeEffect;
+        let effect = match self.cfg.minimize {
+            _ if !self.active || theme::reduced_motion() => None,
+            MinimizeEffect::Windows => None,
+            MinimizeEffect::Genie => Some(warp::Effect::Genie),
+            MinimizeEffect::Scale => Some(warp::Effect::Scale),
+        };
+        match (effect, &self.genie) {
+            (Some(effect), Some(genie)) => genie.set_effect(effect),
+            (Some(effect), None) => self.genie = genie::Genie::new(self.hwnd, effect),
+            (None, _) => self.genie = None,
+        }
+    }
+
+    /// The left button went down somewhere: it may be on a minimize button.
+    pub fn pressed_outside(&self, at: POINT) {
+        if let Some(genie) = &self.genie {
+            genie.pressed(at);
+        }
+    }
+
+    /// A window is being minimized, or came back (`false`).
+    pub fn on_minimize(&self, hwnd: isize, down: bool) {
+        let Some(genie) = &self.genie else { return };
+        if down {
+            genie.minimizing(hwnd, self.goal(hwnd));
+        } else {
+            genie.restored(hwnd);
+        }
+    }
+
+    /// Where a window goes: its app's icon, or the middle of the Dock if it isn't
+    /// there.
+    fn goal(&self, hwnd: isize) -> genie::Goal {
+        let pad = self.params.pad();
+        let r = match self.entries.iter().find(|e| e.placed && e.windows.contains(&hwnd)) {
+            Some(e) => self.place_rect(e.left, e.left + e.size, pad, pad + e.size),
+            None => self.place_rect(-self.params.base / 2.0, self.params.base / 2.0, pad, pad + self.params.base),
+        };
+        let px = |v: f32| (v * self.scale).round() as i32;
+        let icon = RECT { left: self.origin.x + px(r.left), top: self.origin.y + px(r.top), right: self.origin.x + px(r.right), bottom: self.origin.y + px(r.bottom) };
+        let way = match self.cfg.position {
+            DockPosition::Bottom => warp::Way::Down,
+            DockPosition::Left => warp::Way::Left,
+            DockPosition::Right => warp::Way::Right,
+        };
+        genie::Goal { icon, way }
+    }
+
+    /// Brings a window or puts it away, with the effect if there is one.
+    fn do_click(&self, click: apps::Click) {
+        match (click, &self.genie) {
+            (apps::Click::Minimize(hwnd), Some(genie)) => genie.minimize(hwnd, self.goal(hwnd)),
+            (apps::Click::Minimize(hwnd), None) => apps::minimize(HWND(hwnd as _)),
+            (apps::Click::Bring(hwnd, true), Some(genie)) => genie.restore(hwnd, self.goal(hwnd)),
+            (apps::Click::Bring(hwnd, _), _) => apps::bring(HWND(hwnd as _)),
         }
     }
 
@@ -1159,7 +1228,8 @@ impl Dock {
         if e.windows.is_empty() {
             self.launch(i, &[]);
         } else {
-            apps::activate(&e.windows);
+            let click = apps::click(&e.windows);
+            click.into_iter().for_each(|c| self.do_click(c));
         }
     }
 

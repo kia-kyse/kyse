@@ -1286,6 +1286,11 @@ impl App {
                 };
                 self.notify(glyph::KEYBOARD, text);
             }
+            HookEvent::Pressed(at) => {
+                if let Some(ui) = &self.ui {
+                    ui.pressed(at);
+                }
+            }
             HookEvent::Drag(active) => {
                 if let Some(ui) = &self.ui {
                     ui.set_dragging(active);
@@ -1895,6 +1900,7 @@ impl App {
             shortcut_sheet: input.shortcut_sheet,
             side_buttons: [input.back_button, input.forward_button],
             copilot: input.copilot_key,
+            presses: self.cfg.dock.enabled && self.cfg.dock.minimize != kyse_core::MinimizeEffect::Windows,
         };
         if let Some(hooks) = &mut self.hooks {
             hooks.configure(cfg);

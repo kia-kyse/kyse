@@ -217,6 +217,15 @@ impl Surface {
     }
 }
 
+impl Surface {
+    /// The pixels, to write them by hand: `width * height`, premultiplied BGRA.
+    pub fn bits(&self) -> *mut u32 {
+        // What GDI had left to do with the bitmap goes first.
+        let _ = unsafe { GdiFlush() };
+        self.bits
+    }
+}
+
 impl Drop for Surface {
     fn drop(&mut self) {
         unsafe {

@@ -63,7 +63,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, VK_DOWN, VK_END, VK_HOME, VK_LEFT, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, DestroyWindow, KillTimer, LoadCursorW, SetCursor, SetTimer, SetWindowTextW, EVENT_SYSTEM_FOREGROUND, HTCLIENT,
+    DefWindowProcW, DestroyWindow, KillTimer, LoadCursorW, SetCursor, SetTimer, SetWindowTextW, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, HTCLIENT,
     IDC_HAND, MA_NOACTIVATE, WA_INACTIVE, WINEVENT_OUTOFCONTEXT, WM_ACTIVATE, WM_APP, WM_DISPLAYCHANGE,
     WM_DPICHANGED, WM_ENDSESSION, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP, WM_RBUTTONUP, WM_MOUSEWHEEL, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_SETCURSOR, WM_SETTINGCHANGE,
     PostMessageW, RegisterWindowMessageW, WM_POWERBROADCAST, WM_TIMER,
@@ -539,7 +539,7 @@ const REOPEN_GUARD: Duration = Duration::from_millis(250);
 /// Handle to the interface. Create it and use it on the message loop's thread.
 pub struct Ui {
     windows: [HWND; 8],
-    hook: HWINEVENTHOOK,
+    hooks: [HWINEVENTHOOK; 2],
     events: Receiver<UiEvent>,
 }
 
@@ -627,25 +627,21 @@ impl Ui {
             tracing::warn!("the Dock doesn't accept dropped files: {err}");
         }
 
-        let hook = unsafe {
+        let hooks = unsafe {
             SetTimer(island_hwnd, TIMER_SLOW, 500, None);
             vsync::start(island_hwnd);
             // The taskbar goes on top when activated: we react at once.
-            SetWinEventHook(
-                EVENT_SYSTEM_FOREGROUND,
-                EVENT_SYSTEM_FOREGROUND,
-                None,
-                Some(on_foreground_changed),
-                0,
-                0,
-                WINEVENT_OUTOFCONTEXT,
-            )
+            let watch = |from, to, f| SetWinEventHook(from, to, None, Some(f), 0, 0, WINEVENT_OUTOFCONTEXT);
+            [
+                watch(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, on_foreground_changed as _),
+                watch(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, on_minimize as _),
+            ]
         };
         with_state(|s| {
             s.name_windows();
             s.kick()
         });
-        Ok(Self { windows: [island_hwnd, launcher_hwnd, panel_hwnd, picker_hwnd, dock_hwnd, dock_trigger_hwnd, card_hwnd, menubar_hwnd], hook, events: rx })
+        Ok(Self { windows: [island_hwnd, launcher_hwnd, panel_hwnd, picker_hwnd, dock_hwnd, dock_trigger_hwnd, card_hwnd, menubar_hwnd], hooks, events: rx })
     }
 
     /// Reflects a new configuration (changed from the tray or reloaded).
@@ -694,6 +690,11 @@ impl Ui {
             s.island.set_accessories(levels);
             s.kick();
         });
+    }
+
+    /// The left button went down (only needed with the Dock's effect for minimizing).
+    pub fn pressed(&self, at: windows::Win32::Foundation::POINT) {
+        with_state(|s| s.dock.pressed_outside(at));
     }
 
     /// There is (or there is no longer) a drag with the left button in progress.
@@ -1076,8 +1077,10 @@ impl Ui {
 
 impl Drop for Ui {
     fn drop(&mut self) {
-        unsafe {
-            let _ = UnhookWinEvent(self.hook);
+        for hook in self.hooks {
+            unsafe {
+                let _ = UnhookWinEvent(hook);
+            }
         }
         // Windows gets its taskbar and its strip of the screen back.
         taskbar::restore();
@@ -2687,6 +2690,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             with_state(|s| {
                 // Light/dark mode, accent color or "Animation effects".
                 let motion_changed = theme::refresh_motion();
+                if motion_changed {
+                    s.dock.refresh_genie();
+                }
                 if s.refresh_palette() || motion_changed {
                     s.kick();
                 }
@@ -2735,6 +2741,11 @@ unsafe extern "system" fn on_foreground_changed(
             s.kick();
         }
     });
+}
+
+/// Windows that go away and come back, for the Dock's effect.
+unsafe extern "system" fn on_minimize(_hook: HWINEVENTHOOK, event: u32, hwnd: HWND, _object: i32, _child: i32, _thread: u32, _time: u32) {
+    with_state(|s| s.dock.on_minimize(hwnd.0 as isize, event == EVENT_SYSTEM_MINIMIZESTART));
 }
 
 /// Messages of the Settings window (a normal window, not a layered one).

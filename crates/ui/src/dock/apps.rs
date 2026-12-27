@@ -323,24 +323,31 @@ pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
     }
 }
 
+/// What a click on an open app does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Click {
+    Minimize(isize),
+    /// Bring it to the front; `true` if it is minimized.
+    Bring(isize, bool),
+}
+
 /// Click on an open app: if it is in front, it is minimized; if it has several
 /// windows and one is already in front, go to the next; if not, bring it.
-pub fn activate(windows: &[isize]) {
-    if windows.is_empty() {
-        return;
-    }
+pub fn click(windows: &[isize]) -> Option<Click> {
+    let (first, last) = (*windows.first()?, *windows.last()?);
+    let fg = unsafe { GetForegroundWindow() }.0 as isize;
+    let target = match windows.contains(&fg) {
+        true if windows.len() == 1 => return Some(Click::Minimize(fg)),
+        // Several: the next one (the last one used ends up at the bottom).
+        true => last,
+        false => first,
+    };
+    Some(Click::Bring(target, unsafe { IsIconic(HWND(target as _)) }.as_bool()))
+}
+
+pub fn minimize(hwnd: HWND) {
     unsafe {
-        let fg = GetForegroundWindow().0 as isize;
-        let target = match windows.iter().position(|w| *w == fg) {
-            Some(i) if windows.len() == 1 => {
-                let _ = ShowWindow(HWND(windows[i] as _), SW_MINIMIZE);
-                return;
-            }
-            // Several: the next one (the last one used ends up at the bottom).
-            Some(_) => windows[windows.len() - 1],
-            None => windows[0],
-        };
-        bring(HWND(target as _));
+        let _ = ShowWindow(hwnd, SW_MINIMIZE);
     }
 }
 
