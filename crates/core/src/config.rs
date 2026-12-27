@@ -44,6 +44,8 @@ pub struct Config {
     pub taskbar: TaskbarConfig,
     pub bar: BarConfig,
     pub menu_bar: MenuBarConfig,
+    pub control_center: ControlCenterConfig,
+    pub widgets: WidgetsConfig,
     pub timer: TimerConfig,
     pub input: InputConfig,
     pub audio: AudioConfig,
@@ -472,6 +474,15 @@ pub struct DockConfig {
     pub attention: bool,
     /// Name of the app above the icon when the mouse goes over it.
     pub labels: bool,
+    /// How windows go into their icon when they are minimized.
+    pub minimize: MinimizeEffect,
+    /// The app's windows, in miniature, when the mouse stops on its icon.
+    pub previews: bool,
+    /// At the end of the Dock: every app, the Downloads folder and the Recycle Bin.
+    pub all_apps: bool,
+    pub all_apps_hotkey: String,
+    pub downloads: bool,
+    pub bin: bool,
     /// Pinned apps, folders or files, in order.
     pub items: Vec<DockItem>,
     /// The apps pinned to the taskbar were already copied (the first time).
@@ -492,8 +503,39 @@ impl Default for DockConfig {
             bounce: true,
             attention: true,
             labels: true,
+            minimize: MinimizeEffect::Windows,
+            previews: false,
+            all_apps: false,
+            all_apps_hotkey: "Super+Alt+Shift+A".into(),
+            downloads: false,
+            bin: false,
             items: Vec::new(),
             seeded: false,
+        }
+    }
+}
+
+/// How a window goes into its icon in the Dock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MinimizeEffect {
+    /// As Windows does it.
+    #[default]
+    Windows,
+    /// The funnel of a Mac.
+    Genie,
+    /// It shrinks.
+    Scale,
+}
+
+impl MinimizeEffect {
+    pub const ALL: [Self; 3] = [Self::Windows, Self::Genie, Self::Scale];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Windows => t!("The Windows one"),
+            Self::Genie => t!("Genie"),
+            Self::Scale => t!("Scale|animation"),
         }
     }
 }
@@ -1672,6 +1714,77 @@ pub struct MenuBarConfig {
 impl Default for MenuBarConfig {
     fn default() -> Self {
         Self { enabled: false, hide_taskbar: true, title: true }
+    }
+}
+
+/// Connections, sound, screen and what is playing, in a panel by the clock.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ControlCenterConfig {
+    pub enabled: bool,
+    pub hotkey: String,
+}
+
+impl Default for ControlCenterConfig {
+    fn default() -> Self {
+        Self { enabled: false, hotkey: "Super+Alt+Shift+C".into() }
+    }
+}
+
+/// Widgets on the desktop, under the windows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetsConfig {
+    pub enabled: bool,
+    pub side: WidgetSide,
+    pub clock: bool,
+    pub month: bool,
+    /// It goes out to the internet: nothing is asked until there is a city.
+    pub weather: bool,
+    pub system: bool,
+    pub batteries: bool,
+    pub agenda: bool,
+    pub city: String,
+    pub latitude: f64,
+    pub longitude: f64,
+    pub fahrenheit: bool,
+}
+
+impl Default for WidgetsConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            side: WidgetSide::Left,
+            clock: true,
+            month: true,
+            weather: true,
+            system: true,
+            batteries: true,
+            agenda: false,
+            city: String::new(),
+            latitude: 0.0,
+            longitude: 0.0,
+            fahrenheit: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WidgetSide {
+    #[default]
+    Left,
+    Right,
+}
+
+impl WidgetSide {
+    pub const ALL: [Self; 2] = [Self::Left, Self::Right];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Left => t!("Left"),
+            Self::Right => t!("Right"),
+        }
     }
 }
 

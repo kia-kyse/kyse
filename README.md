@@ -100,7 +100,9 @@ shares, and it depends on your PC and on the features you turn on.
 - **Always on top.** Keep a window in view, or just a live crop of it.
 - **Alt + drag.** Move or resize a window from any point.
 - **Virtual desktops.** Jump to a desktop by number and take the window with you.
-- **Dock.** Your apps in a magnifying bar.
+- **Dock.** Your apps in a magnifying bar, with previews of their windows, a grid with every app, Downloads and the Recycle Bin. Windows can go into it with the genie effect.
+- **Control center.** Wi-Fi, Bluetooth, night light, brightness, volume and music in one panel.
+- **Desktop widgets.** Clock, calendar, weather, batteries and more on the wallpaper.
 - **Transparent taskbar.** Clear, a solid color or frosted glass.
 
 ### Keyboard and mouse
@@ -187,6 +189,7 @@ Kyse has no accounts, no telemetry and no server of its own. It only uses the ne
 |---|---|
 | You add your calendar's address | That calendar's server |
 | You turn on looking up lyrics online (off by default) | lrclib.net gets the title, artist, album and length |
+| You choose a city for the weather widget (off by default) | open-meteo.com gets what you type to find the city, and its latitude and longitude |
 | You turn on currencies in the launcher (off by default) | open.er-api.com, for the day's rates |
 | You send files to your phone or receive them | Your phone, over your home network, with a random key |
 | You look for or install updates for other apps | winget, the Windows package manager |

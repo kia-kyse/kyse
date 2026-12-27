@@ -21,7 +21,16 @@ crates/
 │  ├─ maint.rs     rows for Cleanup, Disk space (squarified map) and Performance
 │  ├─ dock/        Dock: mod.rs (window, animation, mouse, menu), layout.rs
 │  │               (magnification and bounces, no Win32), apps.rs (open windows,
-│  │               AUMID, open and activate), icons.rs (icons on another thread)
+│  │               AUMID, open and activate), icons.rs (icons on another thread),
+│  │               genie.rs and warp.rs (windows that go into their icon: the
+│  │               thread that moves the picture, and the shapes with no Win32),
+│  │               previews.rs (DWM thumbnails), fan.rs (Downloads)
+│  ├─ popup.rs     windows with their own thread and drawing loop, which only
+│  │               exist while they are open: the next three and the fan
+│  ├─ control/     control center: mod.rs (layout, drawing), switches.rs (Wi-Fi,
+│  │               Bluetooth, focus, night light, laptop brightness)
+│  ├─ launchpad.rs the grid with every app
+│  ├─ desktop_widgets.rs  clock, month, weather… under the windows
 │  ├─ menubar.rs   Mac-style menu bar: layout, drawing and its menus
 │  ├─ bar_watch.rs network and wallpaper for the menu bar, on their own thread
 │  ├─ appbar.rs    reserves the space of the menu bar at the top (SHAppBarMessage)
@@ -65,7 +74,7 @@ crates/
                  empty_folder · folders (what that menu does with them) · eject (USB) · app_time
                  desktops (virtual desktops) · bluetooth_audio · notifications
                  wireless_battery (HID++, XInput) · agents · claude_limits (`--statusline`)
-                 self_update (new versions of Kyse)
+                 self_update (new versions of Kyse) · weather (open-meteo.com)
                  maint/ (cleanup: clean.rs · space: disk.rs · reversible tweaks:
                  tweaks.rs · startup: startup.rs · winget: updates.rs · registry: reg.rs ·
                  duplicates: dupes.rs · health: health.rs · uninstall: uninstall.rs · copy with

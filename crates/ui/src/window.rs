@@ -60,6 +60,12 @@ pub fn create_layered(title: &str, activatable: bool, wndproc: WNDPROC) -> Resul
     }
 }
 
+/// It was made so as never to take the keyboard.
+pub(crate) fn never_activates(hwnd: HWND) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, GWL_EXSTYLE};
+    unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_NOACTIVATE.0 != 0 }
+}
+
 /// Creates the normal Settings window (hidden): with a border, in the taskbar
 /// and in Alt+Tab, with the app's icon and the title bar following Windows'
 /// light or dark mode.

@@ -28,6 +28,7 @@ pub mod automations;
 pub mod bulk_rename;
 pub mod shortcut_sheets;
 pub mod url;
+pub mod weather;
 pub mod zones;
 
 pub use arrange::Arrangement;
@@ -37,9 +38,9 @@ pub use config::{
     ButtonAction, CopilotKey, SelfUpdate, DesktopKeys, DesktopsConfig, MonitorsConfig, Profile, ProfileIcon, ProfilesConfig,
     AccentColor, AppearanceConfig, ColorFormat, ThemeColors, UiTheme,
     awake_duration_label, cleaning_label, cycle_awake_duration, timer_label, AudioConfig, AutoThemeConfig,
-    AutomationsConfig, BarConfig, BarFace, BarScreen, BarStyle, ClipboardConfig, Config, Corner, Rule, CornerAction, DockConfig, DockHide, DockItem, DockPosition, FunctionsConfig, HotCornersConfig, InputConfig, IslandConfig, IslandDisplay, IslandOpen, IslandPage, IslandPart, IslandPosition, IslandRest, PanelConfig,
-    KeepAwakeConfig, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, MenuBarConfig, PillPosition, PeekKey, ZoneLayout, ZoneScreen, ZonesConfig, CalendarConfig, MediaSources, PastePlainConfig, PinWindowConfig, QuitAppConfig, Snippet, TaskbarConfig, TextToolsConfig,
-    TimerConfig, ToolsConfig, AWAKE_DURATIONS, CLEANING_DURATIONS, TIMER_PRESETS,
+    AutomationsConfig, BarConfig, BarFace, BarScreen, BarStyle, ClipboardConfig, Config, ControlCenterConfig, Corner, Rule, CornerAction, DockConfig, DockHide, DockItem, DockPosition, FunctionsConfig, HotCornersConfig, InputConfig, IslandConfig, IslandDisplay, IslandOpen, IslandPage, IslandPart, IslandPosition, IslandRest, PanelConfig,
+    KeepAwakeConfig, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, MenuBarConfig, MinimizeEffect, PillPosition, PeekKey, ZoneLayout, ZoneScreen, ZonesConfig, CalendarConfig, MediaSources, PastePlainConfig, PinWindowConfig, QuitAppConfig, Snippet, TaskbarConfig, TextToolsConfig,
+    TimerConfig, ToolsConfig, WidgetSide, WidgetsConfig, AWAKE_DURATIONS, CLEANING_DURATIONS, TIMER_PRESETS,
 };
 
 /// Visible name of the application. **It is the only place to touch to rename

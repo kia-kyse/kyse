@@ -96,6 +96,8 @@ pub enum Module {
     TaskbarLook,
     MenuBar,
     Dock,
+    ControlCenter,
+    Widgets,
     // Maintenance: each tool, separately.
     CleanUp,
     DiskSpace,
@@ -111,7 +113,7 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Module; 73] = [
+    pub const ALL: [Module; 75] = [
         Module::PinWindow,
         Module::CropLock,
         Module::QuitApp,
@@ -175,6 +177,8 @@ impl Module {
         Module::TaskbarLook,
         Module::MenuBar,
         Module::Dock,
+        Module::ControlCenter,
+        Module::Widgets,
         Module::Profiles,
         Module::Automations,
         Module::Functions,
@@ -213,7 +217,7 @@ impl Module {
                 t!("Tools")
             }
             Island | Downloads | Calendar | Lyrics | Notifications => "Dynamic Island",
-            HotCorners | TaskbarLook | MenuBar | Dock => t!("Desktop"),
+            HotCorners | TaskbarLook | MenuBar | Dock | ControlCenter | Widgets => t!("Desktop"),
             Automations | Functions | Profiles => t!("Automation"),
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => t!("Maintenance"),
         }
@@ -286,6 +290,8 @@ impl Module {
             TaskbarLook => t!("Transparent taskbar"),
             MenuBar => t!("Mac-style menu bar"),
             Dock => "Dock",
+            ControlCenter => t!("Control center"),
+            Widgets => t!("Desktop widgets"),
             CleanUp => t!("Cleanup"),
             DiskSpace => t!("Disk space"),
             Performance => t!("Performance"),
@@ -367,7 +373,9 @@ impl Module {
             HotCorners => n!("hot corners edge gesture mac lock show desktop mouse"),
             TaskbarLook => n!("translucenttb transparent glass blur acrylic color customize"),
             MenuBar => n!("macos apple top bar menubar status icons hide taskbar seelen mydockfinder"),
-            Dock => n!("mac app launcher icons favorites bar magnification rocketdock"),
+            Dock => n!("mac app launcher icons favorites bar magnification rocketdock genie launchpad"),
+            ControlCenter => n!("mac wifi bluetooth night light focus brightness volume quick settings toggles"),
+            Widgets => n!("mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter"),
             CleanUp => n!("junk temp files cache free space ccleaner delete trash disk full"),
             DiskSpace => n!("storage full treesize windirstat large folders big files analyze"),
             Performance => n!("slow speed up optimize fast startup boot fps games tweak"),
@@ -447,6 +455,8 @@ impl Module {
             TaskbarLook => t!("Clear, a color or glass"),
             MenuBar => t!("The app in use, the icons and the clock at the top"),
             Dock => t!("Your apps in a bar with magnification, like on a Mac"),
+            ControlCenter => t!("Connections, brightness, volume and music in one place"),
+            Widgets => t!("Clock, calendar, weather and more on the wallpaper"),
             Profiles => t!("Work, Gaming, Class: several changes at once, with a click or a rule"),
             Functions => t!("Create your own or import others': links, templates and scripts"),
             CleanUp => t!("Clears temporary files, caches and the Recycle Bin"),
@@ -537,6 +547,8 @@ impl Module {
             TaskbarLook => c.bar.enabled = false,
             MenuBar => c.set_menu_bar(false),
             Dock => c.dock.enabled = false,
+            ControlCenter => c.control_center.enabled = false,
+            Widgets => c.widgets.enabled = false,
             // It only does something when asked: there is nothing to turn off.
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => {}
         }
@@ -608,6 +620,8 @@ impl Module {
             TaskbarLook => c.bar.enabled = true,
             MenuBar => c.set_menu_bar(true),
             Dock => c.dock.enabled = true,
+            ControlCenter => c.control_center.enabled = true,
+            Widgets => c.widgets.enabled = true,
             CleanUp | DiskSpace | Performance | AppUpdates | Duplicates | PcHealth | Uninstaller => {}
         }
     }

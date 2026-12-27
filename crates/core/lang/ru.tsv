@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	календарь
 lyrics karaoke song music spotify sing words	текст песни караоке музыка spotify петь
 hot corners edge gesture mac lock show desktop mouse	углы экрана край жест заблокировать показать стол
 translucenttb transparent glass blur acrylic color customize	прозрачная панель задач стекло размытие цвет
-mac app launcher icons favorites bar magnification rocketdock	mac панель приложения значки избранное запуск
 junk temp files cache free space ccleaner delete trash disk full	мусор временные файлы кэш освободить место диск полон
 storage full treesize windirstat large folders big files analyze	хранилище заполнено большие папки файлы анализ
 slow speed up optimize fast startup boot fps games tweak	медленно ускорить оптимизация быстро автозагрузка fps игры
@@ -2019,7 +2018,6 @@ Redo	Вернуть
 The app in use, the icons and the clock at the top	Текущее приложение, значки и часы наверху
 Mac-style menu bar	Строка меню как на Mac
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple верхняя панель строка меню значки скрыть панель задач seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Строка как на Mac наверху и фон панели задач Windows: прозрачный, цветной или стеклянный.
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	Наверху: текущее приложение, системные значки и часы. Включает и Dock
 Hide the Windows taskbar	Скрыть панель задач Windows
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Пока включён Dock. Стрелка в строке меню ненадолго показывает её, а после закрытия Kyse она возвращается
@@ -2033,3 +2031,78 @@ About this PC	Об этом компьютере
 Task Manager	Диспетчер задач
 Sleep	Спящий режим
 Restart or shut down…	Перезагрузка или выключение…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	Строка как на Mac наверху, центр управления и фон панели задач Windows: прозрачный, цветной или стеклянный.
+Agenda	События
+All apps	Все приложения
+All the apps	Все приложения
+At the ends	По краям
+Batteries	Батареи
+Brightness	Яркость
+Capture|button	Снимок
+Choose your city	Выберите свой город
+City	Город
+Clear|sky	Ясно
+Click to choose another one	Нажмите, чтобы выбрать другой
+Clock	Часы
+Clock, calendar, weather and more on the wallpaper	Часы, календарь, погода и другое на обоях
+Clock, calendar, weather and more on the wallpaper, under your windows.	Часы, календарь, погода и другое на обоях, под вашими окнами.
+Cloudy	Облачно
+Connections, brightness, volume and music in one place	Подключения, яркость, громкость и музыка в одном месте
+Control center	Центр управления
+Desktop widgets	Виджеты рабочего стола
+Do not disturb	Не беспокоить
+Drizzle	Морось
+Drop files on it to delete them. Right-click to empty it	Перетащите файлы, чтобы удалить их. Правый щелчок, чтобы очистить
+Effect when minimizing	Эффект при сворачивании
+Empty the Recycle Bin	Очистить Корзину
+Enter: choose   Esc: cancel	Enter: выбрать   Esc: отмена
+Fog	Туман
+From open-meteo.com. Only the place of your city is sent	С open-meteo.com. Отправляется только расположение вашего города
+Genie	Джинн
+How a window goes into its icon and comes back	Как окно уходит в свой значок и возвращается
+In Fahrenheit	В градусах Фаренгейта
+Instead of Celsius	Вместо градусов Цельсия
+Lock|button	Блокировка
+Minimized|window	Свёрнуто
+Month	Месяц
+Night light	Ночной свет
+No app with that name	Нет приложения с таким именем
+No place with that name yet	Пока нет места с таким названием
+Nothing coming up	Ничего не предстоит
+Nothing is asked for until you choose one	Пока город не выбран, ничего не запрашивается
+Off|state	Выкл.
+On the main screen. Win+D brings them forward	На главном экране. Win+D выводит их вперёд
+On|state	Вкл.
+Open in File Explorer	Открыть в Проводнике
+Open it	Открыть
+Partly cloudy	Переменная облачность
+Preview windows	Предпросмотр окон
+Processor, memory and network	Процессор, память и сеть
+Rain	Дождь
+Recycle Bin	Корзина
+Rest the mouse on an open app to see its windows	Задержите мышь на открытом приложении, чтобы увидеть его окна
+Scale|animation	Масштаб
+Search apps	Поиск приложений
+Show the widgets	Показывать виджеты
+Side of the screen	Сторона экрана
+Snow	Снег
+Storm	Гроза
+The PC's and the ones of what is connected	Батарея ПК и подключённых устройств
+The Windows one	Как в Windows
+The days of this month	Дни этого месяца
+The latest ones open in a fan. Drag them out to use them	Последние открываются веером. Перетащите их, чтобы использовать
+The next events of the calendar you connected in Dynamic Island	Ближайшие события календаря, подключённого в Dynamic Island
+The weather is for {}.	Погода для города: {}.
+This PC	Этот ПК
+Try it without the shortcut	Попробуйте без сочетания клавиш
+Type the name of your city…	Введите название вашего города…
+Waiting for the weather…	Ожидание погоды…
+Weather	Погода
+Which ones	Какие
+With hands	Со стрелками
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	mac панель приложения значки избранное запуск джинн launchpad корзина
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	mac часы календарь погода прогноз батарея процессор обои гаджеты rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	mac wifi bluetooth ночной свет не беспокоить яркость громкость быстрые настройки
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}Wi-Fi, Bluetooth, яркость, громкость и музыка. Открывается и значками в строке меню
+{}a grid with everything installed. Type to search	{}сетка со всем установленным. Начните печатать для поиска

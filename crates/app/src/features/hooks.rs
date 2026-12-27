@@ -51,6 +51,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 pub enum HookEvent {
     LockKey { caps: bool, on: bool },
     Drag(bool),
+    /// The left button went down, for the Dock's effect when minimizing.
+    Pressed(POINT),
     /// In cleaning mode both Ctrl keys were held: leave.
     CleaningExit,
     /// Accent bar: variants and the chosen one (`None` = close it).
@@ -101,6 +103,8 @@ pub struct HookConfig {
     /// What the side buttons do: back and forward.
     pub side_buttons: [ButtonAction; 2],
     pub copilot: CopilotKey,
+    /// Tell about every press of the left button.
+    pub presses: bool,
 }
 
 const WM_RECONFIGURE: u32 = WM_APP + 1;
@@ -363,6 +367,7 @@ fn run(shared: Arc<Mutex<HookConfig>>, events: Sender<HookEvent>, main_thread: u
                         || cfg.find_mouse
                         || cfg.zones
                         || cfg.alt_drag
+                        || cfg.presses
                         || cfg.shortcut_sheet
                         || cfg.side_buttons != [ButtonAction::Normal; 2];
                     with(|s| {
@@ -552,6 +557,9 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             WM_LBUTTONDOWN => {
                 s.down_at = Some(pt);
                 s.corner = None;
+                if s.cfg.presses {
+                    s.send(HookEvent::Pressed(pt));
+                }
             }
             WM_LBUTTONUP => {
                 s.down_at = None;

@@ -110,6 +110,12 @@ indicators = true        # dot under open apps
 bounce = true            # bounce when an app opens
 attention = true         # bounce when an app wants attention
 labels = true            # name when the mouse goes over it
+minimize = "windows"     # windows | genie | scale: how windows go into their icon
+previews = false         # the app's windows when the mouse rests on its icon
+all_apps = false         # icon that opens a grid with every app
+all_apps_hotkey = "Super+Alt+Shift+A"
+downloads = false        # the latest downloads, in a fan
+bin = false              # the Recycle Bin
 seeded = false           # the taskbar's apps were already copied
 # [[dock.items]]         # pinned apps, in order: .lnk, .exe, folder, file
 # path = 'C:\Users\me\Desktop\Notes.lnk'   # or shell:AppsFolder\<AUMID>
@@ -254,6 +260,24 @@ normal_when_maximized = true
 enabled = false
 hide_taskbar = true    # hides the Windows taskbar while the Dock is on
 title = true           # the window's title next to the name of the app
+
+[control_center]       # connections, sound, screen and music in a panel
+enabled = false
+hotkey = "Super+Alt+Shift+C"
+
+[widgets]              # on the desktop, under the windows
+enabled = false
+side = "left"          # left | right
+clock = true
+month = true
+weather = true         # from open-meteo.com; nothing is asked for without a city
+system = true
+batteries = true
+agenda = false         # the events of [calendar]
+city = ""              # chosen in Settings, with its place
+latitude = 0.0
+longitude = 0.0
+fahrenheit = false
 
 [functions]            # custom functions
 enabled = true

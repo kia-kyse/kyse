@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	カレンダー �
 lyrics karaoke song music spotify sing words	歌詞 カラオケ 曲 音楽 spotify
 hot corners edge gesture mac lock show desktop mouse	ホットコーナー 画面の隅 端 ジェスチャー ロック
 translucenttb transparent glass blur acrylic color customize	透明 タスクバー ガラス ぼかし 色
-mac app launcher icons favorites bar magnification rocketdock	mac アプリ アイコン お気に入り ランチャー
 junk temp files cache free space ccleaner delete trash disk full	不要ファイル 一時ファイル キャッシュ 空き容量 削除
 storage full treesize windirstat large folders big files analyze	ストレージ 容量 大きいファイル フォルダー 分析
 slow speed up optimize fast startup boot fps games tweak	遅い 高速化 最適化 起動 スタートアップ ゲーム
@@ -2019,7 +2018,6 @@ Redo	やり直す
 The app in use, the icons and the clock at the top	使用中のアプリ、アイコン、時計を上に表示
 Mac-style menu bar	Mac 風メニューバー
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos アップル 上 メニューバー ステータス アイコン タスクバーを隠す seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	上に置く Mac 風のバーと、Windows のタスクバーの背景。透明、単色、ガラス。
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	上に、使用中のアプリ、システムのアイコン、時計を表示します。Dock もオンになります
 Hide the Windows taskbar	Windows のタスクバーを隠す
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Dock がオンの間だけ。メニューバーの矢印で少しの間表示でき、Kyse を閉じると元に戻ります
@@ -2033,3 +2031,78 @@ About this PC	この PC について
 Task Manager	タスク マネージャー
 Sleep	スリープ
 Restart or shut down…	再起動またはシャットダウン…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	上に置く Mac 風のバー、コントロールセンター、Windows のタスクバーの背景。透明、単色、ガラス。
+Agenda	予定
+All apps	すべてのアプリ
+All the apps	すべてのアプリ
+At the ends	両端
+Batteries	バッテリー
+Brightness	明るさ
+Capture|button	キャプチャ
+Choose your city	都市を選んでください
+City	都市
+Clear|sky	晴れ
+Click to choose another one	クリックで別の都市を選ぶ
+Clock	時計
+Clock, calendar, weather and more on the wallpaper	壁紙の上に時計、カレンダー、天気など
+Clock, calendar, weather and more on the wallpaper, under your windows.	壁紙の上、ウィンドウの下に時計、カレンダー、天気などを表示します。
+Cloudy	くもり
+Connections, brightness, volume and music in one place	接続、明るさ、音量、音楽をひとつの場所に
+Control center	コントロールセンター
+Desktop widgets	デスクトップウィジェット
+Do not disturb	おやすみモード
+Drizzle	霧雨
+Drop files on it to delete them. Right-click to empty it	ファイルをドロップすると削除。右クリックで空にします
+Effect when minimizing	最小化のエフェクト
+Empty the Recycle Bin	ごみ箱を空にする
+Enter: choose   Esc: cancel	Enter：選ぶ   Esc：キャンセル
+Fog	霧
+From open-meteo.com. Only the place of your city is sent	open-meteo.com から取得。送るのは都市の位置だけです
+Genie	ジニー
+How a window goes into its icon and comes back	ウィンドウがアイコンに入る動きと戻る動き
+In Fahrenheit	華氏で表示
+Instead of Celsius	摂氏の代わりに
+Lock|button	ロック
+Minimized|window	最小化中
+Month	月
+Night light	夜間モード
+No app with that name	その名前のアプリはありません
+No place with that name yet	その名前の場所はまだありません
+Nothing coming up	予定はありません
+Nothing is asked for until you choose one	選ぶまでは何も問い合わせません
+Off|state	オフ
+On the main screen. Win+D brings them forward	メイン画面に表示。Win+D で手前に出ます
+On|state	オン
+Open in File Explorer	エクスプローラーで開く
+Open it	開いてみる
+Partly cloudy	ところにより曇り
+Preview windows	ウィンドウのプレビュー
+Processor, memory and network	プロセッサ、メモリ、ネットワーク
+Rain	雨
+Recycle Bin	ごみ箱
+Rest the mouse on an open app to see its windows	開いているアプリにマウスを置くとウィンドウが見えます
+Scale|animation	スケール
+Search apps	アプリを検索
+Show the widgets	ウィジェットを表示
+Side of the screen	画面の左右
+Snow	雪
+Storm	雷雨
+The PC's and the ones of what is connected	PC と接続中の機器のバッテリー
+The Windows one	Windows 標準
+The days of this month	今月の日付
+The latest ones open in a fan. Drag them out to use them	新しいものが扇状に開きます。ドラッグして使えます
+The next events of the calendar you connected in Dynamic Island	Dynamic Island で接続したカレンダーの次の予定
+The weather is for {}.	{} の天気を表示します。
+This PC	この PC
+Try it without the shortcut	ショートカットなしで試す
+Type the name of your city…	都市の名前を入力…
+Waiting for the weather…	天気を取得中…
+Weather	天気
+Which ones	表示するもの
+With hands	針の時計
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	mac アプリ アイコン お気に入り ランチャー ジニー launchpad
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	mac 時計 カレンダー 天気 予報 バッテリー cpu 壁紙 ガジェット rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	mac wifi bluetooth 夜間モード おやすみモード 明るさ 音量 クイック設定
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}Wi-Fi、Bluetooth、明るさ、音量、音楽。メニューバーのアイコンからも開きます
+{}a grid with everything installed. Type to search	{}インストール済みのアプリを一覧表示。入力して検索

@@ -240,6 +240,11 @@ fn battery_glyph(battery: Battery) -> char {
     if battery.plugged { glyph::BATTERY_CHARGING } else { crate::bluetooth::battery_glyph(battery.percent) }
 }
 
+/// Level and whether it is plugged in.
+pub(crate) fn battery() -> Option<(u8, bool)> {
+    read_battery().map(|b| (b.percent, b.plugged))
+}
+
 fn read_battery() -> Option<Battery> {
     /// No battery (desktop PC) and unknown.
     const NONE: u8 = 128;
