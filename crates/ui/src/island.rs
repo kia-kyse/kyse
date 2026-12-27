@@ -693,6 +693,11 @@ impl Island {
         }
     }
 
+    /// What is playing and how to control it, for the control center.
+    pub fn media_link(&self) -> Option<(SharedMedia, Sender<MediaCmd>)> {
+        Some((self.shared_media.clone(), self.media_tx.clone()))
+    }
+
     /// Brightness of all the external monitors, with a shortcut.
     pub fn step_brightness(&self, delta: i32) {
         if let Some(control) = &self.brightness {

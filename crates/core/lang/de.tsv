@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	kalender termin be
 lyrics karaoke song music spotify sing words	songtext liedtext karaoke musik spotify singen
 hot corners edge gesture mac lock show desktop mouse	aktive ecken rand geste mac sperren desktop anzeigen
 translucenttb transparent glass blur acrylic color customize	transparent glas unschärfe farbe anpassen taskleiste
-mac app launcher icons favorites bar magnification rocketdock	mac leiste programme symbole favoriten starter
 junk temp files cache free space ccleaner delete trash disk full	müll temporäre dateien cache speicher freigeben ccleaner löschen
 storage full treesize windirstat large folders big files analyze	speicherplatz voll treesize große ordner dateien analyse
 slow speed up optimize fast startup boot fps games tweak	langsam beschleunigen optimieren schnell autostart fps spiele
@@ -2019,7 +2018,6 @@ Redo	Wiederholen
 The app in use, the icons and the clock at the top	Die aktive App, die Symbole und die Uhr, ganz oben
 Mac-style menu bar	Menüleiste wie am Mac
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple leiste oben menüleiste statussymbole taskleiste ausblenden seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Eine Leiste wie am Mac ganz oben, und der Hintergrund der Windows-Taskleiste: transparent, farbig oder Glas.
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	Ganz oben: die aktive App, die Systemsymbole und die Uhr. Schaltet auch das Dock ein
 Hide the Windows taskbar	Windows-Taskleiste ausblenden
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Solange das Dock an ist. Der Pfeil in der Menüleiste zeigt sie kurz, und beim Beenden von Kyse kommt sie zurück
@@ -2033,3 +2031,78 @@ About this PC	Info zu diesem PC
 Task Manager	Task-Manager
 Sleep	Energie sparen
 Restart or shut down…	Neu starten oder herunterfahren…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	Eine Leiste wie am Mac ganz oben, das Kontrollzentrum und der Hintergrund der Windows-Taskleiste: transparent, farbig oder Glas.
+Agenda	Termine
+All apps	Alle Apps
+All the apps	Alle Apps
+At the ends	An den Enden
+Batteries	Akkus
+Brightness	Helligkeit
+Capture|button	Aufnehmen
+Choose your city	Wähle deine Stadt
+City	Stadt
+Clear|sky	Klar
+Click to choose another one	Klicke, um eine andere zu wählen
+Clock	Uhr
+Clock, calendar, weather and more on the wallpaper	Uhr, Kalender, Wetter und mehr auf dem Hintergrundbild
+Clock, calendar, weather and more on the wallpaper, under your windows.	Uhr, Kalender, Wetter und mehr auf dem Hintergrundbild, unter deinen Fenstern.
+Cloudy	Bewölkt
+Connections, brightness, volume and music in one place	Verbindungen, Helligkeit, Lautstärke und Musik an einem Ort
+Control center	Kontrollzentrum
+Desktop widgets	Desktop-Widgets
+Do not disturb	Nicht stören
+Drizzle	Nieselregen
+Drop files on it to delete them. Right-click to empty it	Lege Dateien darauf ab, um sie zu löschen. Rechtsklick zum Leeren
+Effect when minimizing	Effekt beim Minimieren
+Empty the Recycle Bin	Papierkorb leeren
+Enter: choose   Esc: cancel	Enter: wählen   Esc: abbrechen
+Fog	Nebel
+From open-meteo.com. Only the place of your city is sent	Von open-meteo.com. Nur die Lage deiner Stadt wird gesendet
+Genie	Flaschengeist
+How a window goes into its icon and comes back	Wie ein Fenster in sein Symbol verschwindet und zurückkommt
+In Fahrenheit	In Fahrenheit
+Instead of Celsius	Statt Celsius
+Lock|button	Sperren
+Minimized|window	Minimiert
+Month	Monat
+Night light	Nachtmodus
+No app with that name	Keine App mit diesem Namen
+No place with that name yet	Noch kein Ort mit diesem Namen
+Nothing coming up	Nichts geplant
+Nothing is asked for until you choose one	Es wird nichts abgefragt, bis du eine wählst
+Off|state	Aus
+On the main screen. Win+D brings them forward	Auf dem Hauptbildschirm. Win+D holt sie nach vorn
+On|state	An
+Open in File Explorer	Im Explorer öffnen
+Open it	Öffnen
+Partly cloudy	Teils bewölkt
+Preview windows	Fenstervorschau
+Processor, memory and network	Prozessor, Speicher und Netzwerk
+Rain	Regen
+Recycle Bin	Papierkorb
+Rest the mouse on an open app to see its windows	Lass die Maus auf einer offenen App ruhen, um ihre Fenster zu sehen
+Scale|animation	Skalieren
+Search apps	Apps suchen
+Show the widgets	Widgets anzeigen
+Side of the screen	Bildschirmseite
+Snow	Schnee
+Storm	Gewitter
+The PC's and the ones of what is connected	Der des PCs und die der verbundenen Geräte
+The Windows one	Der von Windows
+The days of this month	Die Tage dieses Monats
+The latest ones open in a fan. Drag them out to use them	Die neuesten öffnen sich als Fächer. Zieh sie heraus, um sie zu verwenden
+The next events of the calendar you connected in Dynamic Island	Die nächsten Termine des Kalenders, den du in Dynamic Island verbunden hast
+The weather is for {}.	Das Wetter ist für {}.
+This PC	Dieser PC
+Try it without the shortcut	Ohne die Tastenkombination ausprobieren
+Type the name of your city…	Gib den Namen deiner Stadt ein…
+Waiting for the weather…	Warten auf das Wetter…
+Weather	Wetter
+Which ones	Welche
+With hands	Mit Zeigern
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	mac leiste programme symbole favoriten starter flaschengeist launchpad papierkorb
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	mac uhr kalender wetter vorhersage akku cpu hintergrund gadgets rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	mac wlan bluetooth nachtmodus nicht stören helligkeit lautstärke schnelleinstellungen
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}WLAN, Bluetooth, Helligkeit, Lautstärke und Musik. Öffnet sich auch über die Symbole der Menüleiste
+{}a grid with everything installed. Type to search	{}ein Raster mit allem, was installiert ist. Tippe zum Suchen

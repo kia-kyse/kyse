@@ -437,6 +437,13 @@ pub fn width(font: Font, text: &str) -> f32 {
     text_size(font, text, 4096.0).1
 }
 
+/// A picture uploaded to Direct2D. It is only good for the [`Gfx`] that made it.
+pub struct Image {
+    brush: ID2D1BitmapBrush,
+    width: f32,
+    height: f32,
+}
+
 pub struct Gfx {
     factory: ID2D1Factory,
     dwrite: IDWriteFactory,
@@ -539,6 +546,24 @@ impl Gfx {
             dpiY: 96.0,
         };
         unsafe { self.target.CreateBitmap(D2D_SIZE_U { width: side, height: side }, Some(pixels.as_ptr().cast()), side * 4, &props).ok() }
+    }
+
+    /// Uploads a premultiplied BGRA image of any size, to draw with
+    /// [`Painter::image`].
+    pub fn image(&self, pixels: &[u8], width: u32, height: u32) -> Option<Image> {
+        if pixels.len() < width as usize * height as usize * 4 {
+            return None;
+        }
+        let props = D2D1_BITMAP_PROPERTIES {
+            pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
+            dpiX: 96.0,
+            dpiY: 96.0,
+        };
+        let brush = unsafe {
+            let bitmap = self.target.CreateBitmap(D2D_SIZE_U { width, height }, Some(pixels.as_ptr().cast()), width * 4, &props).ok()?;
+            self.target.CreateBitmapBrush(&bitmap, None, None).ok()?
+        };
+        Some(Image { brush, width: width as f32, height: height as f32 })
     }
 
     /// There is cover art ready to draw.
@@ -790,10 +815,20 @@ impl Painter<'_> {
         unsafe { self.gfx.target.DrawTextLayout(origin, &layout, &self.gfx.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP) };
     }
 
+    /// Paints an image covering `r` (cropped to the center) with rounded corners.
+    pub fn image(&self, image: &Image, r: D2D_RECT_F, radius: f32, opacity: f32) {
+        self.cover(&image.brush, (image.width, image.height), r, radius, opacity);
+    }
+
     /// Paints the cover art covering `r` (cropped to the center) with rounded
     /// corners. Returns `false` if there is no cover art.
     pub fn art(&self, r: D2D_RECT_F, radius: f32, opacity: f32) -> bool {
         let Some((_, brush, w, h)) = &self.gfx.art else { return false };
+        self.cover(brush, (*w, *h), r, radius, opacity);
+        true
+    }
+
+    fn cover(&self, brush: &ID2D1BitmapBrush, (w, h): (f32, f32), r: D2D_RECT_F, radius: f32, opacity: f32) {
         let (rw, rh) = (r.right - r.left, r.bottom - r.top);
         let s = (rw / w).max(rh / h);
         let transform = Matrix3x2 {
@@ -810,7 +845,6 @@ impl Painter<'_> {
             brush.SetOpacity(opacity * self.alpha.get());
             self.gfx.target.FillRoundedRectangle(&rr, brush);
         }
-        true
     }
 
     /// How many screen pixels these units are.

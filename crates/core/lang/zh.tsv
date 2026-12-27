@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	日历 会议 日�
 lyrics karaoke song music spotify sing words	歌词 卡拉ok 歌曲 音乐
 hot corners edge gesture mac lock show desktop mouse	触发角 屏幕角 边缘 手势 锁定
 translucenttb transparent glass blur acrylic color customize	透明 任务栏 玻璃 模糊 颜色
-mac app launcher icons favorites bar magnification rocketdock	程序坞 应用栏 图标 收藏 启动
 junk temp files cache free space ccleaner delete trash disk full	垃圾 临时文件 缓存 释放空间 清理
 storage full treesize windirstat large folders big files analyze	存储 磁盘已满 大文件 分析 占用
 slow speed up optimize fast startup boot fps games tweak	卡顿 加速 优化 开机启动 游戏
@@ -2019,7 +2018,6 @@ Redo	重做
 The app in use, the icons and the clock at the top	正在使用的应用、图标和时钟，都在顶部
 Mac-style menu bar	Mac 风格菜单栏
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos 苹果 顶部 菜单栏 状态图标 隐藏任务栏 seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	顶部的 Mac 风格菜单栏，以及 Windows 任务栏的背景：透明、纯色或玻璃。
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	在顶部显示正在使用的应用、系统图标和时钟。同时会打开 Dock
 Hide the Windows taskbar	隐藏 Windows 任务栏
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	需要打开 Dock。菜单栏里的箭头可以临时显示它，关闭 Kyse 后它会恢复
@@ -2033,3 +2031,78 @@ About this PC	关于本机
 Task Manager	任务管理器
 Sleep	睡眠
 Restart or shut down…	重启或关机…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	顶部的 Mac 风格菜单栏、控制中心，以及 Windows 任务栏的背景：透明、纯色或玻璃。
+Agenda	日程
+All apps	所有应用
+All the apps	所有应用
+At the ends	两端
+Batteries	电池
+Brightness	亮度
+Capture|button	截图
+Choose your city	选择你的城市
+City	城市
+Clear|sky	晴
+Click to choose another one	点击选择其他城市
+Clock	时钟
+Clock, calendar, weather and more on the wallpaper	在壁纸上显示时钟、日历、天气等
+Clock, calendar, weather and more on the wallpaper, under your windows.	在壁纸上、窗口下方显示时钟、日历、天气等。
+Cloudy	多云
+Connections, brightness, volume and music in one place	连接、亮度、音量和音乐集中在一处
+Control center	控制中心
+Desktop widgets	桌面小组件
+Do not disturb	勿扰
+Drizzle	毛毛雨
+Drop files on it to delete them. Right-click to empty it	把文件拖到上面即可删除。右键单击可清空
+Effect when minimizing	最小化效果
+Empty the Recycle Bin	清空回收站
+Enter: choose   Esc: cancel	Enter：选择   Esc：取消
+Fog	雾
+From open-meteo.com. Only the place of your city is sent	来自 open-meteo.com。只会发送你所在城市的位置
+Genie	神奇效果
+How a window goes into its icon and comes back	窗口如何收进图标以及恢复
+In Fahrenheit	使用华氏度
+Instead of Celsius	代替摄氏度
+Lock|button	锁定
+Minimized|window	已最小化
+Month	月历
+Night light	夜间模式
+No app with that name	没有这个名称的应用
+No place with that name yet	暂时没有这个名称的地点
+Nothing coming up	暂无安排
+Nothing is asked for until you choose one	选择之前不会发送任何请求
+Off|state	关
+On the main screen. Win+D brings them forward	显示在主屏幕上。按 Win+D 可将其前置
+On|state	开
+Open in File Explorer	在文件资源管理器中打开
+Open it	打开它
+Partly cloudy	局部多云
+Preview windows	预览窗口
+Processor, memory and network	处理器、内存和网络
+Rain	雨
+Recycle Bin	回收站
+Rest the mouse on an open app to see its windows	将鼠标停在已打开的应用上即可查看其窗口
+Scale|animation	缩放
+Search apps	搜索应用
+Show the widgets	显示小组件
+Side of the screen	屏幕一侧
+Snow	雪
+Storm	雷雨
+The PC's and the ones of what is connected	电脑和已连接设备的电池
+The Windows one	Windows 默认
+The days of this month	本月的日期
+The latest ones open in a fan. Drag them out to use them	最近的文件以扇形展开。拖出即可使用
+The next events of the calendar you connected in Dynamic Island	你在 Dynamic Island 中连接的日历的后续日程
+The weather is for {}.	显示的是{}的天气。
+This PC	这台电脑
+Try it without the shortcut	不用快捷键试一试
+Type the name of your city…	输入你的城市名称…
+Waiting for the weather…	正在获取天气…
+Weather	天气
+Which ones	显示哪些
+With hands	指针式
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	程序坞 应用栏 图标 收藏 启动 神奇效果 启动台
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	时钟 日历 天气 预报 电池 处理器 壁纸 小工具 rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	wifi 蓝牙 夜间模式 勿扰 亮度 音量 快速设置 开关
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}Wi-Fi、蓝牙、亮度、音量和音乐。也可从菜单栏图标打开
+{}a grid with everything installed. Type to search	{}以网格显示所有已安装的应用。输入即可搜索

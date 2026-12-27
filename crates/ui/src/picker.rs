@@ -52,6 +52,8 @@ pub enum PickerKind {
     AppTime,
     /// The app the Copilot key opens (what is typed is a link or a path).
     CopilotApp,
+    /// The city of the weather: the app looks for the names while they are typed.
+    City,
 }
 
 impl PickerKind {
@@ -76,6 +78,7 @@ impl PickerKind {
             PickerKind::Eject => t!("Which USB drive to eject…"),
             PickerKind::AppTime => t!("Find a program…"),
             PickerKind::CopilotApp => t!("An app, or type a link or a path…"),
+            PickerKind::City => t!("Type the name of your city…"),
             PickerKind::RuleDo => t!("What should I do? Choose, or type what to open or say…"),
         }
     }
@@ -87,6 +90,7 @@ impl PickerKind {
             PickerKind::Reminders => t!("Enter: save the new one   Del: delete   Esc: close"),
             PickerKind::AppTime => t!("Esc: close"),
             PickerKind::CopilotApp => t!("The Copilot key will open this   Enter: choose   Esc: cancel"),
+            PickerKind::City => t!("Enter: choose   Esc: cancel"),
             PickerKind::Bluetooth => t!("Enter: connect or disconnect   Esc: close"),
             PickerKind::Clipboard => t!("Enter: paste   Ctrl+P: pin   Del: delete"),
             PickerKind::Processes => t!("Enter: force the program to close   Esc: exit"),
@@ -108,6 +112,7 @@ impl PickerKind {
             PickerKind::Clipboard => t!("You haven't copied any text yet (or nothing matches)"),
             PickerKind::Processes => t!("No program matches"),
             PickerKind::Locks => t!("No program matches"),
+            PickerKind::City => t!("No place with that name yet"),
             PickerKind::Monitors => t!("Asking the monitors…"),
             PickerKind::Bluetooth => t!("No headphones are paired with this PC"),
             PickerKind::Text | PickerKind::Images => t!("Nothing matches"),
@@ -130,7 +135,7 @@ impl PickerKind {
 
     /// The app also wants to know what was typed (it looks for apps and files).
     pub fn listens(self) -> bool {
-        self.live() || self == PickerKind::Commands
+        self.live() || matches!(self, PickerKind::Commands | PickerKind::City)
     }
 
     /// What is typed is a value, not a search.
@@ -396,7 +401,8 @@ impl Picker {
     fn filter(&mut self) {
         let words: Vec<String> = crate::settings::fold(&self.query).split_whitespace().map(str::to_string).collect();
         let typed = !self.query.trim().is_empty();
-        let live = self.kind.live();
+        // The cities already come from what was typed.
+        let live = self.kind.live() || self.kind == PickerKind::City;
         self.shown = (0..self.rows.len())
             .filter(|&i| match self.rows[i].pick {
                 Pick::Create => typed,
@@ -717,7 +723,7 @@ mod tests {
         let mut bad = Vec::new();
         for lang in kyse_core::Language::ALL {
             kyse_core::i18n::set_language(lang);
-            for kind in [Commands, Clipboard, Processes, Locks, Text, Layouts, Rename, RuleWhen, RuleDo, Ask, Profile, ProfileName, Monitors, Bluetooth, Reminders, Images, Tidy, Eject, AppTime] {
+            for kind in [Commands, Clipboard, Processes, Locks, Text, Layouts, Rename, RuleWhen, RuleDo, Ask, Profile, ProfileName, Monitors, Bluetooth, Reminders, Images, Tidy, Eject, AppTime, City] {
                 for (font, text, room) in [(Font::Title, kind.placeholder(), 552.0), (Font::Caption, kind.hint(), 530.0), (Font::Label, kind.empty(), 576.0)] {
                     let w = crate::gfx::width(font, text);
                     if w > room {

@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	agenda reunion eve
 lyrics karaoke song music spotify sing words	karaoke cancion musica spotify cantar letras verso
 hot corners edge gesture mac lock show desktop mouse	esquina borde gesto mac bloquear mostrar escritorio raton rincon
 translucenttb transparent glass blur acrylic color customize	translucenttb transparencia vidrio cristal color blur personalizar inicio acrilico
-mac app launcher icons favorites bar magnification rocketdock	mac barra aplicaciones iconos lanzador favoritos zoom inferior rocketdock
 junk temp files cache free space ccleaner delete trash disk full	basura temporales cache liberar espacio ccleaner borrar residuos papelera disco lleno
 storage full treesize windirstat large folders big files analyze	almacenamiento lleno treesize windirstat carpetas grandes pesadas ocupa analizar
 slow speed up optimize fast startup boot fps games tweak	lento acelerar optimizar rapido arranque inicio boot fps juegos aligerar
@@ -2019,7 +2018,6 @@ Redo	Rehacer
 The app in use, the icons and the clock at the top	La app en uso, los iconos y el reloj, arriba
 Mac-style menu bar	Barra de menús estilo Mac
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra superior arriba menu iconos estado ocultar barra de tareas seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra estilo Mac arriba, y el fondo de la barra de Windows: transparente, de un color o de cristal.
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	Arriba: la app en uso, los iconos del sistema y el reloj. También enciende el Dock
 Hide the Windows taskbar	Ocultar la barra de Windows
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con el Dock encendido. La flecha de la barra de menús la muestra un momento, y al cerrar Kyse vuelve
@@ -2033,3 +2031,78 @@ About this PC	Acerca de este PC
 Task Manager	Administrador de tareas
 Sleep	Suspender
 Restart or shut down…	Reiniciar o apagar…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	Una barra estilo Mac arriba, el centro de control y el fondo de la barra de Windows: transparente, de un color o de cristal.
+Agenda	Agenda
+All apps	Todas las aplicaciones
+All the apps	Todas las aplicaciones
+At the ends	En las puntas
+Batteries	Baterías
+Brightness	Brillo
+Capture|button	Capturar
+Choose your city	Elige tu ciudad
+City	Ciudad
+Clear|sky	Despejado
+Click to choose another one	Haz clic para elegir otra
+Clock	Reloj
+Clock, calendar, weather and more on the wallpaper	Reloj, calendario, tiempo y más sobre el fondo de pantalla
+Clock, calendar, weather and more on the wallpaper, under your windows.	Reloj, calendario, tiempo y más sobre el fondo de pantalla, debajo de tus ventanas.
+Cloudy	Nublado
+Connections, brightness, volume and music in one place	Conexiones, brillo, volumen y música en un solo lugar
+Control center	Centro de control
+Desktop widgets	Widgets de escritorio
+Do not disturb	No molestar
+Drizzle	Llovizna
+Drop files on it to delete them. Right-click to empty it	Suelta archivos encima para borrarlos. Clic derecho para vaciarla
+Effect when minimizing	Efecto al minimizar
+Empty the Recycle Bin	Vaciar la Papelera
+Enter: choose   Esc: cancel	Enter: elegir   Esc: cancelar
+Fog	Niebla
+From open-meteo.com. Only the place of your city is sent	De open-meteo.com. Solo se envía la ubicación de tu ciudad
+Genie	Genio
+How a window goes into its icon and comes back	Cómo entra una ventana en su icono y vuelve a salir
+In Fahrenheit	En Fahrenheit
+Instead of Celsius	En lugar de Celsius
+Lock|button	Bloquear
+Minimized|window	Minimizada
+Month	Mes
+Night light	Luz nocturna
+No app with that name	Ninguna aplicación con ese nombre
+No place with that name yet	Ningún lugar con ese nombre por ahora
+Nothing coming up	Nada próximo
+Nothing is asked for until you choose one	No se consulta nada hasta que elijas una
+Off|state	Desactivado
+On the main screen. Win+D brings them forward	En la pantalla principal. Win+D los trae al frente
+On|state	Activado
+Open in File Explorer	Abrir en el Explorador
+Open it	Abrirlo
+Partly cloudy	Parcialmente nublado
+Preview windows	Vista previa de las ventanas
+Processor, memory and network	Procesador, memoria y red
+Rain	Lluvia
+Recycle Bin	Papelera de reciclaje
+Rest the mouse on an open app to see its windows	Deja el ratón sobre una aplicación abierta para ver sus ventanas
+Scale|animation	Escala
+Search apps	Buscar aplicaciones
+Show the widgets	Mostrar los widgets
+Side of the screen	Lado de la pantalla
+Snow	Nieve
+Storm	Tormenta
+The PC's and the ones of what is connected	La del PC y las de lo que esté conectado
+The Windows one	El de Windows
+The days of this month	Los días de este mes
+The latest ones open in a fan. Drag them out to use them	Las últimas se abren en abanico. Arrástralas afuera para usarlas
+The next events of the calendar you connected in Dynamic Island	Los próximos eventos del calendario que conectaste en Dynamic Island
+The weather is for {}.	El tiempo es el de {}.
+This PC	Este PC
+Try it without the shortcut	Pruébalo sin el atajo
+Type the name of your city…	Escribe el nombre de tu ciudad…
+Waiting for the weather…	Esperando el tiempo…
+Weather	Tiempo
+Which ones	Cuáles
+With hands	De agujas
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	mac barra aplicaciones iconos lanzador favoritos zoom inferior rocketdock genio launchpad papelera descargas
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	mac reloj calendario tiempo clima pronóstico batería cpu fondo gadgets rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	mac wifi bluetooth luz nocturna no molestar brillo volumen ajustes rápidos interruptores
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}Wi-Fi, Bluetooth, brillo, volumen y música. También se abre desde los iconos de la barra de menús
+{}a grid with everything installed. Type to search	{}una cuadrícula con todo lo instalado. Escribe para buscar

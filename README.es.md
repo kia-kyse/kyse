@@ -100,7 +100,9 @@ depende de tu PC y de las funciones que enciendas.
 - **Fijar encima.** Deja una ventana siempre a la vista, o solo un recorte de ella en vivo.
 - **Alt + arrastrar.** Mueve o cambia de tamaño una ventana desde cualquier punto.
 - **Escritorios virtuales.** Ve a un escritorio por su número y llévate la ventana.
-- **Dock.** Tus apps en una barra con ampliación.
+- **Dock.** Tus apps en una barra con ampliación, con vistas previas de sus ventanas, una cuadrícula con todas las apps, Descargas y la Papelera. Las ventanas pueden entrar en él con el efecto genio.
+- **Centro de control.** Wi-Fi, Bluetooth, luz nocturna, brillo, volumen y música en un solo panel.
+- **Widgets de escritorio.** Reloj, calendario, tiempo, baterías y más sobre el fondo de pantalla.
 - **Barra de tareas transparente.** Transparente, de un color o de cristal esmerilado.
 
 ### Teclado y ratón
@@ -187,6 +189,7 @@ Kyse no tiene cuentas, ni telemetría, ni servidor propio. Solo usa la red en es
 |---|---|
 | Pones la dirección de tu calendario | El servidor de ese calendario |
 | Enciendes *Buscar la letra en internet* (apagado de fábrica) | lrclib.net recibe el título, el artista, el álbum y la duración |
+| Eliges una ciudad para el widget del tiempo (apagado de fábrica) | open-meteo.com recibe lo que escribes para encontrarla y su latitud y longitud |
 | Enciendes las monedas del buscador (apagadas de fábrica) | open.er-api.com, para el cambio del día |
 | Pasas archivos al móvil o los recibes | Tu móvil, por la red de casa, con una clave al azar |
 | Buscas o instalas actualizaciones de otras apps | winget, el gestor de paquetes de Windows |

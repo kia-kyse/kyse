@@ -372,6 +372,8 @@ enum Binding {
     /// Brightness of all the monitors, in points.
     Brightness(i32),
     Monitors,
+    ControlCenter,
+    AllApps,
     PinCapture,
     ReceiveFromPhone,
     Bluetooth,
@@ -433,6 +435,8 @@ fn binding_for(shortcut: Shortcut) -> Binding {
         Shortcut::Brighter => Binding::Brightness(BRIGHTNESS_STEP),
         Shortcut::Darker => Binding::Brightness(-BRIGHTNESS_STEP),
         Shortcut::Monitors => Binding::Monitors,
+        Shortcut::ControlCenter => Binding::ControlCenter,
+        Shortcut::AllApps => Binding::AllApps,
         Shortcut::PinCapture => Binding::PinCapture,
         Shortcut::ReceiveFromPhone => Binding::ReceiveFromPhone,
         Shortcut::Bluetooth => Binding::Bluetooth,
@@ -473,6 +477,10 @@ enum Job {
     Toast(features::notifications::Event),
     /// The apps the Copilot key can open.
     CopilotApps(Vec<kyse_ui::StartApp>),
+    /// The places with the name that was typed.
+    Places(String, Vec<kyse_core::weather::Place>),
+    /// The weather that was asked for, or `None` if it couldn't be.
+    Weather((f64, f64, bool), Option<kyse_core::weather::Weather>),
     /// The text read in some images.
     ImageText(Result<String>),
     /// Something went wrong (or there is something to say).
@@ -551,6 +559,10 @@ struct App {
     monitor_changes: Vec<features::monitors::Change>,
     /// The apps in the Copilot key's list.
     copilot_apps: Vec<kyse_ui::StartApp>,
+    /// The places in the open list, and what was last typed there.
+    places: Vec<kyse_core::weather::Place>,
+    place_typed: String,
+    weather: features::weather::Watch,
     /// How the new version of Kyse is going, and whether it installs because it was
     /// asked for.
     update: kyse_ui::UpdateState,
@@ -705,6 +717,9 @@ impl App {
             monitors: Default::default(),
             monitor_changes: Vec::new(),
             copilot_apps: Vec::new(),
+            places: Vec::new(),
+            place_typed: String::new(),
+            weather: Default::default(),
             update: kyse_ui::UpdateState::default(),
             update_by_hand: false,
             headsets: Vec::new(),
@@ -937,6 +952,13 @@ impl App {
                 UiEvent::TogglePause => self.toggle_pause(),
                 UiEvent::PasteCalendar => self.paste_calendar(),
                 UiEvent::PickCopilotApp => self.pick_copilot_app(),
+                UiEvent::PickCity => {
+                    self.places.clear();
+                    self.place_typed.clear();
+                    if let Some(ui) = &self.ui {
+                        ui.toggle_picker(PickerKind::City, Vec::new());
+                    }
+                }
                 UiEvent::SelfUpdate => self.update_button(),
                 UiEvent::WatchPick => self.pick(Mode::Watch),
                 UiEvent::RestoreWindows => {
@@ -1028,6 +1050,7 @@ impl App {
                     }
                 }
                 UiEvent::PickerQuery(PickerKind::Commands, text) => self.search(text),
+                UiEvent::PickerQuery(PickerKind::City, text) => self.place_typed = text.trim().to_string(),
                 UiEvent::PickerQuery(..) => {}
                 UiEvent::ClaudeLimits => self.toggle_claude_limits(),
                 UiEvent::CopyCode(code) => self.copy_code(code),
@@ -1423,6 +1446,8 @@ impl App {
             self.stop_cleaning();
         }
         self.want_stats();
+        self.tick_weather();
+        self.tick_places();
         if self.ticks % 30 == 1 && !self.paused && self.wants.theme.is_none() {
             if let Some(light) = self.auto_theme.tick(&self.cfg.auto_theme) {
                 let (icon, text) = if light { (glyph::SUN, t!("Light mode")) } else { (glyph::MOON, t!("Dark mode")) };
@@ -1431,7 +1456,50 @@ impl App {
         }
     }
 
-    /// Measures the system while it is in view: in the panel or on the island.
+    fn widgets_on(&self) -> bool {
+        self.cfg.widgets.enabled && self.cfg.installed(Module::Widgets) && !self.paused
+    }
+
+    /// Asks for the weather, if it is time.
+    fn tick_weather(&mut self) {
+        let on = self.widgets_on();
+        let (wanted, changed) = self.weather.due(on.then_some(&self.cfg.widgets));
+        if let (Some(ui), true) = (&self.ui, changed) {
+            ui.set_weather(None);
+        }
+        if let Some(wanted) = wanted {
+            self.in_background(move |post| {
+                post(Job::Weather(wanted, features::weather::ask(wanted)));
+            });
+        }
+    }
+
+    /// Looks for the city that was typed, once typing stops for a moment.
+    fn tick_places(&mut self) {
+        let name = std::mem::take(&mut self.place_typed);
+        if name.chars().count() >= 2 {
+            self.in_background(move |post| {
+                let places = features::weather::find(&name);
+                post(Job::Places(name, places));
+            });
+        }
+    }
+
+    fn on_places(&mut self, name: &str, places: Vec<kyse_core::weather::Place>) {
+        // Something else was typed meanwhile: its answer is on its way.
+        if !self.place_typed.is_empty() && self.place_typed != name {
+            return;
+        }
+        let row = |(i, p): (usize, &kyse_core::weather::Place)| PickerItem::new(glyph::CLOUD, p.name.clone(), p.region.clone(), i as u64);
+        let rows = places.iter().enumerate().map(row).collect();
+        self.places = places;
+        if let Some(ui) = &self.ui {
+            ui.update_picker(PickerKind::City, rows);
+        }
+    }
+
+    /// Measures the system while it is in view: in the panel, on the island or in
+    /// its widget.
     fn want_stats(&mut self) {
         let Some(ui) = &self.ui else { return };
         let rest = &self.cfg.island.rest;
@@ -1443,7 +1511,8 @@ impl App {
             let post = poster(&self.job_tx, self.main_thread);
             move |stats| post(Job::Stats(stats))
         };
-        self.sysmon.want((island || panel).then_some(gpu), post);
+        let widget = self.widgets_on() && self.cfg.widgets.system;
+        self.sysmon.want((island || panel || widget).then_some(gpu), post);
     }
 
     /// What the rules and the profile ask for now, without touching the
@@ -2079,7 +2148,8 @@ impl App {
         }
         let island = &self.cfg.island;
         let shown = island.enabled && (island.rest.accessories || island.pages.contains(&kyse_core::IslandPage::System));
-        let battery = !self.paused && (shown || (island.notices_on() && island.battery_alerts));
+        let widget = self.widgets_on() && self.cfg.widgets.batteries;
+        let battery = !self.paused && (shown || widget || (island.notices_on() && island.battery_alerts));
         self.toasts_on.set(!self.paused && island.notices_on() && island.notifications);
         self.battery_on.set(battery);
         if let Some(clipboard) = &self.clipboard {
@@ -2249,6 +2319,16 @@ impl App {
                 }
             }
             Binding::Monitors => self.show_monitors(),
+            Binding::ControlCenter => {
+                if let Some(ui) = &self.ui {
+                    ui.toggle_control_center();
+                }
+            }
+            Binding::AllApps => {
+                if let Some(ui) = &self.ui {
+                    ui.toggle_all_apps();
+                }
+            }
             Binding::PinCapture => self.pick(Mode::Pin),
             Binding::ReceiveFromPhone => self.receive_files(),
             Binding::Bluetooth => self.find_headsets(),
@@ -2281,6 +2361,13 @@ impl App {
                 self.copilot_apps = apps;
                 if let Some(ui) = &self.ui {
                     ui.toggle_picker(PickerKind::CopilotApp, items);
+                }
+            }
+            Job::Places(name, places) => self.on_places(&name, places),
+            Job::Weather(asked, answer) => {
+                let answer = self.weather.answered(asked, answer);
+                if let (Some(ui), Some(answer)) = (&self.ui, answer) {
+                    ui.set_weather(Some(answer));
                 }
             }
             Job::Ejected(name, outcome) => self.on_ejected(name, outcome),
@@ -2442,7 +2529,8 @@ impl App {
     /// Calendar: reads it if due, alerts before each meeting and puts the next one
     /// on the island.
     fn tick_calendar(&mut self) {
-        let on = self.cfg.calendar.enabled && self.cfg.island.enabled && !self.paused;
+        let widget = self.widgets_on() && self.cfg.widgets.agenda;
+        let on = self.cfg.calendar.enabled && (self.cfg.island.enabled || widget) && !self.paused;
         self.calendar.poll(if on { self.cfg.calendar.ics_url.trim() } else { "" });
         let now = calendar::now_utc();
         if on {
@@ -2853,6 +2941,14 @@ impl App {
             PickerKind::CopilotApp => {
                 if let Some(app) = self.copilot_apps.get(id as usize).cloned() {
                     self.set_copilot_app(app.path, app.name);
+                }
+            }
+            PickerKind::City => {
+                if let Some(place) = self.places.get(id as usize).cloned() {
+                    let mut cfg = self.cfg.clone();
+                    (cfg.widgets.city, cfg.widgets.latitude, cfg.widgets.longitude) = (place.name, place.latitude, place.longitude);
+                    self.update_config(cfg);
+                    self.tick_weather();
                 }
             }
             PickerKind::RuleWhen | PickerKind::RuleDo | PickerKind::Profile => {

@@ -88,6 +88,8 @@ pub enum Page {
     /// Alert pill (with the island off).
     Pill,
     Dock,
+    /// Widgets on the desktop.
+    Widgets,
     Desktop,
     Advanced,
     Clean,
@@ -116,14 +118,14 @@ impl Page {
     const GROUPS: [(&'static str, &'static [Page]); 7] = [
         (n!("Essentials"), &[Page::General, Page::Appearance, Page::QuickPanel, Page::Features, Page::Shortcuts]),
         (n!("Island"), &[Page::Island, Page::OpenIsland, Page::Pill]),
-        (n!("Desktop"), &[Page::Dock, Page::Bar, Page::Desktop, Page::Windows, Page::Power]),
+        (n!("Desktop"), &[Page::Dock, Page::Bar, Page::Widgets, Page::Desktop, Page::Windows, Page::Power]),
         (n!("Utilities"), &[Page::Tools, Page::Clipboard, Page::Menu, Page::Input, Page::Sound]),
         (n!("Automation"), &[Page::Profiles, Page::Automations, Page::Functions]),
         (n!("Maintenance"), &[Page::Clean, Page::Disk, Page::Performance, Page::Updates, Page::Duplicates, Page::Health, Page::Uninstall]),
         // What is opened once in a while, at the very bottom.
         (APP_NAME, &[Page::Advanced, Page::About]),
     ];
-    const ALL: [Page; 30] = [
+    const ALL: [Page; 31] = [
         Page::General,
         Page::Appearance,
         Page::QuickPanel,
@@ -134,6 +136,7 @@ impl Page {
         Page::Pill,
         Page::Dock,
         Page::Bar,
+        Page::Widgets,
         Page::Desktop,
         Page::Windows,
         Page::Power,
@@ -172,6 +175,7 @@ impl Page {
             Page::Pill => t!("Alert pill"),
             Page::Dock => "Dock",
             Page::Power => t!("Power and screen"),
+            Page::Widgets => t!("Desktop widgets"),
             Page::Desktop => t!("Hot corners"),
             Page::Bar => t!("Taskbar"),
             Page::Advanced => t!("Advanced"),
@@ -207,8 +211,9 @@ impl Page {
             Page::Pill => t!("With the island off, the alerts you have turned on appear in a small pill and go away on their own."),
             Page::Dock => t!("Your apps in a bar that magnifies under the mouse, like on a Mac. It only uses power while it moves."),
             Page::Power => t!("Keep the PC awake, light mode by day and dark by night, and monitor brightness."),
+            Page::Widgets => t!("Clock, calendar, weather and more on the wallpaper, under your windows."),
             Page::Desktop => t!("Rest the mouse in a corner of the screen to do something."),
-            Page::Bar => t!("A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass."),
+            Page::Bar => t!("A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass."),
             Page::Advanced => t!("Kyse's files and the backup of your settings."),
             Page::About => t!("Which version of Kyse you have."),
             Page::Clean => t!("Temporary files, caches and recycle bin. It measures first; nothing is deleted until you press Clean."),
@@ -243,6 +248,7 @@ impl Page {
             Page::Pill => Some(glyph::BELL),
             Page::Dock => Some(glyph::DOCK),
             Page::Power => Some(glyph::COFFEE),
+            Page::Widgets => Some(glyph::TILES),
             Page::Desktop => Some(glyph::DISPLAY),
             Page::Bar => Some(glyph::TASKBAR),
             Page::Advanced => Some(glyph::DEVELOPER),
@@ -397,6 +403,7 @@ impl Page {
                     Card::new(Some(t!("Windows|app windows")), vec![k(Shortcut::SendToZone), k(Shortcut::PinWindow), k(Shortcut::CropLock), k(Shortcut::QuitApp), k(Shortcut::DesktopLeft), k(Shortcut::DesktopRight)]),
                     Card::new(Some(t!("Sound and mouse")), vec![k(Shortcut::MuteMic), k(Shortcut::SwitchOutput), k(Shortcut::Bluetooth), k(Shortcut::Highlighter)]),
                     Card::new(Some(t!("Monitor")), vec![k(Shortcut::Brighter), k(Shortcut::Darker), k(Shortcut::Monitors)]),
+                    Card::new(Some(t!("Desktop")), vec![k(Shortcut::ControlCenter), k(Shortcut::AllApps)]),
                 ]
             }
             Page::Windows => vec![
@@ -727,6 +734,16 @@ impl Page {
                         t(Field::DockLabels, glyph::FONT, t!("Name on hover"), t!("Above the icon, or next to it if the Dock is on a side")),
                         t(Field::DockBounce, glyph::BOUNCE, t!("Bounce when opening an app"), t!("Until its window appears")),
                         t(Field::DockAttention, glyph::BELL, t!("Bounce when an app calls you"), t!("When it would flash in the taskbar")),
+                        Item::Choice { choice: Choice::DockMinimize, icon: Some(glyph::MINIMIZE), sub: Some(t!("How a window goes into its icon and comes back")) },
+                        t(Field::DockPreviews, glyph::WINDOW, t!("Preview windows"), t!("Rest the mouse on an open app to see its windows")),
+                    ],
+                ),
+                Card::new(
+                    Some(t!("At the ends")),
+                    vec![
+                        t(Field::DockAllApps, glyph::GRID, t!("All the apps"), &tf!("{}a grid with everything installed. Type to search", hk(Shortcut::AllApps))),
+                        t(Field::DockDownloads, glyph::DOWNLOAD, t!("Downloads"), t!("The latest ones open in a fan. Drag them out to use them")),
+                        t(Field::DockBin, glyph::DELETE, t!("Recycle Bin"), t!("Drop files on it to delete them. Right-click to empty it")),
                     ],
                 ),
                 Card::new(
@@ -742,6 +759,39 @@ impl Page {
                     ],
                 ),
             ],
+            Page::Widgets => {
+                let mut weather = vec![t(Field::WidgetWeather, glyph::CLOUD, t!("Weather"), t!("From open-meteo.com. Only the place of your city is sent"))];
+                weather.push(Item::Button {
+                    icon: glyph::SEARCH,
+                    label: t!("City"),
+                    sub: if cfg.widgets.city.is_empty() { t!("Nothing is asked for until you choose one") } else { t!("Click to choose another one") },
+                    action: Action::PickCity,
+                });
+                if !cfg.widgets.city.is_empty() {
+                    weather.push(Item::Note(tf!("The weather is for {}.", cfg.widgets.city)));
+                }
+                weather.push(t(Field::WidgetFahrenheit, glyph::DOT, t!("In Fahrenheit"), t!("Instead of Celsius")));
+                vec![
+                    Card::new(
+                        None,
+                        vec![
+                            t(Field::Widgets, glyph::TILES, t!("Show the widgets"), t!("On the main screen. Win+D brings them forward")),
+                            Item::Choice { choice: Choice::WidgetSide, icon: Some(glyph::DISPLAY), sub: None },
+                        ],
+                    ),
+                    Card::new(
+                        Some(t!("Which ones")),
+                        vec![
+                            t(Field::WidgetClock, glyph::CLOCK, t!("Clock"), t!("With hands")),
+                            t(Field::WidgetMonth, glyph::CALENDAR, t!("Month"), t!("The days of this month")),
+                            t(Field::WidgetSystem, glyph::DIAGNOSTIC, t!("System"), t!("Processor, memory and network")),
+                            t(Field::WidgetBatteries, glyph::BATTERY_CHARGING, t!("Batteries"), t!("The PC's and the ones of what is connected")),
+                            t(Field::WidgetAgenda, glyph::LIST, t!("Agenda"), t!("The next events of the calendar you connected in Dynamic Island")),
+                        ],
+                    ),
+                    Card::new(Some(t!("Weather")), weather),
+                ]
+            }
             Page::Desktop => {
                 let mut corners = vec![
                     t(Field::HotCorners, glyph::CORNER, t!("Hot corners"), t!("Rest the mouse in a corner of the screen")),
@@ -774,6 +824,13 @@ impl Page {
                     t(Field::MenuBarHideTaskbar, glyph::EYE_OFF, t!("Hide the Windows taskbar"), t!("While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back")),
                     t(Field::MenuBarTitle, glyph::FONT, t!("Window title"), t!("Next to the name of the app")),
                 ]),
+                Card::new(
+                    None,
+                    vec![
+                        t(Field::ControlCenter, glyph::CONTRAST, t!("Control center"), &tf!("{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar", hk(Shortcut::ControlCenter))),
+                        Item::Button { icon: glyph::OPEN, label: t!("Open it"), sub: t!("Try it without the shortcut"), action: Action::RunShortcut(Shortcut::ControlCenter) },
+                    ],
+                ),
                 Card::expander(vec![
                     t(Field::BarLook, glyph::TASKBAR, t!("Transparent taskbar"), t!("Turning it off or closing Kyse brings back the Windows one")),
                     Item::Choice { choice: Choice::BarScreen, icon: Some(glyph::MONITOR), sub: Some(t!("Which one the settings below apply to")) },
@@ -971,6 +1028,8 @@ pub(crate) fn module_icon(module: Module) -> char {
         MenuBar => glyph::PANEL_TOP,
         Functions => glyph::PUZZLE,
         Dock => glyph::DOCK,
+        ControlCenter => glyph::CONTRAST,
+        Widgets => glyph::TILES,
         CleanUp => glyph::BROOM,
         DiskSpace => glyph::DRIVE,
         Performance => glyph::SPEED,
@@ -1007,6 +1066,8 @@ pub(crate) fn shortcut_glyph(shortcut: Shortcut) -> char {
         Shortcut::Brighter => glyph::BRIGHTNESS,
         Shortcut::Darker => glyph::DIMMER,
         Shortcut::Monitors => glyph::MONITOR,
+        Shortcut::ControlCenter => glyph::CONTRAST,
+        Shortcut::AllApps => glyph::APPS,
         Shortcut::TextActions => glyph::EFFECTS,
         Shortcut::Layouts => glyph::LAYOUT,
         Shortcut::SendToZone => glyph::GRID,
@@ -1407,6 +1468,8 @@ const WELCOME_SHORTCUTS: [Shortcut; Shortcut::ALL.len()] = [
     Shortcut::Bluetooth,
     Shortcut::ShareToPhone,
     Shortcut::Monitors,
+    Shortcut::ControlCenter,
+    Shortcut::AllApps,
     Shortcut::QuitApp,
     Shortcut::PinCapture,
     Shortcut::Brighter,
@@ -1774,6 +1837,7 @@ impl Item {
             Item::Button { action: Action::RestoreWindows, .. } => installed(Module::RestoreWindows),
             Item::Button { action: Action::PickCopilotApp, .. } => installed(Module::CopilotKey),
             Item::Button { action: Action::PasteCalendar, .. } => installed(Module::Calendar),
+            Item::Button { action: Action::PickCity, .. } => installed(Module::Widgets),
             Item::Button { action: Action::DockReseed, .. } => installed(Module::Dock),
             Item::Rule { .. } | Item::Button { action: Action::NewRule, .. } => installed(Module::Automations),
             Item::Snippet { .. } | Item::Button { action: Action::EditSnippet(_), .. } => installed(Module::Snippets),

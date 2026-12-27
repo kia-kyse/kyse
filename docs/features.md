@@ -75,6 +75,30 @@ With the island off, the alerts you have turned on (volume, Caps Lock, microphon
 
 Settings › Dock › *Show the Dock*. A bar with your apps, at the bottom or on one side of the screen, that magnifies under the mouse like on a Mac. The first time, it copies the apps pinned to the taskbar; after a line come the open ones that aren't pinned, with a dot below. Click: opens the app, brings it to the front, minimizes it if it was already in front or moves to its next window; middle click: another window. It bounces when an app opens and when an app wants attention. Drag an icon to move it; drag it out of the Dock to remove it (with a "poof"). Drop an app, folder or file to pin it; a document dropped on an app opens with it. Right-click: open, pin or unpin, show in File Explorer, close windows and its settings. It can hide always or when a window covers it, and comes back when the mouse reaches the edge. Size, magnification and opacity have sliders with a preview. At rest it doesn't draw or poll anything: Windows tells it about windows that open and close (shell hook), icons are loaded once on another thread, and it only animates while something moves. When it is off there is no hook and no thread.
 
+### Windows that go into the Dock
+
+Settings › Dock › *Effect when minimizing*: the one from Windows (the default), *Genie*, where the window bends into its icon like on a Mac, or *Scale*, where it shrinks. It works with the minimize button and with a click on the icon, and backwards when the window comes back. Click again on the way and it turns around; hold Shift to see it slowly. What moves is a picture of the window, so if Windows doesn't let Kyse take it, the window goes with no effect. While it is on, the Windows animation for minimizing is off, and it comes back when you turn it off or close Kyse. Minimizing in another way (`Win+Down`, `Win+M`) has no effect.
+
+### Previews in the Dock
+
+*Preview windows*, off by default. Rest the mouse on an open app to see its windows, live. Click one to go to it, or close it from its corner.
+
+### All the apps
+
+*All the apps* puts an icon at the start of the Dock that opens a grid with everything in the Start menu, over the blurred screen. Type to search, use the wheel or the arrows to change page, Enter to open. `Win+Alt+Shift+A` opens it too. Off by default.
+
+### Downloads and Recycle Bin in the Dock
+
+Two more icons at the end, off by default. *Downloads* opens the latest files in a fan: click one to open it, or drag it out to use it somewhere else. *Recycle Bin* shows whether it is empty; drop files on it to delete them (they go to the bin, so you can get them back) and right-click to empty it.
+
+### Control center
+
+Settings › Taskbar › *Control center*, off by default. Wi-Fi, Bluetooth, do not disturb, night light, dark mode, keep awake, the music, the brightness and the volume in one panel, with buttons to take a capture, lock the PC and open Settings. Only what your PC has takes room. `Win+Alt+Shift+C` opens it, and so do the network, volume and battery icons of the Mac-style menu bar. Windows has no official way to turn the night light on, so that one depends on the version: if yours doesn't allow it, it doesn't show.
+
+### Desktop widgets
+
+Settings › Desktop widgets, off by default. On the wallpaper of the main display, under your windows: a clock with hands, the month, the weather, the processor, memory and network, the batteries of the PC and of what is connected, and the next events of the calendar you connected in Dynamic Island. Choose which ones and on which side. With `Win+D` they stay in view. The weather comes from [open-meteo.com](https://open-meteo.com) (free, no account): nothing goes out until you choose a city, and then only what you type to look for it and its latitude and longitude, every half hour.
+
 ### Mac-style menu bar
 
 Settings › Taskbar › *Mac-style menu bar*, off by default. A bar at the top of the main display with the app in use and the title of its window on the left, and the network, the volume, the battery, Kyse's quick panel and the clock on the right. The logo opens a menu with the usual things (about this PC, Settings, Task Manager, sleep, restart, lock); the name of the app, one to minimize, maximize or close it. The network, the volume and the battery open the Windows quick settings, the clock opens the notifications, and the wheel over the volume changes it. If the island is at the top of that display, it goes in the middle of the bar.

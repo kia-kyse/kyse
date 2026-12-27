@@ -43,10 +43,12 @@ pub enum Shortcut {
     Brighter,
     Darker,
     Monitors,
+    ControlCenter,
+    AllApps,
 }
 
 impl Shortcut {
-    pub const ALL: [Shortcut; 37] = [
+    pub const ALL: [Shortcut; 39] = [
         Shortcut::PastePlain,
         Shortcut::PasteUpper,
         Shortcut::PasteLower,
@@ -84,6 +86,8 @@ impl Shortcut {
         Shortcut::Brighter,
         Shortcut::Darker,
         Shortcut::Monitors,
+        Shortcut::ControlCenter,
+        Shortcut::AllApps,
     ];
 
     /// What it does, in a few words.
@@ -126,6 +130,8 @@ impl Shortcut {
             Shortcut::Brighter => t!("Raise the brightness"),
             Shortcut::Darker => t!("Lower the brightness"),
             Shortcut::Monitors => t!("Monitor control"),
+            Shortcut::ControlCenter => t!("Control center"),
+            Shortcut::AllApps => t!("All the apps"),
         }
     }
 
@@ -169,6 +175,8 @@ impl Shortcut {
             Shortcut::Brighter => &c.monitors.brighter_hotkey,
             Shortcut::Darker => &c.monitors.darker_hotkey,
             Shortcut::Monitors => &c.monitors.menu_hotkey,
+            Shortcut::ControlCenter => &c.control_center.hotkey,
+            Shortcut::AllApps => &c.dock.all_apps_hotkey,
         }
     }
 
@@ -211,6 +219,8 @@ impl Shortcut {
             Shortcut::Brighter => &mut c.monitors.brighter_hotkey,
             Shortcut::Darker => &mut c.monitors.darker_hotkey,
             Shortcut::Monitors => &mut c.monitors.menu_hotkey,
+            Shortcut::ControlCenter => &mut c.control_center.hotkey,
+            Shortcut::AllApps => &mut c.dock.all_apps_hotkey,
         };
         *slot = combo;
     }
@@ -258,6 +268,8 @@ impl Shortcut {
             Shortcut::Brighter => c.monitors.enabled,
             Shortcut::Darker => c.monitors.enabled,
             Shortcut::Monitors => c.monitors.enabled,
+            Shortcut::ControlCenter => c.control_center.enabled,
+            Shortcut::AllApps => c.dock.enabled && c.dock.all_apps,
         }
     }
 
@@ -300,6 +312,8 @@ impl Shortcut {
             Shortcut::Brighter => Module::MonitorControl,
             Shortcut::Darker => Module::MonitorControl,
             Shortcut::Monitors => Module::MonitorControl,
+            Shortcut::ControlCenter => Module::ControlCenter,
+            Shortcut::AllApps => Module::Dock,
         }
     }
 

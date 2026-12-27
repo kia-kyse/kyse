@@ -69,3 +69,4 @@ pub mod app_time;
 pub mod notifications;
 pub mod wireless_battery;
 pub mod claude_limits;
+pub mod weather;

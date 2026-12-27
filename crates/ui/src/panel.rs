@@ -26,7 +26,7 @@ use kyse_core::text::pretty_hotkey;
 use kyse_core::shortcuts::Shortcut;
 use kyse_core::modules::Module;
 use kyse_core::{BarFace, BarStyle, ButtonAction, CopilotKey, SelfUpdate, DesktopKeys, Language,
-    AccentColor, ColorFormat, DockHide, DockPosition, IslandDisplay, IslandOpen, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, PeekKey, PillPosition,
+    AccentColor, ColorFormat, DockHide, DockPosition, MinimizeEffect, WidgetSide, IslandDisplay, IslandOpen, LauncherColor, LauncherIcon, LauncherPlace, LauncherSide, PeekKey, PillPosition,
     UiTheme, ZoneLayout,
 };
 use kyse_core::{
@@ -303,6 +303,19 @@ pub enum Field {
     DockLabels,
     DockBounce,
     DockAttention,
+    DockPreviews,
+    DockAllApps,
+    DockDownloads,
+    DockBin,
+    ControlCenter,
+    Widgets,
+    WidgetClock,
+    WidgetMonth,
+    WidgetWeather,
+    WidgetFahrenheit,
+    WidgetSystem,
+    WidgetBatteries,
+    WidgetAgenda,
     MonitorControl,
     PinCapture,
     EditCapture,
@@ -325,7 +338,7 @@ pub enum Field {
 }
 
 impl Field {
-    pub(crate) const ALL: [Field; 130] = [
+    pub(crate) const ALL: [Field; 143] = [
         Field::KeepAwake,
         Field::KeepDisplay,
         Field::PastePlain,
@@ -427,6 +440,19 @@ impl Field {
         Field::DockLabels,
         Field::DockBounce,
         Field::DockAttention,
+        Field::DockPreviews,
+        Field::DockAllApps,
+        Field::DockDownloads,
+        Field::DockBin,
+        Field::ControlCenter,
+        Field::Widgets,
+        Field::WidgetClock,
+        Field::WidgetMonth,
+        Field::WidgetWeather,
+        Field::WidgetFahrenheit,
+        Field::WidgetSystem,
+        Field::WidgetBatteries,
+        Field::WidgetAgenda,
         Field::MonitorControl,
         Field::PinCapture,
         Field::EditCapture,
@@ -550,6 +576,19 @@ impl Field {
             Field::DockLabels => c.dock.labels,
             Field::DockBounce => c.dock.bounce,
             Field::DockAttention => c.dock.attention,
+            Field::DockPreviews => c.dock.previews,
+            Field::DockAllApps => c.dock.all_apps,
+            Field::DockDownloads => c.dock.downloads,
+            Field::DockBin => c.dock.bin,
+            Field::ControlCenter => c.control_center.enabled,
+            Field::Widgets => c.widgets.enabled,
+            Field::WidgetClock => c.widgets.clock,
+            Field::WidgetMonth => c.widgets.month,
+            Field::WidgetWeather => c.widgets.weather,
+            Field::WidgetFahrenheit => c.widgets.fahrenheit,
+            Field::WidgetSystem => c.widgets.system,
+            Field::WidgetBatteries => c.widgets.batteries,
+            Field::WidgetAgenda => c.widgets.agenda,
             Field::Capture => c.tools.capture,
             Field::TextActions => c.tools.text_actions,
             Field::RestoreWindows => c.zones.restore_windows,
@@ -675,6 +714,19 @@ impl Field {
             Field::DockLabels => &mut c.dock.labels,
             Field::DockBounce => &mut c.dock.bounce,
             Field::DockAttention => &mut c.dock.attention,
+            Field::DockPreviews => &mut c.dock.previews,
+            Field::DockAllApps => &mut c.dock.all_apps,
+            Field::DockDownloads => &mut c.dock.downloads,
+            Field::DockBin => &mut c.dock.bin,
+            Field::ControlCenter => &mut c.control_center.enabled,
+            Field::Widgets => &mut c.widgets.enabled,
+            Field::WidgetClock => &mut c.widgets.clock,
+            Field::WidgetMonth => &mut c.widgets.month,
+            Field::WidgetWeather => &mut c.widgets.weather,
+            Field::WidgetFahrenheit => &mut c.widgets.fahrenheit,
+            Field::WidgetSystem => &mut c.widgets.system,
+            Field::WidgetBatteries => &mut c.widgets.batteries,
+            Field::WidgetAgenda => &mut c.widgets.agenda,
             Field::Capture => &mut c.tools.capture,
             Field::TextActions => &mut c.tools.text_actions,
             Field::RestoreWindows => &mut c.zones.restore_windows,
@@ -755,7 +807,9 @@ impl Field {
             Lyrics | LyricsOnline => Module::Lyrics,
             Calendar | CalendarCountdown | CalendarTimeLeft => Module::Calendar,
             IslandInCaptures => Module::Island,
-            DockEnabled | DockRunning | DockIndicators | DockLabels | DockBounce | DockAttention => Module::Dock,
+            DockEnabled | DockRunning | DockIndicators | DockLabels | DockBounce | DockAttention | DockPreviews | DockAllApps | DockDownloads | DockBin => Module::Dock,
+            ControlCenter => Module::ControlCenter,
+            Widgets | WidgetClock | WidgetMonth | WidgetWeather | WidgetFahrenheit | WidgetSystem | WidgetBatteries | WidgetAgenda => Module::Widgets,
             Capture => Module::Capture,
             TextActions => Module::TextActions,
             RestoreWindows => Module::RestoreWindows,
@@ -828,7 +882,7 @@ impl Field {
             Field::NotificationCodes => c.island.notices_on() && c.island.notifications,
             Field::SearchApps | Field::SearchFiles | Field::SearchMath | Field::SearchMoney => c.tools.command_bar,
             Field::Lyrics => c.island.enabled && c.island.show_media,
-            Field::Calendar => c.island.enabled,
+            Field::Calendar => c.island.enabled || c.widgets.enabled,
             Field::LyricsOnline => c.island.enabled && c.island.show_media && c.island.lyrics,
             Field::IslandInCaptures => c.island.enabled || c.island.notice_pill,
             Field::CalendarCountdown | Field::CalendarTimeLeft => c.island.enabled && c.calendar.enabled,
@@ -837,6 +891,9 @@ impl Field {
             Field::MenuBarHideTaskbar => c.menu_bar.enabled && c.dock.enabled,
             Field::MenuBarTitle => c.menu_bar.enabled,
             Field::DockRunning | Field::DockIndicators | Field::DockLabels | Field::DockBounce | Field::DockAttention => c.dock.enabled,
+            Field::DockPreviews | Field::DockAllApps | Field::DockDownloads | Field::DockBin => c.dock.enabled,
+            Field::WidgetFahrenheit => c.widgets.enabled && c.widgets.weather,
+            Field::WidgetClock | Field::WidgetMonth | Field::WidgetWeather | Field::WidgetSystem | Field::WidgetBatteries | Field::WidgetAgenda => c.widgets.enabled,
             Field::MediaSpotify | Field::MediaYouTubeMusic | Field::MediaYouTube | Field::MediaWeb | Field::MediaApps => {
                 c.island.enabled && c.island.show_media
             }
@@ -870,6 +927,10 @@ pub enum Choice {
     /// Where the Dock goes and when it hides.
     DockPosition,
     DockHide,
+    /// How windows go into the Dock.
+    DockMinimize,
+    /// Side of the desktop the widgets are on.
+    WidgetSide,
     /// Mode and accent color of Kyse's windows.
     UiTheme,
     Accent,
@@ -1174,6 +1235,8 @@ impl Choice {
             Choice::IslandDisplay => t!("Screen"),
             Choice::DockPosition => t!("Position on the screen"),
             Choice::DockHide => t!("Auto-hide"),
+            Choice::DockMinimize => t!("Effect when minimizing"),
+            Choice::WidgetSide => t!("Side of the screen"),
             Choice::UiTheme => t!("Mode"),
             Choice::Accent => t!("Accent color"),
             Choice::LauncherColor => t!("Icon color"),
@@ -1212,6 +1275,8 @@ impl Choice {
             Choice::IslandDisplay => IslandDisplay::ALL.iter().map(|i| i.label().to_string()).collect(),
             Choice::DockPosition => DockPosition::ALL.iter().map(|i| i.label().to_string()).collect(),
             Choice::DockHide => DockHide::ALL.iter().map(|i| i.label().to_string()).collect(),
+            Choice::DockMinimize => MinimizeEffect::ALL.iter().map(|i| i.label().to_string()).collect(),
+            Choice::WidgetSide => WidgetSide::ALL.iter().map(|i| i.label().to_string()).collect(),
             Choice::UiTheme => UiTheme::ALL.iter().map(|t| t.label().to_string()).collect(),
             Choice::Accent => AccentColor::ALL
                 .iter()
@@ -1255,6 +1320,8 @@ impl Choice {
             Choice::IslandDisplay => IslandDisplay::ALL.iter().position(|&i| i == c.island.display).unwrap_or(0),
             Choice::DockPosition => DockPosition::ALL.iter().position(|&i| i == c.dock.position).unwrap_or(0),
             Choice::DockHide => DockHide::ALL.iter().position(|&i| i == c.dock.hide).unwrap_or(0),
+            Choice::DockMinimize => MinimizeEffect::ALL.iter().position(|&i| i == c.dock.minimize).unwrap_or(0),
+            Choice::WidgetSide => WidgetSide::ALL.iter().position(|&i| i == c.widgets.side).unwrap_or(0),
             Choice::UiTheme => UiTheme::ALL.iter().position(|&t| t == c.appearance.theme).unwrap_or(0),
             Choice::Accent => AccentColor::ALL.iter().position(|&a| a == c.appearance.accent).unwrap_or(0),
             Choice::LauncherColor => LauncherColor::ALL.iter().position(|&k| k == c.taskbar.launcher_color).unwrap_or(0),
@@ -1294,7 +1361,8 @@ impl Choice {
             Choice::PillPosition => !c.island.enabled && c.island.notice_pill,
             Choice::IslandOpen => c.island.enabled,
             Choice::IslandDisplay => c.island.enabled && c.island.position != kyse_core::IslandPosition::TaskbarLeft,
-            Choice::DockPosition | Choice::DockHide => c.dock.enabled,
+            Choice::DockPosition | Choice::DockHide | Choice::DockMinimize => c.dock.enabled,
+            Choice::WidgetSide => c.widgets.enabled,
             Choice::LauncherSide => {
                 crate::launcher::at_start(c) && c.island.enabled && c.island.position == kyse_core::IslandPosition::TaskbarLeft
             }
@@ -1336,6 +1404,8 @@ impl Choice {
             Choice::IslandDisplay => c.island.display = IslandDisplay::ALL[index.min(IslandDisplay::ALL.len() - 1)],
             Choice::DockPosition => c.dock.position = DockPosition::ALL[index.min(DockPosition::ALL.len() - 1)],
             Choice::DockHide => c.dock.hide = DockHide::ALL[index.min(DockHide::ALL.len() - 1)],
+            Choice::DockMinimize => c.dock.minimize = MinimizeEffect::ALL[index.min(MinimizeEffect::ALL.len() - 1)],
+            Choice::WidgetSide => c.widgets.side = WidgetSide::ALL[index.min(WidgetSide::ALL.len() - 1)],
             Choice::UiTheme => c.appearance.theme = UiTheme::ALL[index.min(UiTheme::ALL.len() - 1)],
             Choice::Accent => c.appearance.accent = AccentColor::ALL[index.min(AccentColor::ALL.len() - 1)],
             Choice::LauncherColor => c.taskbar.launcher_color = LauncherColor::ALL[index.min(LauncherColor::ALL.len() - 1)],
@@ -1374,7 +1444,8 @@ impl Choice {
             Choice::ZoneLayout | Choice::ZoneScreen | Choice::Num(Num::ZoneGap) => Module::Zones,
             Choice::PeekKey => Module::Peek,
             Choice::BarStyle | Choice::BarColor | Choice::BarScreen => Module::TaskbarLook,
-            Choice::DockPosition | Choice::DockHide => Module::Dock,
+            Choice::DockPosition | Choice::DockHide | Choice::DockMinimize => Module::Dock,
+            Choice::WidgetSide => Module::Widgets,
             Choice::Profile => Module::Profiles,
             Choice::MouseButton(_) => Module::MouseButtons,
             Choice::CopilotKey => Module::CopilotKey,
@@ -1769,6 +1840,8 @@ pub enum Action {
     PasteCalendar,
     /// Choose the app the Copilot key opens.
     PickCopilotApp,
+    /// Choose the city of the weather.
+    PickCity,
     /// Look for a new version of Kyse, install it or open it: whatever comes next.
     SelfUpdate,
     /// Have Claude Code tell Kyse how much of the limits is left (or stop doing

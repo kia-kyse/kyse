@@ -1795,7 +1795,6 @@ agenda meeting event appointment google outlook ical schedule	agenda riunione ev
 lyrics karaoke song music spotify sing words	testo canzone karaoke musica spotify cantare
 hot corners edge gesture mac lock show desktop mouse	angoli attivi bordo gesto mac blocca mostra desktop
 translucenttb transparent glass blur acrylic color customize	trasparente vetro sfocatura colore personalizzare barra applicazioni
-mac app launcher icons favorites bar magnification rocketdock	mac barra applicazioni icone preferiti launcher
 junk temp files cache free space ccleaner delete trash disk full	spazzatura file temporanei cache liberare spazio ccleaner disco pieno
 storage full treesize windirstat large folders big files analyze	archiviazione pieno treesize cartelle grandi file pesanti analisi
 slow speed up optimize fast startup boot fps games tweak	lento velocizzare ottimizzare rapido avvio fps giochi
@@ -2019,7 +2018,6 @@ Redo	Ripeti
 The app in use, the icons and the clock at the top	L’app in uso, le icone e l’orologio, in alto
 Mac-style menu bar	Barra dei menu in stile Mac
 macos apple top bar menubar status icons hide taskbar seelen mydockfinder	macos apple barra in alto menu icone stato nascondere barra applicazioni seelen mydockfinder
-A Mac-style bar at the top, and the background of the Windows taskbar: clear, a color or glass.	Una barra in stile Mac in alto, e lo sfondo della barra delle applicazioni: trasparente, colorato o di vetro.
 At the top: the app in use, the system icons and the clock. It turns on the Dock too	In alto: l’app in uso, le icone di sistema e l’orologio. Attiva anche il Dock
 Hide the Windows taskbar	Nascondi la barra di Windows
 While the Dock is on. The arrow in the menu bar shows it for a moment, and closing Kyse brings it back	Con il Dock attivo. La freccia nella barra dei menu la mostra per un momento, e chiudendo Kyse ritorna
@@ -2033,3 +2031,78 @@ About this PC	Informazioni su questo PC
 Task Manager	Gestione attività
 Sleep	Sospendi
 Restart or shut down…	Riavvia o spegni…
+
+A Mac-style bar at the top, the control center, and the background of the Windows taskbar: clear, a color or glass.	Una barra in stile Mac in alto, il centro di controllo e lo sfondo della barra delle applicazioni: trasparente, colorato o di vetro.
+Agenda	Agenda
+All apps	Tutte le app
+All the apps	Tutte le app
+At the ends	Alle estremità
+Batteries	Batterie
+Brightness	Luminosità
+Capture|button	Cattura
+Choose your city	Scegli la tua città
+City	Città
+Clear|sky	Sereno
+Click to choose another one	Fai clic per sceglierne un'altra
+Clock	Orologio
+Clock, calendar, weather and more on the wallpaper	Orologio, calendario, meteo e altro sullo sfondo
+Clock, calendar, weather and more on the wallpaper, under your windows.	Orologio, calendario, meteo e altro sullo sfondo, sotto le tue finestre.
+Cloudy	Nuvoloso
+Connections, brightness, volume and music in one place	Connessioni, luminosità, volume e musica in un unico posto
+Control center	Centro di controllo
+Desktop widgets	Widget sul desktop
+Do not disturb	Non disturbare
+Drizzle	Pioggerella
+Drop files on it to delete them. Right-click to empty it	Trascinaci sopra i file per eliminarli. Clic destro per svuotarlo
+Effect when minimizing	Effetto di riduzione a icona
+Empty the Recycle Bin	Svuota il Cestino
+Enter: choose   Esc: cancel	Invio: scegli   Esc: annulla
+Fog	Nebbia
+From open-meteo.com. Only the place of your city is sent	Da open-meteo.com. Viene inviata solo la posizione della tua città
+Genie	Genio
+How a window goes into its icon and comes back	Come una finestra entra nella sua icona e ne esce
+In Fahrenheit	In Fahrenheit
+Instead of Celsius	Invece che in Celsius
+Lock|button	Blocca
+Minimized|window	Ridotta a icona
+Month	Mese
+Night light	Luce notturna
+No app with that name	Nessuna app con questo nome
+No place with that name yet	Ancora nessun luogo con questo nome
+Nothing coming up	Niente in programma
+Nothing is asked for until you choose one	Non viene chiesto nulla finché non ne scegli una
+Off|state	Disattivo
+On the main screen. Win+D brings them forward	Sullo schermo principale. Win+D li porta in primo piano
+On|state	Attivo
+Open in File Explorer	Apri in Esplora file
+Open it	Aprilo
+Partly cloudy	Parzialmente nuvoloso
+Preview windows	Anteprima delle finestre
+Processor, memory and network	Processore, memoria e rete
+Rain	Pioggia
+Recycle Bin	Cestino
+Rest the mouse on an open app to see its windows	Lascia il mouse su un'app aperta per vedere le sue finestre
+Scale|animation	Scala
+Search apps	Cerca app
+Show the widgets	Mostra i widget
+Side of the screen	Lato dello schermo
+Snow	Neve
+Storm	Temporale
+The PC's and the ones of what is connected	Quella del PC e quelle di ciò che è collegato
+The Windows one	Quello di Windows
+The days of this month	I giorni di questo mese
+The latest ones open in a fan. Drag them out to use them	Gli ultimi si aprono a ventaglio. Trascinali fuori per usarli
+The next events of the calendar you connected in Dynamic Island	I prossimi eventi del calendario collegato in Dynamic Island
+The weather is for {}.	Il meteo è quello di {}.
+This PC	Questo PC
+Try it without the shortcut	Provalo senza la scorciatoia
+Type the name of your city…	Scrivi il nome della tua città…
+Waiting for the weather…	In attesa del meteo…
+Weather	Meteo
+Which ones	Quali
+With hands	A lancette
+mac app launcher icons favorites bar magnification rocketdock genie launchpad	mac barra applicazioni icone preferiti launcher genio launchpad cestino
+mac clock calendar weather forecast battery cpu wallpaper gadgets rainmeter	mac orologio calendario meteo previsioni batteria cpu sfondo gadget rainmeter
+mac wifi bluetooth night light focus brightness volume quick settings toggles	mac wifi bluetooth luce notturna non disturbare luminosità volume impostazioni rapide
+{}Wi-Fi, Bluetooth, brightness, volume and music. It also opens from the icons in the menu bar	{}Wi-Fi, Bluetooth, luminosità, volume e musica. Si apre anche dalle icone della barra dei menu
+{}a grid with everything installed. Type to search	{}una griglia con tutto ciò che è installato. Scrivi per cercare

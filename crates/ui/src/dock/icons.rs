@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Gdi::{
     DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP,
 };
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
-use windows::Win32::UI::Shell::{IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF_ICONONLY};
+use windows::Win32::UI::Shell::{IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_RESIZETOFIT};
 use windows::Win32::UI::WindowsAndMessaging::{GetIconInfo, PostMessageW, HICON, ICONINFO};
 
 use super::apps::{self, AppId};
@@ -28,6 +28,8 @@ pub struct Request {
     pub fallback: Option<String>,
     /// Side of the icon in pixels.
     pub size: u32,
+    /// It is asked every so often: only if it is another one (the Recycle Bin).
+    pub again: bool,
 }
 
 pub struct Loaded {
@@ -55,7 +57,14 @@ impl Loader {
             unsafe {
                 let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             }
+            let mut bin = None;
             for req in requests {
+                if req.path == apps::BIN {
+                    let empty = apps::bin_is_empty();
+                    if bin.replace(empty) == Some(empty) && req.again {
+                        continue;
+                    }
+                }
                 let loaded = load(req);
                 if done.send(loaded).is_err() {
                     break;
@@ -84,14 +93,21 @@ fn load(req: Request) -> Loaded {
     let path = open.as_ref().unwrap_or(&req.path);
     let id = apps::identify_path(path);
     let name = name_for(path, item.as_ref());
-    let icon = item.as_ref().and_then(|item| image(item, req.size));
+    let icon = item.as_ref().and_then(|item| image(item, req.size, SIIGBF_ICONONLY));
     Loaded { key: req.key, name, id, open, icon }
 }
 
 /// The pixels of a path's icon, and their side.
 pub fn pixels(path: &str, size: u32) -> Option<(Vec<u8>, u32)> {
     let item: IShellItem = unsafe { SHCreateItemFromParsingName(&HSTRING::from(path), None).ok()? };
-    image(&item, size)
+    image(&item, size, SIIGBF_ICONONLY)
+}
+
+/// Like [`pixels`], but what is inside, for photos and documents that have a
+/// miniature.
+pub fn thumbnail(path: &str, size: u32) -> Option<(Vec<u8>, u32)> {
+    let item: IShellItem = unsafe { SHCreateItemFromParsingName(&HSTRING::from(path), None).ok()? };
+    image(&item, size, SIIGBF_RESIZETOFIT)
 }
 
 fn name_for(path: &str, item: Option<&IShellItem>) -> String {
@@ -117,13 +133,13 @@ fn name_for(path: &str, item: Option<&IShellItem>) -> String {
     apps::file_name(path)
 }
 
-fn image(item: &IShellItem, size: u32) -> Option<(Vec<u8>, u32)> {
+fn image(item: &IShellItem, size: u32, what: SIIGBF) -> Option<(Vec<u8>, u32)> {
     unsafe {
         let factory: IShellItemImageFactory = item.cast().ok()?;
         let side = size as i32;
         // If another thread is getting the same icon, Explorer answers that it doesn't
         // have it yet: it is asked again for half a second.
-        let bitmap = (0..25).find_map(|_| match factory.GetImage(SIZE { cx: side, cy: side }, SIIGBF_ICONONLY) {
+        let bitmap = (0..25).find_map(|_| match factory.GetImage(SIZE { cx: side, cy: side }, what) {
             Err(err) if err.code() == E_PENDING => {
                 std::thread::sleep(std::time::Duration::from_millis(20));
                 None
@@ -232,7 +248,7 @@ mod tests {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
         let exe = format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap());
-        let ask = |path: String, fallback| load(Request { key: "k".into(), path, fallback, size: 32 });
+        let ask = |path: String, fallback| load(Request { key: "k".into(), path, fallback, size: 32, again: false });
         let got = ask(format!("{}Kyse.Does.Not.Exist", apps::APPS_FOLDER), Some(exe.clone()));
         assert_eq!(got.open.as_deref(), Some(exe.as_str()));
         assert!(got.icon.is_some() && !got.name.is_empty());

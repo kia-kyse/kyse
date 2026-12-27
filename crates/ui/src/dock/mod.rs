@@ -8,10 +8,12 @@
 //! there is no window, hook or thread.
 
 pub(crate) mod apps;
+mod fan;
 pub mod genie;
 pub(crate) mod icons;
 pub use icons::pixels as icon_pixels;
 pub mod layout;
+mod previews;
 mod warp;
 
 use std::collections::{HashMap, HashSet};
@@ -75,6 +77,7 @@ pub enum DockAction {
     /// Save these pinned apps (when pinning, removing or reordering).
     SetItems(Vec<DockItem>),
     OpenSettings,
+    EmptyBin,
 }
 
 /// Options of an icon's context menu.
@@ -84,6 +87,7 @@ pub struct MenuSpec {
     can_open: bool,
     running: usize,
     pinned: bool,
+    special: Option<Special>,
     file: Option<String>,
 }
 
@@ -96,6 +100,7 @@ enum MenuChoice {
     ShowInExplorer,
     Close,
     Settings,
+    EmptyBin,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -120,8 +125,46 @@ impl Bounce {
     }
 }
 
+/// Kyse's own icons in the Dock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Special {
+    /// The grid with every app.
+    Apps,
+    Downloads,
+    Bin,
+}
+
+impl Special {
+    fn key(self) -> &'static str {
+        match self {
+            Special::Apps => "kyse:apps",
+            Special::Downloads => "kyse:downloads",
+            Special::Bin => "kyse:bin",
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Special::Apps => t!("All apps"),
+            Special::Downloads => t!("Downloads"),
+            Special::Bin => t!("Recycle Bin"),
+        }
+    }
+
+    /// Where its icon comes from.
+    fn path(self) -> Option<String> {
+        match self {
+            // Drawn by Kyse.
+            Special::Apps => None,
+            Special::Downloads => fan::downloads().map(|p| p.to_string_lossy().into_owned()),
+            Special::Bin => Some(apps::BIN.into()),
+        }
+    }
+}
+
 struct Entry {
     key: String,
+    special: Option<Special>,
     /// Position in `items` if it is pinned.
     pinned: Option<usize>,
     /// How it is opened (path, shortcut or `shell:AppsFolder\…`).
@@ -196,7 +239,8 @@ pub struct Dock {
     params: Params,
 
     entries: Vec<Entry>,
-    separator: Option<usize>,
+    /// The lines go before these.
+    separators: Vec<usize>,
     running: Vec<apps::Running>,
     cache: apps::Cache,
     info: HashMap<String, Info>,
@@ -210,6 +254,14 @@ pub struct Dock {
     shell_hooked: bool,
     /// Windows go into their icon and come out of it.
     genie: Option<genie::Genie>,
+    previews: Option<previews::Previews>,
+    /// Since when the mouse is on an icon, and the one whose windows are shown.
+    resting: Option<(usize, Instant)>,
+    previewed: Option<usize>,
+    /// This icon was clicked: its windows aren't shown until the mouse leaves it.
+    no_preview: Option<usize>,
+    /// Theme for the windows that come out of the Dock.
+    appearance: kyse_core::AppearanceConfig,
 
     hovered: bool,
     cursor: Option<f32>,
@@ -268,7 +320,7 @@ impl Dock {
             look: None,
             params: Params::new(48.0, 60),
             entries: Vec::new(),
-            separator: None,
+            separators: Vec::new(),
             running: Vec::new(),
             cache: apps::Cache::default(),
             info: HashMap::new(),
@@ -281,6 +333,11 @@ impl Dock {
             last_scan: Instant::now(),
             shell_hooked: false,
             genie: None,
+            previews: None,
+            resting: None,
+            previewed: None,
+            no_preview: None,
+            appearance: Default::default(),
             hovered: false,
             cursor: None,
             amount: 0.0,
@@ -313,7 +370,9 @@ impl Dock {
 
     pub fn relayout(&mut self, geo: &crate::screen::Geometry, cfg: &Config, dark: bool) -> Result<()> {
         self.installed = cfg.installed(kyse_core::modules::Module::Dock);
-        let items_changed = self.cfg.items != cfg.dock.items || self.cfg.show_running != cfg.dock.show_running;
+        let own = |c: &DockConfig| (c.show_running, c.all_apps, c.downloads, c.bin);
+        let items_changed = self.cfg.items != cfg.dock.items || own(&self.cfg) != own(&cfg.dock);
+        self.appearance = cfg.appearance.clone();
         self.cfg = cfg.dock.clone();
         self.dark = dark;
         self.scale = geo.scale();
@@ -390,6 +449,11 @@ impl Dock {
             (Some(effect), None) => self.genie = genie::Genie::new(self.hwnd, effect),
             (None, _) => self.genie = None,
         }
+        match (self.active && self.cfg.previews, self.previews.is_some()) {
+            (true, false) => self.previews = previews::Previews::new(),
+            (false, true) => (self.previews, self.previewed) = (None, None),
+            _ => {}
+        }
     }
 
     /// The left button went down somewhere: it may be on a minimize button.
@@ -412,19 +476,73 @@ impl Dock {
     /// Where a window goes: its app's icon, or the middle of the Dock if it isn't
     /// there.
     fn goal(&self, hwnd: isize) -> genie::Goal {
+        let entry = self.entries.iter().find(|e| e.placed && e.windows.contains(&hwnd));
+        genie::Goal { icon: self.on_screen(entry), way: self.way() }
+    }
+
+    fn way(&self) -> warp::Way {
+        match self.cfg.position {
+            DockPosition::Bottom => warp::Way::Down,
+            DockPosition::Left => warp::Way::Left,
+            DockPosition::Right => warp::Way::Right,
+        }
+    }
+
+    /// An icon on the screen (px), or the middle of the Dock.
+    fn on_screen(&self, entry: Option<&Entry>) -> RECT {
         let pad = self.params.pad();
-        let r = match self.entries.iter().find(|e| e.placed && e.windows.contains(&hwnd)) {
+        let r = match entry {
             Some(e) => self.place_rect(e.left, e.left + e.size, pad, pad + e.size),
             None => self.place_rect(-self.params.base / 2.0, self.params.base / 2.0, pad, pad + self.params.base),
         };
         let px = |v: f32| (v * self.scale).round() as i32;
-        let icon = RECT { left: self.origin.x + px(r.left), top: self.origin.y + px(r.top), right: self.origin.x + px(r.right), bottom: self.origin.y + px(r.bottom) };
-        let way = match self.cfg.position {
-            DockPosition::Bottom => warp::Way::Down,
-            DockPosition::Left => warp::Way::Left,
-            DockPosition::Right => warp::Way::Right,
+        RECT { left: self.origin.x + px(r.left), top: self.origin.y + px(r.top), right: self.origin.x + px(r.right), bottom: self.origin.y + px(r.bottom) }
+    }
+
+    /// Brings a window to the front, out of its icon if it was minimized.
+    pub fn bring(&self, hwnd: isize) {
+        let minimized = unsafe { windows::Win32::UI::WindowsAndMessaging::IsIconic(HWND(hwnd as _)) }.as_bool();
+        self.do_click(apps::Click::Bring(hwnd, minimized));
+    }
+
+    /// Shows the windows of the icon the mouse stopped on, or puts them away.
+    /// `true` while there is something to wait for.
+    fn tick_previews(&mut self) -> bool {
+        /// Like the taskbar, a little before the name would be in the way.
+        const REST: Duration = Duration::from_millis(450);
+        let Some(previews) = &self.previews else { return false };
+        let quiet = (self.no_preview.is_some() && self.no_preview == self.hover_entry) || self.drag.is_some() || self.press.is_some() || self.menu_open || self.drop_hover;
+        let on = self.hover_entry.filter(|&i| self.hovered && !quiet && self.entries.get(i).is_some_and(|e| !e.windows.is_empty()));
+        let Some(i) = on else {
+            self.resting = None;
+            if self.previewed.take().is_some() {
+                previews.hide();
+            }
+            return false;
         };
-        genie::Goal { icon, way }
+        if self.previewed == Some(i) {
+            return false;
+        }
+        let since = match self.resting {
+            Some((k, since)) if k == i => since,
+            _ => Instant::now(),
+        };
+        self.resting = Some((i, since));
+        // Once open, they follow the mouse from icon to icon.
+        if since.elapsed() < REST && !previews::visible() {
+            return true;
+        }
+        let Some(geo) = self.geo else { return false };
+        previews.show(previews::Request {
+            windows: self.entries[i].windows.clone(),
+            icon: self.on_screen(self.entries.get(i)),
+            way: self.way(),
+            work: geo.work,
+            dpi: geo.dpi,
+            pal: theme::Palette::with(&self.appearance),
+        });
+        self.previewed = Some(i);
+        false
     }
 
     /// Brings a window or puts it away, with the effect if there is one.
@@ -544,7 +662,7 @@ impl Dock {
     fn slots(&self, without: Option<usize>) -> Vec<Slot> {
         let mut slots = Vec::with_capacity(self.entries.len() + 1);
         for (i, _) in self.entries.iter().enumerate() {
-            if self.separator == Some(i) {
+            if self.separators.contains(&i) {
                 slots.push(Slot::Separator);
             }
             if Some(i) != without {
@@ -565,6 +683,14 @@ impl Dock {
         let mut old: HashMap<String, Entry> = self.entries.drain(..).map(|e| (e.key.clone(), e)).collect();
         let mut used = vec![false; self.running.len()];
         let mut entries = Vec::new();
+        let special = |old: &mut HashMap<String, Entry>, what: Special| {
+            let mut e = old.remove(what.key()).unwrap_or_else(|| Entry::new(what.key().into()));
+            (e.special, e.path, e.custom_name) = (Some(what), what.path(), Some(what.name().into()));
+            e
+        };
+        if self.cfg.all_apps {
+            entries.push(special(&mut old, Special::Apps));
+        }
         for (i, item) in self.cfg.items.iter().enumerate() {
             let id = self.info.get(&item.path).map(|inf| inf.id.clone());
             let windows = match &id {
@@ -604,8 +730,17 @@ impl Dock {
                 entries.push(e);
             }
         }
-        self.separator = (pinned > 0 && entries.len() > pinned).then_some(pinned);
+        let open = entries.len();
+        for (on, what) in [(self.cfg.downloads, Special::Downloads), (self.cfg.bin, Special::Bin)] {
+            if on {
+                entries.push(special(&mut old, what));
+            }
+        }
+        // A line before what is open and another one before the folders.
+        self.separators = [pinned, open].into_iter().filter(|&i| i > 0 && i < entries.len()).collect();
+        self.separators.dedup();
         self.entries = entries;
+        (self.resting, self.previewed) = (None, None);
         let find = |key: Option<String>| key.and_then(|k| self.entries.iter().position(|e| e.key == k));
         self.press = self.press.and_then(|(_, x, y)| find(press).map(|i| (i, x, y)));
         self.drag = self.drag.take().and_then(|d| find(drag).map(|entry| Drag { entry, ..d }));
@@ -630,7 +765,14 @@ impl Dock {
             }
             let Some(path) = e.path.clone() else { continue };
             self.requested.insert(e.key.clone());
-            loader.request(icons::Request { key: e.key.clone(), path, fallback: e.fallback.clone(), size: self.icon_px });
+            loader.request(icons::Request { key: e.key.clone(), path, fallback: e.fallback.clone(), size: self.icon_px, again: false });
+        }
+    }
+
+    /// The Recycle Bin's icon, which says whether it is empty.
+    fn request_bin(&self) {
+        if let (Some(loader), true) = (&self.loader, self.window_visible) {
+            loader.request(icons::Request { key: Special::Bin.key().into(), path: apps::BIN.into(), fallback: None, size: self.icon_px, again: true });
         }
     }
 
@@ -724,6 +866,10 @@ impl Dock {
             return false;
         }
         let mut changed = self.check_overlap();
+        // Did it fill up or was it emptied? It is asked on the icons' thread.
+        if self.cfg.bin && ticks.is_multiple_of(4) {
+            self.request_bin();
+        }
         // In case some shell message was missed (checking is cheap).
         if ticks.is_multiple_of(20) {
             self.apps_dirty = true;
@@ -773,7 +919,11 @@ impl Dock {
                 waiting = true;
             }
         }
-        let busy = self.hovered || self.drag.is_some() || self.press.is_some() || self.drop_hover || self.menu_open;
+        waiting |= self.tick_previews();
+        let previews = self.previews.is_some() && previews::visible();
+        // Their thread doesn't tell when they go away.
+        waiting |= previews;
+        let busy = previews || self.hovered || self.drag.is_some() || self.press.is_some() || self.drop_hover || self.menu_open;
         if busy {
             self.leave_at = None;
         } else if self.revealed {
@@ -799,7 +949,7 @@ impl Dock {
         // Magnification: goes in and out smoothly.
         let mag = if self.hovered || self.drag.is_some() || self.drop_hover { 1.0 } else { 0.0 };
         moving |= approach(&mut self.amount, mag, dt, if reduced { 60.0 } else { 12.0 });
-        let label = if self.cfg.labels && self.hover_entry.is_some() && self.drag.is_none() && self.amount > 0.3 { 1.0 } else { 0.0 };
+        let label = if self.cfg.labels && !previews && !fan::is_open() && self.hover_entry.is_some() && self.drag.is_none() && self.amount > 0.3 { 1.0 } else { 0.0 };
         if self.hover_entry.is_some() {
             self.label_entry = self.hover_entry;
         }
@@ -1050,6 +1200,7 @@ impl Dock {
                 letter: self.name(e).chars().next().unwrap_or('?').to_uppercase().next().unwrap_or('?'),
                 opacity: e.appear,
                 dot,
+                apps: e.special == Some(Special::Apps),
             });
         }
         let drag_icon = self.drag.as_ref().and_then(|d| {
@@ -1063,6 +1214,7 @@ impl Dock {
                 letter: self.name(e).chars().next().unwrap_or('?'),
                 opacity: if removing { 0.5 } else { 0.92 },
                 dot: None,
+                apps: false,
             })
         });
         let label = self.label_entry.filter(|_| self.label_alpha > 0.01).and_then(|i| {
@@ -1092,12 +1244,13 @@ impl Dock {
         // gaps between large icons) and in the margin at the edge.
         let top = if self.hovered || self.drop_hover { pad + p.max + 6.0 } else { p.thickness() };
         let catch = self.place_rect(lo - pad - 8.0, hi + pad + 8.0, -MARGIN, top.max(p.thickness()) * self.amount.max(0.0) + p.thickness() * (1.0 - self.amount));
-        let separator = self.separator.and_then(|i| {
+        let line = |i: usize| {
             let e = self.entries.get(i)?;
             let prev = i.checked_sub(1).and_then(|k| self.entries.get(k))?;
             let mid = (prev.left + prev.size + e.left) / 2.0;
             Some(self.place_rect(mid - 0.5, mid + 0.5, pad * 0.8, p.thickness() - pad * 0.8))
-        });
+        };
+        let separators = self.separators.iter().filter_map(|&i| line(i)).collect();
         let (bg, border, label_bg, label_fg, dot) = if self.dark {
             (rgba(0.14, 0.14, 0.15, 1.0), rgba(1.0, 1.0, 1.0, 0.12), rgba(0.12, 0.12, 0.13, 0.94), rgba(1.0, 1.0, 1.0, 0.95), rgba(1.0, 1.0, 1.0, 0.85))
         } else {
@@ -1110,7 +1263,7 @@ impl Dock {
             radius: (p.thickness() * 0.3).min(22.0),
             opacity,
             catch,
-            separator,
+            separators,
             icons,
             drag_icon,
             label: label.map(|(t, r)| (t, r, self.label_alpha)),
@@ -1156,7 +1309,8 @@ impl Dock {
         self.cursor = Some(main);
         if let Some((i, x0, y0)) = self.press {
             let moved = ((px - x0).powi(2) + (py - y0).powi(2)).sqrt() / self.scale;
-            if self.drag.is_none() && moved > DRAG_START {
+            let own = self.entries.get(i).is_some_and(|e| e.special.is_some());
+            if self.drag.is_none() && moved > DRAG_START && !own {
                 self.drag = Some(Drag { entry: i, main, cross });
             }
         }
@@ -1165,6 +1319,9 @@ impl Dock {
             d.cross = cross;
         }
         self.hover_entry = self.entry_at(main, cross);
+        if self.hover_entry != self.no_preview {
+            self.no_preview = None;
+        }
         self.dirty = true;
     }
 
@@ -1174,6 +1331,7 @@ impl Dock {
         }
         self.hovered = false;
         self.hover_entry = None;
+        self.no_preview = None;
         self.dirty = true;
     }
 
@@ -1209,6 +1367,7 @@ impl Dock {
             return self.finish_drag(drag);
         }
         let (i, _, _) = press?;
+        self.no_preview = Some(i);
         if self.entry_at(main, cross) == Some(i) {
             self.click(i);
         }
@@ -1225,6 +1384,11 @@ impl Dock {
 
     fn click(&mut self, i: usize) {
         let Some(e) = self.entries.get(i) else { return };
+        match e.special {
+            Some(Special::Apps) => return crate::launchpad::toggle(&self.appearance),
+            Some(Special::Downloads) => return fan::toggle(self.on_screen(Some(e)), self.way(), &self.appearance),
+            Some(Special::Bin) | None => {}
+        }
         if e.windows.is_empty() {
             self.launch(i, &[]);
         } else {
@@ -1276,7 +1440,10 @@ impl Dock {
         // Dropped on the Dock: in its new slot (and pinned if it wasn't).
         let without = self.slots(Some(d.entry));
         let icons: Vec<Slot> = without.iter().copied().filter(|s| *s == Slot::Icon).collect();
-        let idx = layout::insert_index(&icons, &p, d.main);
+        // Kyse's own icons keep their place at the ends.
+        let lead = usize::from(self.cfg.all_apps);
+        let tail = usize::from(self.cfg.downloads) + usize::from(self.cfg.bin);
+        let idx = layout::insert_index(&icons, &p, d.main).clamp(lead, (self.entries.len() - 1 - tail).max(lead));
         let mut order: Vec<usize> = (0..self.entries.len()).filter(|k| *k != d.entry).collect();
         order.insert(idx.min(order.len()), d.entry);
         let items: Vec<DockItem> = order
@@ -1286,7 +1453,7 @@ impl Dock {
                 match e.pinned {
                     Some(pi) => self.cfg.items.get(pi).cloned(),
                     // An open one dropped among the pinned ones becomes pinned.
-                    None if k == d.entry && idx <= self.cfg.items.len() => e.path.clone().map(|path| DockItem { path, name: String::new() }),
+                    None if k == d.entry && idx - lead <= self.cfg.items.len() => e.path.clone().map(|path| DockItem { path, name: String::new() }),
                     None => None,
                 }
             })
@@ -1329,7 +1496,13 @@ impl Dock {
                     matches!(e.as_str(), "exe" | "lnk" | "appref-ms" | "url")
                 };
                 // Documents on an app: they open with it (as on macOS).
-                if let Some(i) = self.entry_at(main, cross) {
+                let on = self.entry_at(main, cross);
+                if on.is_some_and(|i| self.entries[i].special == Some(Special::Bin)) {
+                    apps::recycle(paths);
+                    self.dirty = true;
+                    return None;
+                }
+                if let Some(i) = on {
                     let target_is_app = self.entries[i].path.as_ref().is_some_and(|p| {
                         let l = p.to_lowercase();
                         l.ends_with(".exe") || l.ends_with(".lnk") || l.starts_with(&apps::APPS_FOLDER.to_lowercase())
@@ -1342,7 +1515,7 @@ impl Dock {
                 // Everything else is pinned where it was dropped.
                 let slots = self.slots(None);
                 let icons: Vec<Slot> = slots.iter().copied().filter(|s| *s == Slot::Icon).collect();
-                let idx = layout::insert_index(&icons, &self.params, main).min(self.cfg.items.len());
+                let idx = layout::insert_index(&icons, &self.params, main).saturating_sub(usize::from(self.cfg.all_apps)).min(self.cfg.items.len());
                 let mut items = self.cfg.items.clone();
                 for (k, path) in paths.iter().enumerate() {
                     let path = path.to_string_lossy().into_owned();
@@ -1376,13 +1549,14 @@ impl Dock {
         let (main, cross) = self.to_axes(px / self.scale, py / self.scale);
         let i = self.entry_at(main, cross)?;
         let e = &self.entries[i];
-        let file = e.path.clone().filter(|p| !p.starts_with(apps::APPS_FOLDER) && std::path::Path::new(p).exists());
+        let file = e.path.clone().filter(|p| e.special.is_none() && !p.starts_with(apps::APPS_FOLDER) && std::path::Path::new(p).exists());
         Some(MenuSpec {
             key: e.key.clone(),
             name: self.name(e),
             can_open: e.path.is_some(),
             running: e.windows.len(),
             pinned: e.pinned.is_some(),
+            special: e.special,
             file,
         })
     }
@@ -1397,10 +1571,12 @@ impl Dock {
             MenuChoice::ShowInExplorer,
             MenuChoice::Close,
             MenuChoice::Settings,
+            MenuChoice::EmptyBin,
         ]
         .into_iter()
         .find(|c| *c as u32 == choice)?;
         match choice {
+            MenuChoice::Open if self.entries[i].special == Some(Special::Apps) => self.click(i),
             MenuChoice::Open | MenuChoice::NewWindow => self.launch(i, &[]),
             MenuChoice::Pin => {
                 let path = self.entries[i].path.clone()?;
@@ -1429,6 +1605,7 @@ impl Dock {
                     }
                 }
             }
+            MenuChoice::EmptyBin => return Some(DockAction::EmptyBin),
             MenuChoice::Close => apps::close(&self.entries[i].windows),
             MenuChoice::Settings => return Some(DockAction::OpenSettings),
         }
@@ -1461,6 +1638,7 @@ impl Entry {
     fn new(key: String) -> Self {
         Self {
             key,
+            special: None,
             pinned: None,
             path: None,
             fallback: None,
@@ -1485,7 +1663,12 @@ pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
         };
         let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &HSTRING::from(spec.name.as_str()));
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        if spec.can_open {
+        if spec.special.is_some() {
+            add(MenuChoice::Open, t!("Open"));
+            if spec.special == Some(Special::Bin) {
+                add(MenuChoice::EmptyBin, t!("Empty the Recycle Bin"));
+            }
+        } else if spec.can_open {
             if spec.running > 0 {
                 add(MenuChoice::NewWindow, t!("New window|Dock menu"));
             } else {
@@ -1494,7 +1677,7 @@ pub fn show_menu(hwnd: HWND, spec: &MenuSpec) -> Option<u32> {
         }
         if spec.pinned {
             add(MenuChoice::Unpin, t!("Remove from Dock"));
-        } else if spec.can_open {
+        } else if spec.can_open && spec.special.is_none() {
             add(MenuChoice::Pin, t!("Pin to Dock"));
         }
         if spec.file.is_some() {
@@ -1527,6 +1710,8 @@ struct IconDraw {
     letter: char,
     opacity: f32,
     dot: Option<(f32, f32)>,
+    /// Kyse draws it: the grid with every app.
+    apps: bool,
 }
 
 struct Scene {
@@ -1534,7 +1719,7 @@ struct Scene {
     radius: f32,
     opacity: f32,
     catch: Rect,
-    separator: Option<Rect>,
+    separators: Vec<Rect>,
     icons: Vec<IconDraw>,
     drag_icon: Option<IconDraw>,
     label: Option<(String, Rect, f32)>,
@@ -1585,8 +1770,8 @@ fn draw(p: &crate::gfx::Painter, s: &Scene) {
     p.fill_round_rect(s.catch, 0.0, rgba(0.0, 0.0, 0.0, 0.01), 1.0);
     p.fill_round_rect(s.shelf, s.radius, s.bg, s.opacity);
     p.stroke_round_rect(crate::gfx::inflate(s.shelf, -0.5), s.radius - 0.5, s.border, 1.0, 1.0);
-    if let Some(sep) = s.separator {
-        p.fill_round_rect(sep, 0.5, s.border, 1.0);
+    for sep in &s.separators {
+        p.fill_round_rect(*sep, 0.5, s.border, 1.0);
     }
     for icon in s.icons.iter().chain(s.drag_icon.iter()) {
         draw_icon(p, icon, s);
@@ -1620,6 +1805,7 @@ fn draw(p: &crate::gfx::Painter, s: &Scene) {
 
 fn draw_icon(p: &crate::gfx::Painter, icon: &IconDraw, s: &Scene) {
     match &icon.bitmap {
+        None if icon.apps => draw_apps_icon(p, icon.rect, icon.opacity),
         Some(b) => p.bitmap(b, icon.rect, icon.opacity),
         None => {
             // While it loads (or if it has none): a square with the initial.
@@ -1630,9 +1816,52 @@ fn draw_icon(p: &crate::gfx::Painter, icon: &IconDraw, s: &Scene) {
     }
 }
 
+/// A light tile with nine colored squares.
+fn draw_apps_icon(p: &crate::gfx::Painter, r: Rect, opacity: f32) {
+    const COLORS: [u32; 9] = [0xFF5F57, 0xFFBD2E, 0x28C840, 0x0A84FF, 0xBF5AF2, 0xFF9F0A, 0x64D2FF, 0xFF375F, 0x8E8E93];
+    let side = r.right - r.left;
+    // The icons of the apps leave a little room around them too.
+    let tile = crate::gfx::inflate(r, -side * 0.06);
+    let side = tile.right - tile.left;
+    p.fill_round_rect(tile, side * 0.23, rgba(0.93, 0.93, 0.95, 1.0), opacity);
+    p.stroke_round_rect(tile, side * 0.23, rgba(0.0, 0.0, 0.0, 0.12), opacity, 1.0);
+    let (dot, step) = (side * 0.19, side * 0.255);
+    let start = (side - 2.0 * step - dot) / 2.0;
+    for (i, c) in COLORS.iter().enumerate() {
+        let (x, y) = (tile.left + start + (i % 3) as f32 * step, tile.top + start + (i / 3) as f32 * step);
+        let part = |shift: u32| ((c >> shift) & 0xFF) as f32 / 255.0;
+        p.fill_round_rect(rect(x, y, x + dot, y + dot), dot * 0.28, rgba(part(16), part(8), part(0), 1.0), opacity);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn kyses_own_icons_stay_at_the_ends() {
+        let mut dock = Dock::new(HWND::default(), HWND::default()).unwrap();
+        let item = |path: &str| DockItem { path: path.into(), name: String::new() };
+        dock.cfg = DockConfig { all_apps: true, downloads: true, bin: true, items: vec![item("a.lnk"), item("b.lnk")], ..Default::default() };
+        let exe = Some("c.exe".to_string());
+        dock.running = vec![apps::Running { id: apps::AppId { aumid: None, exe: exe.clone() }, windows: vec![1], aumid: None, exe }];
+        dock.rebuild();
+        let kinds: Vec<_> = dock.entries.iter().map(|e| e.special).collect();
+        assert_eq!(kinds, [Some(Special::Apps), None, None, None, Some(Special::Downloads), Some(Special::Bin)]);
+        assert_eq!(dock.separators, [3, 4]);
+        // Dropped past either end, what is pinned stays between them.
+        dock.press = None;
+        for (main, order) in [(-4000.0, ["b.lnk", "a.lnk"]), (4000.0, ["a.lnk", "b.lnk"])] {
+            let from = if main < 0.0 { 2 } else { 1 };
+            let moved = dock.finish_drag(Drag { entry: from, main, cross: 10.0 });
+            let items = match moved {
+                Some(DockAction::SetItems(items)) => items,
+                _ => panic!("nothing moved"),
+            };
+            let paths: Vec<_> = items.iter().map(|i| i.path.as_str()).collect();
+            assert_eq!(paths, if main < 0.0 { order } else { ["b.lnk", "a.lnk"] });
+        }
+    }
 
     #[test]
     fn a_drag_survives_apps_opening_and_closing() {

@@ -21,13 +21,16 @@ mod gfx;
 mod glass;
 mod island;
 mod launcher;
+mod launchpad;
 mod media;
 mod menubar;
 mod notices;
 mod meter;
 mod panel;
 mod picker;
+mod popup;
 mod card;
+mod control;
 mod privacy;
 mod screen;
 mod settings;
@@ -39,6 +42,7 @@ mod uia;
 mod shelf;
 mod island_open;
 mod dock;
+mod desktop_widgets;
 mod editor;
 mod maint;
 mod menu_icon;
@@ -57,7 +61,7 @@ use std::time::{Duration, Instant};
 use anyhow::Result;
 use kyse_core::text::pretty_hotkey;
 use kyse_core::Config;
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, VK_DOWN, VK_END, VK_HOME, VK_LEFT, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_TAB, VK_UP,
@@ -268,6 +272,7 @@ pub mod glyph {
     /// A single window.
     pub const WINDOW: char = '\u{E737}';
     pub const GRID: char = '\u{E80A}';
+    pub const TILES: char = '\u{ECA5}';
     pub const LAYOUT: char = '\u{ED35}';
     pub const BACK_IN_PLACE: char = '\u{E777}';
     pub const CORNER: char = '\u{E744}';
@@ -417,6 +422,8 @@ pub enum UiEvent {
     PasteCalendar,
     /// Choose the app the Copilot key opens.
     PickCopilotApp,
+    /// Choose the city of the weather.
+    PickCity,
     /// The button for new versions of Kyse.
     SelfUpdate,
     /// Connect (or disconnect) the Claude Code limits.
@@ -564,6 +571,7 @@ impl Ui {
         let dock = dock::Dock::new(dock_hwnd, dock_trigger_hwnd)?;
         let menubar = MenuBar::new(menubar_hwnd)?;
         app_icons::start(island_hwnd);
+        popup::set_desk(island_hwnd);
         let (tx, rx) = mpsc::channel();
         theme::refresh_motion();
         theme::set_animations(cfg.appearance.animations);
@@ -603,6 +611,7 @@ impl Ui {
         with_state(|s| {
             s.relayout_dock();
             s.check_menu_bar();
+            s.check_widgets();
             s.kick();
         });
         // Shelf: the island accepts files dropped on it.
@@ -687,6 +696,7 @@ impl Ui {
     /// (name, level) of the accessories with a battery, for the open island.
     pub fn set_accessories(&self, levels: Vec<(String, u8)>) {
         with_state(|s| {
+            desktop_widgets::set_accessories(levels.clone());
             s.island.set_accessories(levels);
             s.kick();
         });
@@ -726,9 +736,15 @@ impl Ui {
     /// Next meetings, for the island's Calendar tab.
     pub fn set_events(&self, events: Vec<EventView>) {
         with_state(|s| {
+            desktop_widgets::set_events(events.clone());
             s.island.set_events(events);
             s.kick();
         });
+    }
+
+    /// The weather for its widget.
+    pub fn set_weather(&self, weather: Option<kyse_core::weather::Weather>) {
+        desktop_widgets::set_weather(weather);
     }
 
     /// The latest from the clipboard, for the open island.
@@ -830,6 +846,7 @@ impl Ui {
         with_state(|s| {
             s.panel.set_stats(stats);
             s.island.set_system(stats);
+            desktop_widgets::set_stats(stats);
             s.kick();
         });
     }
@@ -845,6 +862,17 @@ impl Ui {
             s.pinned = pinned;
             s.kick();
         });
+    }
+
+    /// Opens or closes the control center: under its icons in the menu bar, or in
+    /// the corner by the clock.
+    pub fn toggle_control_center(&self) {
+        with_state(|s| s.toggle_control_center());
+    }
+
+    /// Opens or closes the grid with every app.
+    pub fn toggle_all_apps(&self) {
+        with_state(|s| launchpad::toggle(&s.cfg.appearance));
     }
 
     /// Opens or closes the quick panel (from the tray, if the button is off).
@@ -874,6 +902,7 @@ impl Ui {
             s.launcher.set_paused(paused);
             s.dock.set_paused(paused);
             s.check_menu_bar();
+            s.check_widgets();
             s.panel.mark_dirty();
             let dark = s.palette.dark;
             if let Some(settings) = &mut s.settings {
@@ -1393,6 +1422,13 @@ impl State {
         self.cfg.menu_bar.enabled && installed && !panel::paused() && !SESSION_ENDING.load(Ordering::Relaxed)
     }
 
+    /// The widgets of the desktop, if they have to be there.
+    fn check_widgets(&self) {
+        let installed = self.cfg.installed(kyse_core::modules::Module::Widgets);
+        let on = self.cfg.widgets.enabled && installed && !panel::paused() && !SESSION_ENDING.load(Ordering::Relaxed);
+        desktop_widgets::apply(on.then_some(&self.cfg.widgets), &self.cfg.appearance);
+    }
+
     /// If the menu bar or the Windows taskbar aren't as they should, asks for it to
     /// be sorted out in a moment, without the state borrowed.
     fn check_menu_bar(&mut self) {
@@ -1587,6 +1623,7 @@ impl State {
         self.check_maximized();
         self.refresh_bar_style();
         self.check_menu_bar();
+        self.check_widgets();
         self.menubar.mark_dirty();
         self.island.mark_dirty();
         self.panel.mark_dirty();
@@ -1698,6 +1735,9 @@ impl State {
                 cfg.dock.seeded = true;
                 self.emit_config(cfg);
             }
+            dock::DockAction::EmptyBin => {
+                let _ = self.events.send(UiEvent::Quick(QuickAction::EmptyBin));
+            }
             dock::DockAction::OpenSettings => {
                 self.open_settings();
                 if let Some(settings) = &mut self.settings {
@@ -1730,6 +1770,18 @@ impl State {
         if bar && self.island.is_visible() && screen::is_below(self.island.hwnd, self.menubar.hwnd) {
             screen::raise(self.island.hwnd);
         }
+    }
+
+    fn has_control_center(&self) -> bool {
+        self.cfg.control_center.enabled && self.cfg.installed(kyse_core::modules::Module::ControlCenter)
+    }
+
+    fn toggle_control_center(&mut self) {
+        let work = self.geo.work;
+        let under = [menubar::Item::Volume, menubar::Item::Network].into_iter().find_map(|i| self.menubar.below(i));
+        // Without the menu bar, where Windows puts its own.
+        let at = under.unwrap_or(POINT { x: work.right, y: if self.geo.edge == screen::BarEdge::Top { work.top } else { work.bottom } });
+        control::toggle(at, &self.cfg, self.island.media_link());
     }
 
     fn close_panel(&mut self) {
@@ -1933,6 +1985,9 @@ impl State {
             Action::SelfUpdate => {
                 let _ = self.events.send(UiEvent::SelfUpdate);
             }
+            Action::PickCity => {
+                let _ = self.events.send(UiEvent::PickCity);
+            }
             Action::PickCopilotApp => {
                 let _ = self.events.send(UiEvent::PickCopilotApp);
             }
@@ -2036,6 +2091,8 @@ impl State {
                     | Shortcut::SwitchOutput
                     | Shortcut::MuteMic
                     | Shortcut::Highlighter
+                    | Shortcut::ControlCenter
+                    | Shortcut::AllApps
             );
             if tool && cfg.installed(shortcut.module()) && shortcut.active(cfg) {
                 rows.push(Row::new(settings::shortcut_glyph(shortcut), shortcut.label(), pretty_hotkey(shortcut.get(cfg)), Pick::Shortcut(shortcut), false));
@@ -2224,6 +2281,9 @@ fn menu_bar_click(hwnd: HWND, x: f32, y: f32) {
         Item::Taskbar => {
             taskbar::peek();
             with_state(|s| s.kick());
+        }
+        Item::Network | Item::Volume | Item::Battery if with_state(|s| s.has_control_center()).unwrap_or(false) => {
+            with_state(|s| s.toggle_control_center());
         }
         Item::Network | Item::Volume | Item::Battery | Item::Clock => menubar::open_windows_panel(item),
     }
@@ -2664,6 +2724,22 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             vsync::done();
             Some(LRESULT(0))
         }
+        // From the windows with their own thread.
+        popup::WM_ASK => {
+            let what = popup::asked(lparam);
+            with_state(|s| {
+                match what {
+                    popup::Ask::Event(event) => {
+                        let _ = s.events.send(event);
+                    }
+                    popup::Ask::Toggle(field) => s.on_panel_action(Action::Toggle(field)),
+                    popup::Ask::Settings => s.open_settings(),
+                    popup::Ask::Bring(hwnd) => s.dock.bring(hwnd),
+                }
+                s.kick();
+            });
+            Some(LRESULT(0))
+        }
         WM_APP_LEVEL => {
             with_state(|s| {
                 s.island.on_level(&s.cfg.island);
@@ -2723,12 +2799,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
 unsafe extern "system" fn on_foreground_changed(
     _hook: HWINEVENTHOOK,
     _event: u32,
-    _hwnd: HWND,
+    hwnd: HWND,
     _id_object: i32,
     _id_child: i32,
     _thread: u32,
     _time: u32,
 ) {
+    desktop_widgets::on_foreground(hwnd);
     let peeking = taskbar::peeking();
     taskbar::keep_hidden();
     with_state(|s| {

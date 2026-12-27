@@ -323,6 +323,36 @@ pub fn open(path: &str, files: &[std::path::PathBuf]) -> bool {
     }
 }
 
+/// The Recycle Bin, as Explorer calls it.
+pub const BIN: &str = "shell:RecycleBinFolder";
+
+pub fn bin_is_empty() -> bool {
+    use windows::Win32::UI::Shell::{SHQueryRecycleBinW, SHQUERYRBINFO};
+    let mut info = SHQUERYRBINFO { cbSize: std::mem::size_of::<SHQUERYRBINFO>() as u32, ..Default::default() };
+    unsafe { SHQueryRecycleBinW(None, &mut info) }.is_ok() && info.i64NumItems == 0
+}
+
+/// Sends these files to the Recycle Bin, on another thread: Windows asks if some
+/// of them would be deleted for good.
+pub fn recycle(files: Vec<std::path::PathBuf>) {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW};
+    std::thread::spawn(move || {
+        // Each path ends in a zero, and the list in another one.
+        let from: Vec<u16> = files.iter().flat_map(|f| f.as_os_str().encode_wide().chain(Some(0))).chain(Some(0)).collect();
+        let mut op = SHFILEOPSTRUCTW {
+            wFunc: FO_DELETE,
+            pFrom: PCWSTR(from.as_ptr()),
+            fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING).0 as u16,
+            ..Default::default()
+        };
+        let code = unsafe { SHFileOperationW(&mut op) };
+        if code != 0 {
+            tracing::warn!("Dock: couldn't send to the Recycle Bin ({code})");
+        }
+    });
+}
+
 /// What a click on an open app does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Click {
